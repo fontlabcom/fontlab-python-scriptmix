@@ -8051,12 +8051,12 @@ Clipboard operations remain host-free tested; native checks inspect the actual
 suffix preview under the owner's clipboard exclusion.
 No export chooser is needed: these six originals provide Copy, not file export.</p>
 <h2 id="host-free-distribution-checks">Host-free distribution checks</h2>
-<p>Run with Python 3.11 through uv and an explicit current App requirement:
+<p>Run with Python 3.11 through uv and an explicit current App requirement:</p>
 <div class="highlight"><pre><span></span><code><span class="nv">SCRIPTMIX_APP_REQUIREMENT</span><span class="o">=</span>/path/to/current-app.whl<span class="w"> </span>./test.sh
 <span class="c1"># Proof needs App0.2.10 helpers; build the current checkout:</span>
 uv<span class="w"> </span>build<span class="w"> </span>/path/to/app<span class="w"> </span>--out-dir<span class="w"> </span>/path/to/dist
 <span class="nv">SCRIPTMIX_APP_REQUIREMENT</span><span class="o">=</span>/path/to/dist/current-app.whl<span class="w"> </span>./test.sh
-</code></pre></div></p>
+</code></pre></div>
 <p>Cached uv requirements permit offline wheel tests. Sources resolve without native
 binaries; development may set <code>SCRIPTMIX_APP_SOURCE=/path/to/app/src/fontlabapp</code>
 alongside the explicit dependency. Missing helpers fail the run.</p>
