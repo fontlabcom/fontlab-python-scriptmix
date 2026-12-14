@@ -136,7 +136,9 @@ def _named(name: str) -> Callable[[Zone], bool]:
     return lambda zone: zone.name == name
 
 
-def merge(zones: Zones, proposed: Sequence[Suggestion]) -> tuple[Zones, list[Zone | None]]:
+def merge(
+    zones: Zones, proposed: Sequence[Suggestion]
+) -> tuple[Zones, list[Zone | None]]:
     """Return ``zones`` with ``proposed`` merged in, and the zone each one replaced.
 
     A suggestion replaces the zone of its kind at the same position, else the
@@ -148,7 +150,12 @@ def merge(zones: Zones, proposed: Sequence[Suggestion]) -> tuple[Zones, list[Zon
     for item in proposed:
         pool = kinds[item.top]
         old = next(
-            (z for test in (_at(item.position), _named(item.name)) for z in pool if test(z)),
+            (
+                z
+                for test in (_at(item.position), _named(item.name))
+                for z in pool
+                if test(z)
+            ),
             None,
         )
         new = Zone(item.position, item.width, item.name)
@@ -187,7 +194,9 @@ def measure(
             if unreadable is not None:
                 unreadable[name] = str(error)
             continue
-        found[name] = None if span is None else alignment_zones.extent(span[0], span[1] - span[0])
+        found[name] = (
+            None if span is None else alignment_zones.extent(span[0], span[1] - span[0])
+        )
     return found
 
 
@@ -202,7 +211,13 @@ def preview_row(master: str, item: Suggestion, old: Zone | None) -> list:
     if old is None:
         return [master, item.name, item.position, width, "nothing: added"]
     label = old.name or "no name"
-    return [master, item.name, item.position, width, f"{label} at {round(old.position)}, width {round(old.width)}"]
+    return [
+        master,
+        item.name,
+        item.position,
+        width,
+        f"{label} at {round(old.position)}, width {round(old.width)}",
+    ]
 
 
 # ---------------------------------------------------------------- GUI
@@ -252,7 +267,9 @@ class Dialog(FontInfoDialog):
         self._preview_valid = False
         self.apply_button.setEnabled(False)
         if self._locked:
-            raise ValueError("Zones may be partly written; check every master and reopen this tool.")
+            raise ValueError(
+                "Zones may be partly written; check every master and reopen this tool."
+            )
         if self.package is None:
             return
         self.ensure_font()
@@ -264,11 +281,16 @@ class Dialog(FontInfoDialog):
             unreadable: dict[str, str] = {}
             extents = measure(self.package, master, unreadable)
             self._measured[master] = extents
-            skipped += [f"{name} in {master} ({reason})" for name, reason in unreadable.items()]
+            skipped += [
+                f"{name} in {master} ({reason})" for name, reason in unreadable.items()
+            ]
             proposed = suggestions(extents)
             zones, replaced = merge(editor.zones(master), proposed)
             editor = stage(editor, master, zones)
-            rows += [preview_row(master, *pair) for pair in zip(proposed, replaced, strict=True)]
+            rows += [
+                preview_row(master, *pair)
+                for pair in zip(proposed, replaced, strict=True)
+            ]
             skipped += [f"{name} in {master}" for name in missing(extents)]
         self._editor, self._backend = editor, backend
         self.rows(["Master", "Zone", "Position", "Width", "Replaces"], rows)
@@ -297,7 +319,9 @@ class Dialog(FontInfoDialog):
             self._backend.check(snapshot)
         except ValueError as error:
             self._preview_valid = False
-            raise ValueError("The font, its masters or its zones changed; press Refresh.") from error
+            raise ValueError(
+                "The font, its masters or its zones changed; press Refresh."
+            ) from error
         changes = editor.plan()
         try:
             after = self._backend.apply(snapshot, changes)

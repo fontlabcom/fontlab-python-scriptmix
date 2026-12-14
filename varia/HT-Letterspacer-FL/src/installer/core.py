@@ -145,9 +145,10 @@ def download_upstream(lock, destination, ca_file):
         expected_url, headers={"User-Agent": "HTLetterspacer-FontLab-Installer/1.0"}
     )
     count = 0
-    with urllib.request.urlopen(request, timeout=45, context=context) as response, Path(
-        destination
-    ).open("wb") as out:
+    with (
+        urllib.request.urlopen(request, timeout=45, context=context) as response,
+        Path(destination).open("wb") as out,
+    ):
         if not response.geturl().startswith("https://codeload.github.com/"):
             raise ValueError("Unexpected upstream redirect.")
         while True:

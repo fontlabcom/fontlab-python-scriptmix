@@ -44,15 +44,17 @@ def register_app_module(patch, handle: str, module) -> None:
     parent = sys.modules["fontlabapp"]
     root = resolve_app_sources()
     for index in range(1, len(parts)):
-        fullname = ".".join(parts[:index + 1])
+        fullname = ".".join(parts[: index + 1])
         if index == len(parts) - 1:
             child = module
         else:
             child = sys.modules.get(fullname)
             if child is None:
-                spec = importlib.util.spec_from_loader(fullname, loader=None, is_package=True)
+                spec = importlib.util.spec_from_loader(
+                    fullname, loader=None, is_package=True
+                )
                 child = importlib.util.module_from_spec(spec)
-                child.__path__ = [str(root.joinpath(*parts[1:index + 1]))]
+                child.__path__ = [str(root.joinpath(*parts[1 : index + 1]))]
         patch.setitem(sys.modules, fullname, child)
         patch.setitem(vars(parent), parts[index], child)
         parent = child
@@ -64,7 +66,9 @@ def original_source(root: Path, relative: str) -> Path:
 
     archive = os.environ.get("FONTLAB_PRESERVED_ROOT")
     if archive:
-        records = json.loads((Path(__file__).parents[1] / "rescue-index.json").read_text())
+        records = json.loads(
+            (Path(__file__).parents[1] / "rescue-index.json").read_text()
+        )
         record = records["preserved_sources"].get(relative)
         assert record is not None, f"No historical source record: {relative}"
         current = Path(archive) / record["path"]
@@ -72,9 +76,15 @@ def original_source(root: Path, relative: str) -> Path:
         current = root / relative
         if not current.is_file():
             current = root / relative.replace("/_old/", "/rescued/", 1)
-    source_folder = Path(*current.parts[:current.parts.index("rescued") + 1]) if "rescued" in current.parts else current.parent
+    source_folder = (
+        Path(*current.parts[: current.parts.index("rescued") + 1])
+        if "rescued" in current.parts
+        else current.parent
+    )
     if not source_folder.is_dir():
-        pytest.skip(f"External historical sources absent: {source_folder}; restore the archive for this opt-in byte audit")
+        pytest.skip(
+            f"External historical sources absent: {source_folder}; restore the archive for this opt-in byte audit"
+        )
     assert current.is_file(), f"Missing requested original: {current}"
     return current
 
@@ -88,7 +98,8 @@ def pytest_addoption(parser):
     )
 
     parser.addoption(
-        "--audit-rescued-sources", action="store_true",
+        "--audit-rescued-sources",
+        action="store_true",
         help="Opt in to hashing the external rescued archive (FONTLAB_PRESERVED_ROOT)",
     )
 
@@ -98,9 +109,13 @@ def rescued_source_root(request):
     """Only explicit source-byte audits need an externally restored archive."""
     if not request.config.getoption("--audit-rescued-sources"):
         pytest.skip("External source-byte audit requires --audit-rescued-sources")
-    root = Path(os.environ.get("FONTLAB_PRESERVED_ROOT", str(Path(__file__).parents[1])))
+    root = Path(
+        os.environ.get("FONTLAB_PRESERVED_ROOT", str(Path(__file__).parents[1]))
+    )
     if not (root / "rescued").is_dir():
-        pytest.skip("External rescued/ archive absent; restore it at FONTLAB_PRESERVED_ROOT for the opt-in byte audit")
+        pytest.skip(
+            "External rescued/ archive absent; restore it at FONTLAB_PRESERVED_ROOT for the opt-in byte audit"
+        )
     return root
 
 
@@ -186,7 +201,9 @@ def app_sources():
     root = resolve_app_sources()
     importlib.import_module("fontlabapp")
     name = "fontlabapp.core.completion"
-    spec = importlib.util.spec_from_file_location(name, app_source_path(root, "core.completion"))
+    spec = importlib.util.spec_from_file_location(
+        name, app_source_path(root, "core.completion")
+    )
     module = importlib.util.module_from_spec(spec)
     with pytest.MonkeyPatch.context() as patch:
         patch.setitem(sys.modules, name, module)
@@ -208,12 +225,17 @@ def app_names_used(paths) -> dict[str, set[str]]:
     for path in paths:
         path = Path(path).resolve()
         # Removed menus keep their historical import contract as verified data.
-        text = (_menu_bytes(root, path.relative_to(root).as_posix()).decode()
-                if path.is_relative_to(root / "Scripts") else path.read_text())
+        text = (
+            _menu_bytes(root, path.relative_to(root).as_posix()).decode()
+            if path.is_relative_to(root / "Scripts")
+            else path.read_text()
+        )
         tree = ast.parse(text)
         aliases: dict[str, str] = {}
         for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(("fly.ap.", "fontlabapp.")):
+            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(
+                ("fly.ap.", "fontlabapp.")
+            ):
                 module = node.module.replace("fontlabapp.", "fly.ap.", 1)
                 found.setdefault(module, set()).update(a.name for a in node.names)
             elif isinstance(node, ast.Import):
@@ -293,8 +315,11 @@ def real_app(monkeypatch):
     package = importlib.import_module("fontlabapp")
     saved = {k: v for k, v in sys.modules.items() if k.startswith("fontlabapp.")}
     attributes = dict(vars(package))
-    package_attributes = [(module, dict(vars(module))) for module in saved.values()
-                          if hasattr(module, "__path__")]
+    package_attributes = [
+        (module, dict(vars(module)))
+        for module in saved.values()
+        if hasattr(module, "__path__")
+    ]
 
     def load(*, qt, fontlab, scripting=None, completion=None, modules=()):
         for key in [k for k in sys.modules if k.startswith("fontlabapp.")]:
@@ -312,7 +337,11 @@ def real_app(monkeypatch):
         for name in modules:
             loaded[name] = importlib.import_module(app_module_name(name))
         for name, module in loaded.items():
-            monkeypatch.setitem(sys.modules, app_module_name(name).replace("fontlabapp.", "fly.ap.", 1), module)
+            monkeypatch.setitem(
+                sys.modules,
+                app_module_name(name).replace("fontlabapp.", "fly.ap.", 1),
+                module,
+            )
         fly = sys.modules.get("fly")
         if fly is not None and "ap" in vars(fly):
             app_namespace(fly.ap, **loaded)

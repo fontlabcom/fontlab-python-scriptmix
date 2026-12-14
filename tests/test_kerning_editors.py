@@ -26,7 +26,11 @@ pair_env = pair_support.pair_env
 
 value_env = migrated_values.env
 studio_host = migrated_values.studio_host
-VALUE_PANELS = {"Round Values": "RoundPanel", "Scale Values": "ScalePanel", "Remove Small Pairs": "RemoveSmallPanel"}
+VALUE_PANELS = {
+    "Round Values": "RoundPanel",
+    "Scale Values": "ScalePanel",
+    "Remove Small Pairs": "RemoveSmallPanel",
+}
 
 
 ROOT = Path(__file__).parents[1]
@@ -42,10 +46,17 @@ TITLES = [
 @pytest.mark.parametrize("title", TITLES)
 def test_requested_complete_editor_exists(title):
     path = "Scripts/Kerning/" + title + ".py"
-    row = next(row for row in json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-               if row["source"]["path"] == path)
+    row = next(
+        row
+        for row in json.loads((ROOT / "menu-consolidations.json").read_text())[
+            "transitions"
+        ]
+        if row["source"]["path"] == path
+    )
     assert source_bytes(ROOT, row["source"])
-    target = row["destination"]["path"] if row["acceptance"]["behavior_parity"] else path
+    target = (
+        row["destination"]["path"] if row["acceptance"]["behavior_parity"] else path
+    )
     assert (ROOT / target).is_file(), "Requested kerning editor is missing"
 
 
@@ -101,7 +112,9 @@ def panel(editors, title):
 def test_editors_share_guarded_callbacks_close_and_original_keys(request, title):
     if title in VALUE_PANELS:
         env = request.getfixturevalue("value_env")
-        migrated_values.test_editors_when_close_clicked_then_owned_callbacks_are_released(env, VALUE_PANELS[title])
+        migrated_values.test_editors_when_close_clicked_then_owned_callbacks_are_released(
+            env, VALUE_PANELS[title]
+        )
         return
     if title == "Pair Editor":
         pair_support.close_owner(request.getfixturevalue("pair_env"))
@@ -129,13 +142,17 @@ def test_each_real_apply_refuses_stale_before_body_and_clears_staged(
 ):
     if title in VALUE_PANELS:
         env = request.getfixturevalue("value_env")
-        migrated_values.test_each_real_apply_refuses_stale_before_body_and_clears_staged(env, VALUE_PANELS[title], change)
+        migrated_values.test_each_real_apply_refuses_stale_before_body_and_clears_staged(
+            env, VALUE_PANELS[title], change
+        )
         return
     if title == "Pair Editor":
         pair_support.snapshot_refusal(request.getfixturevalue("pair_env"), change)
         return
     if title == "Copy Between Masters":
-        migrated_editors.test_copy_apply_refuses_complete_stale_snapshot(request.getfixturevalue("studio_host"), change)
+        migrated_editors.test_copy_apply_refuses_complete_stale_snapshot(
+            request.getfixturevalue("studio_host"), change
+        )
         return
     editors = request.getfixturevalue("editors")
     dialog, cls = panel(editors, title)
@@ -161,17 +178,27 @@ def test_each_real_apply_refuses_stale_before_body_and_clears_staged(
     assert dialog.enabled[-1] is False and dialog.table_sizes[-1] == 0
 
 
-def test_failed_preview_disables_apply_and_leaves_explicit_refresh(pair_env, monkeypatch):
+def test_failed_preview_disables_apply_and_leaves_explicit_refresh(
+    pair_env, monkeypatch
+):
     from fontlabapp.studios.kerning_studio import pairs
+
     dialog = pair_env.open()
+
     def fail(*args):
         dialog.staged["partial"] = 1
         raise RuntimeError("native read failed")
+
     monkeypatch.setattr(pairs.model, "involving", fail)
     pair_env.shell.refresh_button.click()
-    assert dialog.staged == {"partial": 1} and dialog.errors == {} and not dialog.ready()
+    assert (
+        dialog.staged == {"partial": 1} and dialog.errors == {} and not dialog.ready()
+    )
     assert not pair_env.shell.apply_button.isEnabled() and not pair_env.state.notified
-    assert "native read failed" in pair_env.shell.status.text() and "Refresh" in pair_env.shell.status.text()
+    assert (
+        "native read failed" in pair_env.shell.status.text()
+        and "Refresh" in pair_env.shell.status.text()
+    )
 
 
 def test_refresh_control_calls_the_owned_reload_callback(editors):
@@ -204,9 +231,14 @@ def test_pair_invalid_cell_keeps_three_other_valid_edits_and_feedback(pair_env):
     dialog.set_cell("T", "V", "Bold", "abc")
     assert len(dialog.staged) == 3 and dialog.staged[(("A", "V"), "Regular")] is None
     assert (("T", "V"), "Bold") not in dialog.staged
-    assert pair_env.shell.status.text() == "“abc” is not a valid kerning value; other valid edits remain staged"
+    assert (
+        pair_env.shell.status.text()
+        == "“abc” is not a valid kerning value; other valid edits remain staged"
+    )
     dialog.set_cell("A", "V", "Bold", "inf")
-    assert len(dialog.staged) == 2, "Invalid replacement removes only its own prior staged value"
+    assert len(dialog.staged) == 2, (
+        "Invalid replacement removes only its own prior staged value"
+    )
 
 
 def test_pair_wrong_side_class_cell_never_enters_staged_map(pair_env):
@@ -223,16 +255,20 @@ def test_pair_rebuild_retains_staged_and_invalid_text(pair_env):
     dialog.set_cell("A", "V", "Regular", "abc")
     dialog.partner.setText("T")
     dialog.add_button.click()
-    values = {dialog.table.item(row, 0).text(): [dialog.table.item(row, col).text() for col in (1, 2)]
-              for row in range(dialog.table.rowCount())}
+    values = {
+        dialog.table.item(row, 0).text(): [
+            dialog.table.item(row, col).text() for col in (1, 2)
+        ]
+        for row in range(dialog.table.rowCount())
+    }
     assert values["A  V"] == ["abc", "-120"]
 
 
 def test_copy_remove_and_scale_round_expose_real_shared_plans(editors):
     module, state, _, _, _ = editors
-    assert editors[2].kerning_editor_api().copy_plan({("A", "V"): 0}, {}, "missing", 100) == {
-        ("A", "V"): 0
-    }
+    assert editors[2].kerning_editor_api().copy_plan(
+        {("A", "V"): 0}, {}, "missing", 100
+    ) == {("A", "V"): 0}
     api = editors[2].kerning_editor_api()
     assert api.scaled(-3, 150) == -5
     assert api.round_to(7.5, 5) == 10
@@ -265,16 +301,25 @@ def test_captured_snapshot_survives_unchanged_successful_refresh(pair_env):
 def test_pair_apply_refuses_lossy_reopen_range_and_clears_staging(pair_env):
     font = pair_env.state.package
     font.upm = 1000
-    font.checkInitHistoryState = lambda _: pytest.fail("Invalid final range initialized history")
+    font.checkInitHistoryState = lambda _: pytest.fail(
+        "Invalid final range initialized history"
+    )
     dialog = pair_env.open()
     dialog.set_cell("A", "V", "Bold", "2001")
     before = {master: font.pairs(master) for master in font.masters}
-    staged, errors, table = dict(dialog.staged), dict(dialog.errors), pair_support.texts(dialog)
+    staged, errors, table = (
+        dict(dialog.staged),
+        dict(dialog.errors),
+        pair_support.texts(dialog),
+    )
     history = list(font.history)
     pair_env.shell.apply_button.click()
     assert "save/reopen range" in pair_env.shell.status.text()
     assert dialog.staged == staged and dialog.errors == errors and not dialog.ready()
-    assert pair_support.texts(dialog) == table and not pair_env.shell.apply_button.isEnabled()
+    assert (
+        pair_support.texts(dialog) == table
+        and not pair_env.shell.apply_button.isEnabled()
+    )
     assert font.history == history
     assert not pair_env.state.notified, "Invalid final range created native history"
     assert {master: font.pairs(master) for master in font.masters} == before

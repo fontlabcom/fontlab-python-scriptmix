@@ -11,10 +11,13 @@ Adapted from Jens Kutilek's MIT source; see NOTICE and additional-tools.json.
 Requires App>=1.2.0 through Fly in FontLab Python3.11.
 """
 
+
 def main() -> None:
     """Load the package-owned complete comparison lazily through Fly."""
     from fly.ap.proof.crossfont.model import show
+
     show(composites=False)
+
 
 if __name__ == "__main__":
     main()

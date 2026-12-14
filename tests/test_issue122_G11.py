@@ -688,7 +688,10 @@ def test_writer_refusals_and_partial_failure(
         panel.apply()
         assert world.pending == [123] and world.notifications()
         assert panel.last_result["pending_updates"] == (123,)
-        assert "8537" in panel.last_result["pending_note"] and panel.last_result["pending_note"] in panel.status.text
+        assert (
+            "8537" in panel.last_result["pending_note"]
+            and panel.last_result["pending_note"] in panel.status.text
+        )
         return
     with pytest.raises((ValueError, RuntimeError), match=message):
         panel.apply()
@@ -1159,7 +1162,9 @@ def test_owned_file_picker_sets_path(
             self.filter = text
 
         def exec(self):
-            assert self.flags == 3 | 0x40000, "Priority must preserve file-dialog type before exec"
+            assert self.flags == 3 | 0x40000, (
+                "Priority must preserve file-dialog type before exec"
+            )
             return 1
 
         def selectedFiles(self):
@@ -1171,9 +1176,15 @@ def test_owned_file_picker_sets_path(
     monkeypatch.setattr(qt.QtGui, "QFileDialog", FileDialog, raising=False)
     getattr(panel, method)()
     assert getattr(panel, field).text == "/chosen/file"
-    assert dialogs[0].parent is panel and dialogs[0].deleted, "Owned chooser must retain parent and be deleted"
-    assert dialogs[0].mode == FileDialog.ExistingFile, "Chooser must still require existing files"
-    assert dialogs[0].filter == ("Anchor table (*.csv)" if field == "csv_path" else "Cursive sample (*.json)")
+    assert dialogs[0].parent is panel and dialogs[0].deleted, (
+        "Owned chooser must retain parent and be deleted"
+    )
+    assert dialogs[0].mode == FileDialog.ExistingFile, (
+        "Chooser must still require existing files"
+    )
+    assert dialogs[0].filter == (
+        "Anchor table (*.csv)" if field == "csv_path" else "Cursive sample (*.json)"
+    )
 
 
 # Regression: a stack contributes its first mark for each attachment label.
@@ -1375,7 +1386,11 @@ def test_optical_flattens_placed_components_once(
     def placed(layer: Any) -> Any:
         calls.append(layer)
         # PythonQt QPolygonF: size()/at(i) only, not iterable.
-        return NS(toSubpathPolygons=lambda: [NS(size=lambda: len(points), at=points.__getitem__)])
+        return NS(
+            toSubpathPolygons=lambda: [
+                NS(size=lambda: len(points), at=points.__getitem__)
+            ]
+        )
 
     monkeypatch.setattr(proof, "layer_path", placed)
     layer = NS(shapes=[NS(isComponent=True)])
@@ -1505,7 +1520,9 @@ def test_sample_chooser_avoids_false_overwrite_confirmation(
     )
     settings = {}
 
-    def choose(gui: Any, configure: Any, title: str, directory: str, parent_args: tuple) -> list[str]:
+    def choose(
+        gui: Any, configure: Any, title: str, directory: str, parent_args: tuple
+    ) -> list[str]:
         assert len(parent_args) == 1, "Chooser must have a FontLab parent"
         assert directory == str(Path.home()), (
             "Save chooser must start in the home folder"

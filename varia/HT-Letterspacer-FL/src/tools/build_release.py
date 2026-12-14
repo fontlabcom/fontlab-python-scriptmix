@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the standalone .vfpy installer, customer ZIP and corresponding source ZIP."""
+
 import argparse
 import base64
 import hashlib

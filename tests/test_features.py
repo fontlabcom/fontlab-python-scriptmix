@@ -112,7 +112,8 @@ def load(monkeypatch, app_sources):
         sys.modules, "fontlab_fontport.host", NS(NativeFontBackend=Backend)
     )
     spec = importlib.util.spec_from_file_location(
-        "fontlabapp.fontui.feature_blocks", behavior_path(app_sources / "fontui/feature_blocks.py")
+        "fontlabapp.fontui.feature_blocks",
+        behavior_path(app_sources / "fontui/feature_blocks.py"),
     )
     feature_source = importlib.util.module_from_spec(spec)
     register_app_module(monkeypatch, "fontui.feature_blocks", feature_source)
@@ -510,7 +511,9 @@ def test_random_alternates_and_nastaliq_defaults_end_with_newline(load):
     generated = module("Generate Random Alternates Feature").generate(
         "a a.ss01\nb b.ss01", names, names, "calt", 20, 3, 4, 5, 19
     )
-    assert generated.endswith("\n"), "Generate Random Alternates must end with a newline"
+    assert generated.endswith("\n"), (
+        "Generate Random Alternates must end with a newline"
+    )
     nastaliq = module("Nastaliq Connection Editor")
     merged = nastaliq.merge_feature(
         {"prefix": "", "features": []}, nastaliq.connection_block({}, {"BEf1"})
@@ -518,19 +521,40 @@ def test_random_alternates_and_nastaliq_defaults_end_with_newline(load):
     assert merged["features"][0][1].endswith("\n"), (
         "Nastaliq default rlig block must end with a newline"
     )
+
+
 def test_feature_studio_proofs_use_exact_captured_names(load):
     module, _, _ = load
-    assert module(TITLES[1]).Dialog.proof_text(NS(pairs=[('a', 'a.sc'), ('b', 'b.sc')])) == '/a/a.sc/b/b.sc'
-    assert module(TITLES[0]).Dialog.proof_text(NS(preview_names=['a', 'a.alt'])) == '/a/a.alt'
-    assert module(TITLES[4]).Dialog.proof_text(NS(rows=[('f_i', 'f i', 'Ready'), ('x_y', 'x y', 'Missing')])) == '/f/i/f_i'
-    source = NS(feature=NS(currentIndex=0), sources=[('liga', 'feature liga { sub f i by f_i; } liga;')], names=['f', 'i', 'f_i', 'other'])
-    assert module(TITLES[3]).Dialog.proof_text(source) == '/f/i/f_i'
-    table = NS(currentRow=lambda: 0, item=lambda *a: NS(text=lambda: 'selected'))
-    classes = NS(table=table, rows=[('other', 1, 'z'), ('selected', 2, 'a b')])
-    assert module(TITLES[2]).Dialog.proof_text(classes) == '/a/b'
+    assert (
+        module(TITLES[1]).Dialog.proof_text(NS(pairs=[("a", "a.sc"), ("b", "b.sc")]))
+        == "/a/a.sc/b/b.sc"
+    )
+    assert (
+        module(TITLES[0]).Dialog.proof_text(NS(preview_names=["a", "a.alt"]))
+        == "/a/a.alt"
+    )
+    assert (
+        module(TITLES[4]).Dialog.proof_text(
+            NS(rows=[("f_i", "f i", "Ready"), ("x_y", "x y", "Missing")])
+        )
+        == "/f/i/f_i"
+    )
+    source = NS(
+        feature=NS(currentIndex=0),
+        sources=[("liga", "feature liga { sub f i by f_i; } liga;")],
+        names=["f", "i", "f_i", "other"],
+    )
+    assert module(TITLES[3]).Dialog.proof_text(source) == "/f/i/f_i"
+    table = NS(currentRow=lambda: 0, item=lambda *a: NS(text=lambda: "selected"))
+    classes = NS(table=table, rows=[("other", 1, "z"), ("selected", 2, "a b")])
+    assert module(TITLES[2]).Dialog.proof_text(classes) == "/a/b"
     classes.table.item = lambda *a: None
-    assert module(TITLES[2]).Dialog.proof_text(classes) == ''
-    suffixes = NS(table=NS(currentRow=lambda: 0, item=lambda *a: NS(text=lambda: 'sc')), names=['a', 'a.sc'], rows=[('sc', 1, 1, 'smcp')])
-    assert module(TITLES[5]).Dialog.proof_text(suffixes) == '/a/a.sc'
+    assert module(TITLES[2]).Dialog.proof_text(classes) == ""
+    suffixes = NS(
+        table=NS(currentRow=lambda: 0, item=lambda *a: NS(text=lambda: "sc")),
+        names=["a", "a.sc"],
+        rows=[("sc", 1, 1, "smcp")],
+    )
+    assert module(TITLES[5]).Dialog.proof_text(suffixes) == "/a/a.sc"
     suffixes.table.item = lambda *a: None
-    assert module(TITLES[5]).Dialog.proof_text(suffixes) == ''
+    assert module(TITLES[5]).Dialog.proof_text(suffixes) == ""

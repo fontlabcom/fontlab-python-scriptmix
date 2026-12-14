@@ -113,7 +113,9 @@ def backup_names(glyphs: Sequence[Any], masters: Sequence[str]) -> list[str]:
         str(layer.name)
         for glyph in glyphs
         for layer in glyph.layers
-        if not layer.isMaskLayer and not layer.isService and not layer.autoLayer
+        if not layer.isMaskLayer
+        and not layer.isService
+        and not layer.autoLayer
         and backup_master(str(layer.name), masters)
     }
     return sorted(found)
@@ -153,7 +155,9 @@ def _point(pin: Any) -> tuple[float, float]:
     return float(pin.point.x()), float(pin.point.y())
 
 
-def plan_anchors(source: Any, target: Any) -> tuple[tuple[Move, ...], tuple[str, ...], str]:
+def plan_anchors(
+    source: Any, target: Any
+) -> tuple[tuple[Move, ...], tuple[str, ...], str]:
     """Return (moves, missing names, problem) for same-named anchors."""
     for layer in (source, target):
         names = [str(pin.name) for pin in layer.anchors]
@@ -168,7 +172,11 @@ def plan_anchors(source: Any, target: Any) -> tuple[tuple[Move, ...], tuple[str,
             missing.append(name)
         elif own[name] != where:
             if where == (0.0, 0.0):
-                return (), (), f"anchor {name} would move to 0, 0; FontLab cannot redo it (fl#8527)"
+                return (
+                    (),
+                    (),
+                    f"anchor {name} would move to 0, 0; FontLab cannot redo it (fl#8527)",
+                )
             moves.append((name, *where))
     return tuple(moves), tuple(missing), ""
 
@@ -185,7 +193,9 @@ def _plan(glyph: Any, backup: Any, masters: Sequence[str], reason: str) -> Job:
     mask = backup.getMaskLayer(False)
     mask = mask if _valid(mask) else None
     if not _valid(target):
-        return Job(glyph, backup, master, None, mask, 0, 0, 0, 0, note="no master layer")
+        return Job(
+            glyph, backup, master, None, mask, 0, 0, 0, 0, note="no master layer"
+        )
     now, width = contours_in(target), target.advanceWidth
     note = ""
     if target.autoLayer:
@@ -201,9 +211,22 @@ def _plan(glyph: Any, backup: Any, masters: Sequence[str], reason: str) -> Job:
     if not note:
         moves, missing, note = plan_anchors(backup, target)
     if note:
-        return Job(glyph, backup, master, target, mask, now, now, width, width, note=note)
-    return Job(glyph, backup, master, target, mask, now, contours_in(backup), width, backup.advanceWidth,
-               moves, missing)
+        return Job(
+            glyph, backup, master, target, mask, now, now, width, width, note=note
+        )
+    return Job(
+        glyph,
+        backup,
+        master,
+        target,
+        mask,
+        now,
+        contours_in(backup),
+        width,
+        backup.advanceWidth,
+        moves,
+        missing,
+    )
 
 
 def survey(package: Any, names: Sequence[str], chosen: str, facts: Any) -> list[Job]:
@@ -216,11 +239,34 @@ def survey(package: Any, names: Sequence[str], chosen: str, facts: Any) -> list[
         glyph = package.findName(name)
         if glyph is None or glyph.isNull:
             continue
-        backup = next((x for x in glyph.layers if str(x.name) == chosen and not x.isMaskLayer), None)
+        backup = next(
+            (x for x in glyph.layers if str(x.name) == chosen and not x.isMaskLayer),
+            None,
+        )
         if backup is None:
-            jobs.append(Job(glyph, None, "", None, None, 0, 0, 0, 0, note="no layer with this name"))
+            jobs.append(
+                Job(
+                    glyph,
+                    None,
+                    "",
+                    None,
+                    None,
+                    0,
+                    0,
+                    0,
+                    0,
+                    note="no layer with this name",
+                )
+            )
             continue
-        jobs.append(_plan(glyph, backup, masters, history.refusal(facts, str(glyph.name), "geometry")))
+        jobs.append(
+            _plan(
+                glyph,
+                backup,
+                masters,
+                history.refusal(facts, str(glyph.name), "geometry"),
+            )
+        )
     return jobs
 
 
@@ -238,9 +284,19 @@ def restore(jobs: Sequence[Job], delete: bool, facts: Any) -> dict[str, Any]:
 
     todo = [j for j in jobs if not j.note]
     if not todo:
-        return {"pending_updates": (), "pending_note": "", "layers": 0, "glyphs": 0, "deleted": 0, "kept": 0, "mismatches": []}
+        return {
+            "pending_updates": (),
+            "pending_note": "",
+            "layers": 0,
+            "glyphs": 0,
+            "deleted": 0,
+            "kept": 0,
+            "mismatches": [],
+        }
     glyphs = list({str(j.glyph.name): j.glyph for j in todo}.values())
-    doomed: list[tuple[Any, Any, str]] = []  # (glyph, layer, name): backup, then its mask
+    doomed: list[
+        tuple[Any, Any, str]
+    ] = []  # (glyph, layer, name): backup, then its mask
     kept = 0
     for job in todo if delete else ():
         active = job.glyph.updateActiveLayer(False)
@@ -253,7 +309,12 @@ def restore(jobs: Sequence[Job], delete: bool, facts: Any) -> dict[str, Any]:
         if job.mask is not None:
             doomed.append((job.glyph, job.mask, str(job.mask.name)))
     # Read before any removal: a builder read after detachment can be too late (fl#7641).
-    retain = [obj for _, layer, _ in doomed for shape in layer.shapes for obj in history.component_history(shape)]
+    retain = [
+        obj
+        for _, layer, _ in doomed
+        for shape in layer.shapes
+        for obj in history.component_history(shape)
+    ]
 
     def mutate() -> None:
         for job in todo:
@@ -265,7 +326,9 @@ def restore(jobs: Sequence[Job], delete: bool, facts: Any) -> dict[str, Any]:
                 job.target.advanceWidth = job.width_after
             job.target.changed()
             if job.target.update() is False:
-                raise RuntimeError(f"FontLab could not update '{job.glyph.name}' in '{job.master}'.")
+                raise RuntimeError(
+                    f"FontLab could not update '{job.glyph.name}' in '{job.master}'."
+                )
         for glyph, layer, _ in reversed(doomed):  # the mask first, then its backup
             glyph.removeLayer(layer)
 
@@ -274,19 +337,30 @@ def restore(jobs: Sequence[Job], delete: bool, facts: Any) -> dict[str, Any]:
         for job in todo:
             label = f"{job.glyph.name} · {job.master}"
             if contours_in(job.target) != job.contours_after:
-                found.append(f"{label}: {contours_in(job.target)} contours, planned {job.contours_after}")
+                found.append(
+                    f"{label}: {contours_in(job.target)} contours, planned {job.contours_after}"
+                )
             if job.target.advanceWidth != job.width_after:
-                found.append(f"{label}: width {job.target.advanceWidth:g}, planned {job.width_after:g}")
+                found.append(
+                    f"{label}: width {job.target.advanceWidth:g}, planned {job.width_after:g}"
+                )
         for glyph, layer, name in doomed:
             if int(layer.id) in {int(x.id) for x in glyph.layers}:
                 found.append(f"{glyph.name}: layer '{name}' is still there")
         return found
 
     done = history.commit(
-        TITLE, [j.target for j in todo], glyphs, mutate, operation="geometry", facts=facts, read_back=read_back,
+        TITLE,
+        [j.target for j in todo],
+        glyphs,
+        mutate,
+        operation="geometry",
+        facts=facts,
+        read_back=read_back,
         retain=retain,
     )
-    return {"pending_note": done.pending_note, 
+    return {
+        "pending_note": done.pending_note,
         "pending_updates": done.pending_updates,
         "layers": len(todo),
         "glyphs": len(glyphs),
@@ -336,17 +410,23 @@ def panel_type() -> type:
             grid = QtGui.QGridLayout()
             grid.setHorizontalSpacing(10)
             self.backup = QtGui.QComboBox()
-            self.delete_after = QtGui.QCheckBox("Delete the backup layer and its mask after restoring")
+            self.delete_after = QtGui.QCheckBox(
+                "Delete the backup layer and its mask after restoring"
+            )
             grid.addWidget(QtGui.QLabel("Backup"), 0, 0)
             grid.addWidget(self.backup, 0, 1)
             grid.addWidget(self.delete_after, 1, 1)
             grid.setColumnStretch(1, 1)
             root.addLayout(grid)
             self.table = QtGui.QTableWidget(0, 4)
-            self.table.setHorizontalHeaderLabels(["Glyph", "Into master", "Contours", "Width"])
+            self.table.setHorizontalHeaderLabels(
+                ["Glyph", "Into master", "Contours", "Width"]
+            )
             self.table.verticalHeader().setVisible(False)
             self.table.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
-            self.table.horizontalHeader().setSectionResizeMode(QtGui.QHeaderView.Stretch)
+            self.table.horizontalHeader().setSectionResizeMode(
+                QtGui.QHeaderView.Stretch
+            )
             self.table.setMinimumHeight(240)
             root.addWidget(self.table, 1)
             footer = QtGui.QHBoxLayout()
@@ -380,7 +460,9 @@ def panel_type() -> type:
         def font_package(self) -> Any:
             """Return the bound font. Refuse a closed or switched font."""
             if self.package_id is None:
-                raise ValueError("Open a font and select glyphs. Then run this script again.")
+                raise ValueError(
+                    "Open a font and select glyphs. Then run this script again."
+                )
             package = scripting.current_package()
             if package is None or package.id != self.package_id:
                 raise ValueError("The font changed. Run this script again.")
@@ -389,7 +471,11 @@ def panel_type() -> type:
         def fill_backups(self) -> None:
             """List the backup names of the selected glyphs; keep the current choice."""
             package = self.font_package()
-            glyphs = [g for g in (package.findName(n) for n in self.names) if g is not None and not g.isNull]
+            glyphs = [
+                g
+                for g in (package.findName(n) for n in self.names)
+                if g is not None and not g.isNull
+            ]
             chosen = self.backup.currentText
             names = backup_names(glyphs, [str(m) for m in package.masters])
             self.backup.blockSignals(True)
@@ -404,10 +490,17 @@ def panel_type() -> type:
             """Plan from the live font with fresh auto-layer facts."""
             package = self.font_package()
             if not self.names:
-                raise ValueError("Select glyphs in the Font window. Then press Use selection.")
+                raise ValueError(
+                    "Select glyphs in the Font window. Then press Use selection."
+                )
             if self.backup.count == 0:
                 raise ValueError(NO_BACKUP)
-            return survey(package, self.names, self.backup.currentText, history.scan_auto_facts(package))
+            return survey(
+                package,
+                self.names,
+                self.backup.currentText,
+                history.scan_auto_facts(package),
+            )
 
         def refresh(self) -> None:
             """Recompute the preview. A refusal disables Restore and shows its reason."""
@@ -417,25 +510,39 @@ def panel_type() -> type:
                 self.jobs = []
                 self.table.setRowCount(0)
                 self.apply_button.setEnabled(False)
-                (self.status if str(error) == NO_BACKUP else self.subtitle).setText(str(error))
+                (self.status if str(error) == NO_BACKUP else self.subtitle).setText(
+                    str(error)
+                )
                 return
-            shown = ", ".join(self.names[:MAX_NAMES]) + (" …" if len(self.names) > MAX_NAMES else "")
+            shown = ", ".join(self.names[:MAX_NAMES]) + (
+                " …" if len(self.names) > MAX_NAMES else ""
+            )
             self.subtitle.setText(f"{plural(len(self.names), 'glyph')}: {shown}")
             self.table.setRowCount(len(self.jobs))
             for number, job in enumerate(self.jobs):
-                cells = [job.glyph.name, job.note] if job.note else [
-                    job.glyph.name, job.master, f"{job.contours_now} → {job.contours_after}",
-                    f"{job.width_now:g} → {job.width_after:g}"]
+                cells = (
+                    [job.glyph.name, job.note]
+                    if job.note
+                    else [
+                        job.glyph.name,
+                        job.master,
+                        f"{job.contours_now} → {job.contours_after}",
+                        f"{job.width_now:g} → {job.width_after:g}",
+                    ]
+                )
                 for column, text in enumerate(cells):
                     item = QtGui.QTableWidgetItem(text)
                     if column > 1:
-                        item.setTextAlignment(int(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter))
+                        item.setTextAlignment(
+                            int(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                        )
                     self.table.setItem(number, column, item)
             todo = [j for j in self.jobs if not j.note]
             self.apply_button.setEnabled(bool(todo))
             self.status.setText(
                 f"{plural(len(todo), 'glyph')} will get “{self.backup.currentText}” back · cells read now → after"
-                if todo else "Nothing to restore"
+                if todo
+                else "Nothing to restore"
             )
 
         def reselect(self) -> None:
@@ -448,6 +555,7 @@ def panel_type() -> type:
         def apply(self) -> None:
             """Plan again from the live font, then write. One Undo step."""
             import fly.ap.core.edit_guards as result_guards
+
             try:
                 jobs = self.plan()
                 facts = history.scan_auto_facts(self.font_package())
@@ -459,15 +567,15 @@ def panel_type() -> type:
                 return
             self.last_result = result
             self.refresh()
-            text = (
-                f"Restored {plural(result['layers'], 'master layer')} in {plural(result['glyphs'], 'glyph')}"
-            )
+            text = f"Restored {plural(result['layers'], 'master layer')} in {plural(result['glyphs'], 'glyph')}"
             if result["deleted"]:
                 text += f" · deleted {plural(result['deleted'], 'layer')}"
             if result["kept"]:
                 text += f" · kept {result['kept']} shown backup(s)"
             if result["mismatches"]:
-                text += " · did not read back as planned: " + "; ".join(result["mismatches"][:5])
+                text += " · did not read back as planned: " + "; ".join(
+                    result["mismatches"][:5]
+                )
             self.status.setText(result_guards.append_note(text, result))
 
         def closeEvent(self, event: Any) -> None:

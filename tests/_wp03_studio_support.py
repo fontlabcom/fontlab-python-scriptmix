@@ -29,18 +29,25 @@ def studio_host(monkeypatch):
     native = NS(
         flWorkspace=NS(instance=lambda: NS(currentPackage=state.package)),
         flItems=NS(notifyChangesApplied=lambda *args: state.notified.append(args)),
-        fl=NS(font=None), UpdateAll=update,
+        fl=NS(font=None),
+        UpdateAll=update,
     )
     monkeypatch.setattr(scripting, "_native", lambda _name: native)
     monkeypatch.setattr(batch, "_native", lambda _name: native)
 
     def open_studio(name="kerning_batch"):
         studio = importlib.import_module("fontlabapp.studios." + name)
-        shell = studio.show(package=lambda: state.package, font=lambda: {},
-                            preview=lambda *_args: None, consolidated=True)
+        shell = studio.show(
+            package=lambda: state.package,
+            font=lambda: {},
+            preview=lambda *_args: None,
+            consolidated=True,
+        )
         qt.owned.append(shell)
         tool = shell.kerning_tool
-        panels = {view.__self__.__class__.__name__: view.__self__ for view in tool.views}
+        panels = {
+            view.__self__.__class__.__name__: view.__self__ for view in tool.views
+        }
         return NS(shell=shell, tool=tool, panels=panels)
 
     state.open = open_studio

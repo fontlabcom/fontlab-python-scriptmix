@@ -66,7 +66,8 @@ def layer_cycle(
     names = [
         name
         for name, body in layers
-        if body and (associated_master(name, masters) or backup_master(name, masters)) == master
+        if body
+        and (associated_master(name, masters) or backup_master(name, masters)) == master
     ]
     if current not in names:
         raise ValueError(f"Layer '{current}' is not a body layer.")
@@ -103,7 +104,11 @@ def plan(step: int) -> tuple[Any, list[tuple[Any, str, str]]]:
         ]
         cycle = layer_cycle(layers, occurrence.layer_name, masters)
         jobs.append(
-            (occurrence, occurrence.layer_name, pick_layer(cycle, occurrence.layer_name, step))
+            (
+                occurrence,
+                occurrence.layer_name,
+                pick_layer(cycle, occurrence.layer_name, step),
+            )
         )
     return selection, jobs
 

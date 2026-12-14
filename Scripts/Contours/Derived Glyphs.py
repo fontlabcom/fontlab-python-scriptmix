@@ -16,6 +16,7 @@ Requires FontLab 9 PythonQt, matching FontLab App with read-only TGlyph support,
 Fontport and FontLab Fly. Credits: the author's FontLab samples, Apache-2.0.
 Source and full notices: https://github.com/fontlabcom/fontlab-python-scriptmix
 """
+
 from typing import Any
 
 
@@ -26,5 +27,5 @@ def main() -> Any:
     return show()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

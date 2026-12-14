@@ -40,10 +40,21 @@ def test_exact_source_pin_without_original_licence_or_acceptance_claim():
         row["source_sha256"]
         == "b77e6799e748121e751f63ad01e8c0d5da881a71c4378684c92d45626636f8d5"
     )
-    transition = next(item for item in json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-                      if item["source"]["path"] == SOURCE_PATH)
-    assert row["destination_sha256"] == hashlib.sha256(source_bytes(ROOT, transition["source"])).hexdigest()
-    assert transition["destination"]["sha256"] == hashlib.sha256(MENU.read_bytes()).hexdigest()
+    transition = next(
+        item
+        for item in json.loads((ROOT / "menu-consolidations.json").read_text())[
+            "transitions"
+        ]
+        if item["source"]["path"] == SOURCE_PATH
+    )
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256(source_bytes(ROOT, transition["source"])).hexdigest()
+    )
+    assert (
+        transition["destination"]["sha256"]
+        == hashlib.sha256(MENU.read_bytes()).hexdigest()
+    )
     assert row["source_license"] == "not declared in inspected source tree"
     assert row["source_body_redistributed"] is False
     assert row["native_acceptance"] == "pending"

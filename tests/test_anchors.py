@@ -79,7 +79,9 @@ def test_immutable_prior54_manifest_and_menu_hashes():
     assert len(rows) == 69
     assert (
         hashlib.sha256(
-            json.dumps(before_contours_rename(rows[:54]), sort_keys=True, separators=(",", ":")).encode()
+            json.dumps(
+                before_contours_rename(rows[:54]), sort_keys=True, separators=(",", ":")
+            ).encode()
         ).hexdigest()
         == RELEASED54_DIGEST
     )

@@ -6,8 +6,6 @@ this_file: DEPENDENCIES.md
 
 Only conditional installer requirements use `packaging==26.3` in an external uv-managed Python environment. FontLab itself imports only the standard library; no permanent project dependency was added. An unavailable helper fails before sibling execution.
 
-
-
 ## Current source requirements
 
 Current scripts require `fontlab-fontlabapp>=1.2.0` because they import the
@@ -16,7 +14,6 @@ artifacts and the current README installation and testing instructions. Native
 qualification remains separate. The per-feature version labels, old setup
 recipes and release acceptance records below are historical; they are not
 installation instructions or acceptance for the current menu.
-
 
 # Dependencies
 
@@ -60,7 +57,7 @@ Official local pyfontgate/fgkerning.cxx and QtGui stubs were consulted for nativ
 items/set/remove/scale and QBoxLayout insertion. Native acceptance is pending.
 
 Kerning batch preflight also follows FontLab's native load limit in
-Proteus/workspace2/ioengine.cpp: every final master must stay within +/-2*UPM.
+Proteus/workspace2/ioengine.cpp: every final master must stay within +/-2\*UPM.
 This is a persistence constraint, not a new dependency or Fontport API change.
 
 Exceptions Finder and Pairs From Text require forthcoming App0.2.9's
@@ -94,11 +91,9 @@ Z4 adds no dependency: stdlib immutable records plus existing native selection
 and owned snapshot dialog. Scriptmix requires unpublished reviewed App>=0.2.51.dev0
 via Fly. No required reverse package edge or third-party implementation is added.
 
-
 ## Issue120 current documentation Z5
 
 No runtime dependency added. Locked ProperDocs/MaterialX and codeinclude are documentation-only. Plugin grammar regressions run under src_docs/tests in the docs environment.
-
 
 ## Issue120 documentation quality Z7
 

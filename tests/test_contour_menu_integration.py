@@ -5,7 +5,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from menu_layout import _menu_bytes, active_menu_paths, consolidation_rows, current_rows, released_bytes
+from menu_layout import (
+    _menu_bytes,
+    active_menu_paths,
+    consolidation_rows,
+    current_rows,
+    released_bytes,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = ("Select Contours", "Select Partial Contours", "Select Small Contours")
@@ -16,20 +22,37 @@ def test_three_contour_candidates_extend_curated_menu_without_archive_dispatcher
     additional = json.loads((ROOT / "additional-tools.json").read_text())
     menus = {str(path.relative_to(ROOT)) for path in (ROOT / "Scripts").rglob("*.py")}
     assert len(sample_rows) == 69
-    assert len(additional) == 219, f"expected 219 additional tools, got {len(additional)}"
+    assert len(additional) == 219, (
+        f"expected 219 additional tools, got {len(additional)}"
+    )
     historical = {row["destination"] for row in sample_rows + additional}
     assert len(historical) == 288
     assert menus == active_menu_paths(ROOT)
     archive = json.loads((ROOT / "rescue-index.json").read_text())
     assert len(archive["menus"]) == 61
-    candidates = {row["rescued_original_menu"] for row in additional if row.get("rescued_original_menu")}
-    implemented = {row["source"]["path"] for row in consolidation_rows(ROOT)
-                   if row["acceptance"]["state"] == "implemented"}
-    assert historical.intersection(row["menu"] for row in archive["menus"]) == candidates
+    candidates = {
+        row["rescued_original_menu"]
+        for row in additional
+        if row.get("rescued_original_menu")
+    }
+    implemented = {
+        row["source"]["path"]
+        for row in consolidation_rows(ROOT)
+        if row["acceptance"]["state"] == "implemented"
+    }
+    assert (
+        historical.intersection(row["menu"] for row in archive["menus"]) == candidates
+    )
     # A consolidated launcher may reuse the name of an archived rescue menu (Vertical Metrics).
-    consolidated = {row["destination"]["path"] for row in consolidation_rows(ROOT)
-                    if row["acceptance"]["state"] == "implemented" and row["destination"]}
-    assert menus.intersection(row["menu"] for row in archive["menus"]) - consolidated == candidates - implemented
+    consolidated = {
+        row["destination"]["path"]
+        for row in consolidation_rows(ROOT)
+        if row["acceptance"]["state"] == "implemented" and row["destination"]
+    }
+    assert (
+        menus.intersection(row["menu"] for row in archive["menus"]) - consolidated
+        == candidates - implemented
+    )
     selected = [row for row in additional if row["title"] in TITLES]
     assert {row["title"] for row in selected} == set(TITLES)
     for row in selected:
@@ -44,9 +67,17 @@ def test_three_contour_candidates_extend_curated_menu_without_archive_dispatcher
 
 def test_current_rows_accepts_already_current_owner_routes_without_rewriting(tmp_path):
     """Exercise the unchanged current_rows against both supported representations."""
-    for name in ("menu-moves.json", "menu-revisions.json", "migration.json", "additional-tools.json"):
+    for name in (
+        "menu-moves.json",
+        "menu-revisions.json",
+        "migration.json",
+        "additional-tools.json",
+    ):
         (tmp_path / name).write_bytes((ROOT / name).read_bytes())
-    for move in [*current_rows(ROOT), *json.loads((ROOT / "additional-tools.json").read_text())]:
+    for move in [
+        *current_rows(ROOT),
+        *json.loads((ROOT / "additional-tools.json").read_text()),
+    ]:
         target = tmp_path / move["destination"]
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(_menu_bytes(ROOT, move["destination"]))

@@ -78,12 +78,12 @@ Apply affects the selection in the current master, preserves live component plac
 ## Optional manager workflow
 
 1. Open a font and launch **HTLS Manager**. Choose the master in the window.
-2. Edit **Font rules**, then click **Update rule**. Matching, specificity, percent/absolute Area and Depth, reference glyphs, glyph lists, suffix filters and default rules come from upstream.
-3. Set master-specific Area/Depth overrides in **Master rules**. Uncheck an override to inherit the font rule.
-4. Adjust Area, Depth, Overshoot and sampling Step under **Parameters & preview**. Preview text accepts ordinary Unicode text or `/H /o /zero.tf` glyph names. The outline/area preview does not modify the font.
-5. Use **Apply to selection** or **Apply to current tab**. **All masters** expands this to real master layers only. **Keep components** preserves the placement of live components throughout the font, including scaled, rotated and sheared references. Turning it off lets components follow their bases.
-6. **Live tab apply** writes the current Glyph-window contents when you change working parameters or update rules. Disable it when finished tuning. Each apply registers a FontLab history operation.
-7. **Save configuration** embeds settings in the font. Save the font as VFJ or VFC to persist them on disk. Closing the tool without saving configuration discards working rule/parameter edits; applied spacing remains in the font until undone.
+1. Edit **Font rules**, then click **Update rule**. Matching, specificity, percent/absolute Area and Depth, reference glyphs, glyph lists, suffix filters and default rules come from upstream.
+1. Set master-specific Area/Depth overrides in **Master rules**. Uncheck an override to inherit the font rule.
+1. Adjust Area, Depth, Overshoot and sampling Step under **Parameters & preview**. Preview text accepts ordinary Unicode text or `/H /o /zero.tf` glyph names. The outline/area preview does not modify the font.
+1. Use **Apply to selection** or **Apply to current tab**. **All masters** expands this to real master layers only. **Keep components** preserves the placement of live components throughout the font, including scaled, rotated and sheared references. Turning it off lets components follow their bases.
+1. **Live tab apply** writes the current Glyph-window contents when you change working parameters or update rules. Disable it when finished tuning. Each apply registers a FontLab history operation.
+1. **Save configuration** embeds settings in the font. Save the font as VFJ or VFC to persist them on disk. Closing the tool without saving configuration discards working rule/parameter edits; applied spacing remains in the font until undone.
 
 **Areas in Glyph window** enables the non-destructive native overlay. It follows the active Glyph window, colours areas by matched rule, and labels the active glyph's rule. It needs a FontLab 9 build exposing `flCanvas.appendPythonPainter`; the standalone preview remains available on builds without it. Closing the tool removes the painter and stops live work. The overlay limits itself to 100 displayed glyphs to bound background work.
 
@@ -108,8 +108,8 @@ The FontLab storage key is `com.htfonts.letterspacer.fontlab.v1` in `flPackage.p
 `upstream.lock.json` records the tested commit and SHA-256 of each loaded module. Changes to those files fail with a clear error instead of silently changing the algorithm. Before updating upstream:
 
 1. Preserve the tested checkout or create another clone.
-2. Review the changes in its three core modules.
-3. Point `HTLS_UPSTREAM` to the reviewed checkout, update the lock with `python3 tools/pin_upstream.py /path/to/HTLetterspacer`, then run the tests and the in-app smoke script.
+1. Review the changes in its three core modules.
+1. Point `HTLS_UPSTREAM` to the reviewed checkout, update the lock with `python3 tools/pin_upstream.py /path/to/HTLetterspacer`, then run the tests and the in-app smoke script.
 
 Pinning is explicit; the spacing runtime never fetches or modifies upstream. Only the installer downloads the pinned archive.
 

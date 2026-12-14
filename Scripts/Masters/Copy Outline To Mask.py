@@ -113,7 +113,11 @@ def clone_shape(shape: Any) -> Any:
 def _mask_contours(layer: Any) -> int:
     """Return the contours in the mask of ``layer`` (0 without a mask)."""
     mask = layer.getMaskLayer(False)
-    return contours_in([s for s in mask.shapes if not s.isComponent]) if _valid(mask) else 0
+    return (
+        contours_in([s for s in mask.shapes if not s.isComponent])
+        if _valid(mask)
+        else 0
+    )
 
 
 def _mask_components(layer: Any) -> int:
@@ -130,7 +134,13 @@ def mask_cell(row: Row) -> str:
     return f"{row.mask_now} + {row.mask_components} {word}"
 
 
-def survey(package: Any, names: Sequence[str], masters: Sequence[str], replace: bool, facts: Any) -> list[Row]:
+def survey(
+    package: Any,
+    names: Sequence[str],
+    masters: Sequence[str],
+    replace: bool,
+    facts: Any,
+) -> list[Row]:
     """Plan every glyph/master. Change nothing.
 
     Skip notes, in this order: no layer, automatic layer, a glyph the
@@ -147,7 +157,9 @@ def survey(package: Any, names: Sequence[str], masters: Sequence[str], replace: 
         for master in masters:
             layer = glyph.findLayer(master)
             if not _valid(layer):
-                rows.append(Row(glyph, master, None, 0, 0, 0, note="no layer in this master"))
+                rows.append(
+                    Row(glyph, master, None, 0, 0, 0, note="no layer in this master")
+                )
                 continue
             note = ""
             if layer.autoLayer:
@@ -163,7 +175,17 @@ def survey(package: Any, names: Sequence[str], masters: Sequence[str], replace: 
                 rows.append(Row(glyph, master, layer, 0, 0, 0, note=note))
                 continue
             now, parts = _mask_contours(layer), _mask_components(layer)
-            rows.append(Row(glyph, master, layer, outline, now, outline + (0 if replace else now), parts))
+            rows.append(
+                Row(
+                    glyph,
+                    master,
+                    layer,
+                    outline,
+                    now,
+                    outline + (0 if replace else now),
+                    parts,
+                )
+            )
     return rows
 
 
@@ -179,7 +201,15 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
 
     todo = [r for r in rows if not r.note]
     if not todo:
-        return {"pending_updates": (), "pending_note": "", "layers": 0, "glyphs": 0, "contours": 0, "created": 0, "mismatches": []}
+        return {
+            "pending_updates": (),
+            "pending_note": "",
+            "layers": 0,
+            "glyphs": 0,
+            "contours": 0,
+            "created": 0,
+            "mismatches": [],
+        }
     existing = [m for m in (r.layer.getMaskLayer(False) for r in todo) if _valid(m)]
     glyphs = list({str(r.glyph.name): r.glyph for r in todo}.values())
     # Read before any removal: a builder read after detachment can be too late (fl#7641).
@@ -199,13 +229,17 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
             else:
                 mask = row.layer.getMaskLayer(True)
                 if not _valid(mask):
-                    raise RuntimeError(f"FontLab could not create the mask of '{row.glyph.name}'.")
+                    raise RuntimeError(
+                        f"FontLab could not create the mask of '{row.glyph.name}'."
+                    )
                 made.append(mask)
             for shape in outline_shapes(row.layer):
                 mask.addShape(clone_shape(shape))
             mask.changed()
             if mask.update() is False:
-                raise RuntimeError(f"FontLab could not update the mask of '{row.glyph.name}'.")
+                raise RuntimeError(
+                    f"FontLab could not update the mask of '{row.glyph.name}'."
+                )
         return made
 
     def read_back() -> list[str]:
@@ -214,16 +248,26 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
             label = f"{row.glyph.name} · {row.master}"
             count = _mask_contours(row.layer)
             if count != row.mask_after:
-                found.append(f"{label}: mask has {count} contours, planned {row.mask_after}")
+                found.append(
+                    f"{label}: mask has {count} contours, planned {row.mask_after}"
+                )
             left = _mask_components(row.layer)
             if replace and left:
                 found.append(f"{label}: mask still has {left} component(s), planned 0")
         return found
 
     done = history.commit(
-        TITLE, existing, glyphs, mutate, operation="geometry", facts=facts, read_back=read_back, retain=retain
+        TITLE,
+        existing,
+        glyphs,
+        mutate,
+        operation="geometry",
+        facts=facts,
+        read_back=read_back,
+        retain=retain,
     )
-    return {"pending_note": done.pending_note, 
+    return {
+        "pending_note": done.pending_note,
         "pending_updates": done.pending_updates,
         "layers": len(todo),
         "glyphs": len(glyphs),
@@ -285,10 +329,14 @@ def panel_type() -> type:
             grid.setColumnStretch(1, 1)
             root.addLayout(grid)
             self.table = QtGui.QTableWidget(0, 4)
-            self.table.setHorizontalHeaderLabels(["Glyph · master", "Outline", "Mask now", "Mask after"])
+            self.table.setHorizontalHeaderLabels(
+                ["Glyph · master", "Outline", "Mask now", "Mask after"]
+            )
             self.table.verticalHeader().setVisible(False)
             self.table.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
-            self.table.horizontalHeader().setSectionResizeMode(QtGui.QHeaderView.Stretch)
+            self.table.horizontalHeader().setSectionResizeMode(
+                QtGui.QHeaderView.Stretch
+            )
             self.table.setMinimumHeight(240)
             root.addWidget(self.table, 1)
             footer = QtGui.QHBoxLayout()
@@ -322,7 +370,9 @@ def panel_type() -> type:
         def font_package(self) -> Any:
             """Return the bound font. Refuse a closed or switched font."""
             if self.package_id is None:
-                raise ValueError("Open a font and select glyphs. Then run this script again.")
+                raise ValueError(
+                    "Open a font and select glyphs. Then run this script again."
+                )
             package = scripting.current_package()
             if package is None or package.id != self.package_id:
                 raise ValueError("The font changed. Run this script again.")
@@ -336,9 +386,21 @@ def panel_type() -> type:
             """Plan from the live font with fresh auto-layer facts."""
             package = self.font_package()
             if not self.names:
-                raise ValueError("Select glyphs in the Font window. Then press Use selection.")
-            masters = [package.master] if self.scope.currentIndex == 0 else list(package.masters)
-            return survey(package, self.names, masters, self.replace(), history.scan_auto_facts(package))
+                raise ValueError(
+                    "Select glyphs in the Font window. Then press Use selection."
+                )
+            masters = (
+                [package.master]
+                if self.scope.currentIndex == 0
+                else list(package.masters)
+            )
+            return survey(
+                package,
+                self.names,
+                masters,
+                self.replace(),
+                history.scan_auto_facts(package),
+            )
 
         def refresh(self) -> None:
             """Recompute the preview. A refusal disables Copy and shows its reason."""
@@ -350,22 +412,31 @@ def panel_type() -> type:
                 self.subtitle.setText(str(error))
                 self.apply_button.setEnabled(False)
                 return
-            shown = ", ".join(self.names[:MAX_NAMES]) + (" …" if len(self.names) > MAX_NAMES else "")
+            shown = ", ".join(self.names[:MAX_NAMES]) + (
+                " …" if len(self.names) > MAX_NAMES else ""
+            )
             self.subtitle.setText(f"{plural(len(self.names), 'glyph')}: {shown}")
             self.table.setRowCount(len(self.rows))
             for number, row in enumerate(self.rows):
                 label = f"{row.glyph.name} · {row.master}"
-                cells = [label, row.note] if row.note else [
-                    label, str(row.outline), mask_cell(row), str(row.mask_after)]
+                cells = (
+                    [label, row.note]
+                    if row.note
+                    else [label, str(row.outline), mask_cell(row), str(row.mask_after)]
+                )
                 for column, text in enumerate(cells):
                     item = QtGui.QTableWidgetItem(text)
                     if column:
-                        item.setTextAlignment(int(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter))
+                        item.setTextAlignment(
+                            int(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                        )
                     self.table.setItem(number, column, item)
             todo = [r for r in self.rows if not r.note]
             self.apply_button.setEnabled(bool(todo))
             self.status.setText(
-                f"{plural(len(todo), 'layer')} will get a mask copy" if todo else "Nothing to copy"
+                f"{plural(len(todo), 'layer')} will get a mask copy"
+                if todo
+                else "Nothing to copy"
             )
 
         def reselect(self) -> None:
@@ -377,9 +448,12 @@ def panel_type() -> type:
         def apply(self) -> None:
             """Plan again from the live font, then write. One Undo step."""
             import fly.ap.core.edit_guards as result_guards
+
             try:
                 rows = self.plan()
-                result = copy_to_masks(rows, self.replace(), history.scan_auto_facts(self.font_package()))
+                result = copy_to_masks(
+                    rows, self.replace(), history.scan_auto_facts(self.font_package())
+                )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.refresh()
                 self.status.setText(str(error))
@@ -393,7 +467,9 @@ def panel_type() -> type:
             if result["created"]:
                 text += f" · {result['created']} new"
             if result["mismatches"]:
-                text += " · did not read back as planned: " + "; ".join(result["mismatches"][:5])
+                text += " · did not read back as planned: " + "; ".join(
+                    result["mismatches"][:5]
+                )
             self.status.setText(result_guards.append_note(text, result))
 
         def closeEvent(self, event: Any) -> None:

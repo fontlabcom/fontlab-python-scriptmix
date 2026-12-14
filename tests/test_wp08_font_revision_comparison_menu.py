@@ -21,7 +21,9 @@ def stub(monkeypatch):
     return calls, sentinel
 
 
-def test_main_when_called_then_opens_the_app_shell_once_and_import_is_inert(monkeypatch):
+def test_main_when_called_then_opens_the_app_shell_once_and_import_is_inert(
+    monkeypatch,
+):
     calls, sentinel = stub(monkeypatch)
     namespace = runpy.run_path(str(SCRIPT), run_name="inspection")
     assert calls == []
@@ -36,9 +38,9 @@ def test_script_when_run_as_main_then_opens_once(monkeypatch):
 
 def test_main_when_app_refuses_then_error_propagates(monkeypatch):
     stub(monkeypatch)
-    sys.modules["fly.ap.fontui.font_revision_comparison"].show = lambda: (_ for _ in ()).throw(
-        RuntimeError("Open report windows on the main UI thread.")
-    )
+    sys.modules["fly.ap.fontui.font_revision_comparison"].show = lambda: (
+        _ for _ in ()
+    ).throw(RuntimeError("Open report windows on the main UI thread."))
     with pytest.raises(RuntimeError, match="main UI thread"):
         runpy.run_path(str(SCRIPT), run_name="inspection")["main"]()
 

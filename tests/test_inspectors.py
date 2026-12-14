@@ -56,14 +56,21 @@ TOOLS = [
 def inspector_path(category, title):
     moved = {"Contour Order View": "order", "Node Statistics": "statistics"}
     if title in moved:
-        return ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/fontui/outline_compatibility_routes" / (moved[title] + ".py")
+        return (
+            ROOT.parent
+            / "fontlab-fontlabapp/src/fontlabapp/fontui/outline_compatibility_routes"
+            / (moved[title] + ".py")
+        )
     return ROOT / "Scripts" / category / (title + ".py")
 
 
 @pytest.mark.parametrize(
-    "title,klass", [("Contour Order View", "ContourOrder"), ("Node Statistics", "NodeStatistics")]
+    "title,klass",
+    [("Contour Order View", "ContourOrder"), ("Node Statistics", "NodeStatistics")],
 )
-def test_contour_inspector_runs_from_its_renamed_menu_entry(inspectors, monkeypatch, title, klass):
+def test_contour_inspector_runs_from_its_renamed_menu_entry(
+    inspectors, monkeypatch, title, klass
+):
     import runpy
 
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
@@ -72,19 +79,20 @@ def test_contour_inspector_runs_from_its_renamed_menu_entry(inspectors, monkeypa
         str(inspector_path("Contours", title)), run_name="__main__"
     )
     dialog = sys._fontlab_samples[namespace["KEY"]]
-    assert isinstance(dialog, namespace[klass]), "File execution must show the complete editor"
+    assert isinstance(dialog, namespace[klass]), (
+        "File execution must show the complete editor"
+    )
     dialog.close()
-    assert namespace["KEY"] not in sys._fontlab_samples, "Close must release the renamed menu"
+    assert namespace["KEY"] not in sys._fontlab_samples, (
+        "Close must release the renamed menu"
+    )
 
 
 @pytest.mark.parametrize("category,title,klass", TOOLS)
 def test_complete_original_inspector_menu_exists(category, title, klass):
     if klass in {"WidthTable", "SpacingPreview"}:
         return width_contract.identity(title)
-    assert inspector_path(category, title).is_file(), (
-        "Complete inspector missing"
-    )
-
+    assert inspector_path(category, title).is_file(), "Complete inspector missing"
 
 
 class Check(MasterWidget):
@@ -141,7 +149,9 @@ def inspectors(masters, monkeypatch, app_sources):  # noqa: F811 - imported pyte
         if title == "Spacing String Preview":
             monkeypatch.setitem(sys.modules, "PythonQt", masters.qt)
             handle = "studios.spacing_studio.raw"
-            spec = importlib.util.spec_from_file_location(app_module_name(handle), app_source_path(app_sources, handle))
+            spec = importlib.util.spec_from_file_location(
+                app_module_name(handle), app_source_path(app_sources, handle)
+            )
             mod = importlib.util.module_from_spec(spec)
             register_app_module(monkeypatch, handle, mod)
             spec.loader.exec_module(mod)
@@ -227,7 +237,9 @@ def test_complete_data_uses_font_order_and_current_master(
         assert panel.source is not None and panel.masters == ["Bold", "Light"]
         assert env.package.master == "Bold"
         assert panel.rows == [(name, [200, 100], "falling") for name in ["H", "O", "n"]]
-        assert width_contract.values(panel) == {name: [200, 100] for name in ["H", "O", "n"]}
+        assert width_contract.values(panel) == {
+            name: [200, 100] for name in ["H", "O", "n"]
+        }
         assert list(panel.grid.columns) == ["Glyph", "Bold", "Light", "Progression"]
         assert not panel.select_button.isEnabled()
         return
@@ -276,7 +288,9 @@ def test_initial_failures_leave_complete_closable_panel_then_recover(
     monkeypatch, category, title, klass, stage, request
 ):
     if klass == "WidthTable":
-        return width_contract.initial_failure(request.getfixturevalue("width_env"), stage)
+        return width_contract.initial_failure(
+            request.getfixturevalue("width_env"), stage
+        )
     inspectors = request.getfixturevalue("inspectors")
     package, _ = inspectors.font()
     module = inspectors.module(title)
@@ -338,7 +352,9 @@ def test_refresh_refuses_switched_or_closed_font_before_stale_reads(
     category, title, klass, closed, request
 ):
     if klass == "WidthTable":
-        return width_contract.stale_refresh(request.getfixturevalue("width_env"), closed)
+        return width_contract.stale_refresh(
+            request.getfixturevalue("width_env"), closed
+        )
     inspectors = request.getfixturevalue("inspectors")
     package, _ = inspectors.font()
     dialog = getattr(inspectors.module(title), klass)()
@@ -410,6 +426,7 @@ def test_width_mixed_zero_missing_numeric_display_and_select_exactly_flagged(wid
     panel = env.open()
     assert panel.flagged() == ["H"]
     from PythonQt import QtCore
+
     value = panel.grid.model.item(0, 1).data(QtCore.Qt.DisplayRole)
     assert value == 200 and isinstance(value, int)
     assert width_contract.values(panel)["n"] == [200, "–", 0]
@@ -758,11 +775,18 @@ def test_original_constants_helpers_classes_and_signal_interfaces(request):
         before = ast.parse(preserved_source(root, row["source"]).read_text())
         if klass in ("WidthTable", "SpacingPreview"):
             from menu_layout import source_bytes
-            transition = next(record for record in json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-                              if record["source"]["path"] == row["destination"])
+
+            transition = next(
+                record
+                for record in json.loads(
+                    (ROOT / "menu-consolidations.json").read_text()
+                )["transitions"]
+                if record["source"]["path"] == row["destination"]
+            )
             after = ast.parse(source_bytes(ROOT, transition["source"]))
         else:
             after = ast.parse(inspector_path(category, title).read_text())
+
         def constants(tree):
             return {
                 n.targets[0].id: ast.literal_eval(n.value)
@@ -771,6 +795,7 @@ def test_original_constants_helpers_classes_and_signal_interfaces(request):
                 and isinstance(n.targets[0], ast.Name)
                 and n.targets[0].id in ["TITLE", "KEY", "DEFAULT_TEXT", "MARGIN"]
             }
+
         assert constants(before) == constants(after)
         before_names = {
             n.name
@@ -798,7 +823,9 @@ def test_original_constants_helpers_classes_and_signal_interfaces(request):
         assert before_names <= after_names, before_names - after_names
 
 
-def test_width_fractional_source_change_refuses_even_when_rounded_cell_stays_equal(width_env):
+def test_width_fractional_source_change_refuses_even_when_rounded_cell_stays_equal(
+    width_env,
+):
     env = width_env
     env.layers["H"]["Bold"].advanceWidth = 200.1
     panel = env.open()
@@ -830,7 +857,9 @@ def test_final_master_domain_check_follows_all_snapshot_reads(
     monkeypatch, category, title, klass, request
 ):
     if klass == "WidthTable":
-        return width_contract.domain_during_scan(request.getfixturevalue("width_env"), final=True)
+        return width_contract.domain_during_scan(
+            request.getfixturevalue("width_env"), final=True
+        )
     inspectors = request.getfixturevalue("inspectors")
     package, _ = inspectors.font()
     base = inspectors.modules["_inspectors_dialog"].InspectorsDialog

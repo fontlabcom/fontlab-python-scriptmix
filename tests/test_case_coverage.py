@@ -69,15 +69,17 @@ def test_main_entrypoint_launches_without_executing_font_or_output_writers(
 
 
 def test_caller_metadata_and_preferred_names_propagate_cooperative_cancellation(menu):
-    module,categories=menu
-    calls=[]
+    module, categories = menu
+    calls = []
+
     def cancel():
         calls.append(1)
-        if len(calls)==4:
+        if len(calls) == 4:
             raise InterruptedError("caller cancelled")
-    with pytest.raises(InterruptedError,match="caller"):
-        module["metadata"]("A",(65,)*100,checkpoint=cancel)
+
+    with pytest.raises(InterruptedError, match="caller"):
+        module["metadata"]("A", (65,) * 100, checkpoint=cancel)
     assert not categories.called
     calls.clear()
-    with pytest.raises(InterruptedError,match="caller"):
-        module["preferred"]("A"*100,checkpoint=cancel)
+    with pytest.raises(InterruptedError, match="caller"):
+        module["preferred"]("A" * 100, checkpoint=cancel)

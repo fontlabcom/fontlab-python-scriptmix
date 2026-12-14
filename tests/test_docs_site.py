@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_catalogue_when_built_then_every_menu_has_exact_source_inclusion():
-    spec = importlib.util.spec_from_file_location("docs_build", ROOT / "src_docs/build.py")
+    spec = importlib.util.spec_from_file_location(
+        "docs_build", ROOT / "src_docs/build.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     module.catalogue(ROOT)
@@ -27,7 +29,9 @@ def test_catalogue_when_built_then_every_menu_has_exact_source_inclusion():
 
 
 def test_catalogue_when_menu_is_removed_then_stale_page_is_removed(tmp_path):
-    spec = importlib.util.spec_from_file_location("docs_build", ROOT / "src_docs/build.py")
+    spec = importlib.util.spec_from_file_location(
+        "docs_build", ROOT / "src_docs/build.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     scripts = tmp_path / "Scripts/Reports"
@@ -37,11 +41,17 @@ def test_catalogue_when_menu_is_removed_then_stale_page_is_removed(tmp_path):
     module.catalogue(tmp_path, revision="a" * 40)
     source.unlink()
     module.catalogue(tmp_path, revision="a" * 40)
-    assert not [p for p in (tmp_path / "src_docs/md/scripts").glob("*/*.md") if p.name != "index.md"], "Removed menus must not remain documented"
+    assert not [
+        p
+        for p in (tmp_path / "src_docs/md/scripts").glob("*/*.md")
+        if p.name != "index.md"
+    ], "Removed menus must not remain documented"
 
 
 def test_catalogue_when_filenames_collapse_to_one_slug_then_refuses(tmp_path):
-    spec = importlib.util.spec_from_file_location("docs_build", ROOT / "src_docs/build.py")
+    spec = importlib.util.spec_from_file_location(
+        "docs_build", ROOT / "src_docs/build.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     folder = tmp_path / "Scripts/Reports"
@@ -54,14 +64,25 @@ def test_catalogue_when_filenames_collapse_to_one_slug_then_refuses(tmp_path):
         module.catalogue(tmp_path, revision="a" * 40)
 
 
-@pytest.mark.parametrize("arguments,command", [([], "build"), (["--serve", "--offline"], "serve")])
-def test_main_when_mode_is_selected_then_runs_strict_properdocs(monkeypatch, arguments, command):
-    spec = importlib.util.spec_from_file_location("docs_build", ROOT / "src_docs/build.py")
+@pytest.mark.parametrize(
+    "arguments,command", [([], "build"), (["--serve", "--offline"], "serve")]
+)
+def test_main_when_mode_is_selected_then_runs_strict_properdocs(
+    monkeypatch, arguments, command
+):
+    spec = importlib.util.spec_from_file_location(
+        "docs_build", ROOT / "src_docs/build.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     called = []
     monkeypatch.setattr(module, "catalogue", lambda root: called.append(root))
-    monkeypatch.setattr(module.subprocess, "run", lambda args, **kwargs: called.append(args))
+    monkeypatch.setattr(
+        module.subprocess, "run", lambda args, **kwargs: called.append(args)
+    )
     monkeypatch.setattr(sys, "argv", ["build.py", *arguments])
     module.main()
-    assert called == [ROOT, ["properdocs", command, "--strict", "-f", "src_docs/mkdocs.yml"]]
+    assert called == [
+        ROOT,
+        ["properdocs", command, "--strict", "-f", "src_docs/mkdocs.yml"],
+    ]

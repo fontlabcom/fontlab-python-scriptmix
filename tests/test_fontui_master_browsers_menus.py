@@ -1,5 +1,6 @@
 # this_file: tests/test_fontui_master_browsers_menus.py
 """Capture-once dispatch and additive provenance for master browser menus."""
+
 import ast
 import hashlib
 import importlib
@@ -22,7 +23,9 @@ CASES = (
 @pytest.mark.parametrize("title,module", CASES)
 @pytest.mark.parametrize("font", [None, object()])
 @pytest.mark.parametrize("route", ["inspection", "__main__"])
-def test_menu_when_dispatched_then_captures_once_and_returns_owner(monkeypatch, title, module, font, route):
+def test_menu_when_dispatched_then_captures_once_and_returns_owner(
+    monkeypatch, title, module, font, route
+):
     calls = []
     owner = object()
     app = ModuleType("fontlabapp.fontui." + module)
@@ -48,7 +51,11 @@ def test_menu_when_dispatched_then_captures_once_and_returns_owner(monkeypatch, 
         assert calls == []
         assert namespace["main"]() is owner
     target = calls[0][1]
-    expected = [("world", target), ("show", target)] if module == "open_fonts_overview" else [("world", target), ("current",), ("show", font)]
+    expected = (
+        [("world", target), ("show", target)]
+        if module == "open_fonts_overview"
+        else [("world", target), ("current",), ("show", font)]
+    )
     assert calls == expected
 
 
@@ -57,11 +64,14 @@ def test_menu_when_catalogued_then_exact_source_and_lazy_fly_imports(title, modu
     path = ROOT / "Scripts/Font UI Lab" / f"{title}.py"
     tree = ast.parse(path.read_text(), feature_version=(3, 11))
     assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body)
-    assert {node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)} == {
-        "fly.fp.world", "fly.ap.fontui." + module,
+    assert {
+        node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)
+    } == {
+        "fly.fp.world",
+        "fly.ap.fontui." + module,
     }
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row, = [row for row in rows if row["key"] == "font_ui_lab_" + module]
+    (row,) = [row for row in rows if row["key"] == "font_ui_lab_" + module]
     assert row["destination"] == str(path.relative_to(ROOT))
     assert row["destination_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
     assert row["app_api"] == f"fontlabapp.fontui.{module}.show"

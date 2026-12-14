@@ -18,6 +18,7 @@ Credits: NaN Angularizzle and independent rewrites after Simon Cozens, MIT;
 App integration Apache-2.0. Full notices and sources:
 https://github.com/fontlabcom/fontlab-python-scriptmix
 """
+
 from typing import Any
 
 
@@ -28,5 +29,5 @@ def main() -> Any:
     return show()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

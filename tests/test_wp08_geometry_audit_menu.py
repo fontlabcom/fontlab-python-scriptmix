@@ -10,7 +10,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "Scripts/Reports/Geometry Audit.py"
-ORIGINALS = ["Close But No Cigar", "Dangerous Offcurves", "Dump to Svg Path Commands", "Point Counter (Master Layers)", "Point Counter"]
+ORIGINALS = [
+    "Close But No Cigar",
+    "Dangerous Offcurves",
+    "Dump to Svg Path Commands",
+    "Point Counter (Master Layers)",
+    "Point Counter",
+]
 
 
 def stub(monkeypatch):
@@ -21,7 +27,9 @@ def stub(monkeypatch):
     return calls, sentinel
 
 
-def test_main_when_called_then_opens_the_app_shell_once_and_import_is_inert(monkeypatch):
+def test_main_when_called_then_opens_the_app_shell_once_and_import_is_inert(
+    monkeypatch,
+):
     calls, sentinel = stub(monkeypatch)
     namespace = runpy.run_path(str(SCRIPT), run_name="inspection")
     assert calls == []

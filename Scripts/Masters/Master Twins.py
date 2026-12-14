@@ -466,12 +466,17 @@ def panel_type() -> type:
         def write_content(self) -> None:
             """Plan again, prepare detached copies, then make one history action."""
             import fly.ap.core.edit_guards as result_guards
+
             try:
                 work, facts = self.build_work(fresh=True)
                 result = outlines.apply_work(work, TITLE, facts, editor_type()())
                 self.preview_pairs()
                 self.last_result = result
-                self.status.setText(result_guards.append_note(f"Copied {result['layers']} layers.", result))
+                self.status.setText(
+                    result_guards.append_note(
+                        f"Copied {result['layers']} layers.", result
+                    )
+                )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.status.setText(
                     str(error)

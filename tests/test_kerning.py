@@ -1,7 +1,12 @@
 # this_file: tests/test_kerning.py
 """Owned kerning fixtures verify migrated inspection tools without a native host."""
 
-from conftest import app_module_name, app_namespace, app_source_path, register_app_module
+from conftest import (
+    app_module_name,
+    app_namespace,
+    app_source_path,
+    register_app_module,
+)
 import importlib.util
 import sys
 from types import SimpleNamespace as NS
@@ -69,7 +74,9 @@ def load(monkeypatch, app_sources):
     scripting = sys.modules["fontlabapp.core.scripting"]
     shared = sys.modules["fontlabapp.kerning.inspect.ui"]
     monkeypatch.setitem(
-        sys.modules, "fly", NS(ap=app_namespace(fontlab=native, scripting=scripting), qt=qt)
+        sys.modules,
+        "fly",
+        NS(ap=app_namespace(fontlab=native, scripting=scripting), qt=qt),
     )
 
     monkeypatch.setitem(sys.modules, "fly.ap.core.scripting", scripting)
@@ -171,6 +178,7 @@ def test_class_filter_and_all_master_table_distinguish_zero_from_absent(browser_
 def test_missing_pair_tokens_and_zero_cover_class_fallback(browser_env, request):
     module = browser_env.load
     from fontlabapp.core import scripting as api
+
     missing = module("Missing Pairs")
     font, _, _ = fixture_font()
     assert missing.parse_glyphs(
@@ -219,6 +227,7 @@ def test_numeric_table_order_exports_exact_utf8_csv_bytes(browser_env, tmp_path)
     panel.rows = rows
     panel.grid.set_rows([(left, "Bold", (right, value)) for left, right, value in rows])
     from PythonQt import QtCore
+
     panel.grid.view.sortByColumn(2, QtCore.Qt.AscendingOrder)
     path = tmp_path / "pairs.csv"
     assert panel.write(str(path)) == 3
@@ -290,7 +299,9 @@ def test_proof_geometry_fits_tall_overhanging_wrapped_ink_and_all_rows(load):
         assert baseline - top * scale >= 0 and baseline - bottom * scale <= 130
 
 
-def test_canvas_contains_draw_and_error_hook_and_painter_end_exceptions(proof_env, monkeypatch):
+def test_canvas_contains_draw_and_error_hook_and_painter_end_exceptions(
+    proof_env, monkeypatch
+):
     calls = []
     painter = NS(end=lambda: calls.append("ended"))
     monkeypatch.setattr(proof_env.text.QtGui, "QPainter", lambda owner: painter)
@@ -312,7 +323,9 @@ def test_all_classes_reuse_exact_shared_callbacks_and_lifecycle(browser_env, req
             browser_contract.close_owner(browser_env, title)
 
 
-def test_stale_export_and_copy_refuse_before_writing_or_clipboard(browser_env, tmp_path):
+def test_stale_export_and_copy_refuse_before_writing_or_clipboard(
+    browser_env, tmp_path
+):
     pairs = browser_env.open("Pair List Browser")
     missing = browser_env.open("Missing Pairs")
     browser_contract.replace(browser_env)
@@ -330,6 +343,7 @@ def test_copy_keeps_actual_pair_order_and_reports_count(browser_env):
     panel.missing = [("Aacute", "V"), ("T", "o")]
     panel.grid.set_rows([(left, "Bold", (right,)) for left, right in panel.missing])
     from PythonQt import QtCore
+
     panel.grid.view.sortByColumn(0, QtCore.Qt.AscendingOrder)
     assert panel.copy() == "Aacute V\nT o"
     assert browser_env.clipboard.text() == "Aacute V\nT o"

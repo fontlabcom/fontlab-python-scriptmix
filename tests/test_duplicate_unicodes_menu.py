@@ -21,11 +21,14 @@ def test_facade_invokes_shared_writer_only_when_run(monkeypatch):
         "fontlabapp.glyphs.unicode.duplicates.model",
         NS(show=lambda: calls.append("show") or "owned"),
     )
-    module = runpy.run_path(str(behavior_path(ROOT / "Scripts/Names/Duplicate Unicodes.py")))
+    module = runpy.run_path(
+        str(behavior_path(ROOT / "Scripts/Names/Duplicate Unicodes.py"))
+    )
     assert not calls
     assert module["main"]() == "owned"
     runpy.run_path(
-        str(behavior_path(ROOT / "Scripts/Names/Duplicate Unicodes.py")), run_name="__main__"
+        str(behavior_path(ROOT / "Scripts/Names/Duplicate Unicodes.py")),
+        run_name="__main__",
     )
     assert calls == ["show", "show"]
 

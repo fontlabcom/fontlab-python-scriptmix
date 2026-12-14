@@ -100,7 +100,9 @@ for scenario in ref["scenarios"]:
         rules = (
             setup_rules
             if scenario.get("rules") == "setup"
-            else legacy_rules if scenario.get("rules") == "legacy" else {}
+            else legacy_rules
+            if scenario.get("rules") == "legacy"
+            else {}
         )
         e = u.engine.HTLSEngine(
             l, font_rules=rules, param_overrides=scenario.get("params")

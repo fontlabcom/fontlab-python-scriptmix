@@ -18,8 +18,16 @@ from test_proof import Color, Signal, Widget
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = [
-    ("Kerning/Persistence Audit.py", "kerning_persistence_dialog_type", "kerning_persistence_audit"),
-    ("Reports/Compare Open Font Revisions.py", "revision_compare_dialog_type", "compare_open_font_revisions"),
+    (
+        "Kerning/Persistence Audit.py",
+        "kerning_persistence_dialog_type",
+        "kerning_persistence_audit",
+    ),
+    (
+        "Reports/Compare Open Font Revisions.py",
+        "revision_compare_dialog_type",
+        "compare_open_font_revisions",
+    ),
 ]
 
 
@@ -27,7 +35,11 @@ CASES = [
 def test_menu_headers_and_one_category_depth(relative, factory, key):
     path = ROOT / "Scripts" / relative
     ledger = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(row["source"] for row in ledger if row["source"]["path"] == str(path.relative_to(ROOT)))
+    source = next(
+        row["source"]
+        for row in ledger
+        if row["source"]["path"] == str(path.relative_to(ROOT))
+    )
     lines = source_bytes(ROOT, source).decode().splitlines()
     category, title = Path(relative).parts
     assert lines[0] == f"#FLM: {category} · {Path(title).stem}"
@@ -38,9 +50,21 @@ def test_menu_headers_and_one_category_depth(relative, factory, key):
 @pytest.fixture
 def shared(monkeypatch):
     source = resolve_app_sources(
-        ("scripting", "kerning_persistence", "_kerning_persistence_dialog", "revision_compare", "_revision_compare_dialog", "_names_dialog", "_proof_dialog")
+        (
+            "scripting",
+            "kerning_persistence",
+            "_kerning_persistence_dialog",
+            "revision_compare",
+            "_revision_compare_dialog",
+            "_names_dialog",
+            "_proof_dialog",
+        )
     )
-    prior_names = {name for name in sys.modules if name == "fontlabapp" or name.startswith("fontlabapp.")}
+    prior_names = {
+        name
+        for name in sys.modules
+        if name == "fontlabapp" or name.startswith("fontlabapp.")
+    }
     for name in prior_names:
         monkeypatch.delitem(sys.modules, name)
 
@@ -73,14 +97,39 @@ def shared(monkeypatch):
         def raise_(self):
             self.host_raise_count += 1
 
-    gui = NS(**{name: HostWidget for name in ("QDialog", "QWidget", "QVBoxLayout", "QHBoxLayout", "QGridLayout", "QLabel", "QLineEdit", "QComboBox", "QPlainTextEdit", "QPushButton", "QTableWidget")})
+    gui = NS(
+        **{
+            name: HostWidget
+            for name in (
+                "QDialog",
+                "QWidget",
+                "QVBoxLayout",
+                "QHBoxLayout",
+                "QGridLayout",
+                "QLabel",
+                "QLineEdit",
+                "QComboBox",
+                "QPlainTextEdit",
+                "QPushButton",
+                "QTableWidget",
+            )
+        }
+    )
     gui.QColor = Color
     gui.QPalette = NS(Text=1, WindowText=2)
     gui.QAbstractItemView = NS(NoEditTriggers=1, SelectRows=2, NoSelection=3)
     gui.QHeaderView = NS(ResizeToContents=1)
-    qt = NS(QtCore=NS(Qt=NS(ScrollBarAlwaysOff=0, ToolTipRole=3, WindowStaysOnTopHint=0x40000)), QtGui=gui)
+    qt = NS(
+        QtCore=NS(
+            Qt=NS(ScrollBarAlwaysOff=0, ToolTipRole=3, WindowStaysOnTopHint=0x40000)
+        ),
+        QtGui=gui,
+    )
     parent = HostWidget()
-    native = NS(MainWindow=lambda: parent, flWorkspace=NS(instance=lambda: NS(currentPackage=None, packages=list)))
+    native = NS(
+        MainWindow=lambda: parent,
+        flWorkspace=NS(instance=lambda: NS(currentPackage=None, packages=list)),
+    )
     package = ModuleType("fontlabapp")
     package.__path__ = [str(source)]
     package._native = {"PythonQt": qt, "fontlab": native}.__getitem__
@@ -90,7 +139,11 @@ def shared(monkeypatch):
     fly, ap = ModuleType("fly"), ModuleType("fly.ap")
     fly.__path__, ap.__path__ = [], []
     fly.ap, ap.core = ap, NS(scripting=scripting)
-    for name, module in (("fly", fly), ("fly.ap", ap), ("fly.ap.core.scripting", scripting)):
+    for name, module in (
+        ("fly", fly),
+        ("fly.ap", ap),
+        ("fly.ap.core.scripting", scripting),
+    ):
         monkeypatch.setitem(sys.modules, name, module)
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
 
@@ -98,15 +151,29 @@ def shared(monkeypatch):
         if relative == CASES[0][0]:
             # Preserve the public compatibility factory oracles separately from
             # the actual Browser destination and its owned-shell regressions.
-            menu = NS(KEY=CASES[0][2], kerning_persistence_dialog_type=scripting.kerning_persistence_dialog_type)
-            menu.main = lambda: scripting.show_script_dialog(menu.kerning_persistence_dialog_type(), menu.KEY)
+            menu = NS(
+                KEY=CASES[0][2],
+                kerning_persistence_dialog_type=scripting.kerning_persistence_dialog_type,
+            )
+            menu.main = lambda: scripting.show_script_dialog(
+                menu.kerning_persistence_dialog_type(), menu.KEY
+            )
             return menu
-        spec = importlib.util.spec_from_file_location("additional_menu_" + Path(relative).stem.replace(" ", "_"), ROOT / "Scripts" / relative)
+        spec = importlib.util.spec_from_file_location(
+            "additional_menu_" + Path(relative).stem.replace(" ", "_"),
+            ROOT / "Scripts" / relative,
+        )
         menu = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(menu)
         return menu
 
-    yield NS(load=load, scripting=scripting, source=source, parent=parent, host_widget=HostWidget)
+    yield NS(
+        load=load,
+        scripting=scripting,
+        source=source,
+        parent=parent,
+        host_widget=HostWidget,
+    )
     for dialog in list(sys._fontlab_samples.values()):
         if isinstance(dialog, HostWidget) and not dialog.deleted:
             HostWidget.close(dialog)
@@ -116,20 +183,28 @@ def shared(monkeypatch):
 
 
 @pytest.mark.parametrize("relative,factory,key", CASES)
-def test_real_factory_no_font_panel_and_shared_owned_close(shared, relative, factory, key):
+def test_real_factory_no_font_panel_and_shared_owned_close(
+    shared, relative, factory, key
+):
     menu = shared.load(relative)
     assert not sys._fontlab_samples, "Importing a menu must not create its panel"
     dialog = menu.main()
     actual_type = getattr(shared.scripting, factory)()
     assert type(dialog) is actual_type
-    assert Path(sys.modules[actual_type.__module__].__file__) == app_source_path(shared.source, actual_type.__module__.removeprefix("fontlabapp."))
+    assert Path(sys.modules[actual_type.__module__].__file__) == app_source_path(
+        shared.source, actual_type.__module__.removeprefix("fontlabapp.")
+    )
     assert menu.KEY == dialog.KEY == key and sys._fontlab_samples[key] is dialog
-    assert dialog.host_show_count == dialog.host_raise_count == 1 and dialog.close_button
+    assert (
+        dialog.host_show_count == dialog.host_raise_count == 1 and dialog.close_button
+    )
     assert "font" in dialog.status.text.lower()
     connections = list(dialog._connections)
     assert connections, "The actual App panel must own its signal connections"
     dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections and key not in sys._fontlab_samples
+    assert (
+        dialog.deleted and not dialog._connections and key not in sys._fontlab_samples
+    )
     assert all(slot not in signal.slots for signal, slot in connections)
 
 
@@ -148,18 +223,24 @@ def test_native_destruction_signal_drops_registry_and_late_owned_slots(
     shared, relative, factory, key
 ):
     dialog = shared.load(relative).main()
-    slots = [slot for signal, slot in dialog._connections if signal is not dialog.destroyed]
+    slots = [
+        slot for signal, slot in dialog._connections if signal is not dialog.destroyed
+    ]
     dialog.deleteLater()
     assert dialog._closed and dialog.deleted and key not in sys._fontlab_samples
     assert not dialog._connections
-    assert not dialog._disconnect_errors, "Native-shaped destruction must disconnect every owned callback"
+    assert not dialog._disconnect_errors, (
+        "Native-shaped destruction must disconnect every owned callback"
+    )
     for slot in slots:
         slot()
     assert not dialog.rows, "A retained callback must not refresh a destroyed panel"
 
 
 @pytest.mark.parametrize("relative,factory,key", CASES)
-def test_refused_close_retains_original_owner(shared, monkeypatch, relative, factory, key):
+def test_refused_close_retains_original_owner(
+    shared, monkeypatch, relative, factory, key
+):
     menu = shared.load(relative)
     old = menu.main()
     connections = list(old._connections)
@@ -170,7 +251,9 @@ def test_refused_close_retains_original_owner(shared, monkeypatch, relative, fac
 
 
 @pytest.mark.parametrize("relative,factory,key", CASES)
-def test_factory_failure_propagates_without_registering_a_partial_panel(shared, monkeypatch, relative, factory, key):
+def test_factory_failure_propagates_without_registering_a_partial_panel(
+    shared, monkeypatch, relative, factory, key
+):
     menu = shared.load(relative)
     owner = object()
     sys._fontlab_samples["unrelated"] = owner
@@ -185,7 +268,9 @@ def test_factory_failure_propagates_without_registering_a_partial_panel(shared, 
 
 
 @pytest.mark.parametrize("relative,factory,key", CASES)
-def test_main_execution_uses_the_same_real_factory_and_registry(shared, relative, factory, key):
+def test_main_execution_uses_the_same_real_factory_and_registry(
+    shared, relative, factory, key
+):
     if relative == CASES[0][0]:
         shared.load(relative).main()
     else:

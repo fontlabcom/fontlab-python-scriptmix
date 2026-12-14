@@ -64,17 +64,25 @@ MAX_LISTED = 10  # deleted layers and skipped items named in the result
 def is_empty_auxiliary(layer: Any, masters: Sequence[str]) -> bool:
     """True for an extra layer that holds no data and no mask content."""
     name = str(layer.name)
-    if name.lower() in {str(m).lower() for m in masters} or name.startswith(TEMP_PREFIX):
+    if name.lower() in {str(m).lower() for m in masters} or name.startswith(
+        TEMP_PREFIX
+    ):
         return False
     if layer.autoLayer or layer.isMaskLayer or layer.isService or layer.isImgLayer:
         return False
     if any(getattr(layer, field) for field in DATA_FIELDS):
         return False
     mask = layer.getMaskLayer(False)
-    return mask is None or mask.isNull or not any(getattr(mask, field) for field in DATA_FIELDS)
+    return (
+        mask is None
+        or mask.isNull
+        or not any(getattr(mask, field) for field in DATA_FIELDS)
+    )
 
 
-def plan(package: Any, names: Sequence[str], facts: Any) -> tuple[list[tuple[Any, Any]], list[str]]:
+def plan(
+    package: Any, names: Sequence[str], facts: Any
+) -> tuple[list[tuple[Any, Any]], list[str]]:
     """Return ([(glyph, layer)] to delete, [skip texts]). Change nothing."""
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 
@@ -97,7 +105,9 @@ def plan(package: Any, names: Sequence[str], facts: Any) -> tuple[list[tuple[Any
             mask = layer.getMaskLayer(False)
             if int(layer.id) == shown:
                 skipped.append(f"{glyph.name}/{layer.name}: shown layer")
-            elif layer.isLocked or (mask is not None and not mask.isNull and mask.isLocked):
+            elif layer.isLocked or (
+                mask is not None and not mask.isNull and mask.isLocked
+            ):
                 skipped.append(f"{glyph.name}/{layer.name}: locked layer")
             else:
                 jobs.append((glyph, layer))
@@ -127,12 +137,23 @@ def undo_layer(glyph: Any, doomed: set[int], masters: Sequence[str]) -> Any:
     """
     for master in masters:
         layer = glyph.findLayer(master)
-        if layer is not None and not layer.isNull and int(layer.id) not in doomed and not layer.autoLayer:
+        if (
+            layer is not None
+            and not layer.isNull
+            and int(layer.id) not in doomed
+            and not layer.autoLayer
+        ):
             return layer
     raise ValueError(f"'{glyph.name}' has no layer left to record the Undo step.")
 
 
-def remove(jobs: Sequence[tuple[Any, Any]], masters: Sequence[str], facts: Any, *, disclosure: dict[str, Any] | None = None) -> list[str]:
+def remove(
+    jobs: Sequence[tuple[Any, Any]],
+    masters: Sequence[str],
+    facts: Any,
+    *,
+    disclosure: dict[str, Any] | None = None,
+) -> list[str]:
     """Delete the planned layers as ONE Undo step. Return the read-back mismatches."""
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 
@@ -152,8 +173,17 @@ def remove(jobs: Sequence[tuple[Any, Any]], masters: Sequence[str], facts: Any, 
             if int(layer.id) in {int(x.id) for x in glyph.layers}
         ]
 
-    done = history.commit(TITLE, carriers, glyphs, mutate, operation="geometry", facts=facts, read_back=read_back)
+    done = history.commit(
+        TITLE,
+        carriers,
+        glyphs,
+        mutate,
+        operation="geometry",
+        facts=facts,
+        read_back=read_back,
+    )
     import fly.ap.core.edit_guards as _guards
+
     _guards.disclose(done, disclosure)
     return list(done.mismatches)
 
@@ -179,15 +209,22 @@ def run(*, disclosure: dict[str, Any] | None = None) -> str:
     if not jobs:
         raise ValueError("No empty layer in the selected glyphs.")
     import fly.ap.core.edit_guards as _guards
+
     captured = {"pending_updates": (), "pending_note": ""}
-    mismatches = remove(jobs, [str(m) for m in package.masters], facts, disclosure=captured)
+    mismatches = remove(
+        jobs, [str(m) for m in package.masters], facts, disclosure=captured
+    )
     _guards.disclose(captured, disclosure)
     glyphs = len({str(g.name) for g, _ in jobs})
     shown = ", ".join(f"{g.name}/{x.name}" for g, x in jobs[:MAX_LISTED])
     extra = f" and {len(jobs) - MAX_LISTED} more" if len(jobs) > MAX_LISTED else ""
     text = f"Deleted {plural(len(jobs), 'empty layer')} from {plural(glyphs, 'glyph')}: {shown}{extra}."
     if skipped:
-        more = f" and {len(skipped) - MAX_LISTED} more" if len(skipped) > MAX_LISTED else ""
+        more = (
+            f" and {len(skipped) - MAX_LISTED} more"
+            if len(skipped) > MAX_LISTED
+            else ""
+        )
         text += f" Skipped {len(skipped)}: {'; '.join(skipped[:MAX_LISTED])}{more}."
     if mismatches:
         text += " Did not read back as planned: " + "; ".join(mismatches) + "."

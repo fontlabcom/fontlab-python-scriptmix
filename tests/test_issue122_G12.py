@@ -416,7 +416,13 @@ def make_qt() -> ModuleType:
     core = NS(
         QPointF=Point,
         QDateTime=NS(currentDateTimeUtc=lambda: "UTC stamp"),
-        Qt=NS(WindowStaysOnTopHint=0x40000, AlignRight=2, ScrollBarAlwaysOff=3, DashLine=4, NoPen=0),
+        Qt=NS(
+            WindowStaysOnTopHint=0x40000,
+            AlignRight=2,
+            ScrollBarAlwaysOff=3,
+            DashLine=4,
+            NoPen=0,
+        ),
     )
     gui = NS(
         QDialog=Dialog,
@@ -876,8 +882,10 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
     fontlab.FontMetrics = lambda package, master: NS(xHeight=w.x_height)
     fontgate = ModuleType("fontgate")
     fontgate.fgShape = FgShape
+
     def names():
         return list(w.glyphs)
+
     fl = NS(Selected=lambda index: names()[index] in w.selected)
 
     class FLFont:
@@ -943,11 +951,15 @@ TITLES = (
 
 
 def route_path(title: str) -> Path:
-    moved = {"Make Compatible": "fontui/outline_compatibility_routes/compatible.py",
-             "Superaligner": "fontui/superaligner.py",
-             "Comb": "studios/shape_generators/comb.py",
-             "Sandblast": "studios/shape_generators/sandblast.py"}
-    relative = moved.get(title, "fontui/outline_routes/" + title.lower().replace(" ", "_") + ".py")
+    moved = {
+        "Make Compatible": "fontui/outline_compatibility_routes/compatible.py",
+        "Superaligner": "fontui/superaligner.py",
+        "Comb": "studios/shape_generators/comb.py",
+        "Sandblast": "studios/shape_generators/sandblast.py",
+    }
+    relative = moved.get(
+        title, "fontui/outline_routes/" + title.lower().replace(" ", "_") + ".py"
+    )
     return ROOT.parent / "fontlab-fontlabapp/src/fontlabapp" / relative
 
 
@@ -984,7 +996,9 @@ def test_real_app_imports() -> None:
     used = app_names_used([ROOT / "Scripts" / "Contours" / f"{t}.py" for t in TITLES])
     for module, names in app_names_used([route_path(t) for t in TITLES]).items():
         used.setdefault(module, set()).update(names)
-    used.setdefault("fly.ap.core.history.glyphs", set()).update({"commit", "scan_auto_facts"})
+    used.setdefault("fly.ap.core.history.glyphs", set()).update(
+        {"commit", "scan_auto_facts"}
+    )
     check_real_app_names(used)
 
 
@@ -1189,7 +1203,11 @@ def test_refusals_when_queued_or_auto_then_no_history(title: str, world: Any) ->
     world.pending = [44]
     press(panel)
     assert world.notifications() and world.pending == [44]
-    assert panel.last_result["pending_updates"] == (44,) and "8537" in panel.status.text and panel.last_result["pending_note"] in panel.status.text
+    assert (
+        panel.last_result["pending_updates"] == (44,)
+        and "8537" in panel.status.text
+        and panel.last_result["pending_note"] in panel.status.text
+    )
     world.events.clear()
     world.pending = []
     world.layer("a").autoLayer = True
@@ -1761,9 +1779,7 @@ def test_readback_when_copied_contour_has_wrong_point_then_detected(
 def test_straighten_docstring_when_read_then_states_current_layer_selection_rule(
     world: Any,
 ) -> None:
-    doc = ast.get_docstring(
-        ast.parse(route_path("Straighten All Curves").read_text())
-    )
+    doc = ast.get_docstring(ast.parse(route_path("Straighten All Curves").read_text()))
     assert (
         "Select nodes in the current layer to choose whole contours, or leave nodes unselected for all contours."
         in " ".join(doc.split())
@@ -1807,11 +1823,15 @@ def test_comb_readback_when_multiple_ribbons_in_one_shape_then_complete_output_c
 
 def test_scripts_use_only_public_app_names() -> None:
     """Forbid private module imports and attributes through every App alias."""
-    used = app_names_used([ROOT / "Scripts/Contours" / f"{title}.py" for title in TITLES])
+    used = app_names_used(
+        [ROOT / "Scripts/Contours" / f"{title}.py" for title in TITLES]
+    )
     assert all(
         not part.startswith("_") for module in used for part in module.split(".")
     ), used
-    assert all(not name.startswith("_") for names in used.values() for name in names), used
+    assert all(not name.startswith("_") for names in used.values() for name in names), (
+        used
+    )
 
 
 @pytest.mark.parametrize("title", TITLES)
@@ -1828,14 +1848,14 @@ def test_panel_overrides_match_installed_public_hooks(world: Any, title: str) ->
     for name in overrides:
         actual = inspect.signature(getattr(panel, name))
         expected = inspect.signature(getattr(base, name))
-        assert [
-            (p.name, p.kind, p.default) for p in actual.parameters.values()
-        ] == [
+        assert [(p.name, p.kind, p.default) for p in actual.parameters.values()] == [
             (p.name, p.kind, p.default) for p in expected.parameters.values()
         ], (name, actual, expected)
     for node in ast.walk(ast.parse(route_path(title).read_text())):
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            assert not (node.value.id == "self" and node.attr.startswith("_")), node.attr
+            assert not (node.value.id == "self" and node.attr.startswith("_")), (
+                node.attr
+            )
 
 
 def test_explicit_fly_app_paths_have_no_private_names() -> None:
@@ -1849,7 +1869,11 @@ def test_explicit_fly_app_paths_have_no_private_names() -> None:
             while isinstance(current, ast.Attribute):
                 parts.insert(0, current.attr)
                 current = current.value
-            if isinstance(current, ast.Name) and current.id == "fly" and parts[0] == "ap":
+            if (
+                isinstance(current, ast.Name)
+                and current.id == "fly"
+                and parts[0] == "ap"
+            ):
                 assert all(not part.startswith("_") for part in parts), (path, parts)
             if isinstance(current, ast.Name) and current.id == "fontlabapp":
                 assert all(not part.startswith("_") for part in parts), (path, parts)

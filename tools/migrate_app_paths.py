@@ -25,8 +25,10 @@ def load_aliases(source: Path) -> dict[str, str]:
 
 def rewrite(text: str, aliases: dict[str, str]) -> str:
     """Replace whole dotted module components, longest old prefix first."""
-    names = {old.removeprefix("fontlabapp."): new.removeprefix("fontlabapp.")
-             for old, new in aliases.items()}
+    names = {
+        old.removeprefix("fontlabapp."): new.removeprefix("fontlabapp.")
+        for old, new in aliases.items()
+    }
     ordered = sorted(names, key=lambda name: (-len(name), name))
     canonical = set(names.values())
     canonical.update(name.rpartition(".")[0] for name in tuple(canonical))
@@ -35,7 +37,9 @@ def rewrite(text: str, aliases: dict[str, str]) -> str:
     roots = r"fly\.ap|fontlabapp"
     if re.search(r"from fly import .*\bap\b|import fly\.ap as ap", text):
         roots += "|ap"
-    pattern = re.compile(r"(?<![\w.])(" + roots + r")\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)")
+    pattern = re.compile(
+        r"(?<![\w.])(" + roots + r")\.([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)"
+    )
 
     def replace(match: re.Match) -> str:
         root, tail = match.groups()
@@ -43,7 +47,7 @@ def rewrite(text: str, aliases: dict[str, str]) -> str:
             return match.group()
         for old in ordered:
             if tail == old or tail.startswith(old + "."):
-                return root + "." + names[old] + tail[len(old):]
+                return root + "." + names[old] + tail[len(old) :]
         return match.group()
 
     return pattern.sub(replace, text)
@@ -53,16 +57,22 @@ def sources(root: Path) -> list[Path]:
     """Limit writes to requested sources, never historical manifest fields."""
     paths = [root / name for name in ("AGENTS.md", "README.md", "menu_layout.py")]
     for folder in ("Scripts", "tests", "src_docs", "tests_docs", "docs"):
-        paths.extend(path for path in (root / folder).rglob("*")
-                     if path.suffix in {".py", ".md", ".yml", ".yaml", ".rst", ".txt"})
+        paths.extend(
+            path
+            for path in (root / folder).rglob("*")
+            if path.suffix in {".py", ".md", ".yml", ".yaml", ".rst", ".txt"}
+        )
     return sorted(path for path in paths if path.is_file())
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--app-source", type=Path,
-                        default=ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/_legacy.py")
+    parser.add_argument(
+        "--app-source",
+        type=Path,
+        default=ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/_legacy.py",
+    )
     args = parser.parse_args()
     aliases = load_aliases(args.app_source)
     changed = []

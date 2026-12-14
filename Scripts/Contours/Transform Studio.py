@@ -32,8 +32,8 @@ def main() -> object:
     """Open the complete captured-font composition lazily through Fly/App."""
     from fly.ap.fontui import outline_studio
 
-    return outline_studio('Transform Studio')
+    return outline_studio("Transform Studio")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

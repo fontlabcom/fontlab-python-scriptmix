@@ -8,12 +8,12 @@ categories: ["Anchors"]
 
 Add or move top and bottom anchors from the outline bounds.
 
-What: Puts top, bottom, _top and _bottom anchors on the ink box of each layer.
+What: Puts top, bottom, \_top and \_bottom anchors on the ink box of each layer.
 Each anchor sits at the horizontal centre of the box, on the chosen edge,
 plus an offset. The offset pushes the anchor away from the glyph.
 
-How: top follows the upper edge; bottom follows the lower edge; _top follows
-the lower edge; _bottom follows the upper edge. A missing anchor is
+How: top follows the upper edge; bottom follows the lower edge; \_top follows
+the lower edge; \_bottom follows the upper edge. A missing anchor is
 added with its name-derived appearance. An existing anchor moves and
 keeps its style. Empty layers are left alone. The centre rounds half up.
 

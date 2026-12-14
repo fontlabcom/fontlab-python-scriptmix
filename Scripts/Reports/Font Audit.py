@@ -67,7 +67,9 @@ def main() -> Any:
     """Open the shared report owner with the original foreign metadata policies."""
     from fly.ap.studios.font_audit.practical import show
 
-    return show(classify=glyph_categories, case_metadata=metadata, case_preferred=preferred)
+    return show(
+        classify=glyph_categories, case_metadata=metadata, case_preferred=preferred
+    )
 
 
 if __name__ == "__main__":

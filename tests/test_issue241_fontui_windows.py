@@ -23,17 +23,25 @@ DEMOS = {
 
 
 def active_path(script):
-    return ROOT / ("Scripts/Metrics/Spacing Studio.py" if "TMetrics Window" in script else script)
+    return ROOT / (
+        "Scripts/Metrics/Spacing Studio.py" if "TMetrics Window" in script else script
+    )
 
 
 def active_entry(script):
-    return ("studios.spacing_studio", "show") if "TMetrics Window" in script else DEMOS[script]
+    return (
+        ("studios.spacing_studio", "show")
+        if "TMetrics Window" in script
+        else DEMOS[script]
+    )
 
 
 def historical_bytes(script):
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location("wp03_menu_layout", ROOT / "menu_layout.py")
+    spec = importlib.util.spec_from_file_location(
+        "wp03_menu_layout", ROOT / "menu_layout.py"
+    )
     resolver = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(resolver)
     rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
@@ -44,7 +52,11 @@ def historical_bytes(script):
 @pytest.mark.parametrize("script", DEMOS)
 def test_requirements_when_published_then_name_the_required_app_module(script):
     module = "fontlabapp." + DEMOS[script][0]
-    page = str(Path(script).relative_to("Scripts").with_suffix("")).lower().replace(" ", "-")
+    page = (
+        str(Path(script).relative_to("Scripts").with_suffix(""))
+        .lower()
+        .replace(" ", "-")
+    )
     for relative in (
         script,
         f"src_docs/md/scripts/{page}.md",
@@ -55,21 +67,43 @@ def test_requirements_when_published_then_name_the_required_app_module(script):
         elif "TMetrics Window" in script and relative.endswith((".md", ".html")):
             # The active catalogue removes absorbed menus. Preserve the exact
             # original documentation oracle at its recorded source commit.
-            transitions = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-            source = next(row["source"] for row in transitions if row["source"]["path"] == script)
-            text = subprocess.check_output(["git", "show", source["commit"] + ":" + relative], cwd=ROOT).decode()
+            transitions = json.loads((ROOT / "menu-consolidations.json").read_text())[
+                "transitions"
+            ]
+            source = next(
+                row["source"] for row in transitions if row["source"]["path"] == script
+            )
+            text = subprocess.check_output(
+                ["git", "show", source["commit"] + ":" + relative], cwd=ROOT
+            ).decode()
         else:
             text = (ROOT / relative).read_text()
         text = html.unescape(text)
         assert "App>=1.2.0" not in text, f"{relative}: no unproved numeric floor"
         assert module in text, f"{relative}: name the App module this tool requires"
-        assert hashlib.sha256(historical_bytes(script)).hexdigest() in text or relative == script
-    row = next(r for r in json.loads((ROOT / "additional-tools.json").read_text()) if r["destination"] == script)
-    assert "app_minimum" not in row, "These module requirements have no verified release floor"
+        assert (
+            hashlib.sha256(historical_bytes(script)).hexdigest() in text
+            or relative == script
+        )
+    row = next(
+        r
+        for r in json.loads((ROOT / "additional-tools.json").read_text())
+        if r["destination"] == script
+    )
+    assert "app_minimum" not in row, (
+        "These module requirements have no verified release floor"
+    )
     assert module in row["scope"]
-    assert module in runpy.run_path(str(active_path(script)), run_name="inspection")["INSTALL_HINT"]
+    assert (
+        module
+        in runpy.run_path(str(active_path(script)), run_name="inspection")[
+            "INSTALL_HINT"
+        ]
+    )
     for relative in ("README.md", "src_docs/md/install.md", "docs/install.html"):
-        assert module in (ROOT / relative).read_text(), f"{relative}: retain the window exception"
+        assert module in (ROOT / relative).read_text(), (
+            f"{relative}: retain the window exception"
+        )
 
 
 def stub_entry(monkeypatch, module: str, entry: str) -> tuple[list, object]:
@@ -110,7 +144,9 @@ def test_script_when_run_as_main_then_opens_once(monkeypatch, script):
 
 
 @pytest.mark.parametrize("script", DEMOS)
-def test_main_when_app_missing_then_prints_install_hint_without_traceback(monkeypatch, capsys, script):
+def test_main_when_app_missing_then_prints_install_hint_without_traceback(
+    monkeypatch, capsys, script
+):
     namespace = runpy.run_path(str(active_path(script)), run_name="inspection")
     monkeypatch.delitem(sys.modules, "fly.ap." + active_entry(script)[0], raising=False)
     block_import(monkeypatch, "fly.ap")
@@ -120,7 +156,9 @@ def test_main_when_app_missing_then_prints_install_hint_without_traceback(monkey
 
 
 @pytest.mark.parametrize("script", DEMOS)
-def test_main_when_fontport_missing_then_prints_install_hint(monkeypatch, capsys, script):
+def test_main_when_fontport_missing_then_prints_install_hint(
+    monkeypatch, capsys, script
+):
     """An ImportError from the App module (as require_fontport raises) is reported."""
     module, _ = active_entry(script)
     namespace = runpy.run_path(str(active_path(script)), run_name="inspection")
@@ -129,7 +167,9 @@ def test_main_when_fontport_missing_then_prints_install_hint(monkeypatch, capsys
 
     def fake(name, *args, **kwargs):
         if name == "fly.ap." + module:
-            raise ImportError("needs fontlab-fontport; install it with: pip install 'fontlab-fontlabapp[fontport]'")
+            raise ImportError(
+                "needs fontlab-fontport; install it with: pip install 'fontlab-fontlabapp[fontport]'"
+            )
         return real(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", fake)
@@ -139,23 +179,41 @@ def test_main_when_fontport_missing_then_prints_install_hint(monkeypatch, capsys
 
 @pytest.mark.parametrize("script", DEMOS)
 def test_row_when_indexed_then_matches_the_final_script_bytes(script):
-    rows = [r for r in json.loads((ROOT / "additional-tools.json").read_text()) if r["destination"] == script]
+    rows = [
+        r
+        for r in json.loads((ROOT / "additional-tools.json").read_text())
+        if r["destination"] == script
+    ]
     assert len(rows) == 1, f"{script}: exactly one additional-tools row"
     row = rows[0]
-    assert row["destination_sha256"] == hashlib.sha256(historical_bytes(script)).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256(historical_bytes(script)).hexdigest()
+    )
     assert row["kind"] == "independent-original-workflow-implementation"
     assert row["native_acceptance"] == "pending" and row["license"] == "Apache-2.0"
-    assert row["counted_in_130_sample_migration"] is False and row["source_body_redistributed"] is False
+    assert (
+        row["counted_in_130_sample_migration"] is False
+        and row["source_body_redistributed"] is False
+    )
 
 
 @pytest.mark.parametrize("script", DEMOS)
 def test_module_level_when_parsed_then_imports_only_the_standard_library(script):
     import ast
 
-    for node in ast.parse(active_path(script).read_text(), feature_version=(3, 11)).body:
+    for node in ast.parse(
+        active_path(script).read_text(), feature_version=(3, 11)
+    ).body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
-            names = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
-            assert {n.split(".")[0] for n in names} <= sys.stdlib_module_names, f"{script}: lazy imports only"
+            names = (
+                [a.name for a in node.names]
+                if isinstance(node, ast.Import)
+                else [node.module or ""]
+            )
+            assert {n.split(".")[0] for n in names} <= sys.stdlib_module_names, (
+                f"{script}: lazy imports only"
+            )
 
 
 @pytest.mark.parametrize("script", DEMOS)
@@ -170,5 +228,9 @@ def test_entry_point_when_app_scanned_then_it_is_defined(script):
     if not path.is_file():
         path = path.with_suffix("") / "__init__.py"
     assert path.is_file(), f"App has no module fly.ap.{module} ({path})"
-    defined = {n.name for n in ast.parse(path.read_text()).body if isinstance(n, ast.FunctionDef)}
+    defined = {
+        n.name
+        for n in ast.parse(path.read_text()).body
+        if isinstance(n, ast.FunctionDef)
+    }
     assert entry in defined, f"{path} does not define {entry}"

@@ -1,9 +1,9 @@
 ---
 this_file: src_docs/md/licenses.md
 tags:
-- Python
+  - Python
 categories:
-- Guides
+  - Guides
 ---
 
 # Licences

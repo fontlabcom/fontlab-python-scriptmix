@@ -1,9 +1,9 @@
 ---
 this_file: src_docs/md/contribute.md
 tags:
-- Python
+  - Python
 categories:
-- Guides
+  - Guides
 ---
 
 # Build and edit the documentation
@@ -38,7 +38,6 @@ Name the action and its scope. Give one instruction per step where possible.
 Put prerequisites before the action. Keep exact API identifiers and interface
 labels. State a host limitation beside the operation that it affects. This is
 ASD-STE100-inspired writing; it is not a claim of controlled-language certification.
-
 
 Use page tags and categories to connect related tasks. The navigation follows
 `.nav.yml`. Use the print page for a combined printable copy.

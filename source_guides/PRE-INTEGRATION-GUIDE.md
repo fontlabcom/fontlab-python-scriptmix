@@ -11,8 +11,8 @@ qualification remains separate. The per-feature version labels, old setup
 recipes and release acceptance records below are historical; they are not
 installation instructions or acceptance for the current menu.
 
-
 # fontlab-python-scriptmix
+
 Small and useful scripts for FontLab
 
 ## Canvas reporters
@@ -94,6 +94,7 @@ No export chooser is needed: these six originals provide Copy, not file export.
 ## Host-free distribution checks
 
 Run with Python 3.11 through uv and an explicit current App requirement:
+
 ```sh
 SCRIPTMIX_APP_REQUIREMENT=/path/to/current-app.whl ./test.sh
 # Proof needs App0.2.10 helpers; build the current checkout:
@@ -159,7 +160,7 @@ zero options, sorted previews and exact original rounding rules.
 These tools require App0.2.8 helpers from a tag/current built wheel or the
 source override above; index publication is separate. The writer validates every master,
 uses one native history batch, preserves explicit zero/absence and refuses
-fractional source history and final values outside +/-2*positive finite UPM.
+fractional source history and final values outside +/-2\*positive finite UPM.
 Apply refuses changed pairs/classes/masters or a
 switched/closed font; Refresh recovers failed reads. Close shares owned cleanup.
 Allfive pass original native scenarios, complete saved-font deltas, firstUndo/Redo,
@@ -230,7 +231,6 @@ Same-wheel prior49passes420workflow/123preservation/225safety/150error controls/
 Reviewed Appv0.2.13/Scriptmixv1.0.9 releases pass independent downloaded-tag/native acceptance;54/130released,76pending(held7Names+69other stems). All originals remain; full migration/archive cleanup/additional tools/reporters/docs stay open.
 Anchors: Cloud View, Compatibility Report and Mark Attachment Preview retain full controls, real outlines, all-master anchor clouds/families/offsets and visible mismatch columns. FontLab9.0.9784 passes20original workflows/6complete preservation/10paint/18opening/63stale/32painter/10selection-layout/Close3;80hashes/import restoration pass. Same-wheel prior54passes; combined57native473workflow/139preservation/368safety/261error plus16selection-layout/Close57. App512/actual-wheel Scriptmix684+1skip/all57pairs;195installed tests per wheel/sdist,72runtime and78/124payload license/privacy pass. Reviewed Appv0.2.14/Scriptmixv1.0.10 pass independent downloaded-tag R053; all14images match. Released57/130;73pending(held7Names+66unmigrated). All originals and broader cleanup/reporters/docs remain in scope. Read-only glyph reviews: Select Unreferenced Glyphs preserves all reference rules and fixes native feature-tag iteration (exact395Rafi list/selection); Interpolation Preview draws full blended nodes/paths. FontLab9.0.9784 passes10workflows/4complete preservation/5paint/12opening/39stale/16painter/6selection-layout/Close2;86hashes/restored imports. Prior57same-wheel passes; combined59native483workflow/143preservation/407safety/294error plus22selection-layout/Close59. App533/actual-wheel Scriptmix707+1skip/all59pairs/Git-free706+2skips/216installed per wheel-sdist;76runtime82-130payload licence/privacy pass. Reviewed Appv0.2.15/Scriptmixv1.0.11 pass independent downloaded-tag R053; all7images match. Released59/130;71pending(held7Names+64unmigrated). All originals/archive/reporters/docs remain in scope. Live Node Coordinates: open a glyph, run Outlines > Node Coordinates Panel and select nodes; both tables follow edits every400ms. Copy exports displayed coordinates as tab-separated lines; no font edits. Font switch/close stops polling until reopen; failed reads clear tables. Requires the current App node_coordinates helper. Reviewed Appv0.2.16/Scriptmixv1.0.12 pass independent downloaded-tag R053:7original/2complete preservation/24native controls/Close1,81hashes and6exact inspected images; prior59same-production-byte regression passes. App541/installed224each/Git-free Scriptmix720+2explicit skips/all60source pairs pass. Released60/130;70pending(held7Names+63unmigrated); originals/archive/reporters/docs remain in scope. Master Switcher: Masters > Master Switcher shows ordered master/location buttons, current bold/check state and the first nine shortcuts. Three columns fit larger fonts. It sets the font package master; editor-layer switching is not claimed. Reviewed Appv0.2.17/Scriptmixv1.0.13 pass fresh downloaded-tag R053:5original/2complete preservation/43controls/Close1,82hashes/restored imports. All four screenshots freshly inspected; selected-bold text pixels differ from candidate, while geometry and labels match. App546/installed229each/Git-free733+2explicit skips/all61source pairs pass; prior60same-runtime regression passes. Released61/130;69pending(held7Names+62unmigrated). All originals/archive/reporters/docs remain in scope. Guides > Font Guides Panel, Grid Generator and Metric Reference Lines retain all original glyph-guide controls and the actual grid outline preview. Use current/all masters; Font Guides Panel lists font-wide names but writes glyph guides only. Automatic dependants are refused before history because FontLab cannot restore their dates. Safe edits use one Undo step; stale source clears the panel. Reviewed Appv0.2.18/Scriptmixv1.0.14 downloaded-tag native acceptance passes27original/21complete persistence/167additional controls/Close3, including two glyphs, differing master metrics, prior Undo history and no-ops. All14screenshots inspected;83runtime/64source pairs and245installed tests per wheel/sdist pass. All14release images match the inspected candidate. Prior61same-runtime regression passes; combined64:522workflows/168preservation/957controls/Close64. Released64/130;66pending(held7Names+59unmigrated). All originals and broader examples/archive/cleanup/newtools/reporters/docs remain in scope. Guide rewrite editors: Clear Glyph Guides retains direction/name/current-all filters; Copy Guides Between Masters retains explicit targets, merge/replace and width-scaled angled guides; Guide List Editor retains first-glyph editable rows and Add/Delete/Revert. Requires Appv0.2.19. Retained native guide properties and hints survive; nonfinite cells, unknown masters, unsafe automatic dependants and stale scale widths refuse whole writes. Reviewed Appv0.2.19/Scriptmixv1.0.15 downloaded-tag acceptance passes19original/21complete persistence/162controls/Close3,96hashes/restoredimports and13exact inspected images. Prior64same-runtime regression passes; combined67:541workflow/189preservation/1119controls/Close67. Released67/130;63pending(held7Names+56unmigrated). All originals and broader examples/archive/cleanup/newtools/actual canvasreporters/docs remain in scope. Copy Anchors From Glyph retains full L1 source completion, merge/replace, width scaling and current/all-master controls. Reviewed Appv0.2.21/Scriptmixv1.0.17 pass fresh downloaded-tag R053:11original/7complete font-history-reopen/133controls/Close1,93hashes/restoredimports. All14images match inspected candidate geometry/content; four cursor blinks differ. Refusals for automatic dependants and existing-anchor origin moves precede mutation (fl#8512/fl#8527); explanations fit above a short footer. Earlier v0.2.20/v1.0.16 tags remain intact after numerical success but visual rejection. App597, GitfreeScriptmix770+1explicit skip/all68pairs and280installed tests per wheel/sdist pass;89runtime/95wheel/149sdist payload licence/privacy pass. Prior67same-runtime regression passes; combined68=552workflows/196preservation/1252controls/Close68. Released68/130;62pending(7heldNames+55unmigrated). All originals and broader examples/archive/cleanup/newtools/actual canvasreporters/docs remain in scope.
 
-
 ## Component recipe report candidate
 
 Components > Dump Component Recipes prints ordered `base+base=glyph` lines in
@@ -245,7 +245,6 @@ The native document view must remain a supported Font or Glyph window.
 Actual modeless-focus/Refresh behavior still needs FontLab9787acceptance; Qt
 focus alone does not identify the source document.
 
-
 ## Angularizzle workflow candidate
 
 Contours > Angularizzle offers Min plane (80), Keep detail, Process and Cancel.
@@ -257,13 +256,11 @@ Requires the matching App/Fly candidate. Native acceptance remains pending;
 unsupported hints, automatic dependants and ambiguous ownership are diagnosed
 before edits. A late native failure disables edits and retains recovery data.
 
-
 Recipe Dumper selected-layer update: the current candidate reads ordered
 Font/Glyph-window occurrences, including repeats and per-slot layer choices.
 Font-window selection uses the current master. Native9787focus/selection and
 complete preservation remain pending. Earlier Font-window-only descriptions
 record the preceding bounded adapter. Original MIT attribution remains above.
-
 
 Tabular Width Checker now reads ordered Font/Glyph-window selected layers,
 including repeated editor slots and their layer choices. Font-window rows use
@@ -272,7 +269,6 @@ counts/time heading remain. Native9787order/focus/preservation is pending.
 Earlier Font-window-only descriptions record the preceding adapter.
 
 The selected-layer Width Checker requires the reviewed unpublished App>=0.2.33.dev0 candidate; older adapters read only Font-window rows.
-
 
 Point Counter (Issue120 candidate) reports all foreground layers per selected
 glyph occurrence, including repeated groups and auxiliary/empty rows. Quadratic

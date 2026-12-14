@@ -10,16 +10,26 @@ ROOT = Path(__file__).resolve().parents[1]
 TARGETS = {
     f"Scripts/Contours/{title}.py"
     for title in (
-        "Outline Doctor", "Curve Editor", "Transform Studio", "Align and Nudge",
-        "Node Editor", "Contour Selection", "Outline Compatibility",
-        "Derived Glyphs", "Shape Generators", "Hint Tools",
+        "Outline Doctor",
+        "Curve Editor",
+        "Transform Studio",
+        "Align and Nudge",
+        "Node Editor",
+        "Contour Selection",
+        "Outline Compatibility",
+        "Derived Glyphs",
+        "Shape Generators",
+        "Hint Tools",
     )
 }
 
 
 def test_wp05_all_49_routes_have_ten_implemented_destinations():
-    rows = [row for row in consolidation_rows(ROOT)
-            if row["destination"] and row["destination"]["path"] in TARGETS]
+    rows = [
+        row
+        for row in consolidation_rows(ROOT)
+        if row["destination"] and row["destination"]["path"] in TARGETS
+    ]
     assert len(rows) == 49
     assert {row["destination"]["path"] for row in rows} == TARGETS
     for row in rows:
@@ -29,4 +39,6 @@ def test_wp05_all_49_routes_have_ten_implemented_destinations():
         assert not (ROOT / row["source"]["path"]).exists(), row["source"]["path"]
     actual = {str(path.relative_to(ROOT)) for path in (ROOT / "Scripts").glob("*/*.py")}
     assert actual == active_menu_paths(ROOT)
-    assert len(actual) == 227 - 38 + 8, "249 WP05 menus, minus 31 WP07 retired plus nine WP07 App launchers (227), minus 38 WP03 retired (Zero-Width Marks kept) plus eight WP03 launchers"
+    assert len(actual) == 227 - 38 + 8, (
+        "249 WP05 menus, minus 31 WP07 retired plus nine WP07 App launchers (227), minus 38 WP03 retired (Zero-Width Marks kept) plus eight WP03 launchers"
+    )

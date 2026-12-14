@@ -1,5 +1,6 @@
 # this_file: tests_docs/test_frontend_notices.py
 """Full source-bound browser notices must survive documentation builds."""
+
 import hashlib
 import json
 from pathlib import Path
@@ -19,28 +20,44 @@ def test_frontend_notices_when_authored_then_every_full_text_is_present():
         for item in component["notices"]:
             path = DOCS / item["path"]
             assert path.is_file(), item["path"]
-            assert len(path.read_bytes()) > 200, "An abbreviated licence link is not a full notice"
-            assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], item["path"]
-            assert item["path"] in page, "Every retained notice must be visible on the licences route"
+            assert len(path.read_bytes()) > 200, (
+                "An abbreviated licence link is not a full notice"
+            )
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == item["sha256"], (
+                item["path"]
+            )
+            assert item["path"] in page, (
+                "Every retained notice must be visible on the licences route"
+            )
     assert "frontend-notices.md" in (DOCS / "licenses.md").read_text()
 
 
 def test_frontend_notices_when_review_is_partial_then_pending_scope_is_explicit():
     manifest = json.loads((DOCS / "frontend-notices.json").read_text())
     if not manifest["complete_transitive_inventory"]:
-        assert manifest["pending"], "A partial audit must retain every unresolved component group"
+        assert manifest["pending"], (
+            "A partial audit must retain every unresolved component group"
+        )
         assert "still being reviewed" in (DOCS / "frontend-notices.md").read_text()
-    assert "publication_qualified" not in manifest or manifest["publication_qualified"] is False
+    assert (
+        "publication_qualified" not in manifest
+        or manifest["publication_qualified"] is False
+    )
 
 
 def test_build_output_when_authored_guides_exist_then_keeps_source_directory_separate():
     import yaml
+
     config = yaml.safe_load((ROOT / "src_docs/mkdocs.yml").read_text())
     output = (ROOT / "src_docs" / config["site_dir"]).resolve()
     authored = (ROOT / "source_guides").resolve()
     assert output != authored, "A strict build must never clean authored guides"
-    assert output not in authored.parents, "Generated output must not contain the authored guide directory"
-    assert (authored / "PRE-INTEGRATION-GUIDE.md").is_file(), "Preserve the integration guide"
+    assert output not in authored.parents, (
+        "Generated output must not contain the authored guide directory"
+    )
+    assert (authored / "PRE-INTEGRATION-GUIDE.md").is_file(), (
+        "Preserve the integration guide"
+    )
 
 
 def test_frontend_notice_bytes_survive_git_filters_checkout_and_archive(tmp_path):
@@ -52,7 +69,9 @@ def test_frontend_notice_bytes_survive_git_filters_checkout_and_archive(tmp_path
 
     git = shutil.which("git")
     if git is None:
-        pytest.skip("Git distribution check requires Git; manifest byte checks still run")
+        pytest.skip(
+            "Git distribution check requires Git; manifest byte checks still run"
+        )
     env = _git_environment(git, tmp_path)
     repository = tmp_path / "repository"
     repository.mkdir()
@@ -60,7 +79,9 @@ def test_frontend_notice_bytes_survive_git_filters_checkout_and_archive(tmp_path
     def run(*args):
         return subprocess.check_output(
             [git, "-c", "core.autocrlf=input", "-C", str(repository), *args],
-            stderr=subprocess.PIPE, env=env, timeout=10,
+            stderr=subprocess.PIPE,
+            env=env,
+            timeout=10,
         )
 
     run("init", "--quiet")
@@ -68,8 +89,16 @@ def test_frontend_notice_bytes_survive_git_filters_checkout_and_archive(tmp_path
     if attributes.exists():
         shutil.copyfile(attributes, repository / ".gitattributes")
     manifest = json.loads((DOCS / "frontend-notices.json").read_text())
-    notices = {item["path"] for component in manifest["components"] for item in component["notices"]}
-    notices.update(path.relative_to(DOCS).as_posix() for path in (DOCS / "licenses").rglob("*") if path.is_file())
+    notices = {
+        item["path"]
+        for component in manifest["components"]
+        for item in component["notices"]
+    }
+    notices.update(
+        path.relative_to(DOCS).as_posix()
+        for path in (DOCS / "licenses").rglob("*")
+        if path.is_file()
+    )
     payloads = {}
     for notice in sorted(notices):
         relative = "src_docs/md/" + notice
@@ -85,11 +114,19 @@ def test_frontend_notice_bytes_survive_git_filters_checkout_and_archive(tmp_path
     checkout.mkdir()
     run("checkout-index", "--all", "--prefix=" + str(checkout) + "/")
     tree = run("write-tree").decode().strip()
-    with tarfile.open(fileobj=io.BytesIO(run("archive", "--format=tar", tree))) as archive:
+    with tarfile.open(
+        fileobj=io.BytesIO(run("archive", "--format=tar", tree))
+    ) as archive:
         for relative, payload in payloads.items():
-            assert run("show", ":" + relative) == payload, relative + " normalized in index"
-            assert (checkout / relative).read_bytes() == payload, relative + " changed on checkout"
-            assert archive.extractfile(relative).read() == payload, relative + " changed in archive"
+            assert run("show", ":" + relative) == payload, (
+                relative + " normalized in index"
+            )
+            assert (checkout / relative).read_bytes() == payload, (
+                relative + " changed on checkout"
+            )
+            assert archive.extractfile(relative).read() == payload, (
+                relative + " changed in archive"
+            )
 
 
 def _git_environment(git, directory):
@@ -97,16 +134,24 @@ def _git_environment(git, directory):
     import os
     import subprocess
 
-    names = subprocess.check_output(
-        [git, "rev-parse", "--local-env-vars"], cwd=directory,
-        stderr=subprocess.PIPE, timeout=10,
-    ).decode().splitlines()
+    names = (
+        subprocess.check_output(
+            [git, "rev-parse", "--local-env-vars"],
+            cwd=directory,
+            stderr=subprocess.PIPE,
+            timeout=10,
+        )
+        .decode()
+        .splitlines()
+    )
     return {key: value for key, value in os.environ.items() if key not in names}
 
 
 @pytest.mark.parametrize("alternate_index", [False, True])
 def test_notice_distribution_when_git_context_is_inherited_then_parent_is_unchanged(
-    tmp_path, monkeypatch, alternate_index,
+    tmp_path,
+    monkeypatch,
+    alternate_index,
 ):
     """Hook variables may name another repository despite Git's -C option."""
     import os
@@ -122,19 +167,37 @@ def test_notice_distribution_when_git_context_is_inherited_then_parent_is_unchan
 
     def run(*args):
         return subprocess.check_output(
-            [git, "-C", str(parent), *args], env=env,
-            stderr=subprocess.PIPE, timeout=10,
+            [git, "-C", str(parent), *args],
+            env=env,
+            stderr=subprocess.PIPE,
+            timeout=10,
         )
 
     run("init", "--quiet")
     (parent / "sentinel.txt").write_bytes(b"preserve parent index and working tree\n")
     run("add", "sentinel.txt")
     tree = run("write-tree").decode().strip()
-    commit = subprocess.check_output(
-        [git, "-C", str(parent), "-c", "user.name=Notice fixture",
-         "-c", "user.email=fixture@example.invalid", "commit-tree", tree],
-        input=b"Private isolation fixture\n", env=env, stderr=subprocess.PIPE, timeout=10,
-    ).decode().strip()
+    commit = (
+        subprocess.check_output(
+            [
+                git,
+                "-C",
+                str(parent),
+                "-c",
+                "user.name=Notice fixture",
+                "-c",
+                "user.email=fixture@example.invalid",
+                "commit-tree",
+                tree,
+            ],
+            input=b"Private isolation fixture\n",
+            env=env,
+            stderr=subprocess.PIPE,
+            timeout=10,
+        )
+        .decode()
+        .strip()
+    )
     run("update-ref", "refs/heads/notice-fixture", commit)
     (parent / "sentinel.txt").write_bytes(b"unstaged parent bytes must also survive\n")
     index = parent / ".git/index"
@@ -162,13 +225,22 @@ def test_notice_distribution_when_git_context_is_inherited_then_parent_is_unchan
     outer_env = dict(os.environ)
 
     def snapshot():
-        return {path.relative_to(parent).as_posix(): path.read_bytes()
-                for path in parent.rglob("*") if path.is_file()}
+        return {
+            path.relative_to(parent).as_posix(): path.read_bytes()
+            for path in parent.rglob("*")
+            if path.is_file()
+        }
 
     before = snapshot()
     try:
         test_frontend_notice_bytes_survive_git_filters_checkout_and_archive(tmp_path)
     finally:
-        assert dict(os.environ) == outer_env, "Foreign Git commands changed the caller environment"
-        assert snapshot() == before, "Foreign Git commands changed parent index/config/refs/tree/objects"
-        assert not any(alternate_objects.iterdir()), "Foreign Git commands wrote alternate objects"
+        assert dict(os.environ) == outer_env, (
+            "Foreign Git commands changed the caller environment"
+        )
+        assert snapshot() == before, (
+            "Foreign Git commands changed parent index/config/refs/tree/objects"
+        )
+        assert not any(alternate_objects.iterdir()), (
+            "Foreign Git commands wrote alternate objects"
+        )

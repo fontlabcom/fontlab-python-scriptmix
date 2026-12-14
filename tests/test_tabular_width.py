@@ -28,6 +28,10 @@ def test_menu_is_lazy_typed_and_dispatches_once(monkeypatch):
     runpy.run_path(str(MENU), run_name="__main__")
     assert calls == ["Advance Widths"]
     from _wp03_metrics_tabs import historical_text
-    tree = ast.parse(historical_text(ROOT / "Scripts/Metrics/Check Tabular Widths.py"), feature_version=(3, 11))
+
+    tree = ast.parse(
+        historical_text(ROOT / "Scripts/Metrics/Check Tabular Widths.py"),
+        feature_version=(3, 11),
+    )
     main = next(node for node in tree.body if isinstance(node, ast.FunctionDef))
     assert isinstance(main.returns, ast.Constant) and main.returns.value is None

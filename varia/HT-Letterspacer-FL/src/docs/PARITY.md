@@ -24,23 +24,23 @@ This does **not** establish equivalence to the historical standalone v1 script. 
 
 Every scenario runs over all 239 glyphs and all three masters in both source variants. The empty space layers are skipped in both implementations: 42 expected skipped cases out of 10,038 total cases.
 
-| Scenario | Parameters / behavior | Largest final metric delta, upright | Largest final metric delta, italic |
-| --- | --- | ---: | ---: |
-| Manual defaults | Area 400, Depth 15, Overshoot 0 | 0.6875 | 0.9585 |
-| Screenshot values | Area 425, Depth 25, Overshoot 5 | 0.6875 | 0.9585 |
-| Left only | 425 / 25 / 5; RSB protected | 0.5000 | 0.4991 |
-| Right only | 425 / 25 / 5; LSB protected | 0.5000 | 0.4991 |
-| Tabular | 425 / 25 / 5; advance 595 | 0.9114 | 1.3703 |
-| Supplied v2 setup | 21 rules, master parameters and overrides | 0.6875 | 0.9585 |
-| Legacy default rules | Same parsed rules and 400 / 15 / 0 in current engine | 0.6875 | 0.9585 |
+| Scenario             | Parameters / behavior                                | Largest final metric delta, upright | Largest final metric delta, italic |
+| -------------------- | ---------------------------------------------------- | ----------------------------------: | ---------------------------------: |
+| Manual defaults      | Area 400, Depth 15, Overshoot 0                      |                              0.6875 |                             0.9585 |
+| Screenshot values    | Area 425, Depth 25, Overshoot 5                      |                              0.6875 |                             0.9585 |
+| Left only            | 425 / 25 / 5; RSB protected                          |                              0.5000 |                             0.4991 |
+| Right only           | 425 / 25 / 5; LSB protected                          |                              0.5000 |                             0.4991 |
+| Tabular              | 425 / 25 / 5; advance 595                            |                              0.9114 |                             1.3703 |
+| Supplied v2 setup    | 21 rules, master parameters and overrides            |                              0.6875 |                             0.9585 |
+| Legacy default rules | Same parsed rules and 400 / 15 / 0 in current engine |                              0.6875 |                             0.9585 |
 
 Deltas are the maximum absolute difference across LSB, RSB and advance width, not an average. For the default and screenshot manual cases, the computed bearing values themselves agree exactly; the small final metric differences come from host setters and fractional bounds. On fixed-width glyphs, final RSB is measured after setting the advance width, not assumed equal to the engine's preliminary RSB.
 
 ## Issues found and fixed
 
 1. **Scanline endpoint handling.** The initial adapter included both endpoints and horizontal segments. Glyphs uses directed segments with a `(start, end]` convention and ignores coincident horizontal edges. HTLS samples exactly at extrema, so this changed some results by several units. The adapter now uses the measured Glyphs convention and keeps full numeric precision before the engine's `ceil` operations. The upstream math remains unchanged.
-2. **Legacy names and classifications.** Encoded `Omega` (U+2126) and `mu` (U+00B5) were incorrectly treated as Greek letters rather than mathematical symbols. `florin` was treated as the modern `fhook` letter rather than Glyphs 3's currency symbol. This selected different rules; the Light florin LSB differed by 143 units. Encoding disambiguation and the Glyphs 3 florin classification fix these mismatches. Modern Greek Omega/mu and the explicit fhook name retain their letter classifications.
-3. **Fixed-width reporting.** Preview/result reporting now calculates the final RSB after the fixed advance is imposed. This corrects the displayed result; placement already used the fixed advance.
+1. **Legacy names and classifications.** Encoded `Omega` (U+2126) and `mu` (U+00B5) were incorrectly treated as Greek letters rather than mathematical symbols. `florin` was treated as the modern `fhook` letter rather than Glyphs 3's currency symbol. This selected different rules; the Light florin LSB differed by 143 units. Encoding disambiguation and the Glyphs 3 florin classification fix these mismatches. Modern Greek Omega/mu and the explicit fhook name retain their letter classifications.
+1. **Fixed-width reporting.** Preview/result reporting now calculates the final RSB after the fixed advance is imposed. This corrects the displayed result; placement already used the fixed advance.
 
 ## Method and evidence
 

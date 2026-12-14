@@ -9,8 +9,8 @@ categories: ["Components"]
 Build composite glyphs from one-line recipes with FontLab's own builder.
 
 What: One recipe per line, for example "Aacute.alt = A + acute@acute". It
-attaches the "_acute" anchor of acute to the "acute" anchor of A.
-"a & b" places glyphs side by side; "mark@top[_top]" names both anchors.
+attaches the "\_acute" anchor of acute to the "acute" anchor of A.
+"a & b" places glyphs side by side; "mark@top[\_top]" names both anchors.
 Check runs every line on every chosen master as a dry run: no outline,
 component, anchor or width changes (FontLab may refresh its internal glyph
 data), so it runs only when you press it. Build creates the glyphs, or

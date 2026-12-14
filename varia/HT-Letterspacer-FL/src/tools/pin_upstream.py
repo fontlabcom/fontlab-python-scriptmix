@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Explicitly pin a reviewed upstream checkout and its verified GitHub archive."""
+
 import argparse
 import hashlib
 import io
@@ -25,8 +26,9 @@ commit = subprocess.check_output(
 ).strip()
 resource = Path("HTLetterspacer.glyphsPlugin/Contents/Resources/htls")
 hashes = {
-    name
-    + ".py": hashlib.sha256((root / resource / (name + ".py")).read_bytes()).hexdigest()
+    name + ".py": hashlib.sha256(
+        (root / resource / (name + ".py")).read_bytes()
+    ).hexdigest()
     for name in ("config", "rules", "engine")
 }
 url = "https://codeload.github.com/huertatipografica/HTLetterspacer/zip/" + commit

@@ -84,7 +84,9 @@ def shift_matrix(units: float) -> Matrix:
     return (1.0, 0.0, 0.0, 1.0, units, 0.0)
 
 
-def transform_backgrounds(action: str, matrix: Matrix, *, disclosure: dict[str, Any] | None = None) -> str:
+def transform_backgrounds(
+    action: str, matrix: Matrix, *, disclosure: dict[str, Any] | None = None
+) -> str:
     """Apply `matrix` to the background of every selected glyph layer.
 
     Return a status message. Raise ValueError when nothing can be done.
@@ -132,8 +134,11 @@ def transform_backgrounds(action: str, matrix: Matrix, *, disclosure: dict[str, 
         facts=history.scan_auto_facts(package),
     )
     import fly.ap.core.edit_guards as _guards
+
     _guards.disclose(_done, disclosure)
-    return _guards.append_note(f"{action}: {len(masks)} background(s) in {len(owners)} glyph(s).", _done)
+    return _guards.append_note(
+        f"{action}: {len(masks)} background(s) in {len(owners)} glyph(s).", _done
+    )
 
 
 def muted(widget: Any, QtGui: Any) -> str:
@@ -181,7 +186,12 @@ def panel_type(QtGui: Any) -> Any:
             for row, (label, edit, unit, button) in enumerate(
                 (
                     ("Scale to", self.scale_edit, "%", self.scale_button),
-                    ("Shift by", self.shift_edit, "units (+ right, - left)", self.shift_button),
+                    (
+                        "Shift by",
+                        self.shift_edit,
+                        "units (+ right, - left)",
+                        self.shift_button,
+                    ),
                 )
             ):
                 grid.addWidget(QtGui.QLabel(label), row, 0)
@@ -202,22 +212,31 @@ def panel_type(QtGui: Any) -> Any:
                 (self.shift_button.clicked, "shift"),
                 (self.shift_edit.returnPressed, "shift"),
             ):
-                ap.core.scripting.connect_guarded(self, signal, lambda *a, act=action: self.apply(act))
-            ap.core.scripting.connect_guarded(self, self.close_button.clicked, lambda *a: self.close())
+                ap.core.scripting.connect_guarded(
+                    self, signal, lambda *a, act=action: self.apply(act)
+                )
+            ap.core.scripting.connect_guarded(
+                self, self.close_button.clicked, lambda *a: self.close()
+            )
 
         def apply(self, action: str) -> None:
             """Run one action and show its result or its refusal."""
             import fly.ap.core.edit_guards as result_guards
+
             disclosure = {"pending_updates": (), "pending_note": ""}
             try:
                 if action == "scale":
                     message = transform_backgrounds(
-                        "Scale", scale_matrix(parse_number(self.scale_edit.text))
-                    , disclosure=disclosure)
+                        "Scale",
+                        scale_matrix(parse_number(self.scale_edit.text)),
+                        disclosure=disclosure,
+                    )
                 else:
                     message = transform_backgrounds(
-                        "Shift", shift_matrix(parse_number(self.shift_edit.text))
-                    , disclosure=disclosure)
+                        "Shift",
+                        shift_matrix(parse_number(self.shift_edit.text)),
+                        disclosure=disclosure,
+                    )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 message = str(error)
             self.status.setText(result_guards.append_note(message, disclosure))

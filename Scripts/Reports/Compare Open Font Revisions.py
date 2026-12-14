@@ -1,4 +1,4 @@
-#FLM: Reports · Compare Open Font Revisions
+# FLM: Reports · Compare Open Font Revisions
 # this_file: Scripts/Reports/Compare Open Font Revisions.py
 # SPDX-License-Identifier: Apache-2.0
 """Compare named glyph fields in two explicitly chosen open font revisions.

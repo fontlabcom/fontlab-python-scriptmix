@@ -162,7 +162,13 @@ def write_rows(
         if r.note
     ]
     if not ready:
-        return {"pending_note": "", "layers": 0, "mismatches": [], "kept": kept, "pending_updates": ()}
+        return {
+            "pending_note": "",
+            "layers": 0,
+            "mismatches": [],
+            "kept": kept,
+            "pending_updates": (),
+        }
     ids = guards.pending_updates()
     prepared = []
     for row in ready:
@@ -177,7 +183,13 @@ def write_rows(
         layer.name = row.name
         prepared.append((row, layer))
     if not prepared:
-        return {"pending_note": guards.pending_note(ids), "layers": 0, "mismatches": [], "kept": kept, "pending_updates": ids}
+        return {
+            "pending_note": guards.pending_note(ids),
+            "layers": 0,
+            "mismatches": [],
+            "kept": kept,
+            "pending_updates": ids,
+        }
     created: list[tuple[IntermediateRow, Any]] = []
     failures: list[str] = []
 
@@ -231,7 +243,13 @@ def write_rows(
             + "; ".join([*failures, *done.mismatches])
             + ". Native changes may remain; use Edit > Undo."
         )
-    return {"pending_note": guards.pending_note(ids), "layers": len(created), "mismatches": [], "kept": kept, "pending_updates": ids}
+    return {
+        "pending_note": guards.pending_note(ids),
+        "layers": len(created),
+        "mismatches": [],
+        "kept": kept,
+        "pending_updates": ids,
+    }
 
 
 class IntermediatePanel(panels.panel_type()):

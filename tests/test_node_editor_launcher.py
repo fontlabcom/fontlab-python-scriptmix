@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 LAUNCHER = ROOT / "Scripts/Contours/Node Editor.py"
 
 
-def test_node_editor_launcher_when_imported_and_executed_then_calls_app_show(monkeypatch):
+def test_node_editor_launcher_when_imported_and_executed_then_calls_app_show(
+    monkeypatch,
+):
     api = importlib.import_module("fly.ap.studios.node_editor")
     calls = []
     window = object()

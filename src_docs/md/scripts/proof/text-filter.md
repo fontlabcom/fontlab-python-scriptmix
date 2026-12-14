@@ -9,7 +9,7 @@ categories: ["Proof"]
 Filter proof text in a modeless FontLab Text Simplifier panel.
 
 Run this Proof command, enter input and a regular-expression character class,
-then choose Simplify. Ranges such as A-Z and escapes such as \s keep their
+then choose Simplify. Ranges such as A-Z and escapes such as \\s keep their
 source meaning. Output is read-only. Reset retains input and restores the
 original output/character defaults. All three fields and window geometry are
 saved in this tool's own settings namespace. Optional New Tab uses the source

@@ -25,7 +25,11 @@ def committed_blobs(root: Path, revision: str) -> dict[str, str] | None:
     claim about commits can be checked.
     """
     top = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"], cwd=root, capture_output=True, text=True, check=False
+        ["git", "rev-parse", "--show-toplevel"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if top.returncode or Path(top.stdout.strip()).resolve() != root.resolve():
         return None
@@ -97,11 +101,17 @@ def catalogue(root: Path, *, revision: str | None = None) -> None:
             text += f"Run **{folder.name} > {source.stem}** from FontLab's Scripts menu.\n\n"
             text += "Read [installation](../../install.md) and [working with scripts](../../use.md) before use.\n\n"
             relative = source.relative_to(root).as_posix()
-            text += "## Source identity\n\n" + f"SHA256: `{hashlib.sha256(data).hexdigest()}`\n\n"
+            text += (
+                "## Source identity\n\n"
+                + f"SHA256: `{hashlib.sha256(data).hexdigest()}`\n\n"
+            )
             if blobs is None or blobs.get(relative) == blob_id(data):
                 text += (
                     f"[Python source at `{revision[:12]}`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/"
-                    + revision + "/" + quote(relative, safe="/") + ")\n"
+                    + revision
+                    + "/"
+                    + quote(relative, safe="/")
+                    + ")\n"
                 )
             else:
                 # The bytes hashed above are not those committed at ``revision``.

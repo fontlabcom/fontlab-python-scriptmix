@@ -34,7 +34,7 @@ def main() -> None:
     font = current_package()
     if font is None:
         raise ValueError("Open a font before generating a random proof.")
-    text = generate('title-words')
+    text = generate("title-words")
     open_text_tab(text, expected_id=font.id)
 
 

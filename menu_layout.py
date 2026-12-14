@@ -42,18 +42,20 @@ def released_bytes(root: Path, row: dict) -> bytes:
         raw = _menu_bytes(root, row["destination"])
         revision = _revisions(root).get(row["destination"])
         if revision is None:
-            if ((root / "menu-consolidations.json").is_file()
-                    and hashlib.sha256(raw).hexdigest() != row["destination_sha256"]):
+            if (root / "menu-consolidations.json").is_file() and hashlib.sha256(
+                raw
+            ).hexdigest() != row["destination_sha256"]:
                 raise ValueError("Unknown released menu hash.")
             return raw
         if (
             row.get("source_sha256") != revision.get("source_sha256")
-            or row["destination_sha256"] not in {
-                revision["historical_sha256"], revision["current_sha256"]
-            }
+            or row["destination_sha256"]
+            not in {revision["historical_sha256"], revision["current_sha256"]}
             or hashlib.sha256(raw).hexdigest() != revision["current_sha256"]
         ):
-            raise ValueError("Menu revision differs from its source or destination provenance.")
+            raise ValueError(
+                "Menu revision differs from its source or destination provenance."
+            )
         historical = raw
         for edit in reversed(revision["edits"]):
             current, previous = edit["current"].encode(), edit["historical"].encode()
@@ -62,7 +64,11 @@ def released_bytes(root: Path, row: dict) -> bytes:
             historical = historical.replace(current, previous, 1)
         if hashlib.sha256(historical).hexdigest() != revision["historical_sha256"]:
             raise ValueError("Menu revision changed more than its recorded edits.")
-        return historical if row["destination_sha256"] == revision["historical_sha256"] else raw
+        return (
+            historical
+            if row["destination_sha256"] == revision["historical_sha256"]
+            else raw
+        )
     raw = _menu_bytes(root, move["destination"])
     if (
         row["destination_sha256"] != move["original_sha256"]
@@ -72,11 +78,14 @@ def released_bytes(root: Path, row: dict) -> bytes:
     revision = _revisions(root).get(move["destination"])
     if revision is not None:
         # Undo recorded docstring edits before undoing the historical path move.
-        raw = released_bytes(root, {
-            **row,
-            "destination": move["destination"],
-            "destination_sha256": revision["historical_sha256"],
-        })
+        raw = released_bytes(
+            root,
+            {
+                **row,
+                "destination": move["destination"],
+                "destination_sha256": revision["historical_sha256"],
+            },
+        )
     old, new = move["original_header"].encode(), move["destination_header"].encode()
     if not raw.startswith(new):
         raise ValueError("Moved menu header differs from its reviewed prefix.")
@@ -111,7 +120,9 @@ def current_rows(root: Path) -> list[dict]:
         current = destinations.get(row["destination"])
         if current is not None and move is None:
             if row["destination_sha256"] != current["destination_sha256"]:
-                raise ValueError("Current menu hash differs from its reviewed provenance.")
+                raise ValueError(
+                    "Current menu hash differs from its reviewed provenance."
+                )
             move = current
             historical = {
                 **row,
@@ -133,7 +144,9 @@ def current_rows(root: Path) -> list[dict]:
             )
     revisions = _revisions(root)
     additional_path = root / "additional-tools.json"
-    additional = json.loads(additional_path.read_text()) if additional_path.is_file() else []
+    additional = (
+        json.loads(additional_path.read_text()) if additional_path.is_file() else []
+    )
     if not revisions.keys() <= {row["destination"] for row in [*result, *additional]}:
         raise ValueError("Menu revision has no known migration identity.")
     for row in additional:
@@ -151,20 +164,35 @@ def active_menu_paths(root: Path) -> set[str]:
     transitions = consolidation_rows(root)
     additional = json.loads((root / "additional-tools.json").read_text())
     paths = {row["destination"] for row in [*current_rows(root), *additional]}
-    implemented = [row for row in transitions if row["acceptance"]["state"] == "implemented"]
+    implemented = [
+        row for row in transitions if row["acceptance"]["state"] == "implemented"
+    ]
     paths.difference_update(row["source"]["path"] for row in implemented)
-    paths.update(row["destination"]["path"] for row in implemented if row["destination"])
+    paths.update(
+        row["destination"]["path"] for row in implemented if row["destination"]
+    )
     return paths
 
 
 def _inside(root: Path, relative: str, *, menu: bool = True) -> Path:
     """Reject traversal and symlink escapes before reading a recorded identity."""
     path = Path(relative)
-    if (not relative or "\\" in relative or path.is_absolute()
-            or ".." in path.parts or str(path) != relative
-            or (menu and (len(path.parts) != 3 or path.parts[0] != "Scripts"
-                          or path.suffix != ".py"))
-            or not (root / path).resolve().is_relative_to(root.resolve())):
+    if (
+        not relative
+        or "\\" in relative
+        or path.is_absolute()
+        or ".." in path.parts
+        or str(path) != relative
+        or (
+            menu
+            and (
+                len(path.parts) != 3
+                or path.parts[0] != "Scripts"
+                or path.suffix != ".py"
+            )
+        )
+        or not (root / path).resolve().is_relative_to(root.resolve())
+    ):
         raise ValueError("Invalid or escaping recorded path.")
     return root / path
 
@@ -178,11 +206,26 @@ def _committed_menu_paths(root: Path, commit: str) -> set[str]:
     _hex(commit, 40)
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), "ls-tree", "-r", "--name-only", "-z", commit, "--", "Scripts"],
-            check=True, capture_output=True, timeout=30,
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-tree",
+                "-r",
+                "--name-only",
+                "-z",
+                commit,
+                "--",
+                "Scripts",
+            ],
+            check=True,
+            capture_output=True,
+            timeout=30,
         )
     except (OSError, subprocess.SubprocessError) as error:
-        raise ValueError("Committed inventory unavailable; accounting cannot be certified.") from error
+        raise ValueError(
+            "Committed inventory unavailable; accounting cannot be certified."
+        ) from error
     return {p for p in result.stdout.decode().split("\0") if p.endswith(".py")}
 
 
@@ -198,14 +241,18 @@ def source_bytes(root: Path, source: dict, *, committed: bool = False) -> bytes:
     try:
         result = subprocess.run(
             ["git", "-C", str(root), "show", source["commit"] + ":" + source["path"]],
-            check=True, capture_output=True, timeout=30,
+            check=True,
+            capture_output=True,
+            timeout=30,
         )
         raw = result.stdout
     except (OSError, subprocess.SubprocessError) as error:
         archive = os.environ.get("FONTLAB_MENU_ARCHIVE")
         path = Path(archive) / (source["sha256"] + ".bin") if archive else None
         if path is None or not path.is_file():
-            raise ValueError("Historical menu unavailable in Git or the explicit archive.") from error
+            raise ValueError(
+                "Historical menu unavailable in Git or the explicit archive."
+            ) from error
         raw = path.read_bytes()
     if hashlib.sha256(raw).hexdigest() != source["sha256"]:
         raise ValueError("Historical menu hash differs from the recorded identity.")
@@ -227,29 +274,44 @@ def consolidation_rows(root: Path) -> list[dict]:
     ledger = json.loads((root / "menu-consolidations.json").read_text())
     rows = ledger["transitions"]
     paths = [row["source"]["path"] for row in rows]
-    if (ledger["schema_version"] != 1 or len(set(paths)) != len(paths)
-            or len(rows) != ledger["source_count"]
-            or set(paths) != _committed_menu_paths(root, ledger["source_commit"])):
+    if (
+        ledger["schema_version"] != 1
+        or len(set(paths)) != len(paths)
+        or len(rows) != ledger["source_count"]
+        or set(paths) != _committed_menu_paths(root, ledger["source_commit"])
+    ):
         raise ValueError("Duplicate, unknown or unaccounted consolidation source.")
     targets = set()
     for row in rows:
-        source, acceptance, destination = row["source"], row["acceptance"], row["destination"]
+        source, acceptance, destination = (
+            row["source"],
+            row["acceptance"],
+            row["destination"],
+        )
         path = _inside(root, source["path"])
         _hex(source["sha256"], 64)
         if source["commit"] != ledger["source_commit"]:
             raise ValueError("Consolidation source commit differs from its inventory.")
         source_bytes(root, source, committed=True)
         date.fromisoformat(acceptance["date"])
-        if (acceptance["state"] not in {"proposed", "implemented"}
-                or type(acceptance["behavior_parity"]) is not bool
-                or type(acceptance["native"]) is not bool
-                or (acceptance["state"] == "proposed"
-                    and (acceptance["behavior_parity"] or acceptance["native"]))):
+        if (
+            acceptance["state"] not in {"proposed", "implemented"}
+            or type(acceptance["behavior_parity"]) is not bool
+            or type(acceptance["native"]) is not bool
+            or (
+                acceptance["state"] == "proposed"
+                and (acceptance["behavior_parity"] or acceptance["native"])
+            )
+        ):
             raise ValueError("Invalid consolidation acceptance state.")
         if "revised_sha256" in row and acceptance["state"] != "proposed":
             raise ValueError("Only proposed rows may carry a revised source hash.")
         if acceptance["state"] == "proposed":
-            digest = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+            digest = (
+                hashlib.sha256(path.read_bytes()).hexdigest()
+                if path.is_file()
+                else None
+            )
             if digest != source["sha256"] and not _revised_matches(root, row, digest):
                 raise ValueError("Proposed source is missing or changed.")
         else:
@@ -260,18 +322,33 @@ def consolidation_rows(root: Path) -> list[dict]:
         ):
             raise ValueError("Missing consolidation test route.")
         if row["disposition"] == "retired":
-            if (destination is not None or not isinstance(row["retirement_reason"], str)
-                    or not row["retirement_reason"].strip() or acceptance["behavior_parity"]):
-                raise ValueError("Retirement needs a reason and never implies behavior parity.")
+            if (
+                destination is not None
+                or not isinstance(row["retirement_reason"], str)
+                or not row["retirement_reason"].strip()
+                or acceptance["behavior_parity"]
+            ):
+                raise ValueError(
+                    "Retirement needs a reason and never implies behavior parity."
+                )
             continue
         if row["disposition"] not in {"retained", "absorbed"} or not destination:
             raise ValueError("Missing consolidation destination.")
         target = _inside(root, destination["path"])
-        if (not isinstance(destination["tab"], str) or not destination["tab"].strip()
-                or ("action" in destination and (not isinstance(destination["action"], str)
-                    or not destination["action"].strip()))
-                or row["retirement_reason"] is not None
-                or (row["disposition"] == "retained") != (source["path"] == destination["path"])):
+        if (
+            not isinstance(destination["tab"], str)
+            or not destination["tab"].strip()
+            or (
+                "action" in destination
+                and (
+                    not isinstance(destination["action"], str)
+                    or not destination["action"].strip()
+                )
+            )
+            or row["retirement_reason"] is not None
+            or (row["disposition"] == "retained")
+            != (source["path"] == destination["path"])
+        ):
             raise ValueError("Invalid destination tab or disposition.")
         route = (destination["path"], destination["tab"], destination.get("action"))
         if route in targets:
@@ -279,11 +356,19 @@ def consolidation_rows(root: Path) -> list[dict]:
         targets.add(route)
         if acceptance["state"] == "proposed":
             if destination["sha256"] is not None:
-                raise ValueError("Proposed destinations cannot claim implemented hashes.")
+                raise ValueError(
+                    "Proposed destinations cannot claim implemented hashes."
+                )
         else:
             _hex(destination["sha256"], 64)
-            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != destination["sha256"]:
-                raise ValueError("Implemented destination is missing or has an unknown hash.")
+            if (
+                not target.is_file()
+                or hashlib.sha256(target.read_bytes()).hexdigest()
+                != destination["sha256"]
+            ):
+                raise ValueError(
+                    "Implemented destination is missing or has an unknown hash."
+                )
     return rows
 
 

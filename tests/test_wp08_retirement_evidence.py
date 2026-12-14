@@ -12,10 +12,13 @@ from menu_layout import source_bytes
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("path", [
-    "Scripts/Reports/Event Log.py",
-    "Scripts/Utilities/Find Font Files.py",
-])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "Scripts/Reports/Event Log.py",
+        "Scripts/Utilities/Find Font Files.py",
+    ],
+)
 def test_retirement_when_documented_then_source_and_oracles_are_preserved(path):
     records = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
     record = next(row for row in records if row["source"]["path"] == path)

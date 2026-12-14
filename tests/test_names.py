@@ -75,7 +75,10 @@ def load(monkeypatch, app_sources):
         Select=lambda i: state.selected.add(i),
         Selected=lambda i: i in state.selected,
     )
-    qt = NS(QtCore=NS(), QtGui=NS(QDialog=object, QWidget=object, QHeaderView=NS(Interactive=1)))
+    qt = NS(
+        QtCore=NS(),
+        QtGui=NS(QDialog=object, QWidget=object, QHeaderView=NS(Interactive=1)),
+    )
     modules = {"fontlab": native, "PythonQt": qt, "FL": NS(fl=fl)}
     monkeypatch.setitem(sys.modules, "fontlabapp", NS(_native=modules.__getitem__))
     property_spec = importlib.util.spec_from_file_location(
@@ -235,9 +238,11 @@ def panel(shared, dialog=None):
     dialog.select_button = NS(
         setEnabled=lambda value: setattr(dialog, "enabled", value)
     )
-    dialog.table = NS(setRowCount=lambda value: setattr(dialog, "row_count", value),
-                      setSortingEnabled=lambda value: None,
-                      horizontalHeader=lambda: NS(setSectionResizeMode=lambda value: None))
+    dialog.table = NS(
+        setRowCount=lambda value: setattr(dialog, "row_count", value),
+        setSortingEnabled=lambda value: None,
+        horizontalHeader=lambda: NS(setSectionResizeMode=lambda value: None),
+    )
     return dialog
 
 
@@ -311,7 +316,11 @@ def test_original_actions_pass_exact_names_keep_and_add(load):
     mark = object.__new__(module("Select by Mark").SelectByMark)
     mark.ensure_snapshot = lambda: None
     mark.groups = [(113, ["b", "c"]), (0, ["a"])]
-    mark.table = NS(item=lambda row, column: NS(text=lambda: module("Select by Mark").mark_label(mark.groups[row][0])))
+    mark.table = NS(
+        item=lambda row, column: NS(
+            text=lambda: module("Select by Mark").mark_label(mark.groups[row][0])
+        )
+    )
     mark.add = NS(isChecked=lambda: True)
     mark.status = case.status
     mark.select_names = lambda names, **kw: calls.append((names, kw)) or names
@@ -432,7 +441,7 @@ def test_finder_rows_and_charset_extra_use_actual_names(load):
     finder.matches = [("A", [65]), ("eacute", [233]), ("a.alt", [])]
     finder.table = NS(
         item=lambda row, column: NS(text=lambda: finder.matches[row][0]),
-        selectionModel=lambda: NS(selectedRows=lambda: [NS(row=lambda: 2)])
+        selectionModel=lambda: NS(selectedRows=lambda: [NS(row=lambda: 2)]),
     )
     calls = []
     finder.select_names = lambda names: calls.append(names) or names
@@ -563,15 +572,21 @@ def test_mark_selection_reader_has_no_current_glyph_fallback(load):
 
 
 @pytest.mark.parametrize("native_property", [False, True])
-def test_wp07_sorted_finder_and_mark_rows_keep_displayed_identity(load, native_property):
+def test_wp07_sorted_finder_and_mark_rows_keep_displayed_identity(
+    load, native_property
+):
     module, _, _, _ = load
     finder = object.__new__(module("Glyph Finder").Finder)
     finder.ensure_snapshot = lambda: None
     finder.matches = [("A", [65]), ("B", [66])]
+
     def item_text(text):
         return NS(text=text if native_property else lambda: text)
-    finder.table = NS(item=lambda row, column: item_text(["B", "A"][row]),
-                      selectionModel=lambda: NS(selectedRows=lambda: [NS(row=lambda: 0)]))
+
+    finder.table = NS(
+        item=lambda row, column: item_text(["B", "A"][row]),
+        selectionModel=lambda: NS(selectedRows=lambda: [NS(row=lambda: 0)]),
+    )
     selected = []
     finder.select_names = lambda names: selected.append(names) or names
     finder.status = NS(setText=lambda value: None)
@@ -582,7 +597,11 @@ def test_wp07_sorted_finder_and_mark_rows_keep_displayed_identity(load, native_p
     panel = object.__new__(marks.SelectByMark)
     panel.ensure_snapshot = lambda: None
     panel.groups = [(113, ["green"]), (0, ["plain"])]
-    panel.table = NS(item=lambda row, column: item_text([marks.mark_label(0), marks.mark_label(113)][row]))
+    panel.table = NS(
+        item=lambda row, column: item_text(
+            [marks.mark_label(0), marks.mark_label(113)][row]
+        )
+    )
     panel.add = NS(isChecked=lambda: True)
     panel.status = finder.status
     panel.select_names = lambda names, **kwargs: selected.append(names) or names

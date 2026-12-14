@@ -14,12 +14,10 @@ Batch UFO Recipe Workbench is available through `fly.ap.fontui.batch_recipes.sho
 
 Detached Transform Preview is available through `fly.ap.fontui.detached_transform.show(font, parent=None)`. Run **Font UI Lab > Detached Transform Preview**. Choose an explicit layer and glyph, then Capture to compare the backend-stored snapshot with an affine result. Refresh reads the same captured font; borrowed caches and pending edits remain untouched. Settings Save creates only a chosen new JSON file, and Show script displays text without executing it. No font Apply/save/export is provided. This workflow is independently source-qualified. Combined-main review, matching ordinary installation and native behavior remain pending.
 
-
 Feature Source and Proof is available through `fly.ap.fontui.feature_proof.show(font, parent=None)`. It keeps the ordinary code view, refuses unsupported input before selection loss, and quarantines opaque document changes until explicit Revert. Accepted source Apply refreshes the independent Unicode/kerning sequence once; it does not compile or shape OpenType features. The window captures one borrowed font. External changes retain dirty drafts with a warning; explicit Apply can overwrite newer source. Refresh proof retries only the view. Original paragraph separators are inspect-only. Focused checks confirm exact UFO source preservation through the backend and editor for CR, CRLF, mixed endings and absent final newlines, including untouched siblings; duplicate feature tags are inspect-only. This workflow is source-qualified by complete App, Fontport and Scriptmix suites; ordinary artifacts, native history/reopen and full literal-U+2029 editing remain separate pending gates. Native PythonQt/FontLab, full literal paragraph-separator editing and broader clipboard routes remain unqualified.
 
-
-
 # FontLab practical scripts
+
 240 active tools for FontLab 9. The immutable inventory retains 69 sample
 adaptations and 210 additional identities: WP05 combines 49 outline menus into
 ten tools. Scripts inspect, proof and edit fonts through FontLab's native APIs,
@@ -77,10 +75,10 @@ runtime Python package. Its `pyproject.toml` configures documentation tools.
 After the owner provisions dependencies:
 
 1. Open FontLab's Scripts folder from the application.
-2. Copy the category folders inside this repository's `Scripts/` into it.
-3. Keep the layout `Scripts/<Category>/<Tool>.py`; FontLab accepts only one
+1. Copy the category folders inside this repository's `Scripts/` into it.
+1. Keep the layout `Scripts/<Category>/<Tool>.py`; FontLab accepts only one
    category level. Do not add a second nested folder.
-4. Open a copy of a font. Select the required glyphs and master, then choose
+1. Open a copy of a font. Select the required glyphs and master, then choose
    the tool in FontLab's Scripts menu. Read its source docstring for controls,
    supported scopes and refusals.
 
@@ -140,24 +138,24 @@ intended operation; new ports still need actual Undo/Redo and save/reopen proof.
 
 The Duplicate Anchor Rings script moved to fontlab-python-plugmix (reporter `duplicate_anchors`).
 
-| Path | Purpose |
-| --- | --- |
-| `Scripts/` | Practical menu entry points; typed Python 3.11, lazy Fly imports. |
-| `menu_layout.py` | Resolve current paths and verify historical release bytes. |
-| `tools/migrate_app_paths.py` | Rewrite App paths from the sibling alias oracle; `--check` audits pending rewrites. |
-| `migration.json` | Historical sample source/destination paths and hashes. |
-| `menu-moves.json`, `menu-revisions.json` | Explicit path and comment overlays. |
-| `additional-tools.json` | Additional tool provenance, current hashes and status. |
-| `rescue-index.json` | Retired launcher identities and external source hashes. |
-| `original-provenance.json` | Additional upstream source and resource identities. |
-| `PORTING-BACKLOG.md` | Ported, duplicate and unavailable behaviour dispositions. |
-| `tests/`, `test.sh` | Offline menu, helper, provenance and portability checks. |
-| `tests_docs/` | Documentation source-inclusion and licence distribution tests. |
-| `src_docs/build.py`, `src_docs/mkdocs.yml` | Catalogue generation and strict site build. |
-| `src_docs/md/` | Authored site pages and generated menu pages. |
-| `.build/menu-sources/`, `.build/site/` | Generated source snapshots and site output. |
-| `docs/` | Retained guides; some early examples use historical layouts. |
-| `NOTICE`, `LICENSE` | Attribution and licence terms. |
+| Path                                       | Purpose                                                                             |
+| ------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `Scripts/`                                 | Practical menu entry points; typed Python 3.11, lazy Fly imports.                   |
+| `menu_layout.py`                           | Resolve current paths and verify historical release bytes.                          |
+| `tools/migrate_app_paths.py`               | Rewrite App paths from the sibling alias oracle; `--check` audits pending rewrites. |
+| `migration.json`                           | Historical sample source/destination paths and hashes.                              |
+| `menu-moves.json`, `menu-revisions.json`   | Explicit path and comment overlays.                                                 |
+| `additional-tools.json`                    | Additional tool provenance, current hashes and status.                              |
+| `rescue-index.json`                        | Retired launcher identities and external source hashes.                             |
+| `original-provenance.json`                 | Additional upstream source and resource identities.                                 |
+| `PORTING-BACKLOG.md`                       | Ported, duplicate and unavailable behaviour dispositions.                           |
+| `tests/`, `test.sh`                        | Offline menu, helper, provenance and portability checks.                            |
+| `tests_docs/`                              | Documentation source-inclusion and licence distribution tests.                      |
+| `src_docs/build.py`, `src_docs/mkdocs.yml` | Catalogue generation and strict site build.                                         |
+| `src_docs/md/`                             | Authored site pages and generated menu pages.                                       |
+| `.build/menu-sources/`, `.build/site/`     | Generated source snapshots and site output.                                         |
+| `docs/`                                    | Retained guides; some early examples use historical layouts.                        |
+| `NOTICE`, `LICENSE`                        | Attribution and licence terms.                                                      |
 
 Shared code is supplied by sibling packages. General panels, native guards,
 planners and history helpers belong in `fontlabapp`, reached as `fly.ap`.
@@ -298,7 +296,6 @@ retarget it; native edits use the captured font's current master.
 Use a matching App build providing `fly.ap.fontui.kerning_proof.show`. The
 older global dependency floor does not attest this API. Source and ordinary
 checks do not establish native history, Undo/Redo or saved-font behavior.
-
 
 ## Kerning Group Explorer
 

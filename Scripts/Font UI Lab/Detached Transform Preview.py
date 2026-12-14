@@ -27,5 +27,5 @@ def main():
     return show(None if font is None else font)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

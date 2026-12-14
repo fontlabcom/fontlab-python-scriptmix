@@ -87,10 +87,22 @@ def plan_swap(
         number += 1
     steps = []
     if masks[0]:
-        steps.append(("master mask", mask_name_for(master, masters), mask_name_for(backup, masters)))
+        steps.append(
+            (
+                "master mask",
+                mask_name_for(master, masters),
+                mask_name_for(backup, masters),
+            )
+        )
     steps.append(("master", master, backup))
     if masks[1]:
-        steps.append(("chosen mask", mask_name_for(chosen, masters), mask_name_for(master, masters)))
+        steps.append(
+            (
+                "chosen mask",
+                mask_name_for(chosen, masters),
+                mask_name_for(master, masters),
+            )
+        )
     steps.append(("chosen", chosen, master))
     for role, old, new in steps:
         used.discard(old.lower())
@@ -140,20 +152,31 @@ def plan() -> list[dict[str, Any]]:
         seen.add(item.glyph_id)
         master = associated_master(item.layer_name, masters)
         if master is None:
-            raise ValueError(f"Layer '{item.layer_name}' of '{item.glyph_name}' belongs to no master.")
+            raise ValueError(
+                f"Layer '{item.layer_name}' of '{item.glyph_name}' belongs to no master."
+            )
         if item.layer_name == master:
-            raise ValueError(f"Layer '{item.layer_name}' of '{item.glyph_name}' is already the master layer.")
+            raise ValueError(
+                f"Layer '{item.layer_name}' of '{item.glyph_name}' is already the master layer."
+            )
         chosen, old = item.layer, item.glyph.findLayer(master)
         if not _valid(old):
             raise ValueError(f"'{item.glyph_name}' has no master layer '{master}'.")
         for layer in (chosen, old):
-            if layer.isMaskLayer or layer.isService or layer.autoLayer or layer.isLocked:
+            if (
+                layer.isMaskLayer
+                or layer.isService
+                or layer.autoLayer
+                or layer.isLocked
+            ):
                 raise ValueError(
                     f"Layer '{layer.name}' of '{item.glyph_name}' is locked, automatic, "
                     "a mask or a service layer."
                 )
             if _valid(layer.getImgLayer(False)):
-                raise ValueError(f"Layer '{layer.name}' has an image layer; not supported.")
+                raise ValueError(
+                    f"Layer '{layer.name}' has an image layer; not supported."
+                )
         old_mask, new_mask = _mask_of(old, masters), _mask_of(chosen, masters)
         steps = plan_swap(
             master,
@@ -163,12 +186,19 @@ def plan() -> list[dict[str, Any]]:
             masters,
             (old_mask is not None, new_mask is not None),
         )
-        targets = {"master": old, "chosen": chosen, "master mask": old_mask, "chosen mask": new_mask}
+        targets = {
+            "master": old,
+            "chosen": chosen,
+            "master mask": old_mask,
+            "chosen mask": new_mask,
+        }
         jobs.append({"glyph": item.glyph, "steps": steps, "targets": targets})
     return jobs
 
 
-def apply_renames(jobs: Sequence[dict[str, Any]], *, disclosure: dict[str, Any] | None = None) -> None:
+def apply_renames(
+    jobs: Sequence[dict[str, Any]], *, disclosure: dict[str, Any] | None = None
+) -> None:
     """Rename all planned layers in one history step. Restore names on failure.
 
     The shared App history commit refuses the whole run before any change when
@@ -190,7 +220,9 @@ def apply_renames(jobs: Sequence[dict[str, Any]], *, disclosure: dict[str, Any] 
                     layer.name = new
                     done.append((layer, old))
                     if str(layer.name) != new:
-                        raise RuntimeError(f"FontLab kept the name '{layer.name}' instead of '{new}'.")
+                        raise RuntimeError(
+                            f"FontLab kept the name '{layer.name}' instead of '{new}'."
+                        )
         except Exception:
             for layer, old in reversed(done):
                 layer.name = old
@@ -198,8 +230,11 @@ def apply_renames(jobs: Sequence[dict[str, Any]], *, disclosure: dict[str, Any] 
         return ()
 
     facts = history.scan_auto_facts(current_package())
-    _done = history.commit(TITLE, layers, glyphs, mutate, operation="geometry", facts=facts)
+    _done = history.commit(
+        TITLE, layers, glyphs, mutate, operation="geometry", facts=facts
+    )
     import fly.ap.core.edit_guards as _guards
+
     _guards.disclose(_done, disclosure)
 
 
@@ -207,11 +242,15 @@ def run(*, disclosure: dict[str, Any] | None = None) -> list[str]:
     """Plan all swaps, then apply them. Return one message per glyph."""
     jobs = plan()
     import fly.ap.core.edit_guards as _guards
+
     captured = {"pending_updates": (), "pending_note": ""}
     apply_renames(jobs, disclosure=captured)
     _guards.disclose(captured, disclosure)
     return [
-        _guards.append_note(f"{job['glyph'].name}: '{job['steps'][-1][1]}' is now the master layer", captured)
+        _guards.append_note(
+            f"{job['glyph'].name}: '{job['steps'][-1][1]}' is now the master layer",
+            captured,
+        )
         for job in jobs
     ]
 

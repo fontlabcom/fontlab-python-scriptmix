@@ -37,10 +37,21 @@ def test_facade_direct_and_script_paths_use_shared_action(monkeypatch, result):
 def test_source_identity_licence_disposition_and_denominator_are_explicit():
     rows = json.loads((ROOT / "additional-tools.json").read_text())
     row = next(r for r in rows if r["key"] == "same_kerning_groups")
-    transition = next(item for item in json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-                      if item["source"]["path"] == SOURCE_PATH)
-    assert row["destination_sha256"] == hashlib.sha256(source_bytes(ROOT, transition["source"])).hexdigest()
-    assert transition["destination"]["sha256"] == hashlib.sha256(MENU.read_bytes()).hexdigest()
+    transition = next(
+        item
+        for item in json.loads((ROOT / "menu-consolidations.json").read_text())[
+            "transitions"
+        ]
+        if item["source"]["path"] == SOURCE_PATH
+    )
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256(source_bytes(ROOT, transition["source"])).hexdigest()
+    )
+    assert (
+        transition["destination"]["sha256"]
+        == hashlib.sha256(MENU.read_bytes()).hexdigest()
+    )
     assert (
         row["source_sha256"]
         == "fc2e6b144d53388b7105498f9debf55edf2c65986c3f559683b106623fbb9544"

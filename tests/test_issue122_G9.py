@@ -3,7 +3,12 @@
 """Behaviour checks for three Resistenza rewrites; no native acceptance claim."""
 
 from _wp07_routes import assert_house_header, behavior_path, expected_this_file
-from conftest import app_module_name, app_names_used, app_namespace, check_real_app_names
+from conftest import (
+    app_module_name,
+    app_names_used,
+    app_namespace,
+    check_real_app_names,
+)
 import ast
 import copy
 import importlib.util
@@ -26,7 +31,9 @@ PATHS = {
 
 def load(title: str) -> Any:
     """Load one menu without starting its UI."""
-    spec = importlib.util.spec_from_file_location(title.replace(" ", "_"), behavior_path(PATHS[title]))
+    spec = importlib.util.spec_from_file_location(
+        title.replace(" ", "_"), behavior_path(PATHS[title])
+    )
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     try:
@@ -886,7 +893,11 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
         "contour_copy",
     ):
         module = importlib.import_module(app_module_name(name))
-        monkeypatch.setitem(sys.modules, app_module_name(name).replace("fontlabapp.", "fly.ap.", 1), module)
+        monkeypatch.setitem(
+            sys.modules,
+            app_module_name(name).replace("fontlabapp.", "fly.ap.", 1),
+            module,
+        )
         state.app[name] = module
         app_namespace(sys.modules["fly"].ap, **{name: module})
     qt = sys.modules["PythonQt"]
@@ -970,7 +981,9 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     monkeypatch.setattr(
         state.app["edit_guards"], "require_selection_window", require_window
     )
-    monkeypatch.setattr(state.app["edit_guards"], "require_no_editors", lambda **_: None)
+    monkeypatch.setattr(
+        state.app["edit_guards"], "require_no_editors", lambda **_: None
+    )
     monkeypatch.setattr(
         state.app["layer_selection"],
         "capture",
@@ -1026,7 +1039,12 @@ def test_master_copy_restores_names_flags_and_has_one_notification(world: Any) -
         work, "Copy", facts, tool.editor_type()()
     )
     target = glyph.findLayer("Bold")
-    assert result == {"pending_note": "", "edits": 1, "layers": 1, "pending_updates": ()}
+    assert result == {
+        "pending_note": "",
+        "edits": 1,
+        "layers": 1,
+        "pending_updates": (),
+    }
     assert target.advanceWidth == 480
     cloned = target.shapes[0]
     assert cloned is not shape and cloned.shapeData.note == "keep"
@@ -1205,7 +1223,9 @@ def test_style_write_refuses_stale_switched_and_pending(world: Any) -> None:
         tool.apply_links(package.fgId, expected, plan)
     world.updates.append(1)
     report = []
-    tool.apply_links(package.fgId, tool.instance_state(package.instances), plan, report=report)
+    tool.apply_links(
+        package.fgId, tool.instance_state(package.instances), plan, report=report
+    )
     assert world.updates == [1] and world.history and "8537" in report[0]
 
 
@@ -1236,7 +1256,10 @@ def test_delivery_new_glyph_creation_and_one_outline_action(
         data = kwargs["glyph_data"]
         made = fakes.Glyph(
             data["name"],
-            {layer["name"]: {"width": layer["advanceWidth"]} for layer in data["layers"]},
+            {
+                layer["name"]: {"width": layer["advanceWidth"]}
+                for layer in data["layers"]
+            },
         )
         made.metricsLeft = made.metricsRight = made.metricsWidth = ""
         target.glyphs[data["name"]] = made
@@ -1245,7 +1268,14 @@ def test_delivery_new_glyph_creation_and_one_outline_action(
 
     monkeypatch.setattr(sys.modules["fly"].pr, "call", add)
     result = tool.deliver(target, jobs, False)
-    assert result == {"pending_note": "", "created": 1, "glyphs": 1, "layers": 2, "unicode_changes": ["A"], "pending_updates": ()}
+    assert result == {
+        "pending_note": "",
+        "created": 1,
+        "glyphs": 1,
+        "layers": 2,
+        "unicode_changes": ["A"],
+        "pending_updates": (),
+    }
     assert calls == [
         (
             "set_glyph",
@@ -1285,12 +1315,14 @@ def test_delivery_preserves_existing_by_default_and_replaces_explicitly(
     )
     jobs = tool.delivery_plan(source, target, ["A"], "Light", True)
     world.package = target
-    assert tool.deliver(target, jobs, False) == {"pending_note": "", 
+    assert tool.deliver(target, jobs, False) == {
+        "pending_note": "",
         "created": 0,
         "glyphs": 1,
         "layers": 2,
         "unicode_changes": [],
-    "pending_updates": ()}
+        "pending_updates": (),
+    }
     assert target.fgPackage[0].unicodes == [66], "Existing destination Unicode is kept"
     assert len(world.history) == 1
 
@@ -1723,7 +1755,14 @@ def test_delivery_unicode_collision_is_kept_while_other_glyph_copies(
     assert "U+0041" in jobs[0]["note"] and not jobs[1]["note"]
     world.package = target
     result = tool.deliver(target, jobs, False)
-    assert result == {"pending_note": "", "created": 0, "glyphs": 1, "layers": 2, "unicode_changes": [], "pending_updates": ()}
+    assert result == {
+        "pending_note": "",
+        "created": 0,
+        "glyphs": 1,
+        "layers": 2,
+        "unicode_changes": [],
+        "pending_updates": (),
+    }
     assert target.fgPackage[0].unicodes == [67] and target.fgPackage[1].unicodes == []
     assert target.findName("A").findLayer("Light").advanceWidth == 500
     assert target.findName("B").findLayer("Light").advanceWidth == 410
@@ -1882,7 +1921,9 @@ def test_style_failure_retains_original_values_and_finishes_notifications(
 
 
 @pytest.mark.parametrize("title", ["Master Twins", "Deliver Glyphs"])
-def test_native_copy_fields_are_properties_and_empty_lists(world: Any, title: str) -> None:
+def test_native_copy_fields_are_properties_and_empty_lists(
+    world: Any, title: str
+) -> None:
     _, _, shape = seed(world)
     contour = shape.contours[0]
     node = contour.nodes()[0]
@@ -1910,7 +1951,9 @@ def test_delivery_partial_write_has_one_undo_hint(
     world.package = target
 
     def failure(*args: Any, **kwargs: Any) -> Any:
-        raise world.app["history"].PartialWriteError("Deliver Glyphs", [RuntimeError("write failed")])
+        raise world.app["history"].PartialWriteError(
+            "Deliver Glyphs", [RuntimeError("write failed")]
+        )
 
     monkeypatch.setattr(world.app["outline_writer"], "apply_work", failure)
     with pytest.raises(RuntimeError) as caught:

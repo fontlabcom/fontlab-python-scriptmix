@@ -460,7 +460,13 @@ def make_qt() -> ModuleType:
     core = NS(
         QPointF=Point,
         QDateTime=NS(currentDateTimeUtc=lambda: "UTC stamp"),
-        Qt=NS(WindowStaysOnTopHint=0x40000, AlignRight=2, ScrollBarAlwaysOff=3, DashLine=4, NoPen=0),
+        Qt=NS(
+            WindowStaysOnTopHint=0x40000,
+            AlignRight=2,
+            ScrollBarAlwaysOff=3,
+            DashLine=4,
+            NoPen=0,
+        ),
     )
     gui = NS(
         QDialog=Dialog,
@@ -796,8 +802,10 @@ def native_world(monkeypatch: pytest.MonkeyPatch) -> World:
     fontlab.flGlyph = NS(updatedFgGlyphs=lambda: tuple(w.pending))
     fontlab.FontMetrics = lambda package, master: NS(xHeight=w.x_height)
     fontgate = ModuleType("fontgate")
+
     def names():
         return list(w.glyphs)
+
     fl = NS(Selected=lambda index: names()[index] in w.selected)
 
     class FLFont:
@@ -858,14 +866,24 @@ def test_menu_file_exists(title: str) -> None:
 
 def historical_text(title):
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row = next(row for row in rows if row["destination"] == f"Scripts/Contours/{title}.py")
+    row = next(
+        row for row in rows if row["destination"] == f"Scripts/Contours/{title}.py"
+    )
     return released_bytes(ROOT, row).decode()
 
 
 def load(title: str) -> dict[str, Any]:
     if title == "Node Duplicator":
-        return runpy.run_path(str(ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/fontui/node_editor/duplicate.py"), run_name="inspection")
-    return runpy.run_module("fontlabapp.fontui.outline_routes.smart_slant", run_name="inspection")
+        return runpy.run_path(
+            str(
+                ROOT.parent
+                / "fontlab-fontlabapp/src/fontlabapp/fontui/node_editor/duplicate.py"
+            ),
+            run_name="inspection",
+        )
+    return runpy.run_module(
+        "fontlabapp.fontui.outline_routes.smart_slant", run_name="inspection"
+    )
 
 
 @pytest.fixture

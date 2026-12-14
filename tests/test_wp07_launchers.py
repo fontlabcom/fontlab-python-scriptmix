@@ -11,20 +11,43 @@ from types import SimpleNamespace
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-STUDIOS = {'Feature Authoring': 'feature_authoring', 'Feature Explorer': 'feature_explorer', 'Nastaliq Connections': 'nastaliq_connections', 'Font Identity': 'font_identity', 'Encoding and Order': 'encoding_order', 'Glyph Identity': 'glyph_identity', 'Glyph Labels': 'glyph_labels', 'Glyph Browser': 'glyph_browser', 'Character Consistency': 'character_consistency'}
-ROWS = [row for row in json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-        if row["destination"] and Path(row["destination"]["path"]).stem in STUDIOS]
-ROUTES = [(path, STUDIOS[Path(path).stem], None)
-          for path in sorted({row["destination"]["path"] for row in ROWS})]
+STUDIOS = {
+    "Feature Authoring": "feature_authoring",
+    "Feature Explorer": "feature_explorer",
+    "Nastaliq Connections": "nastaliq_connections",
+    "Font Identity": "font_identity",
+    "Encoding and Order": "encoding_order",
+    "Glyph Identity": "glyph_identity",
+    "Glyph Labels": "glyph_labels",
+    "Glyph Browser": "glyph_browser",
+    "Character Consistency": "character_consistency",
+}
+ROWS = [
+    row
+    for row in json.loads((ROOT / "menu-consolidations.json").read_text())[
+        "transitions"
+    ]
+    if row["destination"] and Path(row["destination"]["path"]).stem in STUDIOS
+]
+ROUTES = [
+    (path, STUDIOS[Path(path).stem], None)
+    for path in sorted({row["destination"]["path"] for row in ROWS})
+]
 
 
 @pytest.mark.parametrize("path,studio,tab", ROUTES)
-def test_menu_when_imported_then_lazy_and_when_run_then_exact_tab(monkeypatch, path, studio, tab):
+def test_menu_when_imported_then_lazy_and_when_run_then_exact_tab(
+    monkeypatch, path, studio, tab
+):
     calls = []
+
     def show(**kwargs):
         calls.append(kwargs)
         return "owner"
-    monkeypatch.setitem(sys.modules, "fly.ap.studios." + studio + ".app", SimpleNamespace(show=show))
+
+    monkeypatch.setitem(
+        sys.modules, "fly.ap.studios." + studio + ".app", SimpleNamespace(show=show)
+    )
     module = runpy.run_path(str(ROOT / path))
     assert calls == []
     assert module["main"]() == "owner"
@@ -43,7 +66,10 @@ def test_transition_when_implemented_then_current_destination_hash_and_native_ho
     assert row["acceptance"]["state"] == "implemented"
     assert row["acceptance"]["native"] is False
     assert row["acceptance"]["behavior_parity"] is False
-    assert hashlib.sha256((ROOT / row["destination"]["path"]).read_bytes()).hexdigest() == row["destination"]["sha256"]
+    assert (
+        hashlib.sha256((ROOT / row["destination"]["path"]).read_bytes()).hexdigest()
+        == row["destination"]["sha256"]
+    )
     assert "tests/test_wp07_launchers.py" in row["test_routes"]
 
 

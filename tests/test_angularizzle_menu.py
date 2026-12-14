@@ -21,13 +21,20 @@ def test_angularizzle_menu_is_lazy_typed_and_dispatches_one_owned_panel(monkeypa
     helper.angularizzle_dialog_type = lambda: type("Panel", (), {"KEY": "angularizzle"})
     helper.show_script_dialog = lambda panel, key: calls.append((panel.KEY, key))
     monkeypatch.setitem(sys.modules, "fly.ap.core.scripting", helper)
-    source = _menu_bytes(MENU.parents[2], str(MENU.relative_to(MENU.parents[2]))).decode()
+    source = _menu_bytes(
+        MENU.parents[2], str(MENU.relative_to(MENU.parents[2]))
+    ).decode()
     tree = ast.parse(source, feature_version=(3, 11))
     main = next(node for node in tree.body if isinstance(node, ast.FunctionDef))
     assert main.returns.value is None
     current = MENU.with_name("Shape Generators.py")
     from types import SimpleNamespace
-    monkeypatch.setitem(sys.modules, "fly.ap.studios.shape_generators.app", SimpleNamespace(show=lambda: calls.append(("angularizzle", "angularizzle"))))
+
+    monkeypatch.setitem(
+        sys.modules,
+        "fly.ap.studios.shape_generators.app",
+        SimpleNamespace(show=lambda: calls.append(("angularizzle", "angularizzle"))),
+    )
     namespace = runpy.run_path(str(current), run_name="inspection")
     assert calls == [], "Importing the script must leave the host untouched"
     namespace["main"]()

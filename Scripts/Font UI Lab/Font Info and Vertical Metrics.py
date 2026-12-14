@@ -21,8 +21,9 @@ def main():
     """Capture the current font once and retain its shared owned editor."""
     from fly.fp.world import FontWorld
     from fly.ap.fontui.font_info_metrics import show
+
     return show(FontWorld().CurrentFont())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

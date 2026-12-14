@@ -298,12 +298,12 @@ def test_readonly_tail_complete_menu_exists(path):
 
 def test_readonly_tail_prior57_manifest_and_every_menu_byte_remain_immutable():
     rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69, (
-        "Retain all 59 released tools and the complete new mapping"
-    )
+    assert len(rows) == 69, "Retain all 59 released tools and the complete new mapping"
     assert (
         hashlib.sha256(
-            json.dumps(before_contours_rename(rows[:57]), sort_keys=True, separators=(",", ":")).encode()
+            json.dumps(
+                before_contours_rename(rows[:57]), sort_keys=True, separators=(",", ":")
+            ).encode()
         ).hexdigest()
         == RELEASED57_DIGEST
     )

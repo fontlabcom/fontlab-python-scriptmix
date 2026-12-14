@@ -618,11 +618,17 @@ def load(name: str) -> dict[str, Any]:
     writer, panel = namespace["anchor_writer"], namespace["anchor_panel"]
     assert writer.__name__ == "fontlabapp.anchors.writer", "the App anchor writer"
     assert panel.__name__ == "fontlabapp.anchors.panel.model", "the App panel helpers"
-    assert writer.history is sys.modules["fontlabapp.core.history.glyphs"], "the App history commit"
+    assert writer.history is sys.modules["fontlabapp.core.history.glyphs"], (
+        "the App history commit"
+    )
     assert not hasattr(writer, "edit_guards"), "No orphaned guard import in the writer"
     base = sys.modules["fontlabapp.anchors.panel.ui"].AnchorPanel
-    panels = [v for v in namespace.values() if isinstance(v, type) and issubclass(v, base)]
-    assert panels and all(v is not base for v in panels), "one script panel on the App base"
+    panels = [
+        v for v in namespace.values() if isinstance(v, type) and issubclass(v, base)
+    ]
+    assert panels and all(v is not base for v in panels), (
+        "one script panel on the App base"
+    )
     return namespace
 
 
@@ -797,13 +803,19 @@ def test_require_safe_when_glyph_is_base_of_auto_composite_then_refuses_with_nam
     ns = load(name)
     work = [(world.glyphs["a"], world.layer("a"), [("remove", "top", None)])]
     with pytest.raises(ValueError, match="agravedot"):
-        ns["anchor_writer"].require_safe(work, ns["anchor_writer"].history.scan_auto_facts(world.package))
+        ns["anchor_writer"].require_safe(
+            work, ns["anchor_writer"].history.scan_auto_facts(world.package)
+        )
     other = [(world.glyphs["agrave"], world.layer("agrave"), [("remove", "top", None)])]
     with pytest.raises(ValueError, match="agravedot"):
-        ns["anchor_writer"].require_safe(other, ns["anchor_writer"].history.scan_auto_facts(world.package))
+        ns["anchor_writer"].require_safe(
+            other, ns["anchor_writer"].history.scan_auto_facts(world.package)
+        )
     world.glyph("b", select=False)
     ok = [(world.glyphs["b"], world.layer("b"), [("remove", "top", None)])]
-    ns["anchor_writer"].require_safe(ok, ns["anchor_writer"].history.scan_auto_facts(world.package))
+    ns["anchor_writer"].require_safe(
+        ok, ns["anchor_writer"].history.scan_auto_facts(world.package)
+    )
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -820,7 +832,11 @@ def test_panel_when_glyph_updates_are_queued_then_discloses_and_never_clears_the
     world.pending.append(41)
     panel.apply()
     assert world.pending == [41]
-    assert panel.last_result["pending_updates"] == (41,) and "8537" in panel.status.text and panel.last_result["pending_note"] in panel.status.text
+    assert (
+        panel.last_result["pending_updates"] == (41,)
+        and "8537" in panel.status.text
+        and panel.last_result["pending_note"] in panel.status.text
+    )
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -835,7 +851,9 @@ def test_collect_when_layer_is_auto_then_listed_skipped_and_never_written(
     ns = load(name)
 
     def planner(g: Any, master: str, layer: Any) -> list:
-        return [ns["anchor_writer"].Change("top", "old", "new", ("remove", "top", None))]
+        return [
+            ns["anchor_writer"].Change("top", "old", "new", ("remove", "top", None))
+        ]
 
     plan = ns["anchor_writer"].collect([glyph], ["Light", "Bold"], planner)
     assert plan.skipped == ["a/Bold"]
@@ -1051,7 +1069,11 @@ def test_round_panel_when_updates_are_queued_then_preview_allows_write_and_discl
     assert panel.apply_button.enabled
     panel.apply()
     assert world.pending == [41] and world.notifications()
-    assert panel.last_result["pending_updates"] == (41,) and "8537" in panel.status.text and panel.last_result["pending_note"] in panel.status.text
+    assert (
+        panel.last_result["pending_updates"] == (41,)
+        and "8537" in panel.status.text
+        and panel.last_result["pending_note"] in panel.status.text
+    )
 
 
 def test_round_panel_when_selection_changes_then_reload_button_rescans(
@@ -1143,7 +1165,10 @@ def test_target_x_when_italic_advance_then_slanted_line_through_baseline_point(
     ns = load("Center Horizontally")
     layer = world.layer("a")
     assert round(ns["target_x"](layer, "advance", 0.5, -10, 700), 2) == 373.43
-    assert ns["anchor_writer"].half_up(ns["target_x"](layer, "advance", 0.5, -10, 700)) == 373
+    assert (
+        ns["anchor_writer"].half_up(ns["target_x"](layer, "advance", 0.5, -10, 700))
+        == 373
+    )
     assert (
         ns["target_x"](layer, "advance", 0.0, 0, 700) == 0
         and ns["target_x"](layer, "advance", 1.0, 0, 0) == 500
@@ -1160,7 +1185,12 @@ def test_target_x_when_ink_box_then_centre_line_and_none_for_empty(
     world.glyph("e", box=(0, 0, 0, 0))
     ns = load("Center Horizontally")
     assert ns["target_x"](world.layer("a"), "ink", 0.5, 0, 700) == 250
-    assert ns["anchor_writer"].half_up(ns["target_x"](world.layer("a"), "ink", 0.5, -10, 700)) == 312
+    assert (
+        ns["anchor_writer"].half_up(
+            ns["target_x"](world.layer("a"), "ink", 0.5, -10, 700)
+        )
+        == 312
+    )
     assert ns["target_x"](world.layer("e"), "ink", 0.5, 0, 700) is None
 
 
@@ -1797,7 +1827,9 @@ def test_script_when_parsed_then_kernel_and_panel_base_come_from_the_app(
         for alias in node.names
     }
     assert {"fly.ap.anchors.writer", "fly.ap.anchors.panel.model"} <= imported, name
-    assert not imported & {"fly.ap.core.history.glyphs", "fly.ap.core.edit_guards"}, name
+    assert not imported & {"fly.ap.core.history.glyphs", "fly.ap.core.edit_guards"}, (
+        name
+    )
     bases = [
         ast.unparse(base)
         for node in tree.body
@@ -1805,12 +1837,18 @@ def test_script_when_parsed_then_kernel_and_panel_base_come_from_the_app(
         for base in node.bases
     ]
     assert bases == ["anchor_panel.panel_type()"], (name, bases)
-    assert len(source.splitlines()) < 500, f"{name}: planner, panel subclass and main only"
+    assert len(source.splitlines()) < 500, (
+        f"{name}: planner, panel subclass and main only"
+    )
 
 
 def test_real_app_names_when_imported_from_installed_app_then_all_exist() -> None:
     used = app_names_used([FOLDER / f"{name}.py" for name in NAMES])
-    assert set(used) == {"fly.ap.anchors.writer", "fly.ap.anchors.panel.model", "fly.ap.core.scripting"}, sorted(used)
+    assert set(used) == {
+        "fly.ap.anchors.writer",
+        "fly.ap.anchors.panel.model",
+        "fly.ap.core.scripting",
+    }, sorted(used)
     assert {"Change", "Planner", "fmt", "half_up"} <= used["fly.ap.anchors.writer"]
     assert {"panel_type", "ink", "muted"} <= used["fly.ap.anchors.panel.model"]
     check_real_app_names(used)

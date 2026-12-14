@@ -571,7 +571,10 @@ class TableWidget(Widget):
     def texts(self) -> list[list[str]]:
         """Return the table text row by row (blank where a cell is unset)."""
         return [
-            [self.cells[r, c].text() if (r, c) in self.cells else "" for c in range(self.columnCount)]
+            [
+                self.cells[r, c].text() if (r, c) in self.cells else ""
+                for c in range(self.columnCount)
+            ]
             for r in range(self.rowCount)
         ]
 
@@ -788,7 +791,9 @@ class Kerning:
 class Package:
     """Native package fake with masters, kerning and glyph lookup."""
 
-    def __init__(self, masters: list[str], kern: dict[str, Kerning], widths: dict) -> None:
+    def __init__(
+        self, masters: list[str], kern: dict[str, Kerning], widths: dict
+    ) -> None:
         self.id = 7
         self.fgId = 70
         self.isNull = False
@@ -885,7 +890,9 @@ def make_package(masters: tuple[str, ...] = ("Regular", "Bold")) -> Package:
     }
     data = {"Regular": regular, "Bold": bold}
     kern = {
-        m: Kerning(dict(data.get(m, bold)), {k: (list(v[0]), v[1]) for k, v in GROUPS.items()})
+        m: Kerning(
+            dict(data.get(m, bold)), {k: (list(v[0]), v[1]) for k, v in GROUPS.items()}
+        )
         for m in masters
     }
     return Package(list(masters), kern, WIDTHS)
@@ -895,7 +902,9 @@ def make_package(masters: tuple[str, ...] = ("Regular", "Bold")) -> Package:
 class Env:
     """Everything a kerning script needs: fake natives, real App helpers, loader."""
 
-    def __init__(self, monkeypatch: Any, real_app: Any, package: Package | None) -> None:
+    def __init__(
+        self, monkeypatch: Any, real_app: Any, package: Package | None
+    ) -> None:
         self.package = package
         self.updates = 0
         self.notified: list[tuple] = []
@@ -903,7 +912,9 @@ class Env:
         self.selected: set[int] = set()
         self.qt = make_qt()
         self.glyph_list = [NS(name=n) for n in (package.glyphs if package else [])]
-        panel_parent = NS(inherits=lambda n: n == "YFrameWindow", parentWidget=lambda: None)
+        panel_parent = NS(
+            inherits=lambda n: n == "YFrameWindow", parentWidget=lambda: None
+        )
         self.panel = NS(
             inherits=lambda n: n == "FontWindow", parentWidget=lambda: panel_parent
         )
@@ -954,7 +965,10 @@ class Env:
         monkeypatch.setitem(
             sys.modules,
             "fly",
-            NS(ap=app_namespace(fontlab=fontlab, scripting=self.scripting, FL=self.FL), qt=self.qt),
+            NS(
+                ap=app_namespace(fontlab=fontlab, scripting=self.scripting, FL=self.FL),
+                qt=self.qt,
+            ),
         )
         monkeypatch.setitem(sys.modules, "fly.ap.core.scripting", self.scripting)
         self.modules: dict[str, Any] = {}
@@ -966,7 +980,8 @@ class Env:
         """Execute a menu script from Scripts/<folder>/<title>.py under the fakes."""
         key = f"{folder}/{title}"
         spec = importlib.util.spec_from_file_location(
-            f"cov_b_{title.replace(' ', '_')}", ROOT / "Scripts" / folder / f"{title}.py"
+            f"cov_b_{title.replace(' ', '_')}",
+            ROOT / "Scripts" / folder / f"{title}.py",
         )
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -1017,7 +1032,9 @@ class Transform:
 class Shape:
     """A drawn shape (contours) or a component reference (base glyph name)."""
 
-    def __init__(self, contours: list | None = None, base: str = "", dx: float = 0) -> None:
+    def __init__(
+        self, contours: list | None = None, base: str = "", dx: float = 0
+    ) -> None:
         self._contours = contours or []
         self.shapeData = NS(componentGlyph=base) if base else None
         self.transform = Transform(dx)
@@ -1037,7 +1054,10 @@ class Layer:
         self.advanceWidth = width
         self.shapes = shapes or []
         self.boundingBox = NS(
-            x=lambda: box[0], y=lambda: box[1], width=lambda: box[2], height=lambda: box[3]
+            x=lambda: box[0],
+            y=lambda: box[1],
+            width=lambda: box[2],
+            height=lambda: box[3],
         )
         self.anchors = [object()] * anchors
 
@@ -1045,7 +1065,9 @@ class Layer:
         return [c for shape in self.shapes for c in shape.getContours()]
 
 
-def square(x: float = 50, y: float = 0, size: float = 400, closed: bool = True) -> Contour:
+def square(
+    x: float = 50, y: float = 0, size: float = 400, closed: bool = True
+) -> Contour:
     """A four-node contour starting at ``(x, y)``."""
     return Contour(
         [Node(x, y), Node(x + size, y), Node(x + size, y + size), Node(x, y + size)],
@@ -1075,7 +1097,9 @@ class Glyph:
 class ReportPackage:
     """Package with drawn glyphs, metrics and a kerning count for the report tools."""
 
-    def __init__(self, glyphs: list[Glyph], masters: tuple = ("Regular", "Bold")) -> None:
+    def __init__(
+        self, glyphs: list[Glyph], masters: tuple = ("Regular", "Bold")
+    ) -> None:
         self.id = 11
         self.fgId = 110
         self.isNull = False
@@ -1084,7 +1108,9 @@ class ReportPackage:
         self.upm = 1000.0
         self.info = NS(familyName="Sample Sans", styleName="Regular")
         self.glyphs = {g.name: g for g in glyphs}
-        self._kern = {m: Kerning({("A", "V"): -50} if m == "Bold" else {}, {}) for m in masters}
+        self._kern = {
+            m: Kerning({("A", "V"): -50} if m == "Bold" else {}, {}) for m in masters
+        }
 
     def findName(self, name: str) -> Glyph | None:
         return self.glyphs.get(name)
@@ -1102,7 +1128,8 @@ METRICS = {
 def make_report_package() -> ReportPackage:
     """A small font exercising empty, partial, open, composite and near-zone glyphs."""
     both = lambda w, shapes=None, box=(50, 0, 400, 400): {  # noqa: E731
-        m: Layer(w, list(shapes or []), box if shapes else (0, 0, 0, 0)) for m in ("Regular", "Bold")
+        m: Layer(w, list(shapes or []), box if shapes else (0, 0, 0, 0))
+        for m in ("Regular", "Bold")
     }
     acute_layers = both(300, [Shape([square(10, 600, 100)])], (10, 600, 100, 100))
     acute_layers["Bold"] = Layer(300)
@@ -1162,7 +1189,9 @@ def make_report_package() -> ReportPackage:
 class ReportEnv(Env):
     """Kerning ``Env`` plus the FontLab calls that the report tools use."""
 
-    def __init__(self, monkeypatch: Any, real_app: Any, package: Any = "default") -> None:
+    def __init__(
+        self, monkeypatch: Any, real_app: Any, package: Any = "default"
+    ) -> None:
         if package == "default":
             package = make_report_package()
         super().__init__(monkeypatch, real_app, package)

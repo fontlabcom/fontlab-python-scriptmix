@@ -110,7 +110,9 @@ def _contours(layer: Any) -> int:
     return sum(len(s.contours) for s in layer.shapes if not s.isComponent)
 
 
-def survey(package: Any, names: Sequence[str], masters: Sequence[str], facts: Any) -> list[Entry]:
+def survey(
+    package: Any, names: Sequence[str], masters: Sequence[str], facts: Any
+) -> list[Entry]:
     """List the extra layers of ``names`` in glyph order. Change nothing.
 
     Notes, in this order: a glyph the geometry policy refuses, a locked
@@ -137,7 +139,9 @@ def survey(package: Any, names: Sequence[str], masters: Sequence[str], facts: An
                 note = "locked layer (kept)"
             elif int(layer.id) == shown:
                 note = "shown layer (kept)"
-            entries.append(Entry(glyph, layer, str(layer.name), what, _contours(layer), note))
+            entries.append(
+                Entry(glyph, layer, str(layer.name), what, _contours(layer), note)
+            )
     return entries
 
 
@@ -159,7 +163,12 @@ def undo_layers(glyph: Any, doomed: set[int], masters: Sequence[str]) -> list[An
     if not found:
         for master in masters:
             layer = glyph.findLayer(master)
-            if layer is not None and not layer.isNull and int(layer.id) not in doomed and not layer.autoLayer:
+            if (
+                layer is not None
+                and not layer.isNull
+                and int(layer.id) not in doomed
+                and not layer.autoLayer
+            ):
                 found.append(layer)
                 break
     if not found:
@@ -167,7 +176,9 @@ def undo_layers(glyph: Any, doomed: set[int], masters: Sequence[str]) -> list[An
     return found
 
 
-def delete_layers(entries: Sequence[Entry], masters: Sequence[str], facts: Any) -> dict[str, Any]:
+def delete_layers(
+    entries: Sequence[Entry], masters: Sequence[str], facts: Any
+) -> dict[str, Any]:
     """Delete ``entries`` as ONE Undo step and check that they are gone.
 
     A kept entry raises ValueError before any change. Return
@@ -179,12 +190,26 @@ def delete_layers(entries: Sequence[Entry], masters: Sequence[str], facts: Any) 
     if kept:
         raise ValueError("Refused: " + "; ".join(kept[:3]))
     if not entries:
-        return {"pending_updates": (), "pending_note": "", "layers": 0, "glyphs": 0, "deleted": [], "mismatches": []}
+        return {
+            "pending_updates": (),
+            "pending_note": "",
+            "layers": 0,
+            "glyphs": 0,
+            "deleted": [],
+            "mismatches": [],
+        }
     glyphs = list({str(e.glyph.name): e.glyph for e in entries}.values())
     doomed = {int(e.layer.id) for e in entries}
-    carriers = [layer for glyph in glyphs for layer in undo_layers(glyph, doomed, masters)]
+    carriers = [
+        layer for glyph in glyphs for layer in undo_layers(glyph, doomed, masters)
+    ]
     # Read before any removal: a builder read after detachment can be too late (fl#7641).
-    retain = [obj for e in entries for shape in e.layer.shapes for obj in history.component_history(shape)]
+    retain = [
+        obj
+        for e in entries
+        for shape in e.layer.shapes
+        for obj in history.component_history(shape)
+    ]
     labels = [f"{e.glyph.name}/{e.name}" for e in entries]  # read before the layers go
 
     def mutate() -> None:
@@ -199,9 +224,23 @@ def delete_layers(entries: Sequence[Entry], masters: Sequence[str], facts: Any) 
         ]
 
     done = history.commit(
-        TITLE, carriers, glyphs, mutate, operation="geometry", facts=facts, read_back=read_back, retain=retain
+        TITLE,
+        carriers,
+        glyphs,
+        mutate,
+        operation="geometry",
+        facts=facts,
+        read_back=read_back,
+        retain=retain,
     )
-    return {"pending_note": done.pending_note, "pending_updates": done.pending_updates, "layers": len(entries), "glyphs": len(glyphs), "deleted": labels, "mismatches": list(done.mismatches)}
+    return {
+        "pending_note": done.pending_note,
+        "pending_updates": done.pending_updates,
+        "layers": len(entries),
+        "glyphs": len(glyphs),
+        "deleted": labels,
+        "mismatches": list(done.mismatches),
+    }
 
 
 def plural(count: int, word: str) -> str:
@@ -245,7 +284,9 @@ def panel_type() -> type:
             row.addWidget(QtGui.QLabel("Tick"))
             self.kind_buttons: dict[str, Any] = {}
             for label in (*KINDS, "none"):
-                button = QtGui.QPushButton(f"all {label}s" if label != "none" else "none")
+                button = QtGui.QPushButton(
+                    f"all {label}s" if label != "none" else "none"
+                )
                 button.setAutoDefault(False)  # Enter belongs to Delete Ticked
                 row.addWidget(button)
                 self.kind_buttons[label] = button
@@ -256,7 +297,9 @@ def panel_type() -> type:
             self.table.verticalHeader().setVisible(False)
             self.table.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
             self.table.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
-            self.table.horizontalHeader().setSectionResizeMode(QtGui.QHeaderView.Stretch)
+            self.table.horizontalHeader().setSectionResizeMode(
+                QtGui.QHeaderView.Stretch
+            )
             self.table.setMinimumHeight(280)
             root.addWidget(self.table, 1)
             footer = QtGui.QHBoxLayout()
@@ -271,7 +314,9 @@ def panel_type() -> type:
                 footer.addWidget(button)
             root.addLayout(footer)
             for label, button in self.kind_buttons.items():
-                scripting.connect_guarded(self, button.clicked, lambda *a, label=label: self.tick_kind(label))
+                scripting.connect_guarded(
+                    self, button.clicked, lambda *a, label=label: self.tick_kind(label)
+                )
             for signal, slot in (
                 (self.table.itemChanged, lambda *a: self.update_status()),
                 (self.selection_button.clicked, lambda *a: self.reselect()),
@@ -291,7 +336,9 @@ def panel_type() -> type:
         def font_package(self) -> Any:
             """Return the bound font. Refuse a closed or switched font."""
             if self.package_id is None:
-                raise ValueError("Open a font and select glyphs. Then run this script again.")
+                raise ValueError(
+                    "Open a font and select glyphs. Then run this script again."
+                )
             package = scripting.current_package()
             if package is None or package.id != self.package_id:
                 raise ValueError("The font changed. Run this script again.")
@@ -301,9 +348,13 @@ def panel_type() -> type:
             """List the extra layers from the live font with fresh auto-layer facts."""
             package = self.font_package()
             if not self.names:
-                raise ValueError("Select glyphs in the Font window. Then press Use selection.")
+                raise ValueError(
+                    "Select glyphs in the Font window. Then press Use selection."
+                )
             masters = [str(m) for m in package.masters]
-            return survey(package, self.names, masters, history.scan_auto_facts(package))
+            return survey(
+                package, self.names, masters, history.scan_auto_facts(package)
+            )
 
         def refresh(self) -> None:
             """Fill the table. Every tick box starts empty."""
@@ -315,12 +366,19 @@ def panel_type() -> type:
                 self.subtitle.setText(str(error))
                 self.apply_button.setEnabled(False)
                 return
-            shown = ", ".join(self.names[:MAX_NAMES]) + (" …" if len(self.names) > MAX_NAMES else "")
+            shown = ", ".join(self.names[:MAX_NAMES]) + (
+                " …" if len(self.names) > MAX_NAMES else ""
+            )
             self.subtitle.setText(f"{plural(len(self.names), 'glyph')}: {shown}")
             self.table.blockSignals(True)
             self.table.setRowCount(len(self.entries))
             for number, entry in enumerate(self.entries):
-                cells = [str(entry.glyph.name), entry.name, entry.kind, entry.note or str(entry.contours)]
+                cells = [
+                    str(entry.glyph.name),
+                    entry.name,
+                    entry.kind,
+                    entry.note or str(entry.contours),
+                ]
                 for column, text in enumerate(cells):
                     item = QtGui.QTableWidgetItem(text)
                     if column == 1 and not entry.note:
@@ -342,7 +400,11 @@ def panel_type() -> type:
             self.table.blockSignals(True)
             for number, entry in enumerate(self.entries):
                 if not entry.note:
-                    state = QtCore.Qt.Checked if entry.kind == label else QtCore.Qt.Unchecked
+                    state = (
+                        QtCore.Qt.Checked
+                        if entry.kind == label
+                        else QtCore.Qt.Unchecked
+                    )
                     self.table.item(number, 1).setCheckState(state)
             self.table.blockSignals(False)
             self.update_status()
@@ -351,7 +413,9 @@ def panel_type() -> type:
             """Count the ticks. Delete needs at least one."""
             count = len(self.ticked())
             self.apply_button.setEnabled(count > 0)
-            self.status.setText(f"{plural(len(self.entries), 'extra layer')} · {count} ticked for deletion")
+            self.status.setText(
+                f"{plural(len(self.entries), 'extra layer')} · {count} ticked for deletion"
+            )
 
         def reselect(self) -> None:
             """Take the glyph selection from the Font window again."""
@@ -362,11 +426,18 @@ def panel_type() -> type:
         def apply(self) -> None:
             """Delete the ticked layers, read from a fresh survey. One Undo step."""
             import fly.ap.core.edit_guards as result_guards
+
             wanted = {(int(e.glyph.id), int(e.layer.id)) for e in self.ticked()}
             try:
-                fresh = [e for e in self.plan() if (int(e.glyph.id), int(e.layer.id)) in wanted]
+                fresh = [
+                    e
+                    for e in self.plan()
+                    if (int(e.glyph.id), int(e.layer.id)) in wanted
+                ]
                 if len(fresh) != len(wanted):
-                    raise ValueError("The layers changed. Check the table and tick again.")
+                    raise ValueError(
+                        "The layers changed. Check the table and tick again."
+                    )
                 package = self.font_package()
                 masters = [str(m) for m in package.masters]
                 result = delete_layers(fresh, masters, history.scan_auto_facts(package))
@@ -378,7 +449,9 @@ def panel_type() -> type:
             self.refresh()
             text = f"Deleted {plural(result['layers'], 'layer')} from {plural(result['glyphs'], 'glyph')}"
             if result["mismatches"]:
-                text += " · did not read back as planned: " + "; ".join(result["mismatches"][:5])
+                text += " · did not read back as planned: " + "; ".join(
+                    result["mismatches"][:5]
+                )
             self.status.setText(result_guards.append_note(text, result))
 
         def closeEvent(self, event: Any) -> None:

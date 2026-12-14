@@ -14,6 +14,7 @@ Requires FontLab App with Hint Tools and read-only TGlyph support, Fontport and
 FontLab Fly in FontLab 9 Python 3.11. Credits: FontLab sample authors and App
 contributors, Apache-2.0. Source: https://github.com/fontlabcom/fontlab-python-scriptmix
 """
+
 from typing import Any
 
 
@@ -24,5 +25,5 @@ def main() -> Any:
     return show()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

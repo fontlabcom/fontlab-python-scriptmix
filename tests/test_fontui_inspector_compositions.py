@@ -10,12 +10,16 @@ from types import SimpleNamespace
 import pytest
 from conftest import resolve_app_sources
 
-APP_SOURCE = resolve_app_sources(("fontui.ufo_roundtrip", "fontui.representation_notifications"))
+APP_SOURCE = resolve_app_sources(
+    ("fontui.ufo_roundtrip", "fontui.representation_notifications")
+)
 APP_TESTS = APP_SOURCE.parents[1] / "tests"
 sys.path.insert(0, str(APP_TESTS))
 try:
     _ufo = importlib.import_module("test_fontui_ufo_roundtrip")
-    _representations = importlib.import_module("test_fontui_representation_notifications")
+    _representations = importlib.import_module(
+        "test_fontui_representation_notifications"
+    )
 finally:
     sys.path.pop(0)
 composition_env = _ufo.composition_env
@@ -32,17 +36,27 @@ def dispatch(monkeypatch, title, font, route):
             calls.append(font)
             return font
 
-    monkeypatch.setitem(sys.modules, "fontlab_fontport.world", SimpleNamespace(FontWorld=World))
-    monkeypatch.setitem(sys.modules, "fly.fp.world", sys.modules["fontlab_fontport.world"])
-    namespace = runpy.run_path(str(ROOT / "Scripts/Font UI Lab" / (title + ".py")), run_name=route)
+    monkeypatch.setitem(
+        sys.modules, "fontlab_fontport.world", SimpleNamespace(FontWorld=World)
+    )
+    monkeypatch.setitem(
+        sys.modules, "fly.fp.world", sys.modules["fontlab_fontport.world"]
+    )
+    namespace = runpy.run_path(
+        str(ROOT / "Scripts/Font UI Lab" / (title + ".py")), run_name=route
+    )
     result = namespace["main"]() if route == "inspection" else None
     assert calls == [font]
     return result
 
 
 @pytest.mark.parametrize("route", ("inspection", "__main__"))
-def test_roundtrip_menu_when_dispatched_then_real_staging_report_and_cleanup(ufo_env, monkeypatch, route):
-    monkeypatch.setitem(sys.modules, "fontlab", SimpleNamespace(MainWindow=lambda: ufo_env.parent))
+def test_roundtrip_menu_when_dispatched_then_real_staging_report_and_cleanup(
+    ufo_env, monkeypatch, route
+):
+    monkeypatch.setitem(
+        sys.modules, "fontlab", SimpleNamespace(MainWindow=lambda: ufo_env.parent)
+    )
     font = _ufo.RFont(_ufo.UFOBackend(_ufo.source()))
     result = dispatch(monkeypatch, "UFO Roundtrip Inspector", font, route)
     owner = ufo_env.module._HANDLES[-1]
@@ -60,10 +74,14 @@ def test_roundtrip_menu_when_dispatched_then_real_staging_report_and_cleanup(ufo
 
 
 @pytest.mark.parametrize("route", ("inspection", "__main__"))
-def test_representation_menu_when_dispatched_then_real_notifications_and_cleanup(representation_env, monkeypatch, route):
+def test_representation_menu_when_dispatched_then_real_notifications_and_cleanup(
+    representation_env, monkeypatch, route
+):
     _qt, module = representation_env
     font = _representations.live_font()
-    result = dispatch(monkeypatch, "Representation and Notification Explorer", font, route)
+    result = dispatch(
+        monkeypatch, "Representation and Notification Explorer", font, route
+    )
     owner = module._HANDLES[-1]
     model = font["A"].naked()
     try:

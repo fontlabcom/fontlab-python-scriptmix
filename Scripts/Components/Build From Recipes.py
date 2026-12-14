@@ -204,7 +204,13 @@ def check_lines(
     return results
 
 
-def add_layers(package: Any, results: list[Result], facts: history.AutoFacts, *, disclosure: dict[str, Any] | None = None) -> int:
+def add_layers(
+    package: Any,
+    results: list[Result],
+    facts: history.AutoFacts,
+    *,
+    disclosure: dict[str, Any] | None = None,
+) -> int:
     """Add the empty master layers that the builds need, as ONE Undo step."""
     wanted: dict[str, list[str]] = {}
     for result in results:
@@ -354,10 +360,20 @@ class BuildRecipes(component_panel.panel_type()):
         left = sum(1 for r in built if r.message.startswith("new glyph:"))
         more = f" · {component_writer.plural(left, 'master')} still to build: press Build again"
         tail = f" · {len(errors)} failed: {errors[0].message}" if errors else ""
-        self.last_result = {"pending_note": edit_guards.pending_note(ids), "built": done, "failed": len(errors), "added": added, "pending_updates": ids}
+        self.last_result = {
+            "pending_note": edit_guards.pending_note(ids),
+            "built": done,
+            "failed": len(errors),
+            "added": added,
+            "pending_updates": ids,
+        }
         self.status.setText(
             f"Built {component_writer.plural(done, 'layer')}{note}{more if left else ''}{tail}"
-            + (" · " + self.last_result["pending_note"] if self.last_result["pending_note"] else "")
+            + (
+                " · " + self.last_result["pending_note"]
+                if self.last_result["pending_note"]
+                else ""
+            )
         )
 
 

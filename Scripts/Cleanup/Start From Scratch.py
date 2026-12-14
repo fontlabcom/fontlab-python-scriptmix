@@ -99,7 +99,13 @@ def fingerprint(package: Any, jobs: list[Job], options: set[str]) -> tuple:
     )
 
 
-def clean(package: Any, jobs: list[Job], options: set[str], *, disclosure: dict[str, Any] | None = None) -> int:
+def clean(
+    package: Any,
+    jobs: list[Job],
+    options: set[str],
+    *,
+    disclosure: dict[str, Any] | None = None,
+) -> int:
     """Validate the complete plan, then clear it through one shared commit."""
     if not options or options - OPTIONS.keys():
         raise ValueError("Choose at least one supported cleanup option.")
@@ -291,6 +297,7 @@ def clean(package: Any, jobs: list[Job], options: set[str], *, disclosure: dict[
         read_back=read_back,
     )
     import fly.ap.core.edit_guards as _guards
+
     _guards.disclose(result, disclosure)
     if result.mismatches:
         raise RuntimeError(
@@ -410,6 +417,7 @@ def panel_type() -> type:
 
         def execute(self) -> None:
             import fly.ap.core.edit_guards as result_guards
+
             disclosure = {"pending_updates": (), "pending_note": ""}
             try:
                 package, jobs, options = self.plan()
@@ -445,7 +453,11 @@ def panel_type() -> type:
                     )
                 count = clean(package, jobs, options, disclosure=disclosure)
                 self.invalidate()
-                self.status.setText(result_guards.append_note(f"Cleared chosen data on {count} layers.", disclosure))
+                self.status.setText(
+                    result_guards.append_note(
+                        f"Cleared chosen data on {count} layers.", disclosure
+                    )
+                )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.status.setText(result_guards.append_note(str(error), disclosure))
 
@@ -465,7 +477,12 @@ def main() -> Any:
         from fly.ap.qt.dialogs import run_standard_message_box
 
         run_standard_message_box(
-            qt, ap.fontlab.MainWindow(), TITLE, str(error), "Warning", qt.QtGui.QMessageBox.Ok
+            qt,
+            ap.fontlab.MainWindow(),
+            TITLE,
+            str(error),
+            "Warning",
+            qt.QtGui.QMessageBox.Ok,
         )
         return None
 

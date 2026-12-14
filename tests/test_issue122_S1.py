@@ -32,7 +32,12 @@ NAMES = [
     "Tabular Width",
     "Scale Advances",
 ]
-ADVANCE_NAMES = {"Round Advances", "Scale Advances", "Zero-Width Marks", "Tabular Width"}
+ADVANCE_NAMES = {
+    "Round Advances",
+    "Scale Advances",
+    "Zero-Width Marks",
+    "Tabular Width",
+}
 
 CLASS = {
     "Italic Sidebearings": "ItalicSidebearings",
@@ -625,15 +630,20 @@ def two_master_glyph(name="n", light=(100, 10, 90), bold=(120, 12, 108)):
 
 # ---------------------------------------------------------------- files
 @pytest.mark.parametrize("name", NAMES)
-def test_script_file_when_listed_then_has_house_header_and_py311_syntax(name, monkeypatch):
+def test_script_file_when_listed_then_has_house_header_and_py311_syntax(
+    name, monkeypatch
+):
     path = METRICS / f"{name}.py"
     monkeypatch.syspath_prepend(str(METRICS.parents[1]))
     import json
     from menu_layout import source_bytes
 
     ledger = json.loads((METRICS.parents[1] / "menu-consolidations.json").read_text())
-    source = next(row["source"] for row in ledger["transitions"]
-                  if row["source"]["path"] == path.relative_to(METRICS.parents[1]).as_posix())
+    source = next(
+        row["source"]
+        for row in ledger["transitions"]
+        if row["source"]["path"] == path.relative_to(METRICS.parents[1]).as_posix()
+    )
     text = source_bytes(METRICS.parents[1], source).decode()
     assert text, f"missing historical source {path}"
     assert text.startswith(f"# this_file: Scripts/Metrics/{name}.py\n"), (
@@ -766,9 +776,17 @@ def test_italic_planner_when_set_then_dx_and_width_follow_italic_values(world):
     plan = planner(-45.0, 0, "set", 20, 30)("n", before, layer, "Light")
     assert (plan.dx, plan.width, plan.changed) == (20, 150, True)
     italic_left, italic_right = session.italic_edges(layer, -45.0, 0)
-    cells = tuple(f"{value:g}" for value in (before.lsb, before.rsb, italic_left,
-                  before.width - italic_right, italic_left + plan.dx,
-                  plan.width - italic_right - plan.dx))
+    cells = tuple(
+        f"{value:g}"
+        for value in (
+            before.lsb,
+            before.rsb,
+            italic_left,
+            before.width - italic_right,
+            italic_left + plan.dx,
+            plan.width - italic_right - plan.dx,
+        )
+    )
     assert cells == ("0", "-50", "0", "50", "20", "30"), cells
     plan = planner(-45.0, 0, "add", 10, None)("n", before, layer, "Light")
     assert (plan.dx, plan.width) == (10, 160), "add to LSB only widens by the shift"
@@ -794,6 +812,7 @@ def test_zero_planner_when_placement_then_exact_shift(
     world, placement, width, points, dx
 ):
     from fontlabapp.studios.advance_widths import widths as module
+
     plan = module.zero_planner(placement)(Layer(width, points), "Light")
     assert (plan.dx, plan.width, plan.changed) == (dx, 0, True), placement
     flat = module.zero_planner("keep")(Layer(0, points), "Light")
@@ -802,6 +821,7 @@ def test_zero_planner_when_placement_then_exact_shift(
 
 def test_tabular_widths_when_widest_then_per_master_maximum(world):
     from fontlabapp.studios.advance_widths import widths as module
+
     one = two_master_glyph("one", (80, 10, 70), (130, 10, 120))
     two = two_master_glyph("two", (95, 10, 85), (110, 10, 100))
     assert module.target_widths([one, two], ["Light", "Bold"], "widest", 0) == {
@@ -866,7 +886,9 @@ def test_panel_when_font_switches_then_apply_refuses(world, name):
     if name not in ADVANCE_NAMES:
         from _wp03_metrics_tabs import spacing_panel, stage_panel
 
-        studio, panel = spacing_panel(world, name, [two_master_glyph("n", (101, 10, 90), (121, 12, 108))])
+        studio, panel = spacing_panel(
+            world, name, [two_master_glyph("n", (101, 10, 90), (121, 12, 108))]
+        )
         if name == "Italic Sidebearings":
             panel.lsb_field.setText("20")
         else:
@@ -886,7 +908,9 @@ def test_panel_when_font_switches_then_apply_refuses(world, name):
     panel.apply()
     assert world.history == [], "switched font must not be edited"
     status = panel.tool.status if name in ADVANCE_NAMES else panel.status.text
-    assert ("original font" if name in ADVANCE_NAMES else "font changed") in status, status
+    assert ("original font" if name in ADVANCE_NAMES else "font changed") in status, (
+        status
+    )
 
 
 def edited(world, name, glyphs, configure=None, **kwargs):
@@ -979,7 +1003,9 @@ def test_round_advances_when_step_is_one_then_whole_unit_advances(world):
     panel.source.pick(1)
     assert panel.step.range == (1, 100), "step 1 to 100"
     panel.step.setValue(1)
-    assert [e.plan.width for e in panel.entries] == [101], "step 1 rounds to the whole unit"
+    assert [e.plan.width for e in panel.entries] == [101], (
+        "step 1 rounds to the whole unit"
+    )
     panel.step.setValue(2)
     assert [e.plan.width for e in panel.entries] == [102], "step 2 unchanged"
 
@@ -1039,7 +1065,9 @@ def test_centre_in_advance_when_new_width_negative_then_layer_skipped(world):
     staged.preview(panel.centre)
     assert studio.rows[0].note == "negative width (skipped)"
     assert not staged.ready(), "No changed layer: Apply Changes remains disabled"
-    assert panel.records == [("n", "Light", ("0", "20", "100", "negative width (skipped)"))]
+    assert panel.records == [
+        ("n", "Light", ("0", "20", "100", "negative width (skipped)"))
+    ]
     assert world.history == []
 
 
@@ -1097,7 +1125,9 @@ def test_tabular_width_when_preset_then_only_existing_figures_share_widest(world
 def test_tabular_width_when_fixed_then_value_used_and_no_figures_diagnosed(world):
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Tabular Width", [two_master_glyph("n")], selection=["n"])
+    _, panel = advance_panel(
+        world, "Tabular Width", [two_master_glyph("n")], selection=["n"]
+    )
     assert "none of these glyphs" in panel.subtitle.text.lower()
     panel.group.pick(2)
     panel.width_mode.pick(1)
@@ -1122,9 +1152,9 @@ def test_italic_sidebearings_when_applied_then_outline_and_advance_follow(world)
     world.package.xHeight_value = 0
     panel.angle_field.setText("")
     panel.refresh()
-    assert float(panel.angle_field.text) == -45.0 and float(panel.pivot_field.text) == 250, (
-        "font angle, fallback x-height"
-    )
+    assert (
+        float(panel.angle_field.text) == -45.0 and float(panel.pivot_field.text) == 250
+    ), "font angle, fallback x-height"
     panel.pivot_field.setText("0")
     panel.mode.pick(1)
     panel.lsb_field.setText("20")
@@ -1135,7 +1165,9 @@ def test_italic_sidebearings_when_applied_then_outline_and_advance_follow(world)
     assert layer.transforms == [(1, 0, 0, 1, 20, 0)], "one shift on the original shapes"
     check_one_undo(world, "Spacing Studio: italic spacing n", [layer], [glyph])
     panel.rsb_field.setText("")
-    assert panel.rsb_field.text == "" and panel.lsb_field.text == "20", "blank keeps RSB"
+    assert panel.rsb_field.text == "" and panel.lsb_field.text == "20", (
+        "blank keeps RSB"
+    )
 
 
 def auto_composite_world(world):
@@ -1158,7 +1190,9 @@ def test_panel_when_glyph_is_base_of_auto_composite_then_refused_until_ticked(wo
     base, _ = auto_composite_world(world)
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Round Advances", list(world.package.glyphs.values()), world.selection)
+    _, panel = advance_panel(
+        world, "Round Advances", list(world.package.glyphs.values()), world.selection
+    )
     assert panel.count.text.startswith("Refused."), panel.count.text
     assert "FontLab rebuilds auto glyphs ntilde" in panel.count.text, panel.count.text
     assert panel.apply_button._enabled is False and panel.allow._visible is True
@@ -1175,7 +1209,9 @@ def test_panel_when_override_ticked_then_applies_and_keeps_warning(world):
     base, _ = auto_composite_world(world)
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Round Advances", list(world.package.glyphs.values()), world.selection)
+    _, panel = advance_panel(
+        world, "Round Advances", list(world.package.glyphs.values()), world.selection
+    )
     panel.allow.tick(True)
     panel.apply_button.press()
     assert base.findLayer("Light").advanceWidth == 100
@@ -1188,7 +1224,9 @@ def test_panel_when_selection_changes_to_safe_glyph_then_override_is_forgotten(w
     auto_composite_world(world)
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Round Advances", list(world.package.glyphs.values()), world.selection)
+    _, panel = advance_panel(
+        world, "Round Advances", list(world.package.glyphs.values()), world.selection
+    )
     panel.allow.tick(True)
     world.selection = ["o"]
     panel.tool.reload()
@@ -1202,9 +1240,20 @@ def test_panel_when_closed_then_shared_close_helper_runs_with_key(world):
     from _wp03_metrics_tabs import historical_text
 
     tree = ast.parse(historical_text(METRICS / "Scale Advances.py"))
-    panel = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "ScaleAdvances")
-    key = next(node.value for node in panel.body if isinstance(node, ast.Assign)
-               and any(isinstance(target, ast.Name) and target.id == "KEY" for target in node.targets))
+    panel = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "ScaleAdvances"
+    )
+    key = next(
+        node.value
+        for node in panel.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "KEY"
+            for target in node.targets
+        )
+    )
     assert ast.literal_eval(key) == "metrics_scale_advances"
     assert [ast.unparse(base) for base in panel.bases] == ["MetricsPanel"]
     source = inspect.getsource(world.app["metrics_panel"].panel_type().closeEvent)
@@ -1216,7 +1265,11 @@ def test_main_when_called_then_opens_one_keyed_panel(world, name):
     from _wp03_metrics_tabs import historical_text
 
     tree = ast.parse(historical_text(METRICS / f"{name}.py"))
-    main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main")
+    main = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "main"
+    )
     call = next(node.value for node in main.body if isinstance(node, ast.Return))
     assert ast.unparse(call) == f"show_script_dialog({CLASS[name]}, {CLASS[name]}.KEY)"
     # Current launcher execution and real shell lifetime are covered separately;
@@ -1247,6 +1300,7 @@ def test_commit_when_edit_raises_then_after_notification_still_sent(world):
 
 def test_unit_when_half_then_rounds_up_unlike_python_round(world):
     from fontlabapp.studios.spacing_studio.model import unit
+
     assert [unit(v) for v in (0.5, 1.5, 2.5, -0.5, -1.5)] == [1, 2, 3, 0, -1]
 
 
@@ -1292,14 +1346,36 @@ def test_scripts_when_loaded_then_panel_base_is_the_shared_app_class(world):
 
     for name in NAMES:
         tree = ast.parse(historical_text(METRICS / f"{name}.py"))
-        assert any(isinstance(node, ast.Import) and any(alias.name == "fly.ap.metrics.panel.model"
-                   and alias.asname == "metrics_panel" for alias in node.names) for node in tree.body)
-        base = next(node for node in tree.body if isinstance(node, ast.Assign)
-                    and any(isinstance(target, ast.Name) and target.id == "MetricsPanel" for target in node.targets))
+        assert any(
+            isinstance(node, ast.Import)
+            and any(
+                alias.name == "fly.ap.metrics.panel.model"
+                and alias.asname == "metrics_panel"
+                for alias in node.names
+            )
+            for node in tree.body
+        )
+        base = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "MetricsPanel"
+                for target in node.targets
+            )
+        )
         assert ast.unparse(base.value) == "metrics_panel.panel_type()"
-        panel = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == CLASS[name])
+        panel = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.ClassDef) and node.name == CLASS[name]
+        )
         assert [ast.unparse(item) for item in panel.bases] == ["MetricsPanel"]
-        defined = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
+        defined = {
+            node.name
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.ClassDef))
+        }
         for moved in ("survey", "commit", "auto_dependants", "make_table"):
             assert moved not in defined, f"{name} still defines {moved}"
 
@@ -1325,7 +1401,9 @@ def test_override_when_selection_moves_to_other_auto_base_then_cleared_and_refus
     world.font_names = ["n", "ntilde", "m", "mtilde"]
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Round Advances", list(world.package.glyphs.values()), world.selection)
+    _, panel = advance_panel(
+        world, "Round Advances", list(world.package.glyphs.values()), world.selection
+    )
     panel.allow.tick(True)
     assert panel.apply_button._enabled is True
     world.selection = ["m"]
@@ -1345,7 +1423,9 @@ def test_override_when_glyph_source_changes_to_other_set_then_cleared(world):
     world.font_names = ["n", "ntilde", "m", "mtilde"]
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Round Advances", list(world.package.glyphs.values()), world.selection)
+    _, panel = advance_panel(
+        world, "Round Advances", list(world.package.glyphs.values()), world.selection
+    )
     panel.allow.tick(True)
     panel.source.pick(1)  # all glyphs: a different set of changed names
     assert panel.allow.isChecked() is False
@@ -1371,7 +1451,9 @@ def test_apply_when_outline_does_not_move_then_ink_edge_mismatch_reported(world)
     _, panel = open_panel(world, "Scale Advances", [n])
     panel.percent.setValue(110.0)
     panel.apply_button.press()
-    assert any("ink edge" in text for text in world.commit_result.mismatches), world.commit_result
+    assert any("ink edge" in text for text in world.commit_result.mismatches), (
+        world.commit_result
+    )
     assert "ink edge" in panel.tool.status
 
 
@@ -1395,7 +1477,10 @@ def test_apply_when_native_updates_pending_then_writes_and_discloses(world):
     panel.apply_button.press()
     assert world.history and world.updates == [17]
     assert world.commit_result.pending_updates == (17,)
-    assert "8537" in panel.tool.status and world.commit_result.pending_note in panel.tool.status
+    assert (
+        "8537" in panel.tool.status
+        and world.commit_result.pending_note in panel.tool.status
+    )
 
 
 def test_panel_when_base_reaches_auto_glyph_through_composite_then_refused(world):
@@ -1420,7 +1505,9 @@ def test_panel_when_base_reaches_auto_glyph_through_composite_then_refused(world
     world.font_names = ["n", "nbar", "nbaracute"]
     from _wp03_metrics_tabs import advance_panel
 
-    _, panel = advance_panel(world, "Round Advances", list(world.package.glyphs.values()), world.selection)
+    _, panel = advance_panel(
+        world, "Round Advances", list(world.package.glyphs.values()), world.selection
+    )
     assert panel.count.text.startswith("Refused."), panel.count.text
     assert "FontLab rebuilds auto glyphs nbaracute" in panel.count.text
     panel.apply()
@@ -1437,7 +1524,9 @@ def test_survey_when_metrics_link_then_layer_listed_and_skipped(world, field):
         panel.entries[0]
     )
     assert panel.grids["round"].rows[0] == (
-        "n", "Light", ("Light", "metrics link or expression (skipped)", "", "")
+        "n",
+        "Light",
+        ("Light", "metrics link or expression (skipped)", "", ""),
     )
     panel.apply_button.press()
     assert n.findLayer("Light").advanceWidth == 101, "linked layer untouched"
@@ -1450,7 +1539,9 @@ def test_panel_when_glyph_lacks_master_then_row_says_so(world):
     panel.scope.pick(1)
     assert [e.note for e in panel.entries] == ["", "no layer in this master"]
     assert panel.grids["round"].rows[1] == (
-        "n", "Bold", ("Bold", "no layer in this master", "", "")
+        "n",
+        "Bold",
+        ("Bold", "no layer in this master", "", ""),
     )
     panel.apply_button.press()
     assert glyph.findLayer("Light").advanceWidth == 100, "other masters still edited"
@@ -1461,7 +1552,13 @@ def test_centred_when_edges_fractional_then_ink_uses_rounded_edges(world):
 
     before = model.measure((0.4, 80.6), 100)
     plan = model.centred(before, "keep", 0)
-    assert (before.lsb, before.rsb, plan.width, plan.lsb, plan.rsb) == (0, 19, 100, 9, 10)
+    assert (before.lsb, before.rsb, plan.width, plan.lsb, plan.rsb) == (
+        0,
+        19,
+        100,
+        9,
+        10,
+    )
     assert (plan.dx, plan.width) == (9, 100), plan
 
 
@@ -1479,7 +1576,10 @@ def test_is_mark_when_category_or_name_then_true(world):
 
 
 def test_zero_width_marks_when_unicode_only_mark_then_kept_via_fgpackage(world):
-    glyphs = [Glyph("acute", {"Light": Layer(300, rect(1, 2))}, [0x0301]), two_master_glyph("n")]
+    glyphs = [
+        Glyph("acute", {"Light": Layer(300, rect(1, 2))}, [0x0301]),
+        two_master_glyph("n"),
+    ]
     _, panel = open_panel(world, "Zero-Width Marks", glyphs)
     assert [e.glyph.name for e in panel.entries] == ["acute"], "Mn without comb in name"
 
@@ -1487,7 +1587,9 @@ def test_zero_width_marks_when_unicode_only_mark_then_kept_via_fgpackage(world):
 def test_zero_width_marks_when_no_fgpackage_entry_then_error_names_glyph(world):
     _, panel = open_panel(world, "Zero-Width Marks", [two_master_glyph("n")])
     world.package.fgPackage = type("Native", (), {"__getitem__": lambda s, k: None})()
-    with pytest.raises(ValueError, match="Cannot read Unicode values for n: it has no FontGate glyph"):
+    with pytest.raises(
+        ValueError, match="Cannot read Unicode values for n: it has no FontGate glyph"
+    ):
         panel.target_glyphs()
 
 

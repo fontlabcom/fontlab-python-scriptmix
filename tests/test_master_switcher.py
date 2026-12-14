@@ -210,7 +210,9 @@ def test_all_released60_rows_and_menu_bytes_remain_immutable():
     assert len(rows) == 69
     assert (
         hashlib.sha256(
-            json.dumps(before_contours_rename(rows[:60]), sort_keys=True, separators=(",", ":")).encode()
+            json.dumps(
+                before_contours_rename(rows[:60]), sort_keys=True, separators=(",", ":")
+            ).encode()
         ).hexdigest()
         == "5802a1d55ccce6eebb1531794bd0aaa8f935e943314912be1ba1a8dbc23832df"
     )

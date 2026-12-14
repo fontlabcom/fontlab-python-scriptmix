@@ -15,7 +15,9 @@ from _wp07_routes import behavior_path
 from conftest import app_module_name, app_names_used, check_real_app_names
 from fontlabapp.masters.layers.selection import LayerSelection
 
-SCRIPT = behavior_path(Path(__file__).parents[1] / "Scripts/Font Info/Paste Glyph Order Encoding.py")
+SCRIPT = behavior_path(
+    Path(__file__).parents[1] / "Scripts/Font Info/Paste Glyph Order Encoding.py"
+)
 
 
 def fake_catalog(*, deadline: float | None = None) -> Any:
@@ -211,7 +213,10 @@ def test_widget_names_and_no_font_writes() -> None:
 @pytest.mark.parametrize("flag_failure", [False, True])
 @pytest.mark.parametrize("clear_selection", [False, True])
 def test_panel_preview_save_error_and_close(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, clear_selection: bool, flag_failure: bool
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    clear_selection: bool,
+    flag_failure: bool,
 ) -> None:
     """Exercise panel actions against strict native-member and signal fakes."""
     import sys
@@ -301,7 +306,9 @@ def test_panel_preview_save_error_and_close(
     monkeypatch.setitem(fly.__dict__, "qt", qt)
     monkeypatch.setitem(sys.modules, "PythonQt", qt)
     active = NS(package=NS(id=7))
-    monkeypatch.setattr(scripting, "current_package", lambda expected_id=None: active.package)
+    monkeypatch.setattr(
+        scripting, "current_package", lambda expected_id=None: active.package
+    )
     monkeypatch.setattr(scripting, "show_script_dialog", fake_show)
     monkeypatch.setattr(scripting, "close_script_dialog", fake_close)
     module = load()

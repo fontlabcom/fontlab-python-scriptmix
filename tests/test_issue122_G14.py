@@ -48,7 +48,12 @@ def patch_api(monkeypatch: Any, module: Any, name: str, implementation: Any) -> 
 
 
 def load(index: int) -> Any:
-    source = ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py" if index == 0 else behavior_path(PATHS[index])
+    source = (
+        ROOT.parent
+        / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py"
+        if index == 0
+        else behavior_path(PATHS[index])
+    )
     spec = importlib.util.spec_from_file_location(f"g14_{index}", source)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -65,12 +70,17 @@ def test_scripts_use_only_public_app_names() -> None:
     assert all(
         not part.startswith("_") for module in used for part in module.split(".")
     ), used
-    assert all(not name.startswith("_") for names in used.values() for name in names), used
+    assert all(not name.startswith("_") for names in used.values() for name in names), (
+        used
+    )
 
 
 @pytest.mark.parametrize("index", range(2))
 def test_public_contract(index: Any) -> None:
-    tree = ast.parse(_menu_bytes(ROOT, str(PATHS[index].relative_to(ROOT))).decode(), feature_version=(3, 11))
+    tree = ast.parse(
+        _menu_bytes(ROOT, str(PATHS[index].relative_to(ROOT))).decode(),
+        feature_version=(3, 11),
+    )
     doc = ast.get_docstring(tree)
     assert "Simon Cozens" in doc and "MIT" in doc
     assert "https://github.com/simoncozens/GlyphsScripts" in doc
@@ -472,7 +482,9 @@ def test_ra_real_creation_and_geometry_history(
         return {"status": "ok", "created": True}
 
     patch_api(monkeypatch, edit_guards, "pending_updates", lambda *a: ())
-    patch_api(monkeypatch, edit_guards, "canvas_glyphs", lambda *a, **k: None)  # Font window active
+    patch_api(
+        monkeypatch, edit_guards, "canvas_glyphs", lambda *a, **k: None
+    )  # Font window active
     patch_api(monkeypatch, glyph_creation, "_native", lambda name: NS(call=add))
     patch_api(monkeypatch, glyph_copies, "_native", lambda name: native)
     patch_api(
@@ -498,7 +510,13 @@ def test_ra_real_creation_and_geometry_history(
             glyph_copies.create(package, jobs, "Medial ra", facts)
     else:
         result = glyph_copies.create(package, jobs, "Medial ra", facts)
-        assert result == {"pending_note": "", "glyphs": 2, "layers": 4, "mismatches": [], "pending_updates": ()}
+        assert result == {
+            "pending_note": "",
+            "glyphs": 2,
+            "layers": 4,
+            "mismatches": [],
+            "pending_updates": (),
+        }
     assert len(calls) == 2
     for command, kwargs in calls:
         assert command == "set_glyph" and kwargs["create"] is True
@@ -883,9 +901,14 @@ def test_creation_panel_uses_shared_hooks(
     monkeypatch.setitem(
         sys.modules["fontlabapp"].__dict__,
         "fontlab",
-        NS(CurrentFont=lambda: NS(glyphs=[
-            NS(name="ka", unicodes=[0x1000]), NS(name="ra", unicodes=[0x103C])
-        ])),
+        NS(
+            CurrentFont=lambda: NS(
+                glyphs=[
+                    NS(name="ka", unicodes=[0x1000]),
+                    NS(name="ra", unicodes=[0x103C]),
+                ]
+            )
+        ),
     )
     monkeypatch.setitem(sys.modules, "PythonQt", fly.qt)
     monkeypatch.setitem(sys.modules, "fontlab", sys.modules["fontlabapp"].fontlab)
@@ -899,10 +922,7 @@ def test_creation_panel_uses_shared_hooks(
     assert "Regular: +120" in ra.cells(rows[0])[1]
     assert "each" in ra.intro().lower()
     ra.names = ["ra", "ka"]
-    assert (
-        "select exactly one"
-        in ra.plan()[0].note
-    )
+    assert "select exactly one" in ra.plan()[0].note
     assert ra.names == ["ra", "ka"], "Keep an explicit multi-selection for the refusal"
     ra.names = []
     assert len(ra.jobs(ra.plan())) == 17
@@ -1275,7 +1295,9 @@ def test_all_faked_app_functions_have_installed_signatures() -> None:
 def test_explicit_fly_app_paths_have_no_private_names() -> None:
     """Also catch full fly.ap.module._member paths without import aliases."""
     for path in PATHS:
-        for node in ast.walk(ast.parse(_menu_bytes(ROOT, str(path.relative_to(ROOT))).decode())):
+        for node in ast.walk(
+            ast.parse(_menu_bytes(ROOT, str(path.relative_to(ROOT))).decode())
+        ):
             if not isinstance(node, ast.Attribute):
                 continue
             parts = []
@@ -1283,12 +1305,21 @@ def test_explicit_fly_app_paths_have_no_private_names() -> None:
             while isinstance(current, ast.Attribute):
                 parts.insert(0, current.attr)
                 current = current.value
-            if isinstance(current, ast.Name) and current.id == "fly" and parts[0] == "ap":
+            if (
+                isinstance(current, ast.Name)
+                and current.id == "fly"
+                and parts[0] == "ap"
+            ):
                 assert all(not part.startswith("_") for part in parts), (path, parts)
 
 
 def test_current_medial_keeps_public_safety_contract(monkeypatch):
-    current = ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py"
-    monkeypatch.setitem(globals(), "_menu_bytes", lambda root, path: current.read_bytes())
+    current = (
+        ROOT.parent
+        / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py"
+    )
+    monkeypatch.setitem(
+        globals(), "_menu_bytes", lambda root, path: current.read_bytes()
+    )
     test_public_contract(0)
     test_explicit_fly_app_paths_have_no_private_names()

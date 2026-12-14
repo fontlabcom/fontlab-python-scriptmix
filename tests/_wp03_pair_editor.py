@@ -1,5 +1,6 @@
 # this_file: tests/_wp03_pair_editor.py
 """Pair Editor contracts on the actual consolidated App shell and widgets."""
+
 from types import SimpleNamespace as NS
 
 import pytest
@@ -17,11 +18,18 @@ def pair_env(studio_host, monkeypatch):
     selection = ["A"]
     monkeypatch.setattr(scripting, "names_selected_names", lambda: list(selection))
     import fontlabapp.studios._kerning as tool_module
+
     monkeypatch.setattr(tool_module, "names_selected_names", lambda: list(selection))
     import importlib
+
     pairs = importlib.import_module("fontlabapp.studios.kerning_studio.pairs")
-    monkeypatch.setattr(pairs, "current_glyph_name", lambda package: selection[0] if package is not None and selection else None)
+    monkeypatch.setattr(
+        pairs,
+        "current_glyph_name",
+        lambda package: selection[0] if package is not None and selection else None,
+    )
     env = NS(state=studio_host, selection=selection)
+
     def open_panel(no_font=False):
         if no_font:
             studio_host.package = None
@@ -30,13 +38,19 @@ def pair_env(studio_host, monkeypatch):
         panel = app.panels["PairEditorPanel"]
         env.shell.tabs.setCurrentWidget(panel.widget)
         return panel
+
     env.open = open_panel
     yield env
 
 
 def texts(panel):
-    return [[panel.table.item(row, column).text() for column in range(panel.table.columnCount())]
-            for row in range(panel.table.rowCount())]
+    return [
+        [
+            panel.table.item(row, column).text()
+            for column in range(panel.table.columnCount())
+        ]
+        for row in range(panel.table.rowCount())
+    ]
 
 
 def replace(env):

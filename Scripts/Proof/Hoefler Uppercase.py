@@ -28,7 +28,7 @@ def main() -> None:
     """Open every source-defined proof tab through Fly and shared App ownership."""
     from fly.ap.kerning.proofs import run
 
-    run('hoefler-uppercase')
+    run("hoefler-uppercase")
 
 
 if __name__ == "__main__":

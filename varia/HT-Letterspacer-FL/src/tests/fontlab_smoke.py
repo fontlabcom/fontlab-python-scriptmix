@@ -1,6 +1,7 @@
 # FLM: HTLS FontLab Smoke Test (disposable font)
 # this_file: varia/HT-Letterspacer-FL/src/tests/fontlab_smoke.py
 """Run inside FontLab 9. Creates/closes only its own test fonts."""
+
 import json
 import math
 from pathlib import Path

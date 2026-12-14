@@ -33,7 +33,7 @@ def main() -> None:
     """Run the complete selected-glyph proof through the shared App helper."""
     from fly.ap.proof.context import run
 
-    run('lining')
+    run("lining")
 
 
 if __name__ == "__main__":

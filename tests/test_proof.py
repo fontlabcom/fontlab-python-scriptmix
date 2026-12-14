@@ -1,7 +1,13 @@
 # this_file: tests/test_proof.py
 """Portable tests of the actual Proof menu interfaces and shared outlines."""
 
-from conftest import app_module_name, app_namespace, app_source_path, original_source, register_app_module
+from conftest import (
+    app_module_name,
+    app_namespace,
+    app_source_path,
+    original_source,
+    register_app_module,
+)
 import importlib.util
 import sys
 from types import SimpleNamespace as NS

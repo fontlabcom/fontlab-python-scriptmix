@@ -60,7 +60,9 @@ def stub_show(monkeypatch, module: str, entry: str) -> tuple[list, object]:
 def test_main_when_called_then_opens_the_one_app_entry_point(monkeypatch, script):
     module, entry = SHOW_TOOLS[script]
     calls, sentinel = stub_show(monkeypatch, module, entry)
-    namespace = runpy.run_path(str(behavior_path(active_path(script))), run_name="inspection")
+    namespace = runpy.run_path(
+        str(behavior_path(active_path(script))), run_name="inspection"
+    )
     assert calls == [], "importing the script must not open a panel"
     assert namespace["main"]() is sentinel, "main returns the panel the App opened"
     assert calls == [()], "the entry point takes no arguments"
@@ -112,11 +114,21 @@ def test_module_level_when_parsed_then_imports_only_the_standard_library(script)
 
 @pytest.mark.parametrize("script", ALL_TOOLS)
 def test_row_when_indexed_then_matches_the_final_script_bytes(script):
-    rows = [r for r in json.loads((ROOT / "additional-tools.json").read_text())
-            if r["destination"] == script]
+    rows = [
+        r
+        for r in json.loads((ROOT / "additional-tools.json").read_text())
+        if r["destination"] == script
+    ]
     assert len(rows) == 1, f"{script}: exactly one additional-tools row"
     row = rows[0]
-    assert row["destination_sha256"] == hashlib.sha256(original_bytes(script) if script == "Scripts/Metrics/Sidebearing Offset Preview.py" else released_bytes(ROOT, row)).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256(
+            original_bytes(script)
+            if script == "Scripts/Metrics/Sidebearing Offset Preview.py"
+            else released_bytes(ROOT, row)
+        ).hexdigest()
+    )
     assert row["kind"] == "independent-original-workflow-implementation"
     assert row["native_acceptance"] == "pending" and row["app_minimum"] == "1.2.0"
     assert row["counted_in_130_sample_migration"] is False
@@ -131,14 +143,18 @@ def top_level_names(path: Path) -> set[str]:
             names.add(node.name)
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            names.update(n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name))
+            names.update(
+                n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name)
+            )
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             names.update((a.asname or a.name).split(".")[0] for a in node.names)
     return names
 
 
 @pytest.mark.parametrize("script", ALL_TOOLS)
-def test_entry_points_when_app_scanned_then_every_name_the_tool_calls_is_defined(script):
+def test_entry_points_when_app_scanned_then_every_name_the_tool_calls_is_defined(
+    script,
+):
     """Names come from the script's own imports, so an edited tool is rechecked."""
     used = app_names_used([behavior_path(active_path(script))])
     assert used and all(used.values()), f"{script}: no fly.ap names found to check"
@@ -149,4 +165,6 @@ def test_entry_points_when_app_scanned_then_every_name_the_tool_calls_is_defined
             path = path.with_suffix("") / "__init__.py"
         assert path.is_file(), f"{script}: App has no module {module}"
         missing = wanted - top_level_names(path)
-        assert not missing, f"{script}: {module} does not define {sorted(missing)} ({path})"
+        assert not missing, (
+            f"{script}: {module} does not define {sorted(missing)} ({path})"
+        )

@@ -41,7 +41,9 @@ from collections.abc import Sequence
 TITLE = "Select Different Colour"
 
 
-def different_colour(marks: Sequence[tuple[str, int]], selected: Sequence[str]) -> list[str]:
+def different_colour(
+    marks: Sequence[tuple[str, int]], selected: Sequence[str]
+) -> list[str]:
     """Return names of glyphs whose mark differs from all selected glyphs.
 
     `marks` holds (glyph name, mark value) in font order. Mark 0 = no colour.

@@ -30,7 +30,6 @@ Benefit:
     font.
 """
 
-
 from typing import Any
 
 

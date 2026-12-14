@@ -46,12 +46,31 @@ def load(key: str) -> Any:
     if key != "sans":
         from PySide6 import QtCore, QtGui, QtWidgets
 
-        gui = NS(**{name: getattr(QtGui, name) for name in dir(QtGui) if name.startswith("Q")})
-        vars(gui).update({name: getattr(QtWidgets, name) for name in dir(QtWidgets) if name.startswith("Q")})
+        gui = NS(
+            **{
+                name: getattr(QtGui, name)
+                for name in dir(QtGui)
+                if name.startswith("Q")
+            }
+        )
+        vars(gui).update(
+            {
+                name: getattr(QtWidgets, name)
+                for name in dir(QtWidgets)
+                if name.startswith("Q")
+            }
+        )
         with patch.dict(sys.modules, {"PythonQt": NS(QtCore=QtCore, QtGui=gui)}):
-            path = "kerning_browser.energy" if key == "report" else "kerning_batch.punctuation"
+            path = (
+                "kerning_browser.energy"
+                if key == "report"
+                else "kerning_batch.punctuation"
+            )
             return importlib.import_module("fontlabapp.studios." + path)
-    source = ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/sansomatic.py"
+    source = (
+        ROOT.parent
+        / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/sansomatic.py"
+    )
     spec = importlib.util.spec_from_file_location("g13_" + key, source)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -66,7 +85,11 @@ def historical_source(key: str) -> str:
     if key == "sans":
         return _menu_bytes(ROOT, str(FILES[key].relative_to(ROOT))).decode()
     rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(row["source"] for row in rows if row["source"]["path"] == str(FILES[key].relative_to(ROOT)))
+    source = next(
+        row["source"]
+        for row in rows
+        if row["source"]["path"] == str(FILES[key].relative_to(ROOT))
+    )
     return source_bytes(ROOT, source).decode()
 
 
@@ -483,20 +506,33 @@ def punctuation_panel(module: Any) -> Any:
     panel.edits = {}
     panel.grid = NS(set_rows=lambda rows: setattr(panel, "visible_rows", rows))
     panel.count = NS(setText=lambda text: setattr(panel, "count_text", text))
-    panel.apply_button = NS(setEnabled=lambda enabled: setattr(panel, "apply_enabled", enabled))
+    panel.apply_button = NS(
+        setEnabled=lambda enabled: setattr(panel, "apply_enabled", enabled)
+    )
     return panel
 
 
 def planned(panel: Any, package: Any, masters: list[str], host: Any) -> list:
     from fontlabapp.studios._kerning import Tool
 
-    names = list(dict.fromkeys([*panel.names, *(name.split(".", 1)[0] for name in panel.names)]))
-    font = {name: NS(unicodes=package.findName(name).fgGlyph.unicodes)
-            for name in names if package.findName(name) is not None}
-    panel.tool = Tool(NS(package=lambda: package, set_status=lambda text: None), "Kerning Studio", font=lambda: font)
+    names = list(
+        dict.fromkeys([*panel.names, *(name.split(".", 1)[0] for name in panel.names)])
+    )
+    font = {
+        name: NS(unicodes=package.findName(name).fgGlyph.unicodes)
+        for name in names
+        if package.findName(name) is not None
+    }
+    panel.tool = Tool(
+        NS(package=lambda: package, set_status=lambda text: None),
+        "Kerning Studio",
+        font=lambda: font,
+    )
     panel.tool.package = package
     panel.tool.masters, panel.tool.current = masters, masters[0]
-    panel.snapshot = panel.source_snapshot = host.modules["kerning_batch"].snapshot_kerning(package, typed=True)
+    panel.snapshot = panel.source_snapshot = host.modules[
+        "kerning_batch"
+    ].snapshot_kerning(package, typed=True)
     panel.edits, panel.rows, _ = panel.plan(panel.source_snapshot)
     return panel.found
 
@@ -506,10 +542,14 @@ def write_rows(panel: Any, package: Any, rows: list) -> bool:
     from fontlabapp.studios.kerning_batch.punctuation import row_edits
 
     if not hasattr(panel, "tool"):
-        panel.tool = Tool(NS(package=lambda: package, set_status=lambda text: None), "Kerning Studio")
+        panel.tool = Tool(
+            NS(package=lambda: package, set_status=lambda text: None), "Kerning Studio"
+        )
         panel.tool.package = package
     panel.edits = row_edits(rows)
-    return panel.tool.write(panel.UNDO, panel.subject(), panel.edits, panel.source_snapshot)
+    return panel.tool.write(
+        panel.UNDO, panel.subject(), panel.edits, panel.source_snapshot
+    )
 
 
 def test_punctuation_panel_stages_one_complete_multimaster_batch(
@@ -564,7 +604,9 @@ def test_report_main_report_no_font_refusal_and_exact_report(
     from fontlabapp.studios import _kerning
 
     package = NS(master="Regular")
-    state = Tool(NS(package=lambda: package, set_status=lambda text: None), "Kerning Browser")
+    state = Tool(
+        NS(package=lambda: package, set_status=lambda text: None), "Kerning Browser"
+    )
     state.package, state.current = None, "Regular"
     panel = object.__new__(tool.EnergyPanel)
     panel.tool = state
@@ -717,7 +759,8 @@ def test_punctuation_writer_failure_has_native_undo_hint(
         RuntimeError, match="Native changes may remain; use Edit > Undo"
     ):
         write_rows(
-            panel, object(),
+            panel,
+            object(),
             [tool.Row("Regular", (("period", "glyphMode"), ("A", "glyphMode")), -50)],
         )
 
@@ -781,7 +824,13 @@ def test_punctuation_real_batch_writer_preserves_classes_and_explicit_zero(
     # The public kerning writer uses matching before/after package checkpoints.
     assert (
         host.notifications
-        == [("Kerning Studio: Add exceptions for 1 glyph on Regular, Bold", [package, master_container, kerning_container])] * 2
+        == [
+            (
+                "Kerning Studio: Add exceptions for 1 glyph on Regular, Bold",
+                [package, master_container, kerning_container],
+            )
+        ]
+        * 2
     )
     assert package.history == [0]
     panel.source_snapshot = batch.snapshot_kerning(package, typed=True)
@@ -831,7 +880,9 @@ def test_fakes_match_real_app_signatures(host: Any) -> None:
     import importlib
 
     host.qt.QtGui.QDialog = type("HostDialog", (), {})
-    selection = importlib.import_module("fontlabapp.contours.selection.panel.ui").SelectionPanel
+    selection = importlib.import_module(
+        "fontlabapp.contours.selection.panel.ui"
+    ).SelectionPanel
     outline = importlib.import_module("fontlabapp.contours.panel.ui").OutlinePanel
     for double, real in ((SelectionBase, selection), (OutlineBase, outline)):
         for name in ("watch", "add_row"):
@@ -1061,8 +1112,13 @@ def test_consolidated_actions_contain_original_host_failures(key: str) -> None:
     panel_type = module.EnergyPanel if key == "report" else module.PunctuationPanel
     panel = object.__new__(panel_type)
     messages = []
-    panel.tool = NS(app="Kerning Studio", shell=NS(package=lambda: object()), say=messages.append)
-    assert panel.run(lambda: (_ for _ in ()).throw(TimeoutError("capture expired"))) is None
+    panel.tool = NS(
+        app="Kerning Studio", shell=NS(package=lambda: object()), say=messages.append
+    )
+    assert (
+        panel.run(lambda: (_ for _ in ()).throw(TimeoutError("capture expired")))
+        is None
+    )
     assert "capture expired" in messages[-1]
 
 
@@ -1076,7 +1132,9 @@ def test_punctuation_launch_uses_consolidated_owned_studio(monkeypatch: Any) -> 
     monkeypatch.setattr(studio, "show", lambda **kwargs: calls.append(kwargs) or owner)
     monkeypatch.setitem(vars(fly), "ap", importlib.import_module("fontlabapp"))
     monkeypatch.setitem(sys.modules, "fly.ap.studios.kerning_studio", studio)
-    spec = importlib.util.spec_from_file_location("g13_consolidated", ROOT / "Scripts/Kerning/Kerning Studio.py")
+    spec = importlib.util.spec_from_file_location(
+        "g13_consolidated", ROOT / "Scripts/Kerning/Kerning Studio.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.main() is owner and calls == [{"consolidated": True}]

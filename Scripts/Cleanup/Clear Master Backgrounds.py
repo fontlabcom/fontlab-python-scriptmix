@@ -27,6 +27,7 @@ Benefit:
     Remove mapped master backgrounds in one recorded history batch while
     retaining auxiliary scope boundaries.
 """
+
 from typing import Any
 
 

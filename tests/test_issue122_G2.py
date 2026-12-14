@@ -937,8 +937,10 @@ def components_world(monkeypatch: pytest.MonkeyPatch) -> World:
     fontlab.MainWindow = lambda: NS(palette=Palette())
     fontlab.UpdateAll = lambda: w.events.append(("update-all",))
     fontlab.flGlyph = NS(updatedFgGlyphs=lambda: tuple(w.pending))
+
     def names() -> list[str]:
         return list(w.glyphs)
+
     fl = NS(Selected=lambda index: names()[index] in w.selected)
 
     class FLFont:
@@ -993,11 +995,19 @@ def contours_world(components_world: Any) -> Any:
 
 def current_path(relative: str) -> Path:
     """Current callable source; consolidated contour routes live in App."""
-    return route_path(Path(relative).stem) if relative.startswith("Contours/") else ROOT / "Scripts" / relative
+    return (
+        route_path(Path(relative).stem)
+        if relative.startswith("Contours/")
+        else ROOT / "Scripts" / relative
+    )
 
 
 def load(relative: str) -> dict[str, Any]:
-    name = "fontlabapp.fontui.outline_routes.g2_test" if relative.startswith("Contours/") else "g2_test"
+    name = (
+        "fontlabapp.fontui.outline_routes.g2_test"
+        if relative.startswith("Contours/")
+        else "g2_test"
+    )
     return runpy.run_path(str(current_path(relative)), run_name=name)
 
 
@@ -1329,8 +1339,8 @@ def test_component_write_one_deep_notification(
 
 @pytest.mark.parametrize("relative", [PATHS[2]])
 def test_pending_updates_allow_component_write(
-    components: Any, monkeypatch: pytest.MonkeyPatch, relative: str
-, capsys) -> None:
+    components: Any, monkeypatch: pytest.MonkeyPatch, relative: str, capsys
+) -> None:
     w = components
     add_glyph(w, "a")
     add_glyph(w, "A")
@@ -1340,7 +1350,12 @@ def test_pending_updates_allow_component_write(
     ns["apply_pairs"](w.package, [("A", "a")])
     assert w.pending == [5] and w.notifications()
     output = capsys.readouterr().out
-    assert "(5,)" in output and "Queued glyph ids:" in output and "8537" in output and "modification dates" in output
+    assert (
+        "(5,)" in output
+        and "Queued glyph ids:" in output
+        and "8537" in output
+        and "modification dates" in output
+    )
 
 
 def test_reset_scope_and_exact_fields(components: Any) -> None:
@@ -1383,7 +1398,12 @@ def test_reset_refusals_before_history(components: Any, failure: str, capsys) ->
         ns["clean"](w.package, [(glyph, glyph.layers[0])], options)
         assert w.pending == [7] and w.notifications()
         output = capsys.readouterr().out
-        assert "(7,)" in output and "Queued glyph ids:" in output and "8537" in output and "modification dates" in output
+        assert (
+            "(7,)" in output
+            and "Queued glyph ids:" in output
+            and "8537" in output
+            and "modification dates" in output
+        )
         return
     with pytest.raises(ValueError):
         ns["clean"](w.package, [(glyph, glyph.layers[0])], options)
@@ -1638,7 +1658,12 @@ def test_sticker_scope_preserves_other_shapes(
     ns = load(PATHS[6])
     rows = ns["survey"](w.package, ["A"], masters_only)
     assert len(rows) == expected
-    assert ns["remove"](w.package, rows) == {"pending_note": "", "pending_updates": (), "stickers": expected, "layers": expected}
+    assert ns["remove"](w.package, rows) == {
+        "pending_note": "",
+        "pending_updates": (),
+        "stickers": expected,
+        "layers": expected,
+    }
     assert all(
         any(shape.shapeType == 1 for shape in layer.shapes) for layer in glyph.layers
     )
@@ -1657,7 +1682,9 @@ def test_reset_stickers_option_preserves_images_and_contours(components: Any) ->
 
 
 @pytest.mark.parametrize("answer", [0, 16, -1])
-def test_reset_requires_preview_then_default_no_confirmation(components: Any, answer: int) -> None:
+def test_reset_requires_preview_then_default_no_confirmation(
+    components: Any, answer: int
+) -> None:
     w = components
     glyph = add_glyph(w, "A")
     ns = load(PATHS[0])
@@ -1773,7 +1800,9 @@ def test_unicase_preview_confirmation_and_race(
     ns = load(PATHS[2])
     calls = []
     monkeypatch.setitem(
-        ns["panel_type"].__globals__, "apply_pairs", lambda *a, **kw: calls.append(a) or 2
+        ns["panel_type"].__globals__,
+        "apply_pairs",
+        lambda *a, **kw: calls.append(a) or 2,
     )
     panel = ns["panel_type"]()()
     assert not panel.apply_button.enabled
@@ -1818,7 +1847,14 @@ def test_figure_contour_switch_defaults_off_and_preserves_anchors(
     panel = ns["panel_type"]()()
     assert not panel.replace_contours.isChecked()
     panel.apply()
-    assert calls == [{"replace_contours": False, "allow_rebuild": False, "report": [], "disclosure": {"pending_updates": (), "pending_note": ""}}]
+    assert calls == [
+        {
+            "replace_contours": False,
+            "allow_rebuild": False,
+            "report": [],
+            "disclosure": {"pending_updates": (), "pending_note": ""},
+        }
+    ]
     panel.replace_contours.setChecked(True)
     panel.apply()
     assert calls[-1] == {
@@ -2147,7 +2183,8 @@ def test_component_consent_releases_existing_auto_bases(
 
 @pytest.mark.parametrize("answer", [0, 16, -1])
 def test_whole_font_stickers_require_preview_and_default_no_confirmation(
-    components: Any, answer: int,
+    components: Any,
+    answer: int,
 ) -> None:
     w = components
     glyph = add_glyph(w, "A")
@@ -2310,7 +2347,9 @@ def test_selected_sticker_delete_does_not_require_whole_font_confirmation(
 
 
 @pytest.mark.parametrize("relative", PATHS[2:4])
-def test_component_panel_with_queued_id_writes_and_shows_one_note(components: Any, relative: str) -> None:
+def test_component_panel_with_queued_id_writes_and_shows_one_note(
+    components: Any, relative: str
+) -> None:
     w = components
     if relative == PATHS[2]:
         add_glyph(w, "a", 0x61)
@@ -2361,7 +2400,15 @@ def test_warning_failure_deletes_box_without_font_edit(
 
 
 @pytest.mark.parametrize("option", range(4))
-@pytest.mark.parametrize("entry_point,replace_contours", [("apply_pairs", None), ("apply_pairs", False), ("apply_pairs", True), ("write_components", None)])
+@pytest.mark.parametrize(
+    "entry_point,replace_contours",
+    [
+        ("apply_pairs", None),
+        ("apply_pairs", False),
+        ("apply_pairs", True),
+        ("write_components", None),
+    ],
+)
 def test_figures_when_applied_then_contours_are_removed_only_by_opt_in(
     components: Any, option: int, entry_point: str, replace_contours: bool | None
 ) -> None:
@@ -2374,34 +2421,75 @@ def test_figures_when_applied_then_contours_are_removed_only_by_opt_in(
         target = add_glyph(w, name, ord("0") + index)
         base = add_glyph(w, f"{name}.{suffix}")
         for layer_index, layer in enumerate(target.layers):
-            outline = layer.add(Shape(w, contours=[[(0, 0, 1), (100, 0, 1), (100, 100, 1)]]))
+            outline = layer.add(
+                Shape(w, contours=[[(0, 0, 1), (100, 0, 1), (100, 100, 1)]])
+            )
             old_component = layer.add(Shape(w, f"{name}.{suffix}"))
             layer.anchors = [f"anchor-{name}-{layer_index}"]
             base.layers[layer_index].advanceWidth = 500 + index + layer_index / 2
-            originals.append((layer, outline, old_component, list(layer.anchors), base.layers[layer_index].advanceWidth))
+            originals.append(
+                (
+                    layer,
+                    outline,
+                    old_component,
+                    list(layer.anchors),
+                    base.layers[layer_index].advanceWidth,
+                )
+            )
     prototype(w, f"zero.{suffix}")
     for master in w.package.masters:
         w.groups[master] = {"figures": ([f"zero.{suffix}"], "KernBothSide")}
     codes_before = {name: tuple(codes) for name, codes in w.codes.items()}
     options = {} if replace_contours is None else {"replace_contours": replace_contours}
-    assert ns[entry_point](w.package, ns["mappings"](w.package, option), **options) == 20
+    assert (
+        ns[entry_point](w.package, ns["mappings"](w.package, option), **options) == 20
+    )
     for layer, outline, old_component, anchors, width in originals:
-        assert (outline in layer.shapes) is (replace_contours is not True), "Only explicit replacement may remove own contours"
+        assert (outline in layer.shapes) is (replace_contours is not True), (
+            "Only explicit replacement may remove own contours"
+        )
         if replace_contours is not True:
-            assert [(node.x, node.y, node.nodeState) for node in outline.contours[0].nodes()] == [(0, 0, 1), (100, 0, 1), (100, 100, 1)], "Retained contour geometry and node flags stay exact"
-        assert layer.anchors == anchors, "Figure conversion must preserve anchors in both modes"
-        assert old_component not in layer.shapes, "The old component is replaced in both modes"
+            assert [
+                (node.x, node.y, node.nodeState) for node in outline.contours[0].nodes()
+            ] == [(0, 0, 1), (100, 0, 1), (100, 100, 1)], (
+                "Retained contour geometry and node flags stay exact"
+            )
+        assert layer.anchors == anchors, (
+            "Figure conversion must preserve anchors in both modes"
+        )
+        assert old_component not in layer.shapes, (
+            "The old component is replaced in both modes"
+        )
         current = [shape for shape in layer.shapes if shape.isComponent]
-        assert len(current) == 1 and current[0].shapeData.componentGlyph == f"{layer.glyph}.{suffix}"
-        assert layer.advanceWidth == width, "Each master keeps the chosen source advance"
-    assert {name: tuple(codes) for name, codes in w.codes.items()} == codes_before, "Existing digit Unicode assignments stay unchanged"
-    assert all(w.groups[m]["figures"] == ([f"zero.{suffix}", "zero"], "KernBothSide") for m in w.package.masters)
-    assert len(w.notifications()) == 1, "Existing targets still use the shared history batch"
+        assert (
+            len(current) == 1
+            and current[0].shapeData.componentGlyph == f"{layer.glyph}.{suffix}"
+        )
+        assert layer.advanceWidth == width, (
+            "Each master keeps the chosen source advance"
+        )
+    assert {name: tuple(codes) for name, codes in w.codes.items()} == codes_before, (
+        "Existing digit Unicode assignments stay unchanged"
+    )
+    assert all(
+        w.groups[m]["figures"] == ([f"zero.{suffix}", "zero"], "KernBothSide")
+        for m in w.package.masters
+    )
+    assert len(w.notifications()) == 1, (
+        "Existing targets still use the shared history batch"
+    )
 
 
-def test_migrated_simplify_direct_module_entry_opens_retained_panel(contours_world, monkeypatch):
+def test_migrated_simplify_direct_module_entry_opens_retained_panel(
+    contours_world, monkeypatch
+):
     import fontlabapp.core.scripting as scripting
+
     opened = []
-    monkeypatch.setattr(scripting, 'show_script_dialog', lambda panel, key: opened.append((panel, key)))
-    namespace = runpy.run_module('fontlabapp.fontui.outline_routes.simplify_selected_nodes', run_name='__main__')
-    assert opened == [(namespace['SimplifyPanel'], 'contours_simplify_selected_nodes')]
+    monkeypatch.setattr(
+        scripting, "show_script_dialog", lambda panel, key: opened.append((panel, key))
+    )
+    namespace = runpy.run_module(
+        "fontlabapp.fontui.outline_routes.simplify_selected_nodes", run_name="__main__"
+    )
+    assert opened == [(namespace["SimplifyPanel"], "contours_simplify_selected_nodes")]

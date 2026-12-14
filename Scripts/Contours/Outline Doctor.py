@@ -29,7 +29,7 @@ def main():
     """Open the owned studio through Fly."""
     from fly.ap.fontui.outline_editing import show
 
-    return show('Outline Doctor')
+    return show("Outline Doctor")
 
 
 if __name__ == "__main__":

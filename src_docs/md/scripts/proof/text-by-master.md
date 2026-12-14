@@ -9,28 +9,28 @@ categories: ["Proof"]
 Render the same text once per master, stacked, to compare weight and width at a glance.
 
 What it does:
-    Each row is drawn from that master's outlines with its line width in units.
-    Type text (use /glyphname for unencoded glyphs), adjust the size and scroll
-    through the masters. Advance widths only: kerning is not applied. Nothing in
-    the font changes.
+Each row is drawn from that master's outlines with its line width in units.
+Type text (use /glyphname for unencoded glyphs), adjust the size and scroll
+through the masters. Advance widths only: kerning is not applied. Nothing in
+the font changes.
 
 How it works:
-    Parse characters and slash-name tokens, read each master's glyph run and
-    draw stacked rows with their total advances. Use the same requested proof
-    size.
+Parse characters and slash-name tokens, read each master's glyph run and
+draw stacked rows with their total advances. Use the same requested proof
+size.
 
 Why this design:
-    A repeated text line makes width and weight changes easier to compare
-    across the complete master set.
+A repeated text line makes width and weight changes easier to compare
+across the complete master set.
 
 How to use:
-    Run Proof > Text By Master. Enter proof text, adjust the size and scroll
-    through the master rows. Inspect missing-character counts as well as the
-    drawings.
+Run Proof > Text By Master. Enter proof text, adjust the size and scroll
+through the master rows. Inspect missing-character counts as well as the
+drawings.
 
 Benefit:
-    Compare master text with advance spacing while keeping kerning and font
-    data unchanged.
+Compare master text with advance spacing while keeping kerning and font
+data unchanged.
 
 Run **Proof > Text By Master** from FontLab's Scripts menu.
 

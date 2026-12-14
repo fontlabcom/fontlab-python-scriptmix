@@ -17,12 +17,16 @@ from conftest import app_names_used, check_real_app_names
 
 ROOT = Path(__file__).parents[1]
 TITLES = ("Trial Font Maker",)
-FILES = [behavior_path(ROOT / "Scripts" / "Font Info" / f"{name}.py") for name in TITLES]
+FILES = [
+    behavior_path(ROOT / "Scripts" / "Font Info" / f"{name}.py") for name in TITLES
+]
 
 
 def load(index: int) -> Any:
     """Load a script without launching its UI."""
-    spec = importlib.util.spec_from_file_location(f"g6_{index}", behavior_path(FILES[index]))
+    spec = importlib.util.spec_from_file_location(
+        f"g6_{index}", behavior_path(FILES[index])
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

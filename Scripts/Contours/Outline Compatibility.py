@@ -39,5 +39,5 @@ def main():
     return show_outline_compatibility()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

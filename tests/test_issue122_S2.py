@@ -792,7 +792,9 @@ def auto_base_world(world, name):
     world.font_names = ["n", "ntilde", "H"]
     from _wp03_metrics_tabs import spacing_writer
 
-    studio, panel, staged, shell = spacing_writer(world, name, list(world.package.glyphs.values()), selection=["n"])
+    studio, panel, staged, shell = spacing_writer(
+        world, name, list(world.package.glyphs.values()), selection=["n"]
+    )
     return studio, panel, staged, shell, base
 
 
@@ -800,6 +802,7 @@ def auto_base_world(world, name):
 @pytest.mark.parametrize("name", NAMES)
 def test_script_file_when_listed_then_has_house_header_and_py311_syntax(name):
     from _wp03_metrics_tabs import historical_text
+
     path = METRICS / f"{name}.py"
     text = historical_text(path)
     assert (METRICS / "Spacing Studio.py").is_file()
@@ -892,15 +895,19 @@ def test_dialog_fake_when_native_member_assigned_then_raises():
 )
 def test_equalized_when_rule_given_then_exact_sides(world, lsb, rsb, rule, expected):
     from fontlabapp.studios.spacing_studio import model as module
+
     assert module.equalized(lsb, rsb, rule) == expected, (lsb, rsb, rule)
 
 
 def test_equalize_planner_when_average_then_width_kept_and_right_takes_odd_unit(world):
     from fontlabapp.studios.spacing_studio import model
+
     before = model.measure((10, 79), 100)
     plan = model.equalize(before, "average")
     assert (plan.dx, plan.width, plan.changed) == (5, 100, True)
-    assert tuple(map(str, (before.lsb, before.rsb, before.width, plan.lsb, plan.rsb, plan.width))) == ("10", "21", "100", "15", "16", "100")
+    assert tuple(
+        map(str, (before.lsb, before.rsb, before.width, plan.lsb, plan.rsb, plan.width))
+    ) == ("10", "21", "100", "15", "16", "100")
     plan = model.equalize(before, "lsb")
     assert (plan.dx, plan.width) == (0, 89), "rsb21 becomes10: width drops by11"
     assert not model.equalize(model.measure((10, 89), 100), "average").changed
@@ -909,9 +916,17 @@ def test_equalize_planner_when_average_then_width_kept_and_right_takes_odd_unit(
 def test_equalize_planner_when_empty_or_negative_width_then_skip_text(world):
     from _wp03_metrics_tabs import spacing_panel
     from fontlabapp.studios.spacing_studio import model
-    for layer, note in [(Layer(100), "empty (no outline)"), (Layer(0, rect(0, 300)), "negative width (skipped)")]:
-        studio, _ = spacing_panel(world, "Equalize Sidebearings", [Glyph("n", {"Light": layer})])
-        rows = studio.plan(lambda n, before, layer, master: model.equalize(before, "min"), ["n"])
+
+    for layer, note in [
+        (Layer(100), "empty (no outline)"),
+        (Layer(0, rect(0, 300)), "negative width (skipped)"),
+    ]:
+        studio, _ = spacing_panel(
+            world, "Equalize Sidebearings", [Glyph("n", {"Light": layer})]
+        )
+        rows = studio.plan(
+            lambda n, before, layer, master: model.equalize(before, "min"), ["n"]
+        )
         assert rows[0].note == note
 
 
@@ -937,15 +952,22 @@ def test_tuned_when_mode_given_then_whole_units_half_up(
 def test_tuner_planner_when_sides_chosen_then_dx_and_width_follow(world):
     from _wp03_metrics_tabs import spacing_panel
     from fontlabapp.studios.spacing_studio import model
+
     before = model.measure((10, 89), 100)
     plan = model.tune(before, "set", 20, 30)
     assert (plan.dx, plan.width, plan.changed) == (10, 129, True)
-    assert tuple(map(str, (before.lsb, before.rsb, plan.lsb, plan.rsb, plan.width))) == ("10", "11", "20", "30", "129")
+    assert tuple(
+        map(str, (before.lsb, before.rsb, plan.lsb, plan.rsb, plan.width))
+    ) == ("10", "11", "20", "30", "129")
     plan = model.tune(before, "add", None, 5)
     assert (plan.dx, plan.width) == (0, 105), "RSB only: outline stays"
     assert not model.tune(before, "set", None, None).changed
-    studio, _ = spacing_panel(world, "Sidebearings Tuner", [Glyph("n", {"Light": Layer(100)})])
-    rows = studio.plan(lambda n, before, layer, master: model.tune(before, "set", 0, 0), ["n"])
+    studio, _ = spacing_panel(
+        world, "Sidebearings Tuner", [Glyph("n", {"Light": Layer(100)})]
+    )
+    rows = studio.plan(
+        lambda n, before, layer, master: model.tune(before, "set", 0, 0), ["n"]
+    )
     assert rows[0].note == "empty (no outline)"
     assert model.tune(before, "set", -100, 0) == "negative width (skipped)"
 
@@ -982,16 +1004,28 @@ def test_copied_when_width_shrinks_by_odd_amount_then_right_takes_odd_unit(world
 def test_copy_planner_when_reference_layer_missing_or_empty_then_skip_text(world):
     from _wp03_metrics_tabs import spacing_panel
     from fontlabapp.studios.spacing_studio import model
+
     ref = Glyph("H", {"Light": Layer(200)})
     own = Layer(100, rect(10, 89))
-    studio, _ = spacing_panel(world, "Copy Metrics From Reference", [Glyph("n", {"Light": own}), ref])
+    studio, _ = spacing_panel(
+        world, "Copy Metrics From Reference", [Glyph("n", {"Light": own}), ref]
+    )
     before = model.measure((10, 89), 100)
-    assert studio.reference_planner("H", "both", 0)("n", before, own, "Bold") == "no reference layer in this master"
-    assert studio.reference_planner("H", "both", 0)("n", before, own, "Light") == "reference has no outline"
+    assert (
+        studio.reference_planner("H", "both", 0)("n", before, own, "Bold")
+        == "no reference layer in this master"
+    )
+    assert (
+        studio.reference_planner("H", "both", 0)("n", before, own, "Light")
+        == "reference has no outline"
+    )
     plan = studio.reference_planner("H", "width", 0)("n", before, own, "Light")
     assert (plan.dx, plan.width) == (50, 200), "width mode needs only the advance"
     world.package.glyphs["n"].layers_by_master["Light"] = Layer(100)
-    assert studio.plan(studio.reference_planner("H", "width", 0), ["n"])[0].note == "empty (no outline)"
+    assert (
+        studio.plan(studio.reference_planner("H", "width", 0), ["n"])[0].note
+        == "empty (no outline)"
+    )
 
 
 # ---------------------------------------------------------------- panels
@@ -1010,7 +1044,9 @@ def test_panel_when_opened_without_font_then_refuses_and_apply_is_off(world, nam
 def test_panel_when_selection_empty_then_refuses(world, name):
     from _wp03_metrics_tabs import spacing_writer
 
-    studio, panel, staged, shell = spacing_writer(world, name, [glyph2(), glyph2("H")], selection=[])
+    studio, panel, staged, shell = spacing_writer(
+        world, name, [glyph2(), glyph2("H")], selection=[]
+    )
     assert "Select" in studio.status, studio.status
     assert not shell.apply_button._enabled
     shell.run("apply")
@@ -1021,8 +1057,12 @@ def test_panel_when_selection_empty_then_refuses(world, name):
 def test_panel_when_font_switches_then_apply_refuses(world, name):
     from _wp03_metrics_tabs import spacing_writer
 
-    _, panel, staged, shell = spacing_writer(world, name,
-        [glyph2("n", (101, 10, 90)), glyph2("H", (100, 30, 70))], selection=["n"])
+    _, panel, staged, shell = spacing_writer(
+        world,
+        name,
+        [glyph2("n", (101, 10, 90)), glyph2("H", (100, 30, 70))],
+        selection=["n"],
+    )
     shell.run("preview")
     assert staged.ready() and shell.apply_button._enabled, shell.status.text
     world.package = Package([], ident=99)
@@ -1053,6 +1093,7 @@ def test_panel_when_glyph_is_base_of_auto_composite_then_refused_until_ticked(
 def test_main_when_called_then_opens_one_keyed_panel(world, name):
     import runpy
     import fontlabapp.studios.spacing_studio as app
+
     calls = []
     world.mp.setattr(app, "show", lambda: calls.append(name))
     world.mp.setitem(sys.modules, "fly.ap.studios.spacing_studio", app)
@@ -1065,15 +1106,23 @@ def test_main_when_called_then_opens_one_keyed_panel(world, name):
 def test_apply_when_native_updates_pending_then_writes_and_discloses(world, name):
     from _wp03_metrics_tabs import spacing_writer
 
-    _, panel, staged, shell = spacing_writer(world, name,
-        [glyph2("n", (101, 10, 90)), glyph2("H", (100, 30, 70))], selection=["n"])
+    _, panel, staged, shell = spacing_writer(
+        world,
+        name,
+        [glyph2("n", (101, 10, 90)), glyph2("H", (100, 30, 70))],
+        selection=["n"],
+    )
     shell.run("preview")
     world.updates = [17]
     LOG.clear()
     shell.run("apply")
     assert world.history and world.updates == [17]
     result = world.commit_result
-    assert result.pending_updates == (17,) and "8537" in shell.status.text and result.pending_note in shell.status.text
+    assert (
+        result.pending_updates == (17,)
+        and "8537" in shell.status.text
+        and result.pending_note in shell.status.text
+    )
 
 
 def test_equalize_when_applied_on_all_masters_then_one_undo_and_auto_skipped(world):
@@ -1131,8 +1180,9 @@ def test_tuner_when_scale_chosen_then_value_becomes_percent_and_back(world):
     assert panel.units.text == "units"
     panel.rsb_field.setText("")
     panel.operation.pick(SCALE)
-    assert panel.lsb_field.text == "100" and panel.rsb_field.text == "", "blank keeps the unticked side"
-
+    assert panel.lsb_field.text == "100" and panel.rsb_field.text == "", (
+        "blank keeps the unticked side"
+    )
 
 
 def test_tuner_when_typed_100_goes_through_scale_then_value_is_kept(world):
@@ -1145,7 +1195,9 @@ def test_tuner_when_typed_100_goes_through_scale_then_value_is_kept(world):
     assert int(panel.lsb_field.text) == 100 and int(panel.rsb_field.text) == 100
     panel.operation.pick(SET)
     assert int(panel.lsb_field.text) == 100, "a typed 100 is not the neutral value"
-    assert int(panel.rsb_field.text) == 0, "the neutral 100 that the swap put in goes back"
+    assert int(panel.rsb_field.text) == 0, (
+        "the neutral 100 that the swap put in goes back"
+    )
 
 
 def test_tuner_when_scale_value_edited_then_leaving_keeps_it(world):
@@ -1212,14 +1264,18 @@ def test_copy_when_reference_typed_then_targets_follow_per_master(world):
     light, bold = n.findLayer("Light"), n.findLayer("Bold")
     assert (light.advanceWidth, light.points) == (149, rect(30, 109)), "lsb 30 rsb 40"
     assert (bold.advanceWidth, bold.points) == (178, rect(40, 128)), "lsb 40 rsb 50"
-    check_one_undo(world, "Spacing Studio: copy metrics from H to n", [light, bold], [n])
+    check_one_undo(
+        world, "Spacing Studio: copy metrics from H to n", [light, bold], [n]
+    )
     assert ref.findLayer("Light").edit_log == [], "reference untouched"
 
 
 def test_copy_when_only_reference_selected_then_selection_refusal(world):
     from _wp03_metrics_tabs import spacing_panel, stage_panel
 
-    studio, panel = spacing_panel(world, "Copy Metrics From Reference", [glyph2(), glyph2("H")], selection=["H"])
+    studio, panel = spacing_panel(
+        world, "Copy Metrics From Reference", [glyph2(), glyph2("H")], selection=["H"]
+    )
     panel.reference_field.setText("H")
     staged, shell = stage_panel(studio, panel)
     shell.run("preview")
@@ -1235,11 +1291,14 @@ def test_copy_when_glyph_list_cannot_be_read_then_panel_still_opens(world):
     _, panel = spacing_panel(world, "Copy Metrics From Reference", [glyph2()])
     assert panel.completion_model.strings == []
     assert panel.widget is not None
-    assert panel.reference_field.placeholder.startswith("Glyph list not read (no font list)")
+    assert panel.reference_field.placeholder.startswith(
+        "Glyph list not read (no font list)"
+    )
     world.names_error = None
     panel.use_selection()
-    assert panel.reference_field.placeholder == "Glyph name, e.g. H or n", "reason cleared"
-
+    assert panel.reference_field.placeholder == "Glyph name, e.g. H or n", (
+        "reason cleared"
+    )
 
 
 def test_copy_when_use_selection_pressed_then_completer_names_refresh(world):
@@ -1262,15 +1321,22 @@ def test_apply_when_cache_update_fails_then_undo_hint_shown(world):
     shell.run("preview")
     shell.run("apply")
     assert len(world.history) == 1, "the notification still runs"
-    assert "Native changes may remain; use Edit > Undo" in shell.status.text, shell.status.text
+    assert "Native changes may remain; use Edit > Undo" in shell.status.text, (
+        shell.status.text
+    )
 
 
 def test_planners_when_sides_already_match_then_fractional_width_is_kept(world):
     from fontlabapp.studios.spacing_studio import model
+
     before = model.measure((10, 80), 100.4)
-    assert not model.equalize(model.measure((15, 85), 100.4), "average").changed, "no rounding edit"
+    assert not model.equalize(model.measure((15, 85), 100.4), "average").changed, (
+        "no rounding edit"
+    )
     assert not model.tune(before, "add", 0, 0).changed, "add0 keeps fractional advance"
-    assert not model.copied(before, (10, 20, 50), "both", 0).changed, "same sides keep fractional advance"
+    assert not model.copied(before, (10, 20, 50), "both", 0).changed, (
+        "same sides keep fractional advance"
+    )
 
 
 def test_copy_when_width_mode_and_offset_then_centred_and_master_gap_listed(world):
@@ -1278,15 +1344,24 @@ def test_copy_when_width_mode_and_offset_then_centred_and_master_gap_listed(worl
     ref = Glyph("H", {"Light": Layer(200, rect(30, 160))})
     from _wp03_metrics_tabs import spacing_panel, stage_panel
 
-    studio, panel = spacing_panel(world, "Copy Metrics From Reference", [n, ref], selection=["n"])
+    studio, panel = spacing_panel(
+        world, "Copy Metrics From Reference", [n, ref], selection=["n"]
+    )
     panel.reference_field.setText("H")
     panel.copy_mode.pick(3)
     panel.offset_field.setText("-1")
     panel.all_masters.setChecked(True)
     _, shell = stage_panel(studio, panel)
     shell.run("preview")
-    assert [row.note for row in studio.rows] == ["", "no reference layer in this master"]
-    assert panel.records[1] == ("n", "Bold", ("12", "20", "120", "no reference layer in this master"))
+    assert [row.note for row in studio.rows] == [
+        "",
+        "no reference layer in this master",
+    ]
+    assert panel.records[1] == (
+        "n",
+        "Bold",
+        ("12", "20", "120", "no reference layer in this master"),
+    )
     shell.run("apply")
     light = n.findLayer("Light")
     assert (light.advanceWidth, light.points) == (199, rect(59, 138)), "99: 49 left"
@@ -1298,9 +1373,12 @@ def test_copy_when_width_mode_and_offset_then_centred_and_master_gap_listed(worl
 def diagram_panel(world):
     """Run the real DiagramPanel read/paint lifecycle with owned controls for its new Nodes tab."""
     from types import SimpleNamespace as NS
+
     module = load(DIAGRAM)
     panel = object.__new__(module.DiagramPanel)
-    panel.tool = NS(package=world.package, app="Vertical Metrics", selected_names=lambda: ["H"])
+    panel.tool = NS(
+        package=world.package, app="Vertical Metrics", selected_names=lambda: ["H"]
+    )
     panel.tool.say = lambda text: setattr(panel.tool, "status", text)
     panel.subtitle, panel.notes, panel.status = Label(), Label(), Label()
     panel.grid = NS(set_rows=lambda rows: None)
@@ -1324,6 +1402,7 @@ def diagram_font():
 def test_diagram_file_when_read_then_read_only_house_text():
     import json
     from menu_layout import source_bytes
+
     path = f"Scripts/Metrics/{DIAGRAM}.py"
     rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
     source = next(row["source"] for row in rows if row["source"]["path"] == path)
@@ -1463,8 +1542,11 @@ def test_diagram_panel_when_metrics_unreadable_then_error_and_reload_recovers(wo
 def test_diagram_main_when_called_then_one_keyed_panel_and_close_helper(world):
     import runpy
     from fontlabapp.studios.vertical_metrics import app
+
     calls = []
-    world.mp.setattr(app, "show_vertical_metrics", lambda: calls.append("Vertical Metrics"))
+    world.mp.setattr(
+        app, "show_vertical_metrics", lambda: calls.append("Vertical Metrics")
+    )
     world.mp.setitem(sys.modules, "fly.ap.studios.vertical_metrics.app", app)
     runpy.run_path(str(METRICS / "Vertical Metrics.py"), run_name="__main__")
     assert calls == ["Vertical Metrics"]

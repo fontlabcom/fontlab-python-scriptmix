@@ -41,7 +41,15 @@ fontlab = ap.fontlab
 TITLE = "Event Log"
 KEY = "report_event_log"
 SETTLE_MS = 60
-FIELDS = ("Font", "Window", "Glyph", "Layer", "Master", "Glyph selection", "Node selection")
+FIELDS = (
+    "Font",
+    "Window",
+    "Glyph",
+    "Layer",
+    "Master",
+    "Glyph selection",
+    "Node selection",
+)
 # Notifications that may switch what is active: read the whole state afterwards.
 STATE_SIGNALS = (
     "packageActivated",
@@ -85,8 +93,9 @@ EVENT_SIGNALS = {
     "signalFontKerningChanged": lambda *a: "Kerning changed",
     "featuresChanged": lambda *a: "Features changed",
     "glyphMetricsChanged": lambda *a: "Metrics changed",
-    "signalTablesChanged": lambda *a: "Font info changed"
-    + (f": {a[1]}" if len(a) > 1 and a[1] else ""),
+    "signalTablesChanged": lambda *a: (
+        "Font info changed" + (f": {a[1]}" if len(a) > 1 and a[1] else "")
+    ),
     "clipboardChanged": lambda *a: "Clipboard changed",
 }
 

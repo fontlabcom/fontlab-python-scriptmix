@@ -96,7 +96,9 @@ def test_unmoved_and_old_release_snapshots_require_no_overlay(tmp_path):
 
 
 @pytest.mark.parametrize("corrupt", [False, True])
-def test_additional_revision_when_import_path_changes_then_exact_bytes_recover(tmp_path, corrupt):
+def test_additional_revision_when_import_path_changes_then_exact_bytes_recover(
+    tmp_path, corrupt
+):
     old = b"import old.module\n"
     new = b"import new.module\n"
     destination = "Scripts/Plain/One.py"
@@ -108,10 +110,18 @@ def test_additional_revision_when_import_path_changes_then_exact_bytes_recover(t
         return hashlib.sha256(value).hexdigest()
 
     row = {"destination": destination, "destination_sha256": digest(new)}
-    revision = {"destination": destination, "historical_sha256": digest(old),
-                "current_sha256": digest(new),
-                "edits": [{"kind": "issue-205-import-path-update",
-                           "historical": old.decode(), "current": new.decode()}]}
+    revision = {
+        "destination": destination,
+        "historical_sha256": digest(old),
+        "current_sha256": digest(new),
+        "edits": [
+            {
+                "kind": "issue-205-import-path-update",
+                "historical": old.decode(),
+                "current": new.decode(),
+            }
+        ],
+    }
     if corrupt:
         revision["edits"][0]["historical"] = "wrong bytes"
     (tmp_path / "migration.json").write_text("[]")
@@ -124,7 +134,9 @@ def test_additional_revision_when_import_path_changes_then_exact_bytes_recover(t
     else:
         assert current_rows(tmp_path) == []
         assert released_bytes(tmp_path, row) == new
-        assert released_bytes(tmp_path, {**row, "destination_sha256": digest(old)}) == old
+        assert (
+            released_bytes(tmp_path, {**row, "destination_sha256": digest(old)}) == old
+        )
 
 
 def test_current_manifest_representation_retains_exact_routes_and_owner_bytes(tmp_path):
@@ -134,15 +146,21 @@ def test_current_manifest_representation_retains_exact_routes_and_owner_bytes(tm
     (tmp_path / "migration.json").write_text(json.dumps(expected))
     owner_manifest = (tmp_path / "migration.json").read_bytes()
     assert current_rows(tmp_path) == expected
-    assert current_rows(tmp_path) == expected, "Already current routes must be idempotent"
+    assert current_rows(tmp_path) == expected, (
+        "Already current routes must be idempotent"
+    )
     assert (tmp_path / "migration.json").read_bytes() == owner_manifest
     assert expected[0]["source_sha256"] == original["source_sha256"]
     assert path.read_bytes() == new
     assert released_bytes(tmp_path, original) == old
 
 
-@pytest.mark.parametrize("failure", ["current_hash", "body", "unknown_route", "both_routes"])
-def test_current_manifest_representation_rejects_unknown_or_changed_routes(tmp_path, failure):
+@pytest.mark.parametrize(
+    "failure", ["current_hash", "body", "unknown_route", "both_routes"]
+)
+def test_current_manifest_representation_rejects_unknown_or_changed_routes(
+    tmp_path, failure
+):
     old, new, original, move, path = fixture(tmp_path)
     current = current_rows(tmp_path)[0]
     rows = [current]
@@ -160,7 +178,9 @@ def test_current_manifest_representation_rejects_unknown_or_changed_routes(tmp_p
 
 
 @pytest.mark.parametrize("corrupt", [False, True])
-def test_moved_menu_when_docstring_overlay_then_recovers_frozen_bytes(tmp_path, corrupt):
+def test_moved_menu_when_docstring_overlay_then_recovers_frozen_bytes(
+    tmp_path, corrupt
+):
     old, moved, row, move, path = fixture(tmp_path)
     current = moved.replace(b"value=1", b'"""Documented menu."""\nvalue=1')
     path.write_bytes(current)
@@ -170,9 +190,13 @@ def test_moved_menu_when_docstring_overlay_then_recovers_frozen_bytes(tmp_path, 
 
     move["destination_sha256"] = digest(current)
     revision = {
-        "destination": move["destination"], "historical_sha256": digest(moved),
-        "current_sha256": digest(current), "source_sha256": row["source_sha256"],
-        "edits": [{"historical": "value=1", "current": '"""Documented menu."""\nvalue=1'}],
+        "destination": move["destination"],
+        "historical_sha256": digest(moved),
+        "current_sha256": digest(current),
+        "source_sha256": row["source_sha256"],
+        "edits": [
+            {"historical": "value=1", "current": '"""Documented menu."""\nvalue=1'}
+        ],
     }
     if corrupt:
         revision["edits"][0]["historical"] = "value=2"
@@ -191,23 +215,48 @@ def consolidation(tmp_path, monkeypatch):
     import menu_layout
 
     payload = b"# this_file: Scripts/Old/One.py\nvalue=1\n"
-    source = {"path": "Scripts/Old/One.py", "commit": "a" * 40,
-              "sha256": hashlib.sha256(payload).hexdigest()}
+    source = {
+        "path": "Scripts/Old/One.py",
+        "commit": "a" * 40,
+        "sha256": hashlib.sha256(payload).hexdigest(),
+    }
     path = tmp_path / source["path"]
     path.parent.mkdir(parents=True)
     path.write_bytes(payload)
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests/test_route.py").write_text("# route oracle\n")
-    row = {"source": source, "disposition": "absorbed",
-           "destination": {"path": "Scripts/New/Studio.py", "tab": "One", "sha256": None},
-           "retirement_reason": None, "test_routes": ["tests/test_route.py"],
-           "acceptance": {"state": "proposed", "date": "2026-11-11",
-                          "behavior_parity": False, "native": False}}
-    ledger = {"schema_version": 1, "source_count": 1,
-              "source_commit": source["commit"], "transitions": [row]}
-    monkeypatch.setattr(menu_layout, "_committed_menu_paths", lambda *_: {"Scripts/Old/One.py"})
+    row = {
+        "source": source,
+        "disposition": "absorbed",
+        "destination": {"path": "Scripts/New/Studio.py", "tab": "One", "sha256": None},
+        "retirement_reason": None,
+        "test_routes": ["tests/test_route.py"],
+        "acceptance": {
+            "state": "proposed",
+            "date": "2026-11-11",
+            "behavior_parity": False,
+            "native": False,
+        },
+    }
+    ledger = {
+        "schema_version": 1,
+        "source_count": 1,
+        "source_commit": source["commit"],
+        "transitions": [row],
+    }
+    monkeypatch.setattr(
+        menu_layout, "_committed_menu_paths", lambda *_: {"Scripts/Old/One.py"}
+    )
     real_source_bytes = menu_layout.source_bytes
-    monkeypatch.setattr(menu_layout, "source_bytes", lambda root, item, **kw: payload if kw.get("committed") and item["sha256"] == source["sha256"] else real_source_bytes(root, item, **kw))
+    monkeypatch.setattr(
+        menu_layout,
+        "source_bytes",
+        lambda root, item, **kw: (
+            payload
+            if kw.get("committed") and item["sha256"] == source["sha256"]
+            else real_source_bytes(root, item, **kw)
+        ),
+    )
     return tmp_path, path, payload, ledger, row
 
 
@@ -215,12 +264,19 @@ def save_consolidation(root, ledger):
     (root / "menu-consolidations.json").write_text(json.dumps(ledger))
 
 
-@pytest.mark.parametrize("state,disposition", [
-    ("proposed", "absorbed"), ("proposed", "retired"),
-    ("implemented", "absorbed"), ("implemented", "retired"),
-    ("implemented", "retained"),
-])
-def test_active_menu_paths_preserves_later_additions_and_historical_rows(consolidation, monkeypatch, state, disposition):
+@pytest.mark.parametrize(
+    "state,disposition",
+    [
+        ("proposed", "absorbed"),
+        ("proposed", "retired"),
+        ("implemented", "absorbed"),
+        ("implemented", "retired"),
+        ("implemented", "retained"),
+    ],
+)
+def test_active_menu_paths_preserves_later_additions_and_historical_rows(
+    consolidation, monkeypatch, state, disposition
+):
     from menu_layout import active_menu_paths
 
     root, path, payload, ledger, row = consolidation
@@ -272,7 +328,9 @@ def test_active_menu_paths_refuses_unvalidated_implementation(consolidation):
         active_menu_paths(root)
 
 
-def test_active_menu_paths_merges_two_actions_without_losing_historical_identities(consolidation, monkeypatch):
+def test_active_menu_paths_merges_two_actions_without_losing_historical_identities(
+    consolidation, monkeypatch
+):
     import copy
     import menu_layout
 
@@ -291,8 +349,10 @@ def test_active_menu_paths_merges_two_actions_without_losing_historical_identiti
     for row in ledger["transitions"]:
         row["acceptance"]["state"] = "implemented"
         row["destination"]["sha256"] = hashlib.sha256(target.read_bytes()).hexdigest()
-    historical = [{"destination": source, "destination_sha256": first["source"]["sha256"]}
-                  for source in sorted(sources)]
+    historical = [
+        {"destination": source, "destination_sha256": first["source"]["sha256"]}
+        for source in sorted(sources)
+    ]
     (root / "migration.json").write_text(json.dumps(historical))
     (root / "menu-moves.json").write_text('{"moves": []}')
     (root / "additional-tools.json").write_text("[]")
@@ -308,17 +368,39 @@ def test_consolidation_when_proposed_then_no_retirement_or_parity(consolidation)
     save_consolidation(root, ledger)
     assert consolidation_rows(root) == [row]
     assert path.read_bytes() == source_bytes(root, row["source"]) == payload
-    row.update(disposition="retired", destination=None, retirement_reason="Teaching only")
+    row.update(
+        disposition="retired", destination=None, retirement_reason="Teaching only"
+    )
     save_consolidation(root, ledger)
     assert consolidation_rows(root) == [row]
     assert path.is_file() and not row["acceptance"]["behavior_parity"]
 
 
-@pytest.mark.parametrize("failure", [
-    "duplicate", "missing", "unknown", "escape", "destination", "tab", "hash",
-    "commit", "count", "state", "date", "parity", "native", "reason", "route",
-    "retired_parity", "retained_path", "proposed_hash", "changed_source", "missing_source",
-])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        "duplicate",
+        "missing",
+        "unknown",
+        "escape",
+        "destination",
+        "tab",
+        "hash",
+        "commit",
+        "count",
+        "state",
+        "date",
+        "parity",
+        "native",
+        "reason",
+        "route",
+        "retired_parity",
+        "retained_path",
+        "proposed_hash",
+        "changed_source",
+        "missing_source",
+    ],
+)
 def test_consolidation_when_invalid_then_refused(consolidation, failure):
     from menu_layout import consolidation_rows
 
@@ -349,7 +431,9 @@ def test_consolidation_when_invalid_then_refused(consolidation, failure):
     elif failure == "route":
         row["test_routes"] = ["../other.py"]
     elif failure == "retired_parity":
-        row.update(disposition="retired", destination=None, retirement_reason="Teaching only")
+        row.update(
+            disposition="retired", destination=None, retirement_reason="Teaching only"
+        )
         row["acceptance"].update(state="implemented", behavior_parity=True)
     elif failure == "retained_path":
         row["disposition"] = "retained"
@@ -383,12 +467,18 @@ def test_consolidation_when_implemented_then_destination_hash_required(consolida
         consolidation_rows(root)
 
 
-def test_source_bytes_when_git_missing_then_verified_external_archive(consolidation, monkeypatch):
+def test_source_bytes_when_git_missing_then_verified_external_archive(
+    consolidation, monkeypatch
+):
     import menu_layout
 
     root, path, payload, _, row = consolidation
     path.unlink()
-    monkeypatch.setattr(menu_layout.subprocess, "run", lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError()))
+    monkeypatch.setattr(
+        menu_layout.subprocess,
+        "run",
+        lambda *a, **k: (_ for _ in ()).throw(FileNotFoundError()),
+    )
     archive = root / "archive"
     archive.mkdir()
     monkeypatch.setenv("FONTLAB_MENU_ARCHIVE", str(archive))
@@ -408,8 +498,13 @@ def test_source_bytes_when_commit_is_real_then_recovers_without_worktree_file():
     from menu_layout import source_bytes
 
     root = Path(__file__).parents[1]
-    source = json.loads((root / "menu-consolidations.json").read_text())["transitions"][0]["source"]
-    assert hashlib.sha256(source_bytes(root, source, committed=True)).hexdigest() == source["sha256"]
+    source = json.loads((root / "menu-consolidations.json").read_text())["transitions"][
+        0
+    ]["source"]
+    assert (
+        hashlib.sha256(source_bytes(root, source, committed=True)).hexdigest()
+        == source["sha256"]
+    )
     with pytest.raises(ValueError, match="hash"):
         source_bytes(root, {**source, "sha256": "0" * 64}, committed=True)
 
@@ -420,29 +515,65 @@ def test_released_bytes_when_consolidation_unknown_hash_then_refused(tmp_path):
     path.write_bytes(b"value=1\n")
     (tmp_path / "menu-consolidations.json").write_text('{"transitions": []}')
     with pytest.raises(ValueError, match="hash"):
-        released_bytes(tmp_path, {"destination": "Scripts/Plain/One.py", "destination_sha256": "0" * 64})
+        released_bytes(
+            tmp_path,
+            {"destination": "Scripts/Plain/One.py", "destination_sha256": "0" * 64},
+        )
 
 
-def test_implemented_removed_menu_when_reversible_revision_then_recovers_older_release(tmp_path, monkeypatch):
+def test_implemented_removed_menu_when_reversible_revision_then_recovers_older_release(
+    tmp_path, monkeypatch
+):
     import menu_layout
 
     old, current = b"value=1\n", b"value=2\n"
     destination = "Scripts/Old/One.py"
     current_sha = hashlib.sha256(current).hexdigest()
     old_sha = hashlib.sha256(old).hexdigest()
-    (tmp_path / "menu-consolidations.json").write_text(json.dumps({"transitions": [
-        {"source": {"path": destination, "commit": "a" * 40, "sha256": current_sha},
-         "acceptance": {"state": "implemented"}},
-    ]}))
-    (tmp_path / "menu-revisions.json").write_text(json.dumps({"revisions": [
-        {"destination": destination, "historical_sha256": old_sha, "current_sha256": current_sha,
-         "edits": [{"historical": old.decode(), "current": current.decode()}]},
-    ]}))
+    (tmp_path / "menu-consolidations.json").write_text(
+        json.dumps(
+            {
+                "transitions": [
+                    {
+                        "source": {
+                            "path": destination,
+                            "commit": "a" * 40,
+                            "sha256": current_sha,
+                        },
+                        "acceptance": {"state": "implemented"},
+                    },
+                ]
+            }
+        )
+    )
+    (tmp_path / "menu-revisions.json").write_text(
+        json.dumps(
+            {
+                "revisions": [
+                    {
+                        "destination": destination,
+                        "historical_sha256": old_sha,
+                        "current_sha256": current_sha,
+                        "edits": [
+                            {"historical": old.decode(), "current": current.decode()}
+                        ],
+                    },
+                ]
+            }
+        )
+    )
     monkeypatch.setattr(menu_layout, "source_bytes", lambda *a, **kw: current)
-    assert released_bytes(tmp_path, {"destination": destination, "destination_sha256": old_sha}) == old
+    assert (
+        released_bytes(
+            tmp_path, {"destination": destination, "destination_sha256": old_sha}
+        )
+        == old
+    )
 
 
-def test_source_bytes_when_git_and_archive_missing_then_clear_refusal(tmp_path, monkeypatch):
+def test_source_bytes_when_git_and_archive_missing_then_clear_refusal(
+    tmp_path, monkeypatch
+):
     import menu_layout
 
     monkeypatch.delenv("FONTLAB_MENU_ARCHIVE", raising=False)
@@ -453,18 +584,32 @@ def test_source_bytes_when_git_and_archive_missing_then_clear_refusal(tmp_path, 
         menu_layout._committed_menu_paths(tmp_path, source["commit"])
 
 
-def test_source_bytes_when_worktree_and_declared_hash_change_then_commit_refuses(tmp_path):
+def test_source_bytes_when_worktree_and_declared_hash_change_then_commit_refuses(
+    tmp_path,
+):
     from pathlib import Path
     import menu_layout
 
     root = Path(__file__).parents[1]
-    source = json.loads((root / "menu-consolidations.json").read_text())["transitions"][0]["source"]
+    source = json.loads((root / "menu-consolidations.json").read_text())["transitions"][
+        0
+    ]["source"]
     source = {**source, "sha256": hashlib.sha256(b"forged").hexdigest()}
     with pytest.raises(ValueError, match="hash"):
         menu_layout.source_bytes(root, source, committed=True)
 
 
-@pytest.mark.parametrize("relative", ["/absolute.py", "Scripts//Old/One.py", "Scripts/Old/../One.py", "Scripts\\Old\\One.py", "", "Scripts/Old/One.txt"])
+@pytest.mark.parametrize(
+    "relative",
+    [
+        "/absolute.py",
+        "Scripts//Old/One.py",
+        "Scripts/Old/../One.py",
+        "Scripts\\Old\\One.py",
+        "",
+        "Scripts/Old/One.txt",
+    ],
+)
 def test_source_paths_when_not_canonical_then_refused(tmp_path, relative):
     import menu_layout
 
@@ -472,7 +617,9 @@ def test_source_paths_when_not_canonical_then_refused(tmp_path, relative):
         menu_layout._inside(tmp_path, relative)
 
 
-def test_consolidation_when_duplicate_target_action_then_refused(consolidation, monkeypatch):
+def test_consolidation_when_duplicate_target_action_then_refused(
+    consolidation, monkeypatch
+):
     import copy
     import menu_layout
 
@@ -482,7 +629,11 @@ def test_consolidation_when_duplicate_target_action_then_refused(consolidation, 
     (path.parent / "Two.py").write_bytes(payload)
     ledger["transitions"].append(second)
     ledger["source_count"] = 2
-    monkeypatch.setattr(menu_layout, "_committed_menu_paths", lambda *_: {r["source"]["path"] for r in ledger["transitions"]})
+    monkeypatch.setattr(
+        menu_layout,
+        "_committed_menu_paths",
+        lambda *_: {r["source"]["path"] for r in ledger["transitions"]},
+    )
     save_consolidation(root, ledger)
     with pytest.raises(ValueError, match="Duplicate consolidation destination"):
         menu_layout.consolidation_rows(root)
@@ -491,7 +642,9 @@ def test_consolidation_when_duplicate_target_action_then_refused(consolidation, 
     assert len(menu_layout.consolidation_rows(root)) == 2
 
 
-def test_released_bytes_when_removed_without_git_then_verified_archive(consolidation, monkeypatch):
+def test_released_bytes_when_removed_without_git_then_verified_archive(
+    consolidation, monkeypatch
+):
     import menu_layout
 
     root, path, payload, ledger, row = consolidation
@@ -510,10 +663,16 @@ def test_released_bytes_when_removed_without_git_then_verified_archive(consolida
     monkeypatch.setattr(menu_layout.subprocess, "run", unavailable)
     # Restore the real implementation replaced by the inventory fixture.
     import importlib.util
-    spec = importlib.util.spec_from_file_location("real_menu_layout", menu_layout.__file__)
+
+    spec = importlib.util.spec_from_file_location(
+        "real_menu_layout", menu_layout.__file__
+    )
     real = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(real)
-    requested = {"destination": row["source"]["path"], "destination_sha256": row["source"]["sha256"]}
+    requested = {
+        "destination": row["source"]["path"],
+        "destination_sha256": row["source"]["sha256"],
+    }
     assert real.released_bytes(root, requested) == payload
     with pytest.raises(ValueError, match="hash"):
         real.released_bytes(root, {**requested, "destination_sha256": "0" * 64})
@@ -522,8 +681,12 @@ def test_released_bytes_when_removed_without_git_then_verified_archive(consolida
         real.released_bytes(root, requested)
 
 
-@pytest.mark.parametrize("key,value", [("tab", " "), ("tab", 3), ("action", ""), ("action", False)])
-def test_consolidation_when_blank_or_nontext_route_then_refused(consolidation, key, value):
+@pytest.mark.parametrize(
+    "key,value", [("tab", " "), ("tab", 3), ("action", ""), ("action", False)]
+)
+def test_consolidation_when_blank_or_nontext_route_then_refused(
+    consolidation, key, value
+):
     from menu_layout import consolidation_rows
 
     root, _, _, ledger, row = consolidation
@@ -543,16 +706,24 @@ def test_consolidation_when_blank_retirement_reason_then_refused(consolidation):
         consolidation_rows(root)
 
 
-def _revise(root, path, row, new=b"# this_file: Scripts/Old/One.py\nvalue=2\n", record=True):
+def _revise(
+    root, path, row, new=b"# this_file: Scripts/Old/One.py\nvalue=2\n", record=True
+):
     digest = hashlib.sha256(new).hexdigest()
     path.write_bytes(new)
     row["revised_sha256"] = digest
-    revisions = [{"destination": row["source"]["path"], "current_sha256": digest}] if record else []
+    revisions = (
+        [{"destination": row["source"]["path"], "current_sha256": digest}]
+        if record
+        else []
+    )
     (root / "menu-revisions.json").write_text(json.dumps({"revisions": revisions}))
     return digest
 
 
-def test_consolidation_when_revised_hash_is_recorded_then_new_bytes_pass_and_source_stays_frozen(consolidation):
+def test_consolidation_when_revised_hash_is_recorded_then_new_bytes_pass_and_source_stays_frozen(
+    consolidation,
+):
     from menu_layout import consolidation_rows
 
     root, path, payload, ledger, row = consolidation
@@ -583,7 +754,9 @@ def test_consolidation_when_unrecorded_hash_change_then_refused(consolidation):
         consolidation_rows(root)
 
 
-def test_consolidation_when_revised_hash_lacks_revision_ledger_entry_then_refused(consolidation):
+def test_consolidation_when_revised_hash_lacks_revision_ledger_entry_then_refused(
+    consolidation,
+):
     from menu_layout import consolidation_rows
 
     root, path, payload, ledger, row = consolidation
@@ -593,7 +766,9 @@ def test_consolidation_when_revised_hash_lacks_revision_ledger_entry_then_refuse
         consolidation_rows(root)
 
 
-def test_consolidation_when_implemented_row_has_revised_hash_then_refused(consolidation):
+def test_consolidation_when_implemented_row_has_revised_hash_then_refused(
+    consolidation,
+):
     from menu_layout import consolidation_rows
 
     root, path, payload, ledger, row = consolidation

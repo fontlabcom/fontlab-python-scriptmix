@@ -31,7 +31,11 @@ def host(monkeypatch):
         mod.__path__ = []
         monkeypatch.setitem(sys.modules, name, mod)
     for name in ("random_proof", "scripting", "text_tab"):
-        monkeypatch.setitem(sys.modules, app_module_name(name).replace("fontlabapp.", "fly.ap.", 1), ModuleType(app_module_name(name).replace("fontlabapp.", "fly.ap.", 1)))
+        monkeypatch.setitem(
+            sys.modules,
+            app_module_name(name).replace("fontlabapp.", "fly.ap.", 1),
+            ModuleType(app_module_name(name).replace("fontlabapp.", "fly.ap.", 1)),
+        )
 
     def generate(mode):
         state.calls.append(("generate", mode))

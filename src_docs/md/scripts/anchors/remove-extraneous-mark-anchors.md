@@ -8,7 +8,7 @@ categories: ["Anchors"]
 
 Remove opposite-side anchors from selected marks on all masters.
 
-What: Remove bottom where _top exists, and top where _bottom exists.
+What: Remove bottom where \_top exists, and top where \_bottom exists.
 How: Preview conditional removals across named masters. Keep all other pins
 and automatic layers; refuse unsafe dependencies before writing.
 Why: A conditional rule preserves useful stacking anchors that an

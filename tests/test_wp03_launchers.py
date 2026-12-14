@@ -51,7 +51,9 @@ def test_menu_preserves_studio_failure_without_retry(monkeypatch, route):
     fake = ModuleType("fly.ap.studios." + module)
     setattr(fake, entry, fail)
     monkeypatch.setitem(sys.modules, fake.__name__, fake)
-    loaded = runpy.run_path(str(ROOT / "Scripts" / (route + ".py")), run_name="inspection")
+    loaded = runpy.run_path(
+        str(ROOT / "Scripts" / (route + ".py")), run_name="inspection"
+    )
     with pytest.raises(RuntimeError, match="captured font closed"):
         loaded["main"]()
     assert len(calls) == 1

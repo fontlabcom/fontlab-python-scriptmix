@@ -28,7 +28,7 @@ def main():
     """Open the owned studio through Fly."""
     from fly.ap.fontui.outline_editing import show
 
-    return show('Curve Editor')
+    return show("Curve Editor")
 
 
 if __name__ == "__main__":

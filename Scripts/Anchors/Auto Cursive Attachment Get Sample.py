@@ -199,13 +199,16 @@ def main() -> Any:
         box = qt_dialogs.create_message_box(
             qt.QtGui, TITLE, str(error), "Warning", (ap.fontlab.MainWindow(),)
         )
+
         def configure_warning(dialog: Any) -> None:
             dialog.setWindowFlags(
                 dialog.windowFlags() | qt.QtCore.Qt.WindowStaysOnTopHint
             )
             dialog.setStandardButtons(qt.QtGui.QMessageBox.Ok)
 
-        qt_dialogs.run_owned_dialog(box, configure_warning, lambda current, result: result)
+        qt_dialogs.run_owned_dialog(
+            box, configure_warning, lambda current, result: result
+        )
         return None
 
 

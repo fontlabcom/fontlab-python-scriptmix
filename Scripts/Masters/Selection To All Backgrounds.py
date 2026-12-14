@@ -75,7 +75,9 @@ FONT_WINDOW = (
 )
 
 
-FONT_GONE = "The font was closed or another font is active. Close the panel and run again."
+FONT_GONE = (
+    "The font was closed or another font is active. Close the panel and run again."
+)
 
 
 class WrongWindow(ValueError):
@@ -98,7 +100,9 @@ class Plan:
     created: int
     skipped: int
     skipped_names: tuple[str, ...] = ()
-    pieces: tuple[tuple[Any, tuple[int, ...]], ...] = field(default=(), compare=False, repr=False)
+    pieces: tuple[tuple[Any, tuple[int, ...]], ...] = field(
+        default=(), compare=False, repr=False
+    )
     targets: tuple[tuple[Any, Any], ...] = field(default=(), compare=False, repr=False)
     facts: Any = field(default=None, compare=False, repr=False)  # App auto-layer facts
 
@@ -169,7 +173,9 @@ def replan(shown: Plan) -> Plan:
     """
     from fly.ap.core.scripting import current_package
 
-    changed = ValueError("The selection or the font changed. Close the panel and run again.")
+    changed = ValueError(
+        "The selection or the font changed. Close the panel and run again."
+    )
     package = current_package()
     if package is None or int(package.id) != shown.signature[0]:
         raise changed
@@ -185,11 +191,18 @@ def replan(shown: Plan) -> Plan:
 
 def outline(contour: Any) -> tuple[Any, ...]:
     """Node coordinates and types of a contour, for the plan signature."""
-    return tuple((round(float(n.x), 3), round(float(n.y), 3), str(n.type)) for n in contour.nodes())
+    return tuple(
+        (round(float(n.x), 3), round(float(n.y), 3), str(n.type))
+        for n in contour.nodes()
+    )
 
 
 def plan_for(
-    package: Any, glyph: Any, layer: Any, deadline: float, chosen: dict[int, tuple[int, ...]] | None = None,
+    package: Any,
+    glyph: Any,
+    layer: Any,
+    deadline: float,
+    chosen: dict[int, tuple[int, ...]] | None = None,
 ) -> Plan:
     """Plan from contours of `layer` (in `glyph`). Change nothing. Raise ValueError.
 
@@ -207,12 +220,21 @@ def plan_for(
             continue
         contours = list(shape.contours)
         if chosen is None:
-            keep = selected_indexes([tuple(bool(n.selected) for n in c.nodes()) for c in contours])
+            keep = selected_indexes(
+                [tuple(bool(n.selected) for n in c.nodes()) for c in contours]
+            )
         else:
             keep = [i for i in chosen.get(index, ()) if i < len(contours)]
         if keep:
             pieces.append((shape, tuple(keep)))
-            signature.append((index, len(contours), tuple(keep), tuple(outline(contours[i]) for i in keep)))
+            signature.append(
+                (
+                    index,
+                    len(contours),
+                    tuple(keep),
+                    tuple(outline(contours[i]) for i in keep),
+                )
+            )
     if not pieces:
         raise ValueError("No fully selected contour. Select whole contours first.")
     master = str(package.master)
@@ -242,8 +264,14 @@ def plan_for(
         glyph=str(glyph.name),
         master=master,
         contours=sum(len(keep) for _, keep in pieces),
-        signature=(int(package.id), int(glyph.id), str(layer.name), tuple(signature), master,
-                   tuple(int(g.id) for g, _ in targets)),
+        signature=(
+            int(package.id),
+            int(glyph.id),
+            str(layer.name),
+            tuple(signature),
+            master,
+            tuple(int(g.id) for g, _ in targets),
+        ),
         replaced=replaced,
         created=created,
         skipped=len(skipped),
@@ -268,7 +296,9 @@ def selected_clone(shape: Any, keep: Sequence[int]) -> Any:
     return clone
 
 
-def replace_backgrounds(shown: Plan, *, disclosure: dict[str, Any] | None = None) -> str:
+def replace_backgrounds(
+    shown: Plan, *, disclosure: dict[str, Any] | None = None
+) -> str:
     """Apply `shown` after proof that the font and selection still match it.
 
     Raise ValueError(FONT_GONE) when the planned font is closed or no longer
@@ -287,7 +317,9 @@ def replace_backgrounds(shown: Plan, *, disclosure: dict[str, Any] | None = None
         raise WrongWindow(FONT_WINDOW) from error
     current = replan(shown)
     if current.signature != shown.signature:
-        raise ValueError("The selection or the font changed. Close the panel and run again.")
+        raise ValueError(
+            "The selection or the font changed. Close the panel and run again."
+        )
     deadline = monotonic() + WRITE_SECONDS
     existing, owners = [], [glyph for glyph, _ in current.targets]
     for _, target in current.targets:
@@ -295,8 +327,12 @@ def replace_backgrounds(shown: Plan, *, disclosure: dict[str, Any] | None = None
         if _valid(mask):
             existing.append(mask)
 
-    retain = [obj for mask in existing for shape in mask.shapes
-              for obj in history.component_history(shape)]
+    retain = [
+        obj
+        for mask in existing
+        for shape in mask.shapes
+        for obj in history.component_history(shape)
+    ]
 
     def mutate() -> Sequence[Any]:
         made = []
@@ -310,13 +346,17 @@ def replace_backgrounds(shown: Plan, *, disclosure: dict[str, Any] | None = None
             else:
                 mask = target.getMaskLayer(True)
                 if not _valid(mask):
-                    raise RuntimeError(f"FontLab could not create a background for '{glyph.name}'.")
+                    raise RuntimeError(
+                        f"FontLab could not create a background for '{glyph.name}'."
+                    )
                 made.append(mask)
             for shape, keep in current.pieces:
                 mask.addShape(selected_clone(shape, keep))
             mask.changed()
             if mask.update() is False:
-                raise RuntimeError(f"FontLab could not update the background of '{glyph.name}'.")
+                raise RuntimeError(
+                    f"FontLab could not update the background of '{glyph.name}'."
+                )
         return made
 
     def read_back() -> list[str]:
@@ -326,19 +366,32 @@ def replace_backgrounds(shown: Plan, *, disclosure: dict[str, Any] | None = None
             if not _valid(mask):
                 mismatches.append(f"{glyph.name}: missing background")
                 continue
-            contours = sum(len(shape.contours) for shape in mask.shapes if not shape.isComponent)
+            contours = sum(
+                len(shape.contours) for shape in mask.shapes if not shape.isComponent
+            )
             if contours != current.contours:
-                mismatches.append(f"{glyph.name}: background has {contours} contours, planned {current.contours}")
+                mismatches.append(
+                    f"{glyph.name}: background has {contours} contours, planned {current.contours}"
+                )
             components = sum(1 for shape in mask.shapes if shape.isComponent)
             if components:
-                mismatches.append(f"{glyph.name}: background still has {components} component(s), planned 0")
+                mismatches.append(
+                    f"{glyph.name}: background still has {components} component(s), planned 0"
+                )
         return mismatches
 
     done = history.commit(
-        TITLE, existing, owners, mutate, operation="geometry", facts=current.facts,
-        retain=retain, read_back=read_back,
+        TITLE,
+        existing,
+        owners,
+        mutate,
+        operation="geometry",
+        facts=current.facts,
+        retain=retain,
+        read_back=read_back,
     )
     import fly.ap.core.edit_guards as _guards
+
     _guards.disclose(done, disclosure)
     if done.mismatches:
         raise history.unstored_error(done.mismatches, history.UNDO_HINT)
@@ -388,9 +441,15 @@ def panel_type(QtGui: Any) -> Any:
             for button in (self.go, self.refresh_button, self.close_button):
                 row.addWidget(button)
             root.addLayout(row)
-            ap.core.scripting.connect_guarded(self, self.go.clicked, lambda *a: self.replace())
-            ap.core.scripting.connect_guarded(self, self.refresh_button.clicked, lambda *a: self.refresh())
-            ap.core.scripting.connect_guarded(self, self.close_button.clicked, lambda *a: self.close())
+            ap.core.scripting.connect_guarded(
+                self, self.go.clicked, lambda *a: self.replace()
+            )
+            ap.core.scripting.connect_guarded(
+                self, self.refresh_button.clicked, lambda *a: self.refresh()
+            )
+            ap.core.scripting.connect_guarded(
+                self, self.close_button.clicked, lambda *a: self.close()
+            )
             self.refresh()
 
         def refresh(self) -> None:
@@ -418,14 +477,21 @@ def panel_type(QtGui: Any) -> Any:
         def replace(self) -> None:
             """Apply the previewed plan once."""
             import fly.ap.core.edit_guards as result_guards
+
             disclosure = {"pending_updates": (), "pending_note": ""}
             if self.plan is None:
                 return
             shown, self.plan = self.plan, None
             self.go.setEnabled(False)  # one attempt per preview, even after a failure
             try:
-                self.status.setText(result_guards.append_note(replace_backgrounds(shown, disclosure=disclosure), disclosure))
-            except WrongWindow as error:  # nothing was read or written: keep the preview
+                self.status.setText(
+                    result_guards.append_note(
+                        replace_backgrounds(shown, disclosure=disclosure), disclosure
+                    )
+                )
+            except (
+                WrongWindow
+            ) as error:  # nothing was read or written: keep the preview
                 self.plan = shown
                 self.go.setEnabled(True)
                 self.status.setText(str(error))

@@ -460,7 +460,13 @@ def make_qt() -> ModuleType:
     core = NS(
         QPointF=Point,
         QDateTime=NS(currentDateTimeUtc=lambda: "UTC stamp"),
-        Qt=NS(WindowStaysOnTopHint=0x40000, AlignRight=2, ScrollBarAlwaysOff=3, DashLine=4, NoPen=0),
+        Qt=NS(
+            WindowStaysOnTopHint=0x40000,
+            AlignRight=2,
+            ScrollBarAlwaysOff=3,
+            DashLine=4,
+            NoPen=0,
+        ),
     )
     gui = NS(
         QDialog=Dialog,
@@ -791,8 +797,10 @@ def native_world(monkeypatch: pytest.MonkeyPatch) -> World:
     fontlab.flGlyph = NS(updatedFgGlyphs=lambda: tuple(w.pending))
     fontlab.FontMetrics = lambda package, master: NS(xHeight=w.x_height)
     fontgate = ModuleType("fontgate")
+
     def names():
         return list(w.glyphs)
+
     fl = NS(Selected=lambda index: names()[index] in w.selected)
 
     class FLFont:
@@ -875,7 +883,9 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
 
 def load() -> dict[str, Any]:
     """Load the menu without executing main."""
-    return runpy.run_path(str(route_path("Align And Distribute")), run_name="inspection")
+    return runpy.run_path(
+        str(route_path("Align And Distribute")), run_name="inspection"
+    )
 
 
 def write_rows(module: dict[str, Any], layer: Any, rows: list[Any]) -> None:
@@ -1070,7 +1080,11 @@ def test_refusal_creates_no_history(world: Any, fault: str) -> None:
         assert panel.apply_button.enabled
         press(panel)
         assert world.history() and tuple(world.pending) == before
-        assert panel.last_result["pending_updates"] == before and "8537" in panel.status.text and panel.last_result["pending_note"] in panel.status.text
+        assert (
+            panel.last_result["pending_updates"] == before
+            and "8537" in panel.status.text
+            and panel.last_result["pending_note"] in panel.status.text
+        )
         return
     assert not panel.apply_button.enabled, (fault, panel.status.text)
     press(panel)
@@ -1649,7 +1663,9 @@ def test_scripts_use_only_public_app_names() -> None:
     assert all(
         not part.startswith("_") for module in used for part in module.split(".")
     ), used
-    assert all(not name.startswith("_") for names in used.values() for name in names), used
+    assert all(not name.startswith("_") for names in used.values() for name in names), (
+        used
+    )
 
 
 def test_panel_overrides_match_installed_public_hooks(world: Any) -> None:
@@ -1668,14 +1684,14 @@ def test_panel_overrides_match_installed_public_hooks(world: Any) -> None:
     for name in overrides:
         actual = inspect.signature(getattr(panel, name))
         expected = inspect.signature(getattr(base, name))
-        assert [
-            (p.name, p.kind, p.default) for p in actual.parameters.values()
-        ] == [
+        assert [(p.name, p.kind, p.default) for p in actual.parameters.values()] == [
             (p.name, p.kind, p.default) for p in expected.parameters.values()
         ], (name, actual, expected)
     for node in ast.walk(ast.parse(source_text("Align And Distribute"))):
         if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            assert not (node.value.id == "self" and node.attr.startswith("_")), node.attr
+            assert not (node.value.id == "self" and node.attr.startswith("_")), (
+                node.attr
+            )
 
 
 def test_explicit_fly_app_paths_have_no_private_names() -> None:
@@ -1689,5 +1705,9 @@ def test_explicit_fly_app_paths_have_no_private_names() -> None:
             while isinstance(current, ast.Attribute):
                 parts.insert(0, current.attr)
                 current = current.value
-            if isinstance(current, ast.Name) and current.id == "fly" and parts[0] == "ap":
+            if (
+                isinstance(current, ast.Name)
+                and current.id == "fly"
+                and parts[0] == "ap"
+            ):
                 assert all(not part.startswith("_") for part in parts), (path, parts)

@@ -251,7 +251,14 @@ def deliver(target: Any, jobs: list[dict[str, Any]], consent: bool) -> dict[str,
     ids = guards.pending_updates()
     ready = [j for j in jobs if not j["note"]]
     if not ready:
-        return {"pending_updates": (), "pending_note": "", "created": 0, "glyphs": 0, "layers": 0, "unicode_changes": []}
+        return {
+            "pending_updates": (),
+            "pending_note": "",
+            "created": 0,
+            "glyphs": 0,
+            "layers": 0,
+            "unicode_changes": [],
+        }
     # All source shape copies exist before the first Add Glyph command.
     prepared = [
         (
@@ -366,7 +373,8 @@ def deliver(target: Any, jobs: list[dict[str, Any]], consent: bool) -> dict[str,
             Delivery(),
             allow_bases=consent,
         )
-        return {"pending_note": guards.pending_note(ids), 
+        return {
+            "pending_note": guards.pending_note(ids),
             "pending_updates": ids,
             "created": len(made.glyphs),
             "glyphs": len(ready),
@@ -546,7 +554,11 @@ def panel_type() -> type:
                 self.preview_delivery()
                 self.status.setText(
                     f"Delivered {result['glyphs']} glyphs in {result['layers']} layers; {result['created']} added."
-                    + (" · " + result["pending_note"] if result.get("pending_note") else "")
+                    + (
+                        " · " + result["pending_note"]
+                        if result.get("pending_note")
+                        else ""
+                    )
                 )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.apply_button.setEnabled(False)

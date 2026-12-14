@@ -10,7 +10,7 @@ Find and replace anchor names across glyphs and masters.
 
 What: Renames anchors by plain text or by regular expression. Scope: the
 selected glyphs or the whole font; the current master or all masters.
-Example: find "^(top|bottom)$", replace "\1_alt".
+Example: find "^(top|bottom)$", replace "\\1_alt".
 
 How: The table updates with each key press. It lists every rename and flags
 a blocked row in red. Rename writes all renames as one Undo step.

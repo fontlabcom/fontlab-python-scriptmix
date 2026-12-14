@@ -1,9 +1,9 @@
 ---
 this_file: src_docs/md/install.md
 tags:
-- Python
+  - Python
 categories:
-- Guides
+  - Guides
 ---
 
 # Install the scripts
@@ -17,9 +17,9 @@ extra. These two windows have no verified numeric release floor.
 The documentation build uses a separate Python environment.
 
 1. Open FontLab's Scripts folder.
-2. Copy the contents of this repository's `Scripts` folder into that folder.
-3. Keep the category folders. FontLab supports one folder level in the Scripts menu.
-4. Open a font. Choose a script from the corresponding category in the Scripts menu.
+1. Copy the contents of this repository's `Scripts` folder into that folder.
+1. Keep the category folders. FontLab supports one folder level in the Scripts menu.
+1. Open a font. Choose a script from the corresponding category in the Scripts menu.
 
 Start with **Reports > Font Overview** to inspect the font. Read the script's
 description before you run an editor. Test edits on a copy of the font.

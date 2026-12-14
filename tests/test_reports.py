@@ -66,7 +66,9 @@ def test_manifest_when_distributed_then_hashes_and_menu_paths_match():
     assert len(set(destinations)) == 69
     additional = json.loads((ROOT / "additional-tools.json").read_text())
     extra_destinations = {entry["destination"] for entry in additional}
-    assert len(extra_destinations) == len(additional) == 219, f"expected 219 distinct additional destinations, got {len(extra_destinations)}/{len(additional)}"
+    assert len(extra_destinations) == len(additional) == 219, (
+        f"expected 219 distinct additional destinations, got {len(extra_destinations)}/{len(additional)}"
+    )
     for entry in additional:
         assert (
             hashlib.sha256(released_bytes(ROOT, entry)).hexdigest()
@@ -76,17 +78,28 @@ def test_manifest_when_distributed_then_hashes_and_menu_paths_match():
     assert set(destinations).isdisjoint(extra_destinations)
     archive = json.loads((ROOT / "rescue-index.json").read_text())["menus"]
     archive_destinations = {row["menu"] for row in archive}
-    candidates = {row["rescued_original_menu"] for row in additional if row.get("rescued_original_menu")}
-    assert ((set(destinations) | extra_destinations) & archive_destinations) == candidates
+    candidates = {
+        row["rescued_original_menu"]
+        for row in additional
+        if row.get("rescued_original_menu")
+    }
+    assert (
+        (set(destinations) | extra_destinations) & archive_destinations
+    ) == candidates
     assert len(set(destinations) | extra_destinations) == 288
     assert active_menu_paths(ROOT) == {
         str(p.relative_to(ROOT)) for p in (ROOT / "Scripts").rglob("*.py")
     }
-    transitions = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
+    transitions = json.loads((ROOT / "menu-consolidations.json").read_text())[
+        "transitions"
+    ]
     for row in transitions:
         if row["acceptance"]["state"] == "implemented" and row["destination"]:
             target = row["destination"]
-            assert hashlib.sha256((ROOT / target["path"]).read_bytes()).hexdigest() == target["sha256"]
+            assert (
+                hashlib.sha256((ROOT / target["path"]).read_bytes()).hexdigest()
+                == target["sha256"]
+            )
     for entry in entries:
         payload = released_bytes(ROOT, entry)
         path = Path(entry["destination"])
@@ -112,10 +125,7 @@ def test_manifest_when_distributed_then_hashes_and_menu_paths_match():
         assert set(entry["source_sha256"]) <= set("0123456789abcdef")
         assert entry["source"].startswith("fontlab-python-examples/_old/")
         assert ".." not in Path(entry["source"]).parts
-        assert (
-            hashlib.sha256(payload).hexdigest()
-            == entry["destination_sha256"]
-        )
+        assert hashlib.sha256(payload).hexdigest() == entry["destination_sha256"]
         source = payload.decode()
         ast.parse(source, feature_version=(3, 11))
         assert "from fly.ap.core.scripting import" in source
@@ -129,7 +139,9 @@ def test_external_original_hashes_when_requested_then_match(request):
         pytest.skip("Original source-byte audit requires --original-source-root")
     for entry in current_rows(ROOT):
         original = original_source(original_root, entry["source"])
-        assert hashlib.sha256(original.read_bytes()).hexdigest() == entry["source_sha256"], entry["source"]
+        assert (
+            hashlib.sha256(original.read_bytes()).hexdigest() == entry["source_sha256"]
+        ), entry["source"]
 
 
 def test_calculations_when_multiple_masters_then_real_report_results(load):

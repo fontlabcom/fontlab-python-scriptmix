@@ -96,7 +96,7 @@ def test_menu_when_boundary_fails_then_exception_is_not_hidden(monkeypatch, fail
 
 def test_menu_when_catalogued_then_exact_source_and_pending_native():
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row, = [row for row in rows if row["key"] == "font_ui_lab_interpolation_preview"]
+    (row,) = [row for row in rows if row["key"] == "font_ui_lab_interpolation_preview"]
     assert row["destination"] == str(ENTRY.relative_to(ROOT))
     assert row["destination_sha256"] == hashlib.sha256(ENTRY.read_bytes()).hexdigest()
     assert row["app_api"] == "fontlabapp.fontui.interpolation_preview.show"
@@ -110,5 +110,6 @@ def test_menu_when_catalogued_then_exact_source_and_pending_native():
     assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body)
     imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
     assert {node.module for node in imports} == {
-        "fly.fp.world", "fly.ap.fontui.interpolation_preview",
+        "fly.fp.world",
+        "fly.ap.fontui.interpolation_preview",
     }

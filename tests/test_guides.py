@@ -246,16 +246,27 @@ def test_all_prior61_rows_and_menu_bytes_remain_immutable():
         ), row["destination"]
 
 
-def test_grid_failed_error_hook_still_clears_native_paths_and_releases_painter(guides,monkeypatch):
+def test_grid_failed_error_hook_still_clears_native_paths_and_releases_painter(
+    guides, monkeypatch
+):
     guides.font()
-    dialog=guides.module('Grid Generator').GridGenerator()
-    ended=[]
-    painter=NS(isActive=lambda:False,end=lambda:ended.append(True) or True)
-    monkeypatch.setattr(guides.modules['_proof_views'].QtGui,'QPainter',lambda owner:painter)
-    def failed_hook(text):raise RuntimeError('owned error hook fault')
-    dialog.preview.on_error=failed_hook
+    dialog = guides.module("Grid Generator").GridGenerator()
+    ended = []
+    painter = NS(isActive=lambda: False, end=lambda: ended.append(True) or True)
+    monkeypatch.setattr(
+        guides.modules["_proof_views"].QtGui, "QPainter", lambda owner: painter
+    )
+
+    def failed_hook(text):
+        raise RuntimeError("owned error hook fault")
+
+    dialog.preview.on_error = failed_hook
     dialog.preview.paintEvent(None)
-    assert ended==[True]
-    assert not dialog._snapshot_valid and dialog.preview.path is None and not dialog.preview.records
-    assert 'owned error hook fault' in dialog.preview.paint_error
-    assert 'owned error hook fault' in dialog.status.text
+    assert ended == [True]
+    assert (
+        not dialog._snapshot_valid
+        and dialog.preview.path is None
+        and not dialog.preview.records
+    )
+    assert "owned error hook fault" in dialog.preview.paint_error
+    assert "owned error hook fault" in dialog.status.text

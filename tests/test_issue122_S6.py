@@ -9,7 +9,12 @@ The scripts run unchanged. Only the native modules `fontlab`, `fontgate`,
 Offline results never prove native FontLab behaviour.
 """
 
-from conftest import app_module_name, app_names_used, check_real_app_names, resolve_app_sources
+from conftest import (
+    app_module_name,
+    app_names_used,
+    check_real_app_names,
+    resolve_app_sources,
+)
 from menu_layout import _menu_bytes
 import ast
 import itertools
@@ -484,7 +489,13 @@ def make_qt() -> ModuleType:
     core = NS(
         QPointF=Point,
         QDateTime=NS(currentDateTimeUtc=lambda: "UTC stamp"),
-        Qt=NS(WindowStaysOnTopHint=0x40000, AlignRight=2, ScrollBarAlwaysOff=3, DashLine=4, NoPen=0),
+        Qt=NS(
+            WindowStaysOnTopHint=0x40000,
+            AlignRight=2,
+            ScrollBarAlwaysOff=3,
+            DashLine=4,
+            NoPen=0,
+        ),
     )
     gui = NS(
         QDialog=Dialog,
@@ -1037,8 +1048,10 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
     fontlab.FontMetrics = lambda package, master: NS(xHeight=w.x_height)
     fontgate = ModuleType("fontgate")
     fontgate.fgShape = FgShape
+
     def names():
         return list(w.glyphs)
+
     fl = NS(Selected=lambda index: names()[index] in w.selected)
 
     class FLFont:
@@ -1077,7 +1090,11 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
 
 
 def route_path(name: str) -> Path:
-    return resolve_app_sources() / "fontui/outline_routes" / (name.lower().replace(" ", "_") + ".py")
+    return (
+        resolve_app_sources()
+        / "fontui/outline_routes"
+        / (name.lower().replace(" ", "_") + ".py")
+    )
 
 
 def source_text(name: str) -> str:
@@ -1096,7 +1113,9 @@ def load(name: str) -> dict[str, Any]:
         if module in namespace:
             found = namespace[module]
             assert found.__name__ == app_module_name(module), f"the real App {module}"
-            assert found.__file__.endswith(app_module_name(module).replace(".", "/") + ".py")
+            assert found.__file__.endswith(
+                app_module_name(module).replace(".", "/") + ".py"
+            )
     return namespace
 
 
@@ -1246,7 +1265,8 @@ def test_public_text_when_read_then_has_no_internal_process_wording(name: str) -
 @pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("current", [False, True])
 def test_panel_attributes_when_assigned_then_never_shadow_native_members(
-    name: str, current: bool,
+    name: str,
+    current: bool,
 ) -> None:
     tree = ast.parse(route_path(name).read_text() if current else source_text(name))
     widgets = [
@@ -1345,11 +1365,17 @@ def test_real_app_names_when_imported_from_installed_app_then_all_exist() -> Non
     assert {"concat", "rotation", "IDENTITY"} <= used["fly.ap.contours.affine"]
     # The panel and the kernel write through these App names: they must exist too.
     used["fly.ap.contours.writer"] |= {"collect", "apply_work", "require_safe"}
-    used["fly.ap.contours.transform.model"] |= {"bakes", "layer_outline", "outline_path"}
+    used["fly.ap.contours.transform.model"] |= {
+        "bakes",
+        "layer_outline",
+        "outline_path",
+    }
     used.setdefault("fly.ap.core.history.glyphs", set()).update(
         {"commit", "scan_auto_facts", "refusal", "auto_facts"}
     )
-    used.setdefault("fly.ap.masters.layers.writer", set()).update({"apply_work", "Editor"})
+    used.setdefault("fly.ap.masters.layers.writer", set()).update(
+        {"apply_work", "Editor"}
+    )
     check_real_app_names(used)
 
 
@@ -1427,7 +1453,11 @@ def test_apply_when_updates_queued_then_writes_and_discloses(
     assert panel.apply_button.enabled
     press(panel)
     assert world.history() and world.pending == [42]
-    assert panel.last_result["pending_updates"] == (42,) and "8537" in panel.status.text and panel.last_result["pending_note"] in panel.status.text
+    assert (
+        panel.last_result["pending_updates"] == (42,)
+        and "8537" in panel.status.text
+        and panel.last_result["pending_note"] in panel.status.text
+    )
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -2197,9 +2227,7 @@ def test_transform_when_anchor_moves_from_near_origin_to_origin_then_app_refuses
 def test_safety_text_when_reviewed_then_states_native_limits(
     name: str, phrases: list[str]
 ) -> None:
-    doc = " ".join(
-        ast.get_docstring(ast.parse(source_text(name))).split()
-    )
+    doc = " ".join(ast.get_docstring(ast.parse(source_text(name))).split())
     assert all(p in doc for p in phrases), f"{name}: missing native safety rule"
 
 
@@ -2301,8 +2329,9 @@ def test_apply_when_save_risk_advice_then_success_status_keeps_truthful_note(
     assert "did not store" not in panel.status.text
 
 
-
-def test_round_when_anchors_enabled_then_same_transaction_as_nodes_and_offsets(world: World) -> None:
+def test_round_when_anchors_enabled_then_same_transaction_as_nodes_and_offsets(
+    world: World,
+) -> None:
     mark = Shape(world, base="acute", dx=10.4, dy=-2.5, matrix=(1, 0, 0.2, 1))
     outline = world.outline([(0.4, 0, True), (10, 0, True), (10, 10, True)])
     world.glyph("A", {"Light": [outline, mark]}, anchors={"Light": [("top", 1.4, 2.6)]})
@@ -2316,8 +2345,12 @@ def test_round_when_anchors_enabled_then_same_transaction_as_nodes_and_offsets(w
     assert world.notifications()[0][2] == ["A/Light", "A"]
 
 
-@pytest.mark.parametrize("pins", [[("top", 0.3, 0.2)], [("top", 1.4, 2.6), ("top", 3.2, 4.1)]])
-def test_round_when_anchor_origin_or_duplicates_then_layer_kept_and_other_glyph_written(world: World, pins: list) -> None:
+@pytest.mark.parametrize(
+    "pins", [[("top", 0.3, 0.2)], [("top", 1.4, 2.6), ("top", 3.2, 4.1)]]
+)
+def test_round_when_anchor_origin_or_duplicates_then_layer_kept_and_other_glyph_written(
+    world: World, pins: list
+) -> None:
     world.same("A", [(0.4, 0, True), (10, 0, True), (10, 10, True)])
     world.layer("A").anchors = [Pin(world, *pin) for pin in pins]
     world.same("B", [(0.4, 0, True), (10, 0, True), (10, 10, True)])
@@ -2348,15 +2381,21 @@ def test_round_when_anchor_write_ignored_then_read_back_reports(world: World) ->
     assert len(world.notifications()) == 1
 
 
-def test_round_when_prepared_anchor_origin_is_forced_then_refused_before_history(world: World) -> None:
+def test_round_when_prepared_anchor_origin_is_forced_then_refused_before_history(
+    world: World,
+) -> None:
     script = load("Round Coordinates")
     world.glyph("A", anchors={"Light": [("top", 1.4, 2.6)]})
     with pytest.raises(ValueError, match="0, 0"):
-        script["RoundEditor"]().prepare(world.layer("A"), [("anchors", [("set", "top", (0, 0))])])
+        script["RoundEditor"]().prepare(
+            world.layer("A"), [("anchors", [("set", "top", (0, 0))])]
+        )
     assert world.history() == []
 
 
-def test_round_when_anchor_setter_fails_then_one_notification_and_undo_hint(world: World) -> None:
+def test_round_when_anchor_setter_fails_then_one_notification_and_undo_hint(
+    world: World,
+) -> None:
     world.glyph("A", anchors={"Light": [("top", 1.4, 2.6)]})
     panel, _ = panel_of("Round Coordinates")
     world.fail_write = True
@@ -2368,22 +2407,40 @@ def test_round_when_anchor_setter_fails_then_one_notification_and_undo_hint(worl
 @pytest.mark.parametrize("name", NAMES)
 def test_migrated_route_retains_current_source_safety(name: str) -> None:
     tree = ast.parse(route_path(name).read_text(), feature_version=(3, 11))
-    calls = {getattr(n.func, "attr", "") for n in ast.walk(tree) if isinstance(n, ast.Call)}
+    calls = {
+        getattr(n.func, "attr", "") for n in ast.walk(tree) if isinstance(n, ast.Call)
+    }
     assert "UpdateAll" not in calls, "no global update after writes"
     assert not calls & {"clone", "cloneCustom", "removeAllShapes"}, "no shape clones"
     functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-    assert all((f.returns is not None or f.name == "__init__")
-               and all(a.annotation is not None for a in f.args.args if a.arg != "self")
-               for f in functions), "Migrated functions retain full type hints"
+    assert all(
+        (f.returns is not None or f.name == "__init__")
+        and all(a.annotation is not None for a in f.args.args if a.arg != "self")
+        for f in functions
+    ), "Migrated functions retain full type hints"
 
 
-@pytest.mark.parametrize("choice,expected", [
-    (0, (30, 110)), (1, (-20, 10)), (2, (0, 0)), (3, (300.25, 0)),
-])
+@pytest.mark.parametrize(
+    "choice,expected",
+    [
+        (0, (30, 110)),
+        (1, (-20, 10)),
+        (2, (0, 0)),
+        (3, (300.25, 0)),
+    ],
+)
 def test_transform_origins_use_outline_bounds_and_unrounded_advance(
-    world: World, choice: int, expected: tuple[float, float],
+    world: World,
+    choice: int,
+    expected: tuple[float, float],
 ) -> None:
-    layer = NS(advanceWidth=600.5, boundingBox=NS(
-        x=lambda: -20, y=lambda: 10, width=lambda: 100, height=lambda: 200,
-    ))
+    layer = NS(
+        advanceWidth=600.5,
+        boundingBox=NS(
+            x=lambda: -20,
+            y=lambda: 10,
+            width=lambda: 100,
+            height=lambda: 200,
+        ),
+    )
     assert load("Transform")["origin_of"](layer, choice) == expected

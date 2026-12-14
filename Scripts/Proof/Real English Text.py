@@ -68,7 +68,11 @@ def proof_text() -> str:
     """Sample five distinct passages; preserve the final separating space."""
     if not PASSAGES:
         raise ValueError("No proof passages are available.")
-    if any(c in passage for passage in PASSAGES for c in ("\0", "\u00a0", "\u2028", "\u2029")):
+    if any(
+        c in passage
+        for passage in PASSAGES
+        for c in ("\0", "\u00a0", "\u2028", "\u2029")
+    ):
         raise ValueError("Unsupported proof character; text cannot pass intact.")
     return " ".join(random.sample(PASSAGES, DRAW_COUNT)) + " "
 

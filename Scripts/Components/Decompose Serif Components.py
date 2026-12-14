@@ -70,7 +70,12 @@ def main() -> Any:
         from fly.ap.qt.dialogs import run_standard_message_box
 
         run_standard_message_box(
-            qt, ap.fontlab.MainWindow(), TITLE, str(error), "Warning", qt.QtGui.QMessageBox.Ok
+            qt,
+            ap.fontlab.MainWindow(),
+            TITLE,
+            str(error),
+            "Warning",
+            qt.QtGui.QMessageBox.Ok,
         )
         return None
 

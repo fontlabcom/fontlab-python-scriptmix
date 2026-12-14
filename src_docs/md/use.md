@@ -1,9 +1,9 @@
 ---
 this_file: src_docs/md/use.md
 tags:
-- Python
+  - Python
 categories:
-- Guides
+  - Guides
 ---
 
 # Work with an open font

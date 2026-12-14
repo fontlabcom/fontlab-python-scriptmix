@@ -15,16 +15,22 @@ spec.loader.exec_module(tool)
 
 @pytest.mark.parametrize("root", ["fly.ap", "fontlabapp"])
 def test_rewrite_when_dotted_names_then_exact_longest_match_and_idempotent(root):
-    aliases = {"fontlabapp.old": "fontlabapp.core.new",
-               "fontlabapp.old_more": "fontlabapp.core.more",
-               "fontlabapp.domain": "fontlabapp.domain.inspect.model",
-               "fontlabapp.locations": "fontlabapp.domain.locations"}
-    before = (f'{root}.old.call {root}.old_more "{root}.old" '
-              f'{root}.oldish other.{root}.old prefix_{root}.old '
-              f'{root}.domain.attribute {root}.domain.inspect.model.call')
-    after = (f'{root}.core.new.call {root}.core.more "{root}.core.new" '
-             f'{root}.oldish other.{root}.old prefix_{root}.old '
-             f'{root}.domain.inspect.model.attribute {root}.domain.inspect.model.call')
+    aliases = {
+        "fontlabapp.old": "fontlabapp.core.new",
+        "fontlabapp.old_more": "fontlabapp.core.more",
+        "fontlabapp.domain": "fontlabapp.domain.inspect.model",
+        "fontlabapp.locations": "fontlabapp.domain.locations",
+    }
+    before = (
+        f'{root}.old.call {root}.old_more "{root}.old" '
+        f"{root}.oldish other.{root}.old prefix_{root}.old "
+        f"{root}.domain.attribute {root}.domain.inspect.model.call"
+    )
+    after = (
+        f'{root}.core.new.call {root}.core.more "{root}.core.new" '
+        f"{root}.oldish other.{root}.old prefix_{root}.old "
+        f"{root}.domain.inspect.model.attribute {root}.domain.inspect.model.call"
+    )
     assert tool.rewrite(before, aliases) == after
     assert tool.rewrite(after, aliases) == after
 
@@ -32,4 +38,7 @@ def test_rewrite_when_dotted_names_then_exact_longest_match_and_idempotent(root)
 def test_rewrite_when_short_ap_then_requires_fly_import():
     aliases = {"fontlabapp.old": "fontlabapp.core.new"}
     assert tool.rewrite("ap.old", aliases) == "ap.old"
-    assert tool.rewrite("from fly import ap\nap.old", aliases) == "from fly import ap\nap.core.new"
+    assert (
+        tool.rewrite("from fly import ap\nap.old", aliases)
+        == "from fly import ap\nap.core.new"
+    )

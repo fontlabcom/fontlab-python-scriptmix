@@ -29,11 +29,35 @@ from _wp05_outline_routes import route_path
 ROOT = Path(__file__).resolve().parents[1]
 SIGNALS = frozenset(
     {
-        "textChanged", "clicked", "toggled", "currentIndexChanged", "itemSelectionChanged",
-        "valueChanged", "stateChanged", "currentTextChanged", "itemChanged", "cellChanged",
-        "editingFinished", "returnPressed", "activated", "finished", "timeout",
-        "itemDoubleClicked", "currentItemChanged", "triggered", "cellClicked", "itemClicked",
-        "selectionChanged", "currentRowChanged", "currentCellChanged", "fileSelected", "cellDoubleClicked", "textEdited", "accepted", "rejected", "destroyed",
+        "textChanged",
+        "clicked",
+        "toggled",
+        "currentIndexChanged",
+        "itemSelectionChanged",
+        "valueChanged",
+        "stateChanged",
+        "currentTextChanged",
+        "itemChanged",
+        "cellChanged",
+        "editingFinished",
+        "returnPressed",
+        "activated",
+        "finished",
+        "timeout",
+        "itemDoubleClicked",
+        "currentItemChanged",
+        "triggered",
+        "cellClicked",
+        "itemClicked",
+        "selectionChanged",
+        "currentRowChanged",
+        "currentCellChanged",
+        "fileSelected",
+        "cellDoubleClicked",
+        "textEdited",
+        "accepted",
+        "rejected",
+        "destroyed",
     }
 )
 
@@ -88,9 +112,30 @@ class Signal:
 #: as a PythonQt wrapper would.
 QT_METHODS = frozenset(
     {
-        "addWidget", "addLayout", "addStretch", "insertLayout", "insertWidget", "hide", "count",
-        "verticalHeader", "horizontalHeader", "viewport", "resize", "update", "raise_", "open",
-        "blockSignals", "start", "textCursor", "end", "drawRoundedRect", "font", "fill", "stop", "deleteLater", "addPath",
+        "addWidget",
+        "addLayout",
+        "addStretch",
+        "insertLayout",
+        "insertWidget",
+        "hide",
+        "count",
+        "verticalHeader",
+        "horizontalHeader",
+        "viewport",
+        "resize",
+        "update",
+        "raise_",
+        "open",
+        "blockSignals",
+        "start",
+        "textCursor",
+        "end",
+        "drawRoundedRect",
+        "font",
+        "fill",
+        "stop",
+        "deleteLater",
+        "addPath",
     }
 )
 
@@ -116,7 +161,9 @@ class Widget(metaclass=_Meta):
         elif name.startswith("set") or name in QT_METHODS:
             value = MagicMock(name=name)
         else:
-            raise AttributeError(f"{type(self).__name__!r} object has no attribute {name!r}")
+            raise AttributeError(
+                f"{type(self).__name__!r} object has no attribute {name!r}"
+            )
         self.__dict__[name] = value
         return value
 
@@ -267,7 +314,11 @@ class ComboBox(Widget):
 
     @property
     def currentText(self) -> str:
-        return self.items[self.currentIndex] if 0 <= self.currentIndex < len(self.items) else ""
+        return (
+            self.items[self.currentIndex]
+            if 0 <= self.currentIndex < len(self.items)
+            else ""
+        )
 
     def setCurrentIndex(self, index: int) -> None:
         self.currentIndex = index
@@ -375,7 +426,9 @@ class Table(Widget):
         self.itemSelectionChanged.emit()
 
     def selectionModel(self) -> NS:
-        return NS(selectedRows=lambda: [NS(row=lambda r=r: r) for r in self.selected_rows])
+        return NS(
+            selectedRows=lambda: [NS(row=lambda r=r: r) for r in self.selected_rows]
+        )
 
     def clearSelection(self) -> None:
         self.current = -1
@@ -402,6 +455,7 @@ class Namespace:
 
 class Dialog(Widget):
     """QDialog base: lifecycle calls succeed, ``close`` honours ``close_result``."""
+
     _window_flags = 3  # Qt.Dialog
 
     close_result = True
@@ -484,7 +538,9 @@ class Host:
         name: str = "cov_a_script",
     ) -> ModuleType:
         """Import ``Scripts/<relative>`` over the real App helpers and the doubles."""
-        shared = {"current_package": lambda expected_id=None: self._current(expected_id)}
+        shared = {
+            "current_package": lambda expected_id=None: self._current(expected_id)
+        }
         shared.update(scripting or {})
         loaded = self.real_app(
             qt=NS(QtCore=self.qt.QtCore, QtGui=self.qt.QtGui),
@@ -506,13 +562,19 @@ class Host:
             self.mp.setitem(sys.modules, "fly.fp.feature_blocks", fp_blocks)
         # Relocated App panels use the same native objects through canonical imports.
         self.mp.setitem(sys.modules, "FL", self.FL)
-        self.mp.setattr(sys.modules["fontlabapp"], "fontlab", self.native, raising=False)
+        self.mp.setattr(
+            sys.modules["fontlabapp"], "fontlab", self.native, raising=False
+        )
         self.mp.setattr(sys.modules["fontlabapp"], "FL", self.FL, raising=False)
         if fp_blocks is not None:
             self.mp.setitem(sys.modules, "fontlabapp.fontui.feature_blocks", fp_blocks)
         self.loaded = loaded
         self.fly = fly
-        source = route_path(Path(relative).stem) if relative.startswith("Contours/") else behavior_path(ROOT / "Scripts" / relative)
+        source = (
+            route_path(Path(relative).stem)
+            if relative.startswith("Contours/")
+            else behavior_path(ROOT / "Scripts" / relative)
+        )
         spec = importlib.util.spec_from_file_location(name, source)
         assert spec is not None and spec.loader is not None, f"No loader for {relative}"
         module = importlib.util.module_from_spec(spec)
@@ -522,7 +584,11 @@ class Host:
     def fake_ap(self, name: str, **attributes: Any) -> NS:
         """Register fly.ap.<name> as a module double (import and attribute routes)."""
         module = NS(**attributes)
-        self.mp.setitem(sys.modules, app_module_name(name).replace("fontlabapp.", "fly.ap.", 1), module)
+        self.mp.setitem(
+            sys.modules,
+            app_module_name(name).replace("fontlabapp.", "fly.ap.", 1),
+            module,
+        )
         app_namespace(self.fly.ap, **{name: module})
         return module
 

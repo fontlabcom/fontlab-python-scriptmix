@@ -12,7 +12,12 @@ from types import ModuleType, SimpleNamespace
 from typing import Any
 
 import pytest
-from conftest import app_names_used, app_namespace, check_real_app_names, installed_app_root
+from conftest import (
+    app_names_used,
+    app_namespace,
+    check_real_app_names,
+    installed_app_root,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = ("Real English Text", "Real Spanish Text")
@@ -173,7 +178,9 @@ def test_proof_when_empty_corpus_then_clear_refusal(
 
 
 @pytest.mark.parametrize("title", TITLES)
-def test_corpus_when_loaded_then_varied_original_prose_and_python311(title: str) -> None:
+def test_corpus_when_loaded_then_varied_original_prose_and_python311(
+    title: str,
+) -> None:
     module = load(title)
     assert len(module.PASSAGES) == len(set(module.PASSAGES)) == 24
     assert all(len(text) >= 60 for text in module.PASSAGES), "Use connected prose"
@@ -184,7 +191,9 @@ def test_corpus_when_loaded_then_varied_original_prose_and_python311(title: str)
         assert "sólo" not in joined and "solo habían cambiado" in joined
     path = ROOT / "Scripts" / "Proof" / f"{title}.py"
     tree = ast.parse(path.read_text(), feature_version=(3, 11))
-    assert not any(isinstance(node, ast.ClassDef) for node in tree.body), "Use native tab UI"
+    assert not any(isinstance(node, ast.ClassDef) for node in tree.body), (
+        "Use native tab UI"
+    )
     assert "Independent" in ast.get_docstring(tree)
 
 
@@ -206,7 +215,9 @@ def test_real_app_names_when_imported_from_installed_app_then_all_exist() -> Non
         "fly.ap.proof.tabs.text": {"open_text_tab"},
     }, "Use public shared helpers for all native work"
     check_real_app_names(used)
-    saved = {k: v for k, v in sys.modules.items() if k.split(".")[0] in {"fly", "fontlabapp"}}
+    saved = {
+        k: v for k, v in sys.modules.items() if k.split(".")[0] in {"fly", "fontlabapp"}
+    }
     for name in saved:
         del sys.modules[name]
     try:

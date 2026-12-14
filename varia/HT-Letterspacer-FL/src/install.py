@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Developer/managed deployment entry point. Customers double-click the .vfpy installer."""
+
 import argparse
 from pathlib import Path
 import tempfile

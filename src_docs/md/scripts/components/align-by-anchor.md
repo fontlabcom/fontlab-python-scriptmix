@@ -9,7 +9,7 @@ categories: ["Components"]
 Align mark components on their base component by anchors.
 
 What: In each selected composite, the first component is the base. Every
-later component (a mark) moves so that its "_name" anchor lands on the base's
+later component (a mark) moves so that its "\_name" anchor lands on the base's
 "name" anchor. The table shows the anchor pair, the current offset and the new
 offset per master.
 

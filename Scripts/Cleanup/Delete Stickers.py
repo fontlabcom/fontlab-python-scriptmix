@@ -125,7 +125,12 @@ def remove(package: Any, rows: list[Row]) -> dict[str, int]:
         raise RuntimeError(
             "Some stickers remain. Native changes may remain; use Edit > Undo."
         )
-    return {"pending_note": result.pending_note, "pending_updates": result.pending_updates, "stickers": sum(len(row.stickers) for row in ready), "layers": len(ready)}
+    return {
+        "pending_note": result.pending_note,
+        "pending_updates": result.pending_updates,
+        "stickers": sum(len(row.stickers) for row in ready),
+        "layers": len(ready),
+    }
 
 
 def panel_type() -> type:
@@ -231,8 +236,13 @@ def panel_type() -> type:
                 from fly.ap.qt.dialogs import run_standard_message_box
 
                 answer = run_standard_message_box(
-                    qt, self, TITLE, message, "Question",
-                    box.StandardButtons(box.Yes | box.No), box.No
+                    qt,
+                    self,
+                    TITLE,
+                    message,
+                    "Question",
+                    box.StandardButtons(box.Yes | box.No),
+                    box.No,
                 )
                 if answer != box.Yes:
                     return {"stickers": 0, "layers": 0}
@@ -264,7 +274,12 @@ def main() -> Any:
         from fly.ap.qt.dialogs import run_standard_message_box
 
         run_standard_message_box(
-            qt, ap.fontlab.MainWindow(), TITLE, str(error), "Warning", qt.QtGui.QMessageBox.Ok
+            qt,
+            ap.fontlab.MainWindow(),
+            TITLE,
+            str(error),
+            "Warning",
+            qt.QtGui.QMessageBox.Ok,
         )
         return None
 

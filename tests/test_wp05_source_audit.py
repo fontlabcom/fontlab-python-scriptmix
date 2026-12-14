@@ -20,8 +20,10 @@ def test_import_audit_reads_non_menu_sources_directly(tmp_path):
 
 def test_import_audit_checks_migrated_canonical_app_imports(tmp_path):
     path = tmp_path / "port.py"
-    path.write_text("from fontlabapp.core.scripting import current_package\n"
-                    "import fontlabapp.hints.postscript as hints\nhints.hint_counts(None)\n")
+    path.write_text(
+        "from fontlabapp.core.scripting import current_package\n"
+        "import fontlabapp.hints.postscript as hints\nhints.hint_counts(None)\n"
+    )
     assert app_names_used([path]) == {
         "fly.ap.core.scripting": {"current_package"},
         "fly.ap.hints.postscript": {"hint_counts"},

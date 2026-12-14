@@ -9,26 +9,26 @@ categories: ["Reports"]
 Compare named glyph fields in two explicitly chosen open font revisions.
 
 What it does:
-    Open both fonts, choose each font and master, then Compare and inspect the
-    changed-field details. Geometry, advances, anchors and components are read only;
-    raw node flags are listed separately. This does not claim complete font equality.
+Open both fonts, choose each font and master, then Compare and inspect the
+changed-field details. Geometry, advances, anchors and components are read only;
+raw node flags are listed separately. This does not claim complete font equality.
 
 How it works:
-    Use the shared App comparison panel for two chosen open fonts and masters.
-    Compare named geometry, advance, anchor and component fields; show raw
-    flags separately.
+Use the shared App comparison panel for two chosen open fonts and masters.
+Compare named geometry, advance, anchor and component fields; show raw
+flags separately.
 
 Why this design:
-    Separate field differences help distinguish a spacing revision from a
-    drawing change without claiming complete font equality.
+Separate field differences help distinguish a spacing revision from a
+drawing change without claiming complete font equality.
 
 How to use:
-    Open both revisions and run Reports > Compare Open Font Revisions. Choose
-    each font and master, press Compare and inspect the changed-field details.
+Open both revisions and run Reports > Compare Open Font Revisions. Choose
+each font and master, press Compare and inspect the changed-field details.
 
 Benefit:
-    Review the reported differences between revisions without copying data
-    between fonts.
+Review the reported differences between revisions without copying data
+between fonts.
 
 Run **Reports > Compare Open Font Revisions** from FontLab's Scripts menu.
 

@@ -424,7 +424,9 @@ class Window:
             r[key] = (
                 int(prop(w, "currentIndex"))
                 if key == "case"
-                else current(w) if key == "category" else text(w).strip()
+                else current(w)
+                if key == "category"
+                else text(w).strip()
             )
         for key, (mode, value) in self.rule_specs.items():
             r[key] = {"mode": current(mode), "value": float(prop(value, "value"))}

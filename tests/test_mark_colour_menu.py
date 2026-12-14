@@ -30,7 +30,9 @@ def test_menu_delegates_exact_original_action(monkeypatch, result):
         "fontlabapp.glyphs.selection.mark_colors",
         NS(select_different_mark_colours=select),
     )
-    spec = importlib.util.spec_from_file_location("owned_mark_colour_menu", behavior_path(MENU))
+    spec = importlib.util.spec_from_file_location(
+        "owned_mark_colour_menu", behavior_path(MENU)
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     assert module.main() == result and calls == [True]
@@ -41,7 +43,10 @@ def test_menu_delegates_exact_original_action(monkeypatch, result):
 def test_menu_provenance_keeps_source_and_denominator():
     records = json.loads((ROOT / "additional-tools.json").read_text())
     row = next(r for r in records if r["key"] == "select_different_mark_colours")
-    assert row["destination_sha256"] == hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
+    )
     assert (
         row["source_sha256"]
         == "cd7e0618b70cc82ef6b0e8b67f575fd12a4f4660070bab49bd01f3cbccad852c"

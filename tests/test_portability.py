@@ -13,7 +13,9 @@ def test_installed_sources_resolve_with_module_double(monkeypatch):
     monkeypatch.setitem(sys.modules, "fontlabapp", SimpleNamespace())
     before = set(sys.modules)
     root = resolve_app_sources(required_helpers=("scripting",))
-    assert (root / "core/scripting.py").is_file(), "Installed helper must be real source"
+    assert (root / "core/scripting.py").is_file(), (
+        "Installed helper must be real source"
+    )
     assert not ({"fontlab", "PythonQt"} & (set(sys.modules) - before)), (
         "Resolution imported native binaries"
     )
@@ -90,7 +92,10 @@ def test_pre_selected_editor_helper_set_refused(monkeypatch, tmp_path):
 def test_pre_proof_helper_set_refused(monkeypatch, tmp_path, app_sources):
     """App0.2.9 cannot silently satisfy forthcoming Proof helpers."""
     for path in app_sources.rglob("*.py"):
-        if path not in {app_source_path(app_sources, name) for name in ('proof', '_proof_dialog', '_proof_views')}:
+        if path not in {
+            app_source_path(app_sources, name)
+            for name in ("proof", "_proof_dialog", "_proof_views")
+        }:
             target = tmp_path / path.relative_to(app_sources)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("# Previous helper\n")
@@ -102,7 +107,10 @@ def test_pre_proof_helper_set_refused(monkeypatch, tmp_path, app_sources):
 def test_pre_masters_helper_set_refused(monkeypatch, tmp_path, app_sources):
     """Released Proof helpers cannot silently satisfy the four new Masters tools."""
     for path in app_sources.rglob("*.py"):
-        if path not in {app_source_path(app_sources, name) for name in ('masters', '_masters_dialog', '_masters_views')}:
+        if path not in {
+            app_source_path(app_sources, name)
+            for name in ("masters", "_masters_dialog", "_masters_views")
+        }:
             target = tmp_path / path.relative_to(app_sources)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("# Previous helper\n")
@@ -114,7 +122,10 @@ def test_pre_masters_helper_set_refused(monkeypatch, tmp_path, app_sources):
 def test_pre_inspector_helper_set_refused(monkeypatch, tmp_path, app_sources):
     """Released Masters helpers cannot silently satisfy the inspector menus."""
     for path in app_sources.rglob("*.py"):
-        if path not in {app_source_path(app_sources, name) for name in ('inspectors', '_inspectors_dialog', '_inspectors_views')}:
+        if path not in {
+            app_source_path(app_sources, name)
+            for name in ("inspectors", "_inspectors_dialog", "_inspectors_views")
+        }:
             target = tmp_path / path.relative_to(app_sources)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text("# Previous helper\n")

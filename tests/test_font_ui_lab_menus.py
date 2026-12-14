@@ -76,35 +76,37 @@ def test_real_menu_when_dispatched_then_one_world_and_exact_show(
 
 def test_new_rows_when_added_then_old_259_bodies_and_190_rows_are_exact():
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    paths = {f"Scripts/Font UI Lab/{title}.py" for title, *_ in CASES} | {
-        "Scripts/Font UI Lab/Tabular Width Audit.py"
-    } | {
-        "Scripts/Font UI Lab/Kerning Proof Workbench.py",
-        "Scripts/Font UI Lab/Kerning Group Explorer.py",
-        "Scripts/Font UI Lab/Feature Source and Proof.py",
-        "Scripts/Font UI Lab/Detached Transform Preview.py",
-        "Scripts/Font UI Lab/Batch UFO Recipe Workbench.py",
-        "Scripts/Font UI Lab/Master Width Comparison.py",
-        "Scripts/Font UI Lab/Interpolation Preview.py",
-        "Scripts/Font UI Lab/Open Fonts and Master Overview.py",
-        "Scripts/Font UI Lab/Master Compatibility Browser.py",
-        "Scripts/Font UI Lab/Node Counts Across Masters.py",
-        "Scripts/Font UI Lab/Font Info and Vertical Metrics.py",
-        "Scripts/Font UI Lab/Designspace Source Comparison.py",
-        "Scripts/Font UI Lab/UFO Roundtrip Inspector.py",
-        "Scripts/Font UI Lab/Representation and Notification Explorer.py",
-        "Scripts/Metrics/TMetrics Window.py",
-        "Scripts/Contours/TGlyph Window.py",
-        "Scripts/Proof/Context Proof.py",
-        "Scripts/Reports/Font Audit.py",
-        "Scripts/Utilities/Reference Image Viewer App.py",
-        "Scripts/Reports/Geometry Audit.py",
-        "Scripts/Reports/Master Structure Audit.py",
-        "Scripts/Reports/Font Revision Comparison.py",
-        "Scripts/Reports/Metric Reports.py",
-        "Scripts/Reports/Open Contours App.py",
-        "Scripts/Reports/Nodes Near Zones App.py",
-    }
+    paths = (
+        {f"Scripts/Font UI Lab/{title}.py" for title, *_ in CASES}
+        | {"Scripts/Font UI Lab/Tabular Width Audit.py"}
+        | {
+            "Scripts/Font UI Lab/Kerning Proof Workbench.py",
+            "Scripts/Font UI Lab/Kerning Group Explorer.py",
+            "Scripts/Font UI Lab/Feature Source and Proof.py",
+            "Scripts/Font UI Lab/Detached Transform Preview.py",
+            "Scripts/Font UI Lab/Batch UFO Recipe Workbench.py",
+            "Scripts/Font UI Lab/Master Width Comparison.py",
+            "Scripts/Font UI Lab/Interpolation Preview.py",
+            "Scripts/Font UI Lab/Open Fonts and Master Overview.py",
+            "Scripts/Font UI Lab/Master Compatibility Browser.py",
+            "Scripts/Font UI Lab/Node Counts Across Masters.py",
+            "Scripts/Font UI Lab/Font Info and Vertical Metrics.py",
+            "Scripts/Font UI Lab/Designspace Source Comparison.py",
+            "Scripts/Font UI Lab/UFO Roundtrip Inspector.py",
+            "Scripts/Font UI Lab/Representation and Notification Explorer.py",
+            "Scripts/Metrics/TMetrics Window.py",
+            "Scripts/Contours/TGlyph Window.py",
+            "Scripts/Proof/Context Proof.py",
+            "Scripts/Reports/Font Audit.py",
+            "Scripts/Utilities/Reference Image Viewer App.py",
+            "Scripts/Reports/Geometry Audit.py",
+            "Scripts/Reports/Master Structure Audit.py",
+            "Scripts/Reports/Font Revision Comparison.py",
+            "Scripts/Reports/Metric Reports.py",
+            "Scripts/Reports/Open Contours App.py",
+            "Scripts/Reports/Nodes Near Zones App.py",
+        }
+    )
     previous = [r for r in rows if r["destination"] not in paths]
     assert len(previous) == 190
     assert (
@@ -114,18 +116,19 @@ def test_new_rows_when_added_then_old_259_bodies_and_190_rows_are_exact():
         == OLD_ROWS_SHA
     )
     historical = current_rows(ROOT) + rows
-    old = sorted(row["destination"] for row in historical if row["destination"] not in paths)
+    old = sorted(
+        row["destination"] for row in historical if row["destination"] not in paths
+    )
     assert len(old) == 259
-    payload = [
-        (p, hashlib.sha256(_menu_bytes(ROOT, p)).hexdigest())
-        for p in old
-    ]
+    payload = [(p, hashlib.sha256(_menu_bytes(ROOT, p)).hexdigest()) for p in old]
     assert (
         hashlib.sha256(json.dumps(payload, separators=(",", ":")).encode()).hexdigest()
         == OLD_MENUS_SHA
     )
     assert len(rows) == 219 and len(historical) == 288
-    assert {str(p.relative_to(ROOT)) for p in (ROOT / "Scripts").glob("*/*.py")} == active_menu_paths(ROOT)
+    assert {
+        str(p.relative_to(ROOT)) for p in (ROOT / "Scripts").glob("*/*.py")
+    } == active_menu_paths(ROOT)
     for title, module, key, digest in CASES:
         matching = [r for r in rows if r["key"] == key]
         assert len(matching) == 1
@@ -171,7 +174,9 @@ def test_actual_paired_app_when_resolved_through_fly_then_show_exists(case):
 
 
 @pytest.mark.parametrize("route", ["import", "main"])
-def test_tabular_audit_menu_when_dispatched_then_one_world_and_retained_owner(monkeypatch, route):
+def test_tabular_audit_menu_when_dispatched_then_one_world_and_retained_owner(
+    monkeypatch, route
+):
     calls = []
     sentinel = object()
     app = ModuleType("fly.ap.fontui.tabular_audit")
@@ -186,7 +191,9 @@ def test_tabular_audit_menu_when_dispatched_then_one_world_and_retained_owner(mo
     monkeypatch.setitem(sys.modules, app.__name__, app)
     monkeypatch.setitem(sys.modules, world_module.__name__, world_module)
     path = ROOT / "Scripts/Font UI Lab/Tabular Width Audit.py"
-    namespace = runpy.run_path(str(path), run_name="__main__" if route == "main" else "inspection")
+    namespace = runpy.run_path(
+        str(path), run_name="__main__" if route == "main" else "inspection"
+    )
     if route == "import":
         assert not calls
         assert namespace["main"]() is sentinel
@@ -212,7 +219,10 @@ def test_tabular_audit_when_catalogued_then_exact_source_and_pending_provenance(
     assert len(matching) == 1
     row = matching[0]
     assert row["destination"] == "Scripts/Font UI Lab/Tabular Width Audit.py"
-    assert row["destination_sha256"] == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    )
     assert row["app_api"] == "fontlabapp.fontui.tabular_audit.show"
     assert row["native_acceptance"] == "pending"
     assert row["counted_in_130_sample_migration"] is False
@@ -257,7 +267,11 @@ def test_kerning_menu_when_real_world_then_capture_once(monkeypatch, active, rou
 
     def show(font):
         calls.append("show")
-        assert font is None if active is None else isinstance(font, RFont) and font._backend is backends[active]
+        assert (
+            font is None
+            if active is None
+            else isinstance(font, RFont) and font._backend is backends[active]
+        )
         return sentinel
 
     monkeypatch.setattr(application, "NativeApplication", Host)
@@ -268,17 +282,26 @@ def test_kerning_menu_when_real_world_then_capture_once(monkeypatch, active, rou
         assert not calls
         assert namespace["main"]() is sentinel
     assert calls == ["world", "current", "show"]
-    assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in ast.parse(path.read_text()).body)
+    assert not any(
+        isinstance(node, (ast.Import, ast.ImportFrom))
+        for node in ast.parse(path.read_text()).body
+    )
 
 
 def test_kerning_menu_when_catalogued_then_exact_source_pending_native_and_provenance():
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row, = [row for row in rows if row["key"] == "font_ui_lab_kerning_proof"]
+    (row,) = [row for row in rows if row["key"] == "font_ui_lab_kerning_proof"]
     assert row["destination"] == "Scripts/Font UI Lab/Kerning Proof Workbench.py"
-    assert row["destination_sha256"] == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    )
     assert row["app_api"] == "fontlabapp.fontui.kerning_proof.show"
     assert row["license"] == "Apache-2.0" and row["native_acceptance"] == "pending"
-    assert not row["source_body_redistributed"] and not row["counted_in_130_sample_migration"]
+    assert (
+        not row["source_body_redistributed"]
+        and not row["counted_in_130_sample_migration"]
+    )
     assert "app_minimum" not in row and "source_url" not in row
     assert "reviewed commit" in row["provenance_pending"]
 
@@ -319,7 +342,11 @@ def test_groups_menu_when_real_world_then_capture_once(monkeypatch, active, rout
 
     def show(font):
         calls.append("show")
-        assert font is None if active is None else isinstance(font, RFont) and font._backend is backends[active]
+        assert (
+            font is None
+            if active is None
+            else isinstance(font, RFont) and font._backend is backends[active]
+        )
         return sentinel
 
     monkeypatch.setattr(application, "NativeApplication", Host)
@@ -330,17 +357,26 @@ def test_groups_menu_when_real_world_then_capture_once(monkeypatch, active, rout
         assert not calls
         assert namespace["main"]() is sentinel
     assert calls == ["world", "current", "show"]
-    assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in ast.parse(path.read_text()).body)
+    assert not any(
+        isinstance(node, (ast.Import, ast.ImportFrom))
+        for node in ast.parse(path.read_text()).body
+    )
 
 
 def test_groups_menu_when_catalogued_then_exact_source_pending_native_and_provenance():
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row, = [row for row in rows if row["key"] == "font_ui_lab_kerning_groups"]
+    (row,) = [row for row in rows if row["key"] == "font_ui_lab_kerning_groups"]
     assert row["destination"] == "Scripts/Font UI Lab/Kerning Group Explorer.py"
-    assert row["destination_sha256"] == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    )
     assert row["app_api"] == "fontlabapp.fontui.kerning_groups.show"
     assert row["license"] == "Apache-2.0" and row["native_acceptance"] == "pending"
-    assert not row["source_body_redistributed"] and not row["counted_in_130_sample_migration"]
+    assert (
+        not row["source_body_redistributed"]
+        and not row["counted_in_130_sample_migration"]
+    )
     assert "app_minimum" not in row and "source_url" not in row
     assert "reviewed commit" in row["provenance_pending"]
 
@@ -381,7 +417,11 @@ def test_feature_menu_when_real_world_then_capture_once(monkeypatch, active, rou
 
     def show(font):
         calls.append("show")
-        assert font is None if active is None else isinstance(font, RFont) and font._backend is backends[active]
+        assert (
+            font is None
+            if active is None
+            else isinstance(font, RFont) and font._backend is backends[active]
+        )
         return sentinel
 
     monkeypatch.setattr(application, "NativeApplication", Host)
@@ -392,16 +432,25 @@ def test_feature_menu_when_real_world_then_capture_once(monkeypatch, active, rou
         assert not calls
         assert namespace["main"]() is sentinel
     assert calls == ["world", "current", "show"]
-    assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in ast.parse(path.read_text()).body)
+    assert not any(
+        isinstance(node, (ast.Import, ast.ImportFrom))
+        for node in ast.parse(path.read_text()).body
+    )
 
 
 def test_feature_menu_when_catalogued_then_exact_source_pending_native_and_provenance():
     rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row, = [row for row in rows if row["key"] == "font_ui_lab_feature_proof"]
+    (row,) = [row for row in rows if row["key"] == "font_ui_lab_feature_proof"]
     assert row["destination"] == "Scripts/Font UI Lab/Feature Source and Proof.py"
-    assert row["destination_sha256"] == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    assert (
+        row["destination_sha256"]
+        == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
+    )
     assert row["app_api"] == "fontlabapp.fontui.feature_proof.show"
     assert row["license"] == "Apache-2.0" and row["native_acceptance"] == "pending"
-    assert not row["source_body_redistributed"] and not row["counted_in_130_sample_migration"]
+    assert (
+        not row["source_body_redistributed"]
+        and not row["counted_in_130_sample_migration"]
+    )
     assert "app_minimum" not in row and "source_url" not in row
     assert "reviewed commit" in row["provenance_pending"]

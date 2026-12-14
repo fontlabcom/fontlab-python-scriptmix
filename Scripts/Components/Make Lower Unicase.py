@@ -508,12 +508,18 @@ def panel_type() -> type:
                     )
                 disclosure = {"pending_updates": (), "pending_note": ""}
                 changed = apply_pairs(
-                    package, [(row.target, row.source) for row in rows if not row.note], disclosure=disclosure
+                    package,
+                    [(row.target, row.source) for row in rows if not row.note],
+                    disclosure=disclosure,
                 )
                 self.preview_key = None
                 self.refresh()
                 self.last_result = {"layers": changed, **disclosure}
-                self.status.setText(edit_guards.append_note(f"Changed {changed} master layers.", self.last_result))
+                self.status.setText(
+                    edit_guards.append_note(
+                        f"Changed {changed} master layers.", self.last_result
+                    )
+                )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.preview_key = None
                 self.apply_button.setEnabled(False)
@@ -532,7 +538,12 @@ def main() -> Any:
         from fly.ap.qt.dialogs import run_standard_message_box
 
         run_standard_message_box(
-            qt, ap.fontlab.MainWindow(), TITLE, str(error), "Warning", qt.QtGui.QMessageBox.Ok
+            qt,
+            ap.fontlab.MainWindow(),
+            TITLE,
+            str(error),
+            "Warning",
+            qt.QtGui.QMessageBox.Ok,
         )
         return None
 

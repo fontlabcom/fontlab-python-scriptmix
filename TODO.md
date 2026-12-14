@@ -59,7 +59,7 @@ this_file: TODO.md
 - [ ] Qualify final App backup naming and restore helpers in the five layer tools plus both outline-copy tools: custom suffixes, legacy and overlapping names, active selection, contour names, notes, flags, complete Undo/Redo and saved/reopened fonts.
 - [ ] Qualify Selection To All Backgrounds on masks with components: retained shape/data/builder ownership, contour/component read-back diagnostics, complete-font history and save/reopen.
 - [ ] Qualify the seven fact-reusing panels in FontLab: control changes, reselect/Refresh, stale-font refusal, fresh Apply facts, painting and Close.
-- [ ] Complete native milestone cases: rounding preference read-back; glyph-to-layer mark propagation; retained component history; in-place versus repaired-clone transforms; base-of-auto metadata state; __smart_selected persistence.
+- [ ] Complete native milestone cases: rounding preference read-back; glyph-to-layer mark propagation; retained component history; in-place versus repaired-clone transforms; base-of-auto metadata state; \_\_smart_selected persistence.
 - [ ] Resolve retained baseline provenance gate and qualify Cursive Sample parent/priority in the final native tuple.
 - [ ] Qualify both background menu panels in native FontLab: stacking, complete-font preservation, Undo/Redo and reopen. Installed standalone integration passes with App .158; source wording repair does not close native acceptance.
 - [ ] Qualify the isolated pair of read-only tools with full consumers, artifact audits, native matrix/prior68, review, release and independent downloaded-tag R053.

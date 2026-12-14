@@ -31,22 +31,31 @@ PATHS = [
 def load(index: int) -> ModuleType:
     """Load a menu without running its entry point."""
     migrated = {0: "selected_delete", 1: "current_pair", 5: "selected_steal"}
-    source = (resolve_app_sources() / "studios/kerning_studio" / (migrated[index] + ".py")
-              if index in migrated else behavior_path(ROOT / "Scripts" / (PATHS[index] + ".py")))
+    source = (
+        resolve_app_sources() / "studios/kerning_studio" / (migrated[index] + ".py")
+        if index in migrated
+        else behavior_path(ROOT / "Scripts" / (PATHS[index] + ".py"))
+    )
     spec = importlib.util.spec_from_file_location(f"g18_{index}", source)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     if index in migrated:
-        module.selection = sys.modules.get("fly.ap.masters.layers.selection", module.selection)
+        module.selection = sys.modules.get(
+            "fly.ap.masters.layers.selection", module.selection
+        )
         module.kerning = sys.modules.get("fly.ap.kerning.batch", module.kerning)
-        scripting = sys.modules.get("fly.ap.core.scripting", getattr(module, "scripting", None))
+        scripting = sys.modules.get(
+            "fly.ap.core.scripting", getattr(module, "scripting", None)
+        )
         module.scripting = scripting
         module.current_package = scripting.current_package
         if index in (0, 1):
             cls = module.DeleteStage if index == 0 else module.CurrentPairStage
             cls.__init__.__defaults__ = (scripting.current_package,)
         if index == 5:
-            module.masters = sys.modules.get("fly.ap.masters.inspect.model", module.masters)
+            module.masters = sys.modules.get(
+                "fly.ap.masters.inspect.model", module.masters
+            )
     return module
 
 
@@ -55,10 +64,14 @@ def stub(monkeypatch: Any, name: str, **members: Any) -> ModuleType:
     module = ModuleType(name)
     module.__dict__.update(members)
     monkeypatch.setitem(sys.modules, name, module)
-    canonical = name.replace("fly.ap.", "fontlabapp.", 1) if name.startswith("fly.ap.") else {
-        "fly.fp.feature_blocks": "fontlabapp.fontui.feature_blocks",
-        "fly.qt": "PythonQt",
-    }.get(name)
+    canonical = (
+        name.replace("fly.ap.", "fontlabapp.", 1)
+        if name.startswith("fly.ap.")
+        else {
+            "fly.fp.feature_blocks": "fontlabapp.fontui.feature_blocks",
+            "fly.qt": "PythonQt",
+        }.get(name)
+    )
     if canonical:
         monkeypatch.setitem(sys.modules, canonical, module)
         if "." in canonical:
@@ -77,8 +90,13 @@ def stub(monkeypatch: Any, name: str, **members: Any) -> ModuleType:
 def host(monkeypatch: Any) -> Any:
     """A current font and two adjacent master-layer occurrences."""
     from PySide6 import QtCore, QtGui, QtWidgets
-    gui = {name: getattr(source, name) for source in (QtCore, QtGui, QtWidgets)
-           for name in dir(source) if name.startswith("Q")}
+
+    gui = {
+        name: getattr(source, name)
+        for source in (QtCore, QtGui, QtWidgets)
+        for name in dir(source)
+        if name.startswith("Q")
+    }
     monkeypatch.setitem(sys.modules, "PythonQt", NS(QtCore=QtCore, QtGui=NS(**gui)))
     stub(monkeypatch, "fly", __path__=[])
     stub(monkeypatch, "fly.ap", __path__=[])
@@ -92,17 +110,26 @@ def host(monkeypatch: Any) -> Any:
                 glyph_name=name,
                 layer=layer,
                 layer_name="Regular",
-                glyph_id=index + 1, layer_id=index + 10,
+                glyph_id=index + 1,
+                layer_id=index + 10,
                 block_id=11,
                 index=index,
             )
         )
     selection = NS(context=(7, "Regular", "editor"), occurrences=tuple(rows))
-    stub(monkeypatch, "fly.ap.masters.layers.selection", capture=lambda deadline: selection)
-    stub(monkeypatch, "fly.ap.core.scripting", current_package=lambda *args: package,
-         layer_selection_api=lambda: sys.modules["fly.ap.masters.layers.selection"],
-         kerning_tool_backends=lambda: NS(batch=sys.modules["fly.ap.kerning.batch"]),
-         masters_api=lambda: sys.modules["fly.ap.masters.inspect.model"])
+    stub(
+        monkeypatch,
+        "fly.ap.masters.layers.selection",
+        capture=lambda deadline: selection,
+    )
+    stub(
+        monkeypatch,
+        "fly.ap.core.scripting",
+        current_package=lambda *args: package,
+        layer_selection_api=lambda: sys.modules["fly.ap.masters.layers.selection"],
+        kerning_tool_backends=lambda: NS(batch=sys.modules["fly.ap.kerning.batch"]),
+        masters_api=lambda: sys.modules["fly.ap.masters.inspect.model"],
+    )
     groups = {"AGroup": (("A",), "KernLeft"), "VGroup": (("V",), "KernRight")}
     pair = (("AGroup", "groupMode"), ("VGroup", "groupMode"))
     snapshot = NS(
@@ -266,7 +293,11 @@ def test_show_layers_preserves_occurrences_and_exact_names(
 
 
 def test_real_app_names_resolve() -> None:
-    paths = [behavior_path(ROOT / "Scripts" / (name + ".py")) for name in PATHS if not name.startswith("Kerning/")]
+    paths = [
+        behavior_path(ROOT / "Scripts" / (name + ".py"))
+        for name in PATHS
+        if not name.startswith("Kerning/")
+    ]
     paths.append(ROOT / "Scripts/Kerning/Kerning Studio.py")
     check_real_app_names(app_names_used(paths))
 
@@ -278,8 +309,13 @@ def test_panel_names_do_not_shadow_native_members() -> None:
         if name.startswith("Kerning/"):
             import json
             from menu_layout import source_bytes
+
             ledger = json.loads((ROOT / "menu-consolidations.json").read_text())
-            source = next(row["source"] for row in ledger["transitions"] if row["source"]["path"] == "Scripts/" + name + ".py")
+            source = next(
+                row["source"]
+                for row in ledger["transitions"]
+                if row["source"]["path"] == "Scripts/" + name + ".py"
+            )
             tree = ast.parse(source_bytes(ROOT, source))
         else:
             tree = ast.parse(behavior_path(path).read_text())
@@ -539,7 +575,9 @@ def test_feature_panel_preview_invalidation_and_copy(
     assert panel._preview_valid and panel.copy_button.enabled
     panel.replace_check.setChecked(True)
     panel.preview_changes()
-    assert panel.replace_check.isChecked(), "An identical accepted proposal retains explicit consent"
+    assert panel.replace_check.isChecked(), (
+        "An identical accepted proposal retains explicit consent"
+    )
     panel.apply()
     assert len(feature_writes) == 2
     assert not panel.replace_check.isChecked(), "Consent must reset after writing"
@@ -570,18 +608,27 @@ def test_feature_panel_preview_invalidation_and_copy(
 
 
 @pytest.mark.parametrize("index", [0, 1, 3, 4])
-def test_menu_entry_contains_timeout(index: int, monkeypatch: Any, capsys: Any, request: Any) -> None:
+def test_menu_entry_contains_timeout(
+    index: int, monkeypatch: Any, capsys: Any, request: Any
+) -> None:
     if index in (0, 1):
         env = request.getfixturevalue("proof_env")
         env.open("Pairs From Text")
         from fontlabapp.studios import TabSpec
-        name, cls = ("selected_delete", "DeletePanel") if index == 0 else ("current_pair", "CurrentPairPanel")
+
+        name, cls = (
+            ("selected_delete", "DeletePanel")
+            if index == 0
+            else ("current_pair", "CurrentPairPanel")
+        )
         module = importlib.import_module("fontlabapp.studios.kerning_studio." + name)
         panel = getattr(module, cls)(env.shell.kerning_proof)
         env.shell.add_tab(TabSpec("Selected action", lambda owner: panel.widget))
         env.shell.tabs.setCurrentWidget(panel.widget)
+
         def fail():
             raise TimeoutError("capture deadline")
+
         monkeypatch.setattr(panel.stage, "preview", fail)
         env.shell.preview_button.click()
         assert "capture deadline" in env.shell.status.text()
@@ -612,7 +659,9 @@ def test_show_empty_selection_opens_no_tab(host: Any, monkeypatch: Any) -> None:
     host.selection.occurrences = ()
     calls = []
     stub(
-        monkeypatch, "fly.ap.proof.tabs.named", open_layer_tab=lambda *a, **k: calls.append(a)
+        monkeypatch,
+        "fly.ap.proof.tabs.named",
+        open_layer_tab=lambda *a, **k: calls.append(a),
     )
     with pytest.raises(ValueError):
         load(4).run()
@@ -934,10 +983,16 @@ def test_delete_real_kerning_writer_preserves_exception(
         scripting={"current_package": lambda *a: package},
         modules=("kerning_batch",),
     )
-    stub(monkeypatch, "fly.ap.core.scripting", current_package=lambda *args: package, names_selected_names=lambda: [], select_glyphs=lambda *a: None,
-         layer_selection_api=lambda: sys.modules["fly.ap.masters.layers.selection"],
-         kerning_tool_backends=lambda: NS(batch=sys.modules["fly.ap.kerning.batch"]),
-         masters_api=lambda: sys.modules["fly.ap.masters.inspect.model"])
+    stub(
+        monkeypatch,
+        "fly.ap.core.scripting",
+        current_package=lambda *args: package,
+        names_selected_names=lambda: [],
+        select_glyphs=lambda *a: None,
+        layer_selection_api=lambda: sys.modules["fly.ap.masters.layers.selection"],
+        kerning_tool_backends=lambda: NS(batch=sys.modules["fly.ap.kerning.batch"]),
+        masters_api=lambda: sys.modules["fly.ap.masters.inspect.model"],
+    )
     result = load(0).run()
     assert result["removed"] == (1 if one_master else 2)
     for name, container in containers.items():
@@ -997,8 +1052,13 @@ def test_steal_transformed_components_and_quadratic_crossings(
             return self.coords[1]
 
     from PySide6 import QtCore, QtGui, QtWidgets
-    gui = {name: getattr(source, name) for source in (QtCore, QtGui, QtWidgets)
-           for name in dir(source) if name.startswith("Q")}
+
+    gui = {
+        name: getattr(source, name)
+        for source in (QtCore, QtGui, QtWidgets)
+        for name in dir(source)
+        if name.startswith("Q")
+    }
     qt = NS(QtCore=NS(QPointF=Point), QtGui=NS(**gui))
     real_app(qt=qt, fontlab=NS(), modules=("masters",))
 
@@ -1044,13 +1104,22 @@ def test_steal_panel_half_xheight_preview_and_apply(
     from fontlabapp.fontui.appshell import AppShell
     from fontlabapp.studios import TabSpec
     from fontlabapp.studios._kerning import Tool
+
     metrics_calls = []
     four_slots.package.master = "Bold"
-    stub(monkeypatch, "fontlab", FontMetrics=lambda p, m: metrics_calls.append(m) or NS(xHeight=550))
+    stub(
+        monkeypatch,
+        "fontlab",
+        FontMetrics=lambda p, m: metrics_calls.append(m) or NS(xHeight=550),
+    )
     module = load(5)
     shell = AppShell("Selected pair", "tmetrics", package=lambda: four_slots.package)
     tool = Tool(shell, "Kerning Studio", font=lambda: None)
-    tool.package, tool.masters, tool.current = four_slots.package, list(four_slots.package.masters), "Bold"
+    tool.package, tool.masters, tool.current = (
+        four_slots.package,
+        list(four_slots.package.masters),
+        "Bold",
+    )
     panel = module.StealPanel(tool)
     shell.add_tab(TabSpec("Steal", lambda owner: panel.widget))
     try:

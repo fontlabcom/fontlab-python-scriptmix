@@ -28,6 +28,7 @@ Benefit:
     Clear mapped backgrounds across foreground layers in one recorded history
     batch.
 """
+
 from typing import Any
 
 

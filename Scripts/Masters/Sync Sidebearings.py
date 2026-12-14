@@ -60,7 +60,10 @@ RULES = ("Proportional to ink width", "Same values")
 
 # ---------------------------------------------------------------- core
 def target_sidebearings(
-    reference: tuple[float, float], width: float, own: tuple[float, float], proportional: bool
+    reference: tuple[float, float],
+    width: float,
+    own: tuple[float, float],
+    proportional: bool,
 ) -> tuple[int, int]:
     """Return the new (LSB, RSB) of a target layer in whole units.
 
@@ -85,12 +88,19 @@ def sync_planner(reference: Any, proportional: bool) -> metrics_panel.Planner:
         own = metrics_panel.ink_edges(layer)
         if own is None:
             return "empty (no outline)"
-        new_lsb, new_rsb = target_sidebearings(ref, reference.advanceWidth, own, proportional)
+        new_lsb, new_rsb = target_sidebearings(
+            ref, reference.advanceWidth, own, proportional
+        )
         left, right = metrics_panel.unit(own[0]), metrics_panel.unit(own[1])
         width = new_lsb + (right - left) + new_rsb
         if width < 0:
             return "negative width (skipped)"
-        cells = (f"{left}", f"{metrics_panel.unit(layer.advanceWidth) - right}", f"{new_lsb}", f"{new_rsb}")
+        cells = (
+            f"{left}",
+            f"{metrics_panel.unit(layer.advanceWidth) - right}",
+            f"{new_lsb}",
+            f"{new_rsb}",
+        )
         return metrics_panel.make_plan(layer, new_lsb - left, width, cells)
 
     return plan
@@ -131,7 +141,9 @@ class SyncSidebearings(MetricsPanel):
 
     def chosen_masters(self, package: Any) -> list[str]:
         """Return the target masters: the current or all masters, never the reference."""
-        masters = [package.master] if self.scope.currentIndex == 0 else list(package.masters)
+        masters = (
+            [package.master] if self.scope.currentIndex == 0 else list(package.masters)
+        )
         return [m for m in masters if m != self.reference.currentText]
 
     def make_entries(self) -> list[metrics_panel.Entry]:
@@ -142,13 +154,19 @@ class SyncSidebearings(MetricsPanel):
             raise ValueError(self.empty_message())
         targets = self.chosen_masters(package)
         if not targets:
-            raise ValueError("The current master is the reference. Choose All masters or another reference.")
+            raise ValueError(
+                "The current master is the reference. Choose All masters or another reference."
+            )
         proportional = self.rule.currentIndex == 0
         entries: list[metrics_panel.Entry] = []
         for glyph in glyphs:
             reference = glyph.findLayer(self.reference.currentText)
             reference = None if reference is None or reference.isNull else reference
-            entries.extend(metrics_panel.survey([glyph], targets, sync_planner(reference, proportional)))
+            entries.extend(
+                metrics_panel.survey(
+                    [glyph], targets, sync_planner(reference, proportional)
+                )
+            )
         return entries
 
 

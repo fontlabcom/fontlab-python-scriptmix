@@ -34,6 +34,7 @@ def load(monkeypatch, app_sources, real_app):
     import importlib
     from _cov_a_support import Host
     from test_cov_a_fontinfo import metrics_tool
+
     actual_app = importlib.import_module("fontlabapp")
     route_host = Host(monkeypatch, real_app)
     state = NS(package=None)
@@ -68,7 +69,11 @@ def load(monkeypatch, app_sources, real_app):
     # Exercise the actual shared panel methods against owned import doubles.
     shared_path = app_sources / "fonts/info/ui.py"
     qt = sys.modules["fly"].qt
-    monkeypatch.setitem(sys.modules, "fontlabapp", NS(_native=lambda name: qt, fontlab=native, FL=sys.modules["fly"].ap.FL))
+    monkeypatch.setitem(
+        sys.modules,
+        "fontlabapp",
+        NS(_native=lambda name: qt, fontlab=native, FL=sys.modules["fly"].ap.FL),
+    )
     monkeypatch.setitem(sys.modules, "fontlabapp.core.scripting", helpers)
     spec = importlib.util.spec_from_file_location(
         "fontlabapp.fonts.info.ui", behavior_path(shared_path)
@@ -81,7 +86,10 @@ def load(monkeypatch, app_sources, real_app):
         if title in (TITLES[1], TITLES[5]):
             monkeypatch.setitem(sys.modules, "fontlabapp", actual_app)
             metrics_tool(route_host, [])
-            return route_host.loaded["studios.vertical_metrics." + ("table" if title == TITLES[1] else "calculate")]
+            return route_host.loaded[
+                "studios.vertical_metrics."
+                + ("table" if title == TITLES[1] else "calculate")
+            ]
         spec = importlib.util.spec_from_file_location(
             title, behavior_path(ROOT / "Scripts/Font Info" / (title + ".py"))
         )
@@ -195,18 +203,29 @@ def test_failed_preview_and_stale_font_refuse_apply(load, title):
     tool = module(title)
     if title in (TITLES[1], TITLES[5]):
         from test_cov_a_fontinfo import metrics_panel
+
         target = module.route_host
         target.package, _ = metric_package()
         if title == TITLES[5]:
             tool.glyph_records = lambda package: []
-        dialog = metrics_panel(target, tool, "MetricsTablePanel" if title == TITLES[1] else "CalculatePanel")
+        dialog = metrics_panel(
+            target,
+            tool,
+            "MetricsTablePanel" if title == TITLES[1] else "CalculatePanel",
+        )
         original = target.package
         for package in (None, NS(id=2, master="Regular"), original):
             target.package = package
             assert dialog.run(dialog.apply) is None
-            assert "original font" in dialog.tool.status or "Nothing to change" in dialog.tool.status
+            assert (
+                "original font" in dialog.tool.status
+                or "Nothing to change" in dialog.tool.status
+            )
         dialog.run(lambda: (_ for _ in ()).throw(ValueError("failed preview")))
-        assert "failed preview" in dialog.tool.status and not dialog.apply_button.isEnabled()
+        assert (
+            "failed preview" in dialog.tool.status
+            and not dialog.apply_button.isEnabled()
+        )
         return
     dialog = object.__new__(tool.Dialog)
     dialog.package_id = 1
@@ -266,6 +285,7 @@ def metric_package():
             "note": "bold note",
         },
     }
+
     class Package(NS):
         """Also expose the native per-master ``*_value`` metric properties."""
 
@@ -355,6 +375,7 @@ def test_master_reads_plans_and_failures_restore_current_master(load):
 
 def test_master_ui_preview_validation_and_noop(load):
     from test_cov_a_fontinfo import metrics_panel
+
     module, state, _ = load
     tool = module(TITLES[1])
     host = module.route_host
@@ -362,9 +383,16 @@ def test_master_ui_preview_validation_and_noop(load):
     dialog = metrics_panel(host, tool)
     assert dialog.changes == [] and not dialog.apply_button.isEnabled()
     dialog.grid.set_cell(0, 1, "810")
-    assert dialog.apply_button.isEnabled() and dialog.changes[0] == ("Regular", "ascender", 800, 810)
+    assert dialog.apply_button.isEnabled() and dialog.changes[0] == (
+        "Regular",
+        "ascender",
+        800,
+        810,
+    )
+
     def failed_display(*args):
         raise RuntimeError("owned diagram failed")
+
     dialog.diagram.update = failed_display
     with pytest.raises(RuntimeError):
         dialog.refresh()
@@ -393,6 +421,7 @@ def test_current_master_switch_refuses_preview_apply(load, title):
     tool = module(title)
     if title == TITLES[5]:
         from test_cov_a_fontinfo import metrics_panel
+
         host = module.route_host
         host.package, _ = metric_package()
         tool.glyph_records = lambda package: []
@@ -444,10 +473,12 @@ def test_bounds_empty_and_deadline_and_painter_containment(load):
     painter_tool = module(TITLES[1])
     ended = []
     painter_tool.QtGui.QPainter = lambda widget: NS(end=lambda: ended.append(True))
-    diagram = painter_tool.SelectedDiagram(NS(
-        rows=lambda: (_ for _ in ()).throw(ValueError("invalid cells")),
-        status=NS(setText=lambda value: None),
-    ))
+    diagram = painter_tool.SelectedDiagram(
+        NS(
+            rows=lambda: (_ for _ in ()).throw(ValueError("invalid cells")),
+            status=NS(setText=lambda value: None),
+        )
+    )
     diagram.paintEvent(None)
     assert ended == [True] and "invalid cells" in diagram.paint_error
 
@@ -459,9 +490,12 @@ def test_panel_uses_shared_shell_instead_of_repeating_safety_methods(title):
     if title in (TITLES[1], TITLES[5]):
         from menu_layout import source_bytes
         import json
+
         ledger = json.loads((ROOT / "menu-consolidations.json").read_text())
         path = "Scripts/Font Info/" + title + ".py"
-        row = next(row for row in ledger["transitions"] if row["source"]["path"] == path)
+        row = next(
+            row for row in ledger["transitions"] if row["source"]["path"] == path
+        )
         source = source_bytes(ROOT, row["source"]).decode()
     else:
         source = behavior_path(ROOT / "Scripts/Font Info" / (title + ".py")).read_text()

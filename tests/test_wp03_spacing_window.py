@@ -6,7 +6,9 @@ from copy import deepcopy
 from types import SimpleNamespace as NS
 
 
-def test_strings_button_opens_editable_tmetrics_with_captured_font_and_owned_close(real_app, monkeypatch, app_sources):
+def test_strings_button_opens_editable_tmetrics_with_captured_font_and_owned_close(
+    real_app, monkeypatch, app_sources
+):
     from PySide6 import QtCore, QtWidgets
     from fontlab_fontport.live import RFont
     from fontlab_fontport.memory import UFOBackend
@@ -21,7 +23,8 @@ def test_strings_button_opens_editable_tmetrics_with_captured_font_and_owned_clo
         if name.startswith("Q") and not hasattr(qt.QtGui, name):
             setattr(qt.QtGui, name, getattr(QtCore, name))
     loaded = real_app(
-        qt=qt, fontlab=None,
+        qt=qt,
+        fontlab=None,
         modules=("studios.spacing_studio.tabs",),
     )
     import fontlabapp.fontui as fontui
@@ -41,8 +44,13 @@ def test_strings_button_opens_editable_tmetrics_with_captured_font_and_owned_clo
     backend = UFOBackend(source)
     font = RFont(backend)
     captured = deepcopy(backend.font)
-    studio = NS(shell=NS(embed=lambda grid: grid.widget), views=[], font=lambda: font,
-                package=lambda: object(), say=lambda text: None)
+    studio = NS(
+        shell=NS(embed=lambda grid: grid.widget),
+        views=[],
+        font=lambda: font,
+        package=lambda: object(),
+        say=lambda text: None,
+    )
     panel = loaded["studios.spacing_studio.tabs"].StringsTab(studio)
     panel.text_field.setText("AV")
     opened = []
@@ -54,8 +62,11 @@ def test_strings_button_opens_editable_tmetrics_with_captured_font_and_owned_clo
         return owner
 
     monkeypatch.setattr(fontui, "metrics_window", open_window)
-    button = next(button for button in panel.widget.findChildren(QtWidgets.QPushButton)
-                  if button.text() == "Open TMetrics window")
+    button = next(
+        button
+        for button in panel.widget.findChildren(QtWidgets.QPushButton)
+        if button.text() == "Open TMetrics window"
+    )
     try:
         button.click()
         assert len(opened) == 1
@@ -63,8 +74,12 @@ def test_strings_button_opens_editable_tmetrics_with_captured_font_and_owned_clo
         assert args == (font, "AV") and kwargs == {"parent": None}
         assert owner.font is font and owner.widget.isVisible()
         assert not owner.read_only
-        assert [cell.name for cell in owner.model.cells] == ["A", "V"], owner.diagnostic.text
-        assert backend.font == captured, "Opening the standalone editor preserves every font field"
+        assert [cell.name for cell in owner.model.cells] == ["A", "V"], (
+            owner.diagnostic.text
+        )
+        assert backend.font == captured, (
+            "Opening the standalone editor preserves every font field"
+        )
         owner.model.select(0)
         owner._show_selection()
         assert owner.commit("width", "650"), owner.diagnostic.text

@@ -45,7 +45,9 @@ def test_helpers_explain_their_exact_existing_runtime_types():
     "point,expected", [(None, "removed"), ((0, 0), "0, 0"), ((-17, 688), "-17, 688")]
 )
 def test_format_preserves_existing_integer_point_and_removal_text(
-    copying, point, expected  # noqa: F811
+    copying,
+    point,
+    expected,  # noqa: F811
 ):
     menu = copying.menu()
     assert menu.fmt(point) == expected
@@ -59,7 +61,9 @@ def test_format_preserves_existing_integer_point_and_removal_text(
     "name,has_package", [("", True), ("  ", True), ("n", False), (" n ", True)]
 )
 def test_source_lookup_preserves_optional_result_and_exact_native_object(
-    copying, name, has_package  # noqa: F811
+    copying,
+    name,
+    has_package,  # noqa: F811
 ):
     menu = copying.menu()
     calls = []
@@ -96,7 +100,12 @@ def test_revision_preserves_historical_source_and_all_executable_ast():
     class Executable(ast.NodeTransformer):
         def visit_Module(self, node):
             self.generic_visit(node)
-            if node.body and isinstance(node.body[0], ast.Expr) and isinstance(node.body[0].value, ast.Constant) and isinstance(node.body[0].value.value, str):
+            if (
+                node.body
+                and isinstance(node.body[0], ast.Expr)
+                and isinstance(node.body[0].value, ast.Constant)
+                and isinstance(node.body[0].value.value, str)
+            ):
                 node.body = node.body[1:]
             return node
 
@@ -127,7 +136,9 @@ def test_revision_preserves_historical_source_and_all_executable_ast():
 
     def normalize(data):
         return ast.dump(
-            Executable().visit(ast.parse(rewrite(data.decode(), aliases), feature_version=(3, 11))),
+            Executable().visit(
+                ast.parse(rewrite(data.decode(), aliases), feature_version=(3, 11))
+            ),
             include_attributes=False,
         )
 
@@ -196,7 +207,9 @@ def test_revision_accepts_current_hash_without_rewriting_either_manifest_form(tm
     # Keep only this menu's revision: the copied manifest has only its row.
     ledger = json.loads((root / "menu-revisions.json").read_text())
     ledger["revisions"] = [
-        row for row in ledger["revisions"] if row["destination"] == current["destination"]
+        row
+        for row in ledger["revisions"]
+        if row["destination"] == current["destination"]
     ]
     (tmp_path / "menu-revisions.json").write_text(json.dumps(ledger))
     before = (tmp_path / "migration.json").read_bytes()

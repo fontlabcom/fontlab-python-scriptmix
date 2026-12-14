@@ -62,17 +62,25 @@ def test_event_log_when_selection_arrives_then_counts_and_names_print(log):
     ], said(log, start)
 
 
-def test_event_log_when_actions_happen_then_lines_print_without_same_second_repeats(log):
+def test_event_log_when_actions_happen_then_lines_print_without_same_second_repeats(
+    log,
+):
     start = len(log.lines)
     log.signals["toolChanged"].emit(NS(name="Pen"))
     log.signals["toolChanged"].emit(NS(name="Pen"))
     log.signals["signalTablesChanged"].emit(NS(), "OS/2")
     log.signals["historyIndexChanged"].emit(3)
-    assert said(log, start) == ["Tool: Pen", "Font info changed: OS/2", "Undo or redo"], said(log, start)
+    assert said(log, start) == [
+        "Tool: Pen",
+        "Font info changed: OS/2",
+        "Undo or redo",
+    ], said(log, start)
 
 
 def test_event_log_when_closed_then_every_notification_is_released(log):
     log.dialog.close_button.clicked.emit()
     assert said(log)[-1] == "Event Log stopped", said(log)
-    assert not any(signal.slots for signal in log.signals.values()), "Close must disconnect all"
+    assert not any(signal.slots for signal in log.signals.values()), (
+        "Close must disconnect all"
+    )
     assert not log.dialog.timer.active, "Close stops the settle timer"
