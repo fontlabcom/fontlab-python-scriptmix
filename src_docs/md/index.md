@@ -12,7 +12,7 @@ Use these 47 tools in FontLab 9 to draw and space letters, check interpolation a
 
 [Install Scriptmix](install.md) · [Find an old command](moved.md) · [Work with scripts](use.md) · [Clear backgrounds](background-cleaning.md)
 
-You need FontLab App 1.2.44 or later. The [catalogue](scripts/index.md) describes every tool. If an old script is no longer in the menu, see [Where did my script go?](moved.md).
+You need FontLab App 1.2.45 or later. The [catalogue](scripts/index.md) describes every tool. If an old script is no longer in the menu, see [Where did my script go?](moved.md).
 
 ## Metrics
 

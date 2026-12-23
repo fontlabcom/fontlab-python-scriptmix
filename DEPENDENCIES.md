@@ -8,7 +8,7 @@ Only conditional installer requirements use `packaging==26.3` in an external uv-
 
 ## Current source requirements
 
-`pyproject.toml` declares `fontlab-fontlabapp>=1.2.44`, `fontlab-fly>=1.2.0`,
+`pyproject.toml` declares `fontlab-fontlabapp>=1.2.45`, `fontlab-fly>=1.2.0`,
 `fonttools` and `glyphslib` for the installer. Font Audit also uses Glyport
 through Fly. Feature editors use App's `fontedit` extra and FontLab's
 `fontpr`. The Strings tab in Spacing Studio uses App's `fontport` extra and

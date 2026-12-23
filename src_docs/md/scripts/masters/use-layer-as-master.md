@@ -16,7 +16,7 @@ Old backups with @ in the name are renamed first, in a separate step. So is
 FontLab cuts layer names at @ when it undoes the rename. Unlock such layers
 first.
 
-Setup: App>=1.2.44 via Fly.
+Setup: App>=1.2.45 via Fly.
 
 Credit:
     Behaviour after Pedro Arilla's Glyphs script "Use layer as master"

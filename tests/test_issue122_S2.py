@@ -1329,6 +1329,7 @@ def diagram_panel(world):
     """Run the real DiagramPanel read/paint lifecycle with owned controls for its new Nodes tab."""
     module = load(DIAGRAM)
     panel = object.__new__(module.DiagramPanel)
+    panel.widget = object()
     panel.tool = NS(
         package=world.package, app="Vertical Metrics", selected_names=lambda: ["H"]
     )

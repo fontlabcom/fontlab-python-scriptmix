@@ -468,7 +468,10 @@ def merge(env, *, all_masters=False):
     panel.scope.setCurrentIndex(int(all_masters))
     next(
         button
-        for button in panel.widget.findChildren(QtGui.QPushButton)
+        for button in (
+            *panel.tab_buttons,
+            *panel.widget.findChildren(QtGui.QPushButton),
+        )
         if button.text() == "Merge overshoots"
     ).click()
     return opened

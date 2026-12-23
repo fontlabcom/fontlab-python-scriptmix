@@ -386,7 +386,7 @@ def test_pair_editor_when_opened_then_pairs_with_selected_glyph_are_listed(pair_
     assert dialog.table.rowCount() == 5 and not dialog.ready()
     assert (
         pair_env.shell.status.text()
-        == "After Undo or Redo, use Refresh to see the latest kerning."
+        == "Pairs with A (@L_A). Clear a cell to delete its kerning. Zero keeps the pair."
     )
     assert (
         pair_env.shell._history_connections == 0
@@ -566,11 +566,7 @@ def test_text_dialog_when_opened_then_adjacent_pairs_show_effective_values(proof
     ]
     assert texts(panel.grid)[0] == ["A  V", "-60", "-70"]
     assert texts(panel.grid)[2] == ["A  T", "–", "–"]
-    assert panel.count_label.text() == "Pairs ticked  6 of 6 · Values to set  6"
-    assert (
-        panel.subtitle.text()
-        == "Apply overrides class kerning for the ticked glyph pairs."
-    )
+    assert panel.count_label.text() == "Pairs ticked  6 of 6 · Values to set  6 · Apply overrides class kerning"
 
 
 def test_text_dialog_when_class_supplies_value_then_cell_is_marked_class(proof_env):
@@ -578,13 +574,13 @@ def test_text_dialog_when_class_supplies_value_then_cell_is_marked_class(proof_e
     panel.text.setText("/Aacute/V")
     panel.refresh()
     assert texts(panel.grid) == [["Aacute  V", "0", "-90  class"]]
-    assert panel.count_label.text() == "Pairs ticked  1 of 1 · Values to set  1"
+    assert panel.count_label.text() == "Pairs ticked  1 of 1 · Values to set  1 · Apply overrides class kerning"
 
 
 def test_text_dialog_when_set_mode_applied_then_ticked_pairs_get_the_value(proof_env):
     panel = sample_pairs(proof_env)
     tick(panel, [("A", "V"), ("A", "T")])
-    assert panel.count_label.text() == "Pairs ticked  2 of 6 · Values to set  2"
+    assert panel.count_label.text() == "Pairs ticked  2 of 6 · Values to set  2 · Apply overrides class kerning"
     panel.value.setValue(-30)
     panel.preview_changes()
     proof_env.shell.apply_button.click()
@@ -603,7 +599,7 @@ def test_text_dialog_when_add_mode_and_all_masters_then_values_are_added(proof_e
     panel.mode.setCurrentIndex(1)
     panel.scope.setCurrentIndex(1)
     panel.value.setValue(5)
-    assert panel.count_label.text() == "Pairs ticked  2 of 6 · Values to set  4"
+    assert panel.count_label.text() == "Pairs ticked  2 of 6 · Values to set  4 · Apply overrides class kerning"
     panel.preview_changes()
     panel.apply()
     assert proof_env.package.pairs("Regular")[("A", "V")] == -55
@@ -614,7 +610,7 @@ def test_text_dialog_when_add_mode_and_all_masters_then_values_are_added(proof_e
 def test_text_dialog_when_nothing_ticked_then_apply_is_disabled(proof_env):
     panel = sample_pairs(proof_env)
     tick(panel, [])
-    assert panel.count_label.text() == "Pairs ticked  0 of 6 · Values to set  0"
+    assert panel.count_label.text() == "Pairs ticked  0 of 6 · Values to set  0 · Apply overrides class kerning"
     panel.preview_changes()
     assert not panel.ready()
     proof_env.shell.apply_button.click()
@@ -623,7 +619,7 @@ def test_text_dialog_when_nothing_ticked_then_apply_is_disabled(proof_env):
     panel.refresh()
     assert (
         panel.pairs == []
-        and panel.count_label.text() == "Pairs ticked  0 of 0 · Values to set  0"
+        and panel.count_label.text() == "Type at least two adjacent glyphs, then press Refresh."
     )
 
 

@@ -40,7 +40,7 @@ name = "fontlab-python-scriptmix"
 packages = [] # scripts only
 dependencies = [
   "fontlab-fly>=1.2.0",
-  "fontlab-fontlabapp>=1.2.44",
+  "fontlab-fontlabapp>=1.2.45",
   "fonttools",
   "glyphslib",
 ] # not the docs toolchain above

@@ -441,8 +441,8 @@ def test_grid_preview_reads_the_new_font_after_reload(grid_panel, monkeypatch):
         def set_lines(self, lines):
             shown.append((self.font, len(list(lines))))
 
-        def refresh(self):
-            pass
+        def set_font(self, font):
+            self.font = font
 
         def close(self):
             pass

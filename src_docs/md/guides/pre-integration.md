@@ -177,7 +177,7 @@ migration, cleanup, additional tools/reporters and docs remain open.
 ## Proof tools (source milestone)
 
 Glyph Grid compares selected glyphs in font order on every master, with one
-scale, zoom in the preview and Reload selection. A missing layer is left out of the
+scale, zoom in the preview and Refresh. A missing layer is left out of the
 preview and has a dash in the table. Reload deliberately adopts the current
 font/selection. Text By Master preserves per-master advance-only widths, editable
 text and size/scroll controls. Waterfall keeps the selected master, ordered sizes

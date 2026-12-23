@@ -967,7 +967,7 @@ def test_round_advances_when_step_is_one_then_whole_unit_advances(world):
     panel.source.pick(1)
     assert panel.step.range == (1, 100), "step 1 to 100"
     panel.step.setValue(1)
-    assert panel.count.text == "Updating preview…" and not panel.work
+    assert panel.count.text() == "Updating preview…" and not panel.work
     panel._timer.fire()
     assert [e.plan.width for e in panel.entries] == [101], (
         "step 1 rounds to the whole unit"
@@ -1161,14 +1161,14 @@ def test_panel_when_glyph_is_base_of_auto_composite_then_refused_until_ticked(wo
     _, panel = advance_panel(
         world, "Round Advances", list(world.package.glyphs.values()), world.selection
     )
-    assert panel.count.text.startswith("Refused."), panel.count.text
-    assert "FontLab rebuilds auto glyphs ntilde" in panel.count.text, panel.count.text
+    assert panel.count.text().startswith("Refused."), panel.count.text()
+    assert "FontLab rebuilds auto glyphs ntilde" in panel.count.text(), panel.count.text()
     assert panel.apply_button._enabled is False and panel.allow._visible is True
     panel.apply()
     assert world.history == [] and base.findLayer("Light").advanceWidth == 101, (
         "refused"
     )
-    assert panel.count.text.startswith("Refused.")
+    assert panel.count.text().startswith("Refused.")
     panel.allow.tick(True)
     assert panel.apply_button._enabled is True, "the override enables Apply"
 
@@ -1307,7 +1307,7 @@ def test_override_when_selection_moves_to_other_auto_base_then_cleared_and_refus
     world.selection = ["m"]
     panel.tool.reload()
     assert panel.allow.isChecked() is False, "override belonged to the first set"
-    assert panel.count.text.startswith("Refused."), panel.count.text
+    assert panel.count.text().startswith("Refused."), panel.count.text()
     assert panel.apply_button._enabled is False
     panel.apply()
     assert world.history == [], "second set is refused without a new tick"
@@ -1406,8 +1406,8 @@ def test_panel_when_base_reaches_auto_glyph_through_composite_then_refused(world
     _, panel = advance_panel(
         world, "Round Advances", list(world.package.glyphs.values()), world.selection
     )
-    assert panel.count.text.startswith("Refused."), panel.count.text
-    assert "FontLab rebuilds auto glyphs nbaracute" in panel.count.text
+    assert panel.count.text().startswith("Refused."), panel.count.text()
+    assert "FontLab rebuilds auto glyphs nbaracute" in panel.count.text()
     panel.apply()
     assert world.history == [] and n.findLayer("Light").advanceWidth == 101
 

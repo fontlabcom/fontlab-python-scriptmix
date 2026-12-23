@@ -58,7 +58,7 @@ def test_app_floor_matches_mask_scripts_and_installed_app():
     (app,) = [
         Requirement(dep) for dep in dependencies if dep.startswith("fontlab-fontlabapp")
     ]
-    assert str(app.specifier) == ">=1.2.44"
+    assert str(app.specifier) == ">=1.2.45"
     dist = distribution(app.name)
     installed = Version(dist.version)
     # Test the matching editable source before its first release.

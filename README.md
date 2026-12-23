@@ -105,7 +105,7 @@ For a JSON checklist of contour problems, see FontLab Python Examples → Tools 
 
 Open [install.vfpy](install.vfpy) in FontLab 9 and restart FontLab. The installer requires [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.21 or later and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second. See [installation](src_docs/md/install.md) for updates and manual copying.
 
-The installer declares App 1.2.44 or later, Fly 1.2.0 or later, `fontTools` for trial copies and `glyphsLib` for Font Audit. Use FontLab's embedded Python 3.11. For manual setup, Font Audit also needs Glyport. Feature editors need App's `fontedit` extra and FontLab's `fontpr` module. Editable installation into FontLab is owner-managed.
+The installer declares App 1.2.45 or later, Fly 1.2.0 or later, `fontTools` for trial copies and `glyphsLib` for Font Audit. Use FontLab's embedded Python 3.11. For manual setup, Font Audit also needs Glyport. Feature editors need App's `fontedit` extra and FontLab's `fontpr` module. Editable installation into FontLab is owner-managed.
 
 **Metrics > Spacing Studio > Strings** needs `fontlabapp.fontui.tmetrics` and App’s Fontport extra. Kerning requires the current master. Press Return to send literal text to a matching Glyph window. Named-glyph slash text stays local. Native two-way updates still need verification.
 

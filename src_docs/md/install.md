@@ -37,7 +37,7 @@ See [Where did my script go?](moved.md) for the new locations of merged tools.
 ## What the tools need
 
 The scripts use FontLab's own Python 3.11. The installer declares FontLab
-App 1.2.44 or later, Fly 1.2.0 or later, `fontTools` for trial copies and
+App 1.2.45 or later, Fly 1.2.0 or later, `fontTools` for trial copies and
 `glyphsLib` for Font Audit. Font Audit also uses Glyport. Feature editors
 need App's `fontedit` extra and FontLab's `fontpr` module. **Metrics > Spacing
 Studio > Strings** needs an App version with `fontlabapp.fontui.tmetrics` and

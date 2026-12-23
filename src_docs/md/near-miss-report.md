@@ -6,7 +6,7 @@ this_file: src_docs/md/near-miss-report.md
 
 Select glyphs in a Font or Glyph window, then choose **Scripts → Reports → Geometry Audit → Near misses → Refresh**. The window stays open while you work, and you can select and copy its text. The report lists what looks almost right. It does not move nodes or change stem values.
 
-[Geometry Audit](scripts/reports/geometry-audit.md) needs FontLab App 1.2.44 or later. The old command Close But No Cigar is now its Near misses tab. See [Where did my script go?](moved.md) for other old commands.
+[Geometry Audit](scripts/reports/geometry-audit.md) needs FontLab App 1.2.45 or later. The old command Close But No Cigar is now its Near misses tab. See [Where did my script go?](moved.md) for other old commands.
 
 ## Selection and master scope
 

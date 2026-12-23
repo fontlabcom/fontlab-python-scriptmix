@@ -169,8 +169,7 @@ class GlyphGrid(ap.ui.FlyWidget):
             self.set_preview(ap.ui.TText(self.font, self.preview_box, mode="text"))
             self._preview_id = self._bound_id
         elif cells and self._preview_id != self._bound_id:
-            self.preview.font = self.font  # reloaded on another font
-            self.preview.refresh()
+            self.preview.set_font(self.font)  # reloaded on another font
             self._preview_id = self._bound_id
         lines = []
         for name, widths in cells:

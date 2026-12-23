@@ -4,7 +4,7 @@ this_file: src_docs/md/moved.md
 
 # Where did my script go?
 
-Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. Use FontLab App 1.2.44 or later. Demonstration scripts are in the [second table](#moved-to-fontlab-python-examples).
+Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. Use FontLab App 1.2.45 or later. Demonstration scripts are in the [second table](#moved-to-fontlab-python-examples).
 
 | Old script | Tool | Tab | Button or action |
 | --- | --- | --- | --- |

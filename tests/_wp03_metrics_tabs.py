@@ -48,6 +48,7 @@ def _shell(world, glyphs, selection):
         set_status=status.setText,
         embed=lambda grid: grid.widget,
         on_applied=None,  # only a palette window sets it
+        update_actions=lambda: None,  # until the action bar is wired below
     )
     shell._refuse = lambda text: AppShell._refuse(shell, text)
 
@@ -166,6 +167,7 @@ def stage_panel(studio, panel):
     shell._updating = False
     shell._show_actions = lambda: AppShell._show_actions(shell)
     shell._update_actions = lambda: AppShell._update_actions(shell)
+    shell.update_actions = lambda: AppShell.update_actions(shell)
     shell._mark_primary = lambda primary: AppShell._mark_primary(shell, primary)
     shell.widget = NS(findChildren=lambda kind: [])  # set_primary looks for blue buttons
     AppShell.set_actions(

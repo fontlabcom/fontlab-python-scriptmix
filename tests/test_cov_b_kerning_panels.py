@@ -248,9 +248,10 @@ def test_pair_list_when_opened_then_sorted_pairs_of_current_master_are_shown(
     assert dialog.subtitle.text() == "Bold: 4 pairs, 1 of them with a class side", (
         "expected: dialog.subtitle.text() == 'Bold: 4 pairs, 1 of them with a class side'"
     )
-    assert dialog.tool.status == "4 pairs" and dialog.export_button.isEnabled(), (
-        "expected: dialog.tool.status == '4 pairs' and dialog.export_button.isEnabled()"
+    assert dialog.tool.shell.status.text() == dialog.subtitle.text(), (
+        "expected: the bar shows the pair count"
     )
+    assert dialog.export_button.isEnabled(), "expected: dialog.export_button.isEnabled()"
 
 
 def test_pair_list_when_master_or_filter_changes_then_rows_follow(browser_env):
