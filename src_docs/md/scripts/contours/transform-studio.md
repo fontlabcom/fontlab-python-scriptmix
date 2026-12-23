@@ -24,4 +24,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `f2896c046c8b38fbb52391301448d43b3bc6588f3b10690c4657662ac04ebf2a`
 
-[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Contours/Transform%20Studio.py)
+[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Contours/Transform%20Studio.py)

@@ -20,4 +20,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `470ccbc644f370562ca2209ea2d2454313c9668f5f1ece53897977b09280ad30`
 
-[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Anchors/Mark%20Attachment.py)
+[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Anchors/Mark%20Attachment.py)

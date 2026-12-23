@@ -20,4 +20,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `abeec08ed7b1f475b5bfa630f0003e453949a3b82443850e2f9d0e2e735c6277`
 
-[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Anchors/Anchor%20Studio.py)
+[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Anchors/Anchor%20Studio.py)

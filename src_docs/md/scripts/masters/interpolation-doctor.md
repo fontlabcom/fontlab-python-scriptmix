@@ -20,4 +20,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `5b37a35eadb8d805372297c834a09c4d76c6c697145b3a697d108e26273a7cb1`
 
-[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Masters/Interpolation%20Doctor.py)
+[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Masters/Interpolation%20Doctor.py)

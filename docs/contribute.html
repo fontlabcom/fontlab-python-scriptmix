@@ -434,6 +434,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#build-function-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3532,6 +3543,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#test-status" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test status
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#build-function-reference" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3585,6 +3607,14 @@ labels. State a host limitation beside the operation that it affects. This is
 ASD-STE100-inspired writing; it is not a claim of controlled-language certification.</p>
 <p>Use page tags and categories to connect related tasks. The navigation follows
 <code>.nav.yml</code>. Use the print page for a combined printable copy.</p>
+<h2 id="test-status">Test status</h2>
+<p>The broader classified offline smoke covers 350 scripts; that classification is separate from native acceptance. The original native denominator remains 130, with only the historically qualified 68 smokes retained. New documentation renews none of those native results. Read the full <a href="backlog.html">porting backlog</a> and <a href="guides/pre-integration.html">historical integration guide</a>.</p>
+<p>The Near misses report has source, package and standalone Qt checks. It still
+needs a check in FontLab. It is an additional tool and does not count towards
+the 130 native checks.</p>
+<p>After you change <code>covers</code> or <code>[[moved]]</code> in <code>menu.toml</code>, run
+<code>python3.11 menu_layout.py retired</code>. Put its output in <code>install.md</code> and update
+the tables in <code>moved.md</code>. The tests compare both pages with the menu.</p>
 <h2 id="build-function-reference">Build function reference</h2>
 <p>This section documents the source-only build helper for contributors.</p>
 <p>Add or remove a script and its <code>[[tool]]</code> row in <code>menu.toml</code> together.

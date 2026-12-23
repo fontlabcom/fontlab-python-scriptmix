@@ -29,6 +29,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `02a905753b547dc9af7a42a5736562a6058d2190f7c5d864f1f5e985407b53cb`
+SHA256: `6f90c228d3b926c29cdc2b5a0d2df6989ff5210372c365c91b41454183100629`
 
-[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Cleanup/Start%20From%20Scratch.py)
+[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Cleanup/Start%20From%20Scratch.py)

@@ -443,6 +443,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis" title="Install the scripts">
+    
+  
+    Install the scripts
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="install.html" class="md-nav__link md-nav__link--active">
         
   
@@ -459,6 +477,77 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Install the scripts
+    </label>
+    <ul class="md-nav__list" data-md-component="toc">
+      
+        <li class="md-nav__item">
+  <a href="#what-the-tools-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the tools need
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copy-the-scripts-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copy the scripts by hand
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Copy the scripts by hand">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#old-scripts-to-move-away" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Old scripts to move away
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -3431,6 +3520,64 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Install the scripts
+    </label>
+    <ul class="md-nav__list" data-md-component="toc">
+      
+        <li class="md-nav__item">
+  <a href="#what-the-tools-need" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the tools need
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copy-the-scripts-by-hand" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Copy the scripts by hand
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Copy the scripts by hand">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#old-scripts-to-move-away" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Old scripts to move away
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First steps
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -3448,22 +3595,60 @@
 
 
 <h1 id="install-the-scripts">Install the scripts</h1>
-<p>These scripts use FontLab 9's Python 3.11 and its PythonQt binding. Install
-FontLab App 1.2.44 or later and a matching <code>fontlab-fly</code> package in FontLab's Python
-environment. Feature editors also need App's <code>fontedit</code> extra and native <code>fontpr</code>.
-The TMetrics window in <strong>Metrics &gt; Spacing Studio &gt; Strings</strong> requires a FontLabApp build providing <code>fontlabapp.fontui.tmetrics</code>
-and App's <code>fontport</code> extra. Its numeric release floor remains unverified.
-The documentation build uses a separate Python environment.</p>
-<p>See <a href="moved.html">Where did my script go?</a> for the new locations of merged tools.
-When upgrading, move your old Scriptmix files out of the Scripts folder
-before copying the new ones. Keep any personal scripts and local edits.
-Copying over the old files leaves retired commands in the menu.</p>
+<ol>
+<li>Download or clone the <a href="https://github.com/fontlabcom/fontlab-python-scriptmix">Scriptmix repository</a>.</li>
+<li>Open <code>install.vfpy</code> in FontLab 9: double-click it, or drop it on the FontLab window.</li>
+<li>Restart FontLab.</li>
+<li>Open a font. Choose a tool from its category in the Scripts menu.</li>
+</ol>
+<p>The installer adds the scripts and the packages they need. It also removes the
+scripts of an earlier installation that are no longer in the pack. It keeps
+your own scripts and any file you changed.</p>
+<p>If you also use <a href="https://github.com/fontlabcom/fontlab-python-examples">FontLab Python Examples</a>, update Scriptmix first and Examples second. Some
+scripts moved from Scriptmix to Examples. In the wrong order the Examples
+installer stops and asks you to update Scriptmix.</p>
+<p>If you installed from a Git clone, the Scripts menu links to the files in that
+clone. After you pull changes, open <code>install.vfpy</code> again. Until then, new
+scripts are missing from the menu and removed ones leave broken links.</p>
+<p>See <a href="moved.html">Where did my script go?</a> for the new locations of merged tools.</p>
+<h2 id="what-the-tools-need">What the tools need</h2>
+<p>The scripts use FontLab's own Python 3.11. They need FontLab App 1.2.44 or
+later and a matching <code>fontlab-fly</code> package. Feature editors also need App's
+<code>fontedit</code> extra and the <code>fontpr</code> module of FontLab. <strong>Metrics &gt; Spacing
+Studio &gt; Strings</strong> needs an App version with <code>fontlabapp.fontui.tmetrics</code> and
+App's <code>fontport</code> extra.</p>
+<h2 id="copy-the-scripts-by-hand">Copy the scripts by hand</h2>
+<p>Use this only if you cannot run the installer. You must then install the
+packages above yourself.</p>
 <ol>
 <li>Open FontLab's Scripts folder.</li>
-<li>Copy the contents of this repository's <code>Scripts</code> folder into that folder.</li>
+<li>Move the old Scriptmix scripts listed below to a folder outside Scripts. If you leave them there, they stay in the menu. Keep your own scripts.</li>
+<li>Copy the contents of this repository's <code>Scripts</code> folder into FontLab's Scripts folder. Replace the files that have the same name.</li>
 <li>Keep the category folders. FontLab supports one folder level in the Scripts menu.</li>
-<li>Open a font. Choose a script from the corresponding category in the Scripts menu.</li>
+<li>Restart FontLab.</li>
 </ol>
+<h3 id="old-scripts-to-move-away">Old scripts to move away</h3>
+<p>Scriptmix 1.2.17 had these 160 scripts. They are no longer in the pack. If you
+already installed a newer FontLab Python Examples, keep the scripts that
+belong to it.</p>
+<ul>
+<li><strong>Anchors:</strong> <code>Add Anchors From File.py</code>, <code>Auto Cursive Attachment Add Anchors.py</code>, <code>Auto Cursive Attachment Get Sample.py</code>, <code>Center Horizontally.py</code>, <code>Cloud View.py</code>, <code>Compatibility Report.py</code>, <code>Copy Anchors Between Fonts.py</code>, <code>Copy Anchors From Glyph.py</code>, <code>Copy Myanmar Anchors.py</code>, <code>Delete By Name.py</code>, <code>Derive Anchors From Components.py</code>, <code>Duplicate Anchor Rings.py</code>, <code>Duplicates Finder.py</code>, <code>Mark Attachment Preview.py</code>, <code>Mirror Across Masters.py</code>, <code>Optical Center.py</code>, <code>Place From Bounds.py</code>, <code>Remove Extraneous Mark Anchors.py</code>, <code>Rename Bulk.py</code>, <code>Round To Grid.py</code>, <code>Snap To Metrics.py</code></li>
+<li><strong>Cleanup:</strong> <code>Clear All Layer Backgrounds.py</code>, <code>Clear Master Backgrounds.py</code>, <code>Delete Stickers.py</code>, <code>Empty Layers.py</code>, <code>Select Unreferenced Glyphs.py</code></li>
+<li><strong>Components:</strong> <code>Align By Anchor.py</code>, <code>Build From Recipes.py</code>, <code>Compatibility.py</code>, <code>Component Graph.py</code>, <code>Copy Offsets Between Masters.py</code>, <code>Count Badges.py</code>, <code>Decompose Named Components.py</code>, <code>Decompose Serif Components.py</code>, <code>Decompose.py</code>, <code>Dump Component Recipes.py</code>, <code>Make Lower Unicase.py</code>, <code>Missing Bases.py</code>, <code>Nested Finder.py</code>, <code>Replace Reference.py</code>, <code>Report.py</code>, <code>Set Component Locations.py</code>, <code>Set Default Figures.py</code>, <code>Unlock Lock.py</code>, <code>Where Used.py</code></li>
+<li><strong>Contours:</strong> <code>TGlyph Window.py</code></li>
+<li><strong>Features:</strong> <code>Feature Explorer.py</code></li>
+<li><strong>Font Info:</strong> <code>Font Metrics.py</code></li>
+<li><strong>Font UI Lab:</strong> <code>Anchor and Component Inspector.py</code>, <code>Batch UFO Recipe Workbench.py</code>, <code>Designspace Source Comparison.py</code>, <code>Detached Transform Preview.py</code>, <code>Feature Source and Proof.py</code>, <code>Font Info and Vertical Metrics.py</code>, <code>Glyph Browser and Metrics.py</code>, <code>Interpolation Preview.py</code>, <code>Kerning Group Explorer.py</code>, <code>Kerning Proof Workbench.py</code>, <code>Master Compatibility Browser.py</code>, <code>Master Width Comparison.py</code>, <code>Node Counts Across Masters.py</code>, <code>Open Fonts and Master Overview.py</code>, <code>Representation and Notification Explorer.py</code>, <code>Tabular Width Audit.py</code>, <code>UFO Roundtrip Inspector.py</code>, <code>Unicode and Glyph Order Explorer.py</code></li>
+<li><strong>Guides:</strong> <code>Clear Glyph Guides.py</code>, <code>Copy Guides Between Masters.py</code>, <code>Font Guides Panel.py</code>, <code>Grid Generator.py</code>, <code>Guide List Editor.py</code>, <code>Metric Reference Lines.py</code>, <code>Perpendicular Guides.py</code>, <code>Suggest Zones From Overshoots.py</code></li>
+<li><strong>Kerning:</strong> <code>Kerning Proof.py</code></li>
+<li><strong>Masters:</strong> <code>Common Glyphs.py</code>, <code>Compatibility Check.py</code>, <code>Copy Layer Between Masters.py</code>, <code>Copy Outline To Mask.py</code>, <code>Deliver Glyphs.py</code>, <code>Duplicate Current Layer.py</code>, <code>Glyph Weight Chart.py</code>, <code>Interpolation Preview.py</code>, <code>Italic Angle.py</code>, <code>Layer Cleanup.py</code>, <code>Master Switcher.py</code>, <code>Master Text Comparison.py</code>, <code>Master Twins.py</code>, <code>Overview.py</code>, <code>Restore Backup Layer.py</code>, <code>Select Different Colour.py</code>, <code>Selection To All Backgrounds.py</code>, <code>Set Intermediate Layer.py</code>, <code>Show All Layers.py</code>, <code>Sync Sidebearings.py</code>, <code>Transform Background.py</code>, <code>Width Chart.py</code></li>
+<li><strong>Metrics:</strong> <code>Zero-Width Marks.py</code></li>
+<li><strong>Names:</strong> <code>Glyph Browser.py</code></li>
+<li><strong>Proof:</strong> <code>Bracket Layers and Components.py</code>, <code>Character Map.py</code>, <code>Context Proof.py</code>, <code>Glyphs Between Lining Figures.py</code>, <code>Glyphs Between Lowercase.py</code>, <code>Glyphs Between Oldstyle Figures.py</code>, <code>Glyphs Between Uppercase.py</code>, <code>Glyphs Surrounded by H.py</code>, <code>Glyphs Surrounded by HHOHH.py</code>, <code>Glyphs Surrounded by I.py</code>, <code>Glyphs Surrounded by Nnonn.py</code>, <code>Hoefler Lowercase.py</code>, <code>Hoefler Uppercase.py</code>, <code>KernKing.py</code>, <code>KernSym.py</code>, <code>Random Lowercase Nontext.py</code>, <code>Random Lowercase Words.py</code>, <code>Random Numbers.py</code>, <code>Random Title Nontext.py</code>, <code>Random Title Words.py</code>, <code>Random Uppercase Nontext.py</code>, <code>Random Uppercase Words.py</code>, <code>Real English Text.py</code>, <code>Real Spanish Text.py</code>, <code>Tallest and Shortest.py</code>, <code>Text By Master.py</code>, <code>Text Filter.py</code>, <code>Waterfall.py</code>, <code>Word Finder.py</code></li>
+<li><strong>Reports:</strong> <code>Bracket Layers and Components.py</code>, <code>Case Coverage.py</code>, <code>Categories to XML Lib Key.py</code>, <code>Close But No Cigar.py</code>, <code>Compare Open Font Revisions.py</code>, <code>Dangerous Offcurves.py</code>, <code>Dump to Svg Path Commands.py</code>, <code>Empty Glyphs.py</code>, <code>Event Log.py</code>, <code>Font Overview.py</code>, <code>Glyph Table CSV.py</code>, <code>Label Statistics.py</code>, <code>Master Node Compatibility Report.py</code>, <code>Master Structure Audit.py</code>, <code>Metric Reports.py</code>, <code>Nodes Near Zones App.py</code>, <code>Nodes Near Zones.py</code>, <code>Open Contours App.py</code>, <code>Open Contours.py</code>, <code>Point Counter (Master Layers).py</code>, <code>Point Counter.py</code>, <code>Report Composite Differences.py</code>, <code>Report Glyph Set Differences.py</code>, <code>Sidebearing Direction Marker.py</code>, <code>Smallcap Consistency.py</code>, <code>Unicode Coverage.py</code>, <code>Vertical Metrics Reporter.py</code>, <code>Why You Not Compatible.py</code></li>
+<li><strong>Utilities:</strong> <code>Find Font Files.py</code>, <code>Reference Image Viewer App.py</code>, <code>Reference Image Viewer.py</code>, <code>Text Holder.py</code></li>
+</ul>
+<h2 id="first-steps">First steps</h2>
 <p>Start with <strong>Reports &gt; Font Audit &gt; Overview</strong> to inspect the font. Read the script's
 description before you run an editor. Test edits on a copy of the font.</p>
 <p>Close a script's panel with its <strong>Close</strong> control. The shared lifecycle code
