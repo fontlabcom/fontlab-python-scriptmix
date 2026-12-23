@@ -60,7 +60,44 @@ class FontGuidesPanel(guides_dialog_type()):
 
     def __init__(self, parent: Any = None) -> None:
         """Use the shared owned shell, with status and Close before font binding."""
+        from fly.ap.ui import set_help
+
         super().__init__(parent, TITLE, KEY)
+        set_help(
+            self.direction,
+            "Direction",
+            "Use the position as a y coordinate for horizontal guides or an x coordinate for vertical guides.",
+        )
+        set_help(
+            self.position,
+            "Position",
+            "Set the distance in font units from the baseline or the glyph origin.",
+        )
+        set_help(
+            self.guide_name,
+            "Name",
+            "Give the new guide the same name in every selected glyph.",
+        )
+        set_help(
+            self.table,
+            "Planned guides",
+            "Check the existing guide count and see which glyph layers will receive a new guide.",
+        )
+        set_help(
+            self.apply_button,
+            "Add glyph guide",
+            "Add the named guide to the listed glyph layers. Matching guides and automatic layers stay unchanged.",
+        )
+        set_help(
+            self.scope,
+            "Masters",
+            "Add guides in the current master only or in every master of the selected glyphs.",
+        )
+        set_help(
+            self.close_button,
+            "Close",
+            "Discard the preview. Guides already added stay in the font.",
+        )
 
     def build(self) -> None:
         """Build the original controls before the first native source access."""

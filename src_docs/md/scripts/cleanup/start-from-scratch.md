@@ -30,4 +30,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `f634500cbf22bc21c8995cb98b5bfd967863b616af345b0b5271fdc24709efa4`
 
-This source is not committed at `25c95eadea8e`; no immutable link is offered.
+[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Cleanup/Start%20From%20Scratch.py)

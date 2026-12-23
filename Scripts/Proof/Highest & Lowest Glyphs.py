@@ -4,12 +4,12 @@
 
 What: A new Glyph tab shows the two layers side by side. The report lists
 their glyph and layer names and the top and bottom positions in font units.
-Tick Current master only to restrict the search before you run it.
+Tick Current master only to restrict the search, then click Run.
 How: By default the tool checks all masters and auxiliary layers, including empty
 layers, and skips backgrounds. The first match in font order wins a tie.
 If one layer reaches both extremes, it appears twice in the tab.
 Use: Open a font and choose Proof > Highest & Lowest Glyphs. No selection
-is needed. Double-click a row to open its layer. Click Run again after
+is needed. Double-click a row to open its layer. Click Run Again after
 editing to compare the results in another tab. The font stays unchanged.
 Modified from slobzheninov--Glyphs-Scripts/Testing/Highest & Lowest Glyphs.py; see NOTICE/additional-tools.json.
 The port fixes zero being mistaken for an unset extrema value.
@@ -29,8 +29,7 @@ def main() -> Any:
     window.subtitle.setText(
         "Choose the scope, then run the comparison. Double-click a row to open its layer."
     )
-    window.output.setPlaceholderText("Open a font with glyphs, then click Run again.")
-    window.refresh_button.setText("Run again")
+    window.output.setPlaceholderText("Click Run to find the highest and lowest layers.")
     window.refresh_button.setDefault(True)
     window.refresh_button.setFocus()
     set_help(
@@ -48,7 +47,7 @@ def main() -> Any:
     )
     set_help(
         window.refresh_button,
-        "Run again",
+        "Run",
         "Checks the current font again and opens both layers in a new Glyph tab.",
     )
     set_help(

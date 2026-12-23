@@ -1548,3 +1548,16 @@ Consolidated Scriptmix reports
   Metrics are original FontLab workflows on shared App providers (Apache-2.0).
 - The FontLab additions and adaptations of the author’s own samples are
   Apache-2.0. The individual source credits and licence notices above apply.
+
+Consolidated layers, zones and font reports
+===========================================
+
+- Suggest Zones From Overshoots in Vertical Metrics was adapted from
+  zones_from_glyphs.py, the author's own FontLab sample, Apache-2.0.
+- Layer Manager includes Master Twins after Giuseppe Salerno / Resistenza
+  Type (Apache-2.0) and Set Intermediate Layer after Reza Bohloul (no
+  licence declared). The independent Scriptmix rewrites are Apache-2.0.
+- Show All Layers in Proof includes the Masters command after Alex
+  Slobzheninov (Apache-2.0). See the individual credits above.
+- Interpolation Preview in Interpolation Doctor and Empty Glyphs, Label
+  Statistics and Unicode Coverage in Font Audit were Apache-2.0 scripts.

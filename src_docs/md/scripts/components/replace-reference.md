@@ -59,6 +59,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `917f4830be09b763e3f6adc4be813e5118d6e3e78c23ef7fb899b570c2091086`
+SHA256: `2f7cddc68b3ffad7e2be8d83c36eacce1fd3747c50f2f6dd5dd18fa3c64b6832`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Replace%20Reference.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

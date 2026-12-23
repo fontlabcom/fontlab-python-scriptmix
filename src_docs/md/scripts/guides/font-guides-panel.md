@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `5ebf7188897e7bd285f3a2408a486d1bb9fd2bbbc1d7e540b45b05f3dc11e09a`
+SHA256: `751c029104d481ce1aee77946dba32c0e751c3654d06edc792910beb0b8a37d1`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Guides/Font%20Guides%20Panel.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

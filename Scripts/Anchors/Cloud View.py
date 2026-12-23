@@ -36,6 +36,7 @@ from fly.ap.core.scripting import (
     anchors_view_types,
     show_script_dialog,
 )
+from fly.ap.ui import set_help
 
 QtCore, QtGui = qt.QtCore, qt.QtGui
 fontlab = ap.fontlab
@@ -77,6 +78,16 @@ class AnchorCloud(anchors_dialog_type()):
         self.close_button.setDefault(True)
         footer.addWidget(self.close_button)
         root.addLayout(footer)
+        set_help(
+            self.name,
+            "Anchor",
+            "Compare this anchor’s position across the selected glyphs in each master.",
+        )
+        set_help(
+            self.close_button,
+            "Close",
+            "Dismiss the overlay without moving any anchors.",
+        )
         self._connect(self.name.currentIndexChanged, lambda *a: self.refresh())
         self._connect(self.close_button.clicked, lambda *a: self.close())
         self.initial_refresh()

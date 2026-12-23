@@ -16,7 +16,6 @@ TOOLS = [
     "Contours/Autohint Selected Layers",
     "Contours/Remove PostScript Hints",
     "Masters/Duplicate Current Layer",
-    "Masters/Set Intermediate Layer",
     "Contours/Tabular Figure Copies",
 ]
 

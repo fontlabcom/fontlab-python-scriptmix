@@ -2,6 +2,151 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14rm3 — 2026-12-23
+
+**66 commands in 14 categories, down from 74.** Compared Scriptmix
+`623a5f643f88ac37ea651fdc5434be285d6388b9` with the T27d and T27f maps
+and App `32f7b3b4409fbafc835fba551280b1775697739c`. Tests imported a
+frozen export of that commit's package and required App test helpers.
+Seven studio replacements and the duplicate Masters proof command moved.
+The [A–Z lookup](src_docs/md/moved.md) has 110 entries. All eight old
+paths have one destination in `covers`, with all earlier mappings retained.
+
+| Category | Before | After |
+| --- | ---: | ---: |
+| Anchors | 7 | 7 |
+| Cleanup | 2 | 2 |
+| Components | 11 | 11 |
+| Contours | 10 | 10 |
+| Features | 2 | 2 |
+| Font Info | 2 | 2 |
+| Guides | 5 | 4 |
+| Kerning | 3 | 3 |
+| Masters | 14 | 10 |
+| Metrics | 3 | 3 |
+| Names | 3 | 3 |
+| Proof | 4 | 4 |
+| Reports | 7 | 4 |
+| Utilities | 1 | 1 |
+| **Total** | **74** | **66** |
+
+### One exception to T27d
+
+**Keep Duplicate Current Layer.** Layer Manager → Backups → Back up
+now handles displayed layers, inventory, collisions and active-layer
+preservation. It loses the ability to finish typing a suffix before a
+whole-font check. On a synthetic 5,001-glyph font with 5,003 layers,
+four keystrokes in Current master read 20,012 layer records. Six in All
+masters read 30,018. The standalone panel uses editingFinished and
+reuses captured facts. The App connects textChanged to redraw, and
+`DuplicatePanel.plan` scans on each redraw. Reuse the snapshot while
+typing and recheck before writing. Retain the G1, S8 and fact-reuse checks.
+
+### Replacements and regression checks
+
+The App tests named below are counterparts at the pin. The gate ran the
+Scriptmix tests against that package.
+
+- **Suggest Zones From Overshoots** moved to Vertical Metrics → Zones.
+  Z1 exercises H/O and x/o, scope, zone identity, refusals, one write and
+  reporting both success and reload failure. See App `test_studio_vertical_metrics.py`,
+  `test_zones_when_reload_fails_after_write_then_show_both_results`.
+  Calculate reads names only, so the former note warning was retired.
+  See `test_calculate_when_measuring_and_applying_then_preserve_glyph_note`.
+- **Master Twins** and **Set Intermediate Layer** moved to Layer Manager →
+  Copy → Twins and Intermediate. G9 exercises four content switches, kept
+  rows, scope and history. G7 exercises axis precision, interpolation,
+  partial additions and readback. Its panel test replaces the separate
+  Intermediate planning-hook check. App `test_studio_layer_manager.py`
+  includes `test_layer_controls_reuse_scans_until_refresh_and_recheck_before_apply`.
+- **Interpolation Preview** moved to Interpolation Doctor → Preview.
+  `test_readonly_tail.py` exercises both master choices, slider, overlay,
+  stale geometry, cache corruption and paint failures. App
+  `test_studio_interpolation_doctor.py` includes
+  `test_preview_when_options_or_cache_change_then_refuse_before_paint`.
+- **Empty Glyphs**, **Label Statistics** and **Unicode Coverage** moved
+  to Font Audit → Empty, Overview and Coverage. The two report suites'
+  cases now run together in `test_cov_b_reports.py` against the App model
+  and tabs. Checks include spaces, missing masters, colour and suffix
+  selection, duplicate encodings, outliers, failed display and recovery.
+  All 338 Unicode block definitions matched. See App
+  `test_studio_font_audit.py::test_report_when_display_fails_after_one_row_then_clear_and_refuse`.
+- **Show All Layers** now offers One row per glyph (default) or Single
+  strip in Proof. G18 and `test_show_all_layers_menu.py` check both buttons,
+  cancellation, selected and active Glyph slots, Font selection, repeated
+  occurrences, exact names and per-glyph strip deadlines. App
+  `test_show_all_layers_native.py::test_actual_full_original_proof_preserves_order_mixed_layers_repeats_newlines`
+  covers row breaks.
+- Removed obsolete file, header, standalone startup, warning and separate
+  window ownership assertions. The shared windows own tab teardown.
+  Updated the 22 failing baseline cases for names-only bounds scans,
+  coordinate-bearing anchors and delivery's linked-metrics result.
+
+### F1 help and credits
+
+The menu-driven offscreen test opens all 62 dialogs, checks that controls
+exist and calls `missing_help`, including hidden controls. Four direct
+actions have no dialog. In addition to Font Guides Panel, Metric Reference
+Lines and Delete Stickers, the sweep found gaps in four anchor dialogs,
+seven component dialogs, Grid Generator, Duplicate Current Layer and
+Transform Background. The last also needed an explicit scripting import
+to open first in a fresh session. The shared dialog launcher calls
+`polish` after construction. The new Proof chooser calls it directly.
+
+NOTICE retains all prior text, including Giuseppe Salerno / Resistenza
+Type, Reza Bohloul (no upstream licence declared) and Alex Slobzheninov.
+Added a cross-reference for all eight Apache-2.0 Scriptmix files, including
+the author's zones_from_glyphs.py sample. Both docs copies match NOTICE.
+
+### What still blocks consolidation
+
+These are the remaining small tools and overlapping workflows. Earlier
+reproductions are recorded under T14rm2. The pin's linked-metrics changes
+do not replace those controls or remove the preview limits.
+
+| Tool | What a replacement must preserve |
+| --- | --- |
+| Cloud View | Clear the previous drawing when switching anchors. |
+| Mark Attachment Preview | Reject stale geometry before painting. |
+| Copy Anchors From Glyph | Clear stale rows, completions and Copy after a source change. |
+| Rename Bulk | Wait for typing to pause and identify blocked dependencies before applying. |
+| Delete Stickers | Show counts per layer, including masks and unassociated layers, protected skips and actual removals. |
+| Start From Scratch | Combine several cleanup operations in one confirmed Undo step. |
+| Build From Recipes, Copy Offsets Between Masters, Decompose, Decompose Named Components, Decompose Serif Components, Replace Reference, Set Component Locations, Unlock Lock | Component Studio still caps previews at 500 rows. Even one glyph can exceed that. |
+| Nested Finder | Component Audit's Unnest shares the batch limit. |
+| Outline Compatibility | Keep numbered contour order, start and direction indicators and sortable node counts. |
+| Font Guides Panel | List font-guide names and add a single named glyph guide. |
+| Metric Reference Lines | Use each master's own metric levels with a signed offset. |
+| Grid Generator | Draw the grid over the outline and ascender/descender frame. |
+| Display Next Layer, Display Previous Layer | Keep independent per-slot cycling and keyboard shortcuts. |
+| Selection Layer Navigator | Keep coordinated stepping by layer name or axis. |
+| Duplicate Current Layer | Avoid whole-font scans while editing the suffix, as measured above. |
+| Use Layer As Master | Promote the layer actually shown in each slot, with masks and conflict checks. Layer Manager uses one layer choice. |
+| Reorder Shapes | Apply one reference permutation across matching layers while preserving shape groups. |
+| Transform Background | Count actual changes after rounding. A 0.25-unit move can leave all points unchanged. |
+| Glyph Grid | Compare outlines across glyphs and masters at one scale. |
+| Highest & Lowest Glyphs | Open the exact extreme layers together, including ties. |
+| Show All Layers | Preserve both proof layouts and repeated occurrences. |
+| Live Glyph Info | Follow the edited glyph with a pause option. |
+| Magic Remover | Keep a selected detail everywhere if any compatible layer needs it. |
+
+### Verification
+
+- Full Python 3.11 suite in four parts against the frozen App passed
+  4,319 tests (712 + 2,718 + 613 + 276). Three optional original-source
+  audits and one inapplicable Spacing Preview selection check skipped.
+  Coverage including branches ranged from 87% to 100% across all 20
+  changed scripts, 94% combined.
+- `python menu_layout.py`, `sh src_docs/build.sh`, 43 pipeline tests
+  and 18 legacy docs tests passed. Verified 66 Markdown and HTML hashes,
+  matching source snapshots, eight retired page pairs absent and the
+  sorted lookup. Ruff found 57 existing findings in touched files and
+  no increases by file, rule or message. Independent source review passed.
+- The checkout denied `.git/index.lock`. Ran `git rm` with a temporary
+  index, leaving deletions unstaged. No commit, push, tag, installation
+  or publication. No FontLab session. Native F1 balloons, proof rendering,
+  Undo/Redo and save/reopen still need installed verification.
+
 ## Issue 280 T14rm2 — 2026-12-23
 
 Reviewed Scriptmix `25c95eadea8ef63dfb89028087e6098acd900736` against App

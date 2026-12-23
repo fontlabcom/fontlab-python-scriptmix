@@ -14,7 +14,7 @@ Prioritize practical menu tools. Keep user actions in Scriptmix, reusable helper
 
 ## Menu verification
 
-Check the installed menu against the 74 active scripts in 14 categories.
+Check the installed menu against the 66 active scripts in 14 categories.
 Verify the [move table](CHANGELOG.md) against the released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts)
 package. Track Font UI Lab’s remaining installation, lifecycle and native
 checks with its Examples launchers and App providers. The move gives no
@@ -28,7 +28,7 @@ Retain the 130 original sample workflows, other source collections and the 350 c
 - After explicit D43 recovery and admission, qualify the Issue 255 installed menus and original workflows. Adapt the legacy HT Letterspacer smoke before running it. Qualify all three original Node Duplicator actions on four fonts with actual TypeRig priority and lifetime. Complete Reset, Set Default Figures, Issue 111 tools, reporter/archive reconciliation and retained provenance checks.
 - Follow the per-tool checks in TODO and PORTING-BACKLOG. For Metrics, qualify remaining masters/fields, composite selections beyond Centre In Advance, automatic dependants and successive writes. For Names, cover all seven editors' controls/defaults/KEY, constructors, whole-batch preflight, automatic-layer refusals, stale/no-op/partial failures, recovery and Close. Qualify Anchors, Components, Masters/backgrounds, Contours, feature and typed Kerning writers against original state, dependency, ownership and history requirements.
 - Qualify Common Glyphs' charcoal action when fontlab/fl#8564 supplies glyph-only mark/history support, including both literal clipboard routes. Verify Master Text Comparison model binding (fontlab/fl#8576), all-slot output, NUL/UTF16/IME and saved geometry. Qualify Case Coverage chooser/lifetime, Smallcap Consistency's modern and legacy findings, Select Different Colour's chart mapping and Cursive Sample priority. Exercise sheets, eleven warnings and three confirmations, other proof/report/text panels, canvas painting, guides and both background panels against their original controls.
-- Qualify Alignment Zones, Suggest Zones From Overshoots and Master Metrics Table for one-step writes, refusals, tags/locks and saved reopen, including fontlab/fl#8574. The ttfautohint writer needs a supported per-font route before restoring the stem tool. Pin integer-only Metrics shifts against measured native anchor rounding. Verify remaining mark propagation, component ownership, clone transforms, automatic-base metadata and smart selection persistence.
+- Qualify Vertical Metrics (Zones, Merge overshoots and Metrics table) for one-step writes, refusals, tags/locks and saved reopen, including fontlab/fl#8574. The ttfautohint writer needs a supported per-font route before restoring the stem tool. Pin integer-only Metrics shifts against measured native anchor rounding. Verify remaining mark propagation, component ownership, clone transforms, automatic-base metadata and smart selection persistence.
 - For read-only actions compare font, selection, cache and history before and after. For writers check whole-font Apply, Undo/Redo and saved/reopened state. Verify stale refusals, lifecycle failures and actual Close with released, matching providers. File evidence-backed upstream FontLab issues with privacy-safe reproducers.
 
 ## Documentation and delivery

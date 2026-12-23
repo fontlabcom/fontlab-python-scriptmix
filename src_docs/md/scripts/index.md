@@ -60,7 +60,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Grid Generator](guides/grid-generator.md)
 - [Guide Studio](guides/guide-studio.md)
 - [Metric Reference Lines](guides/metric-reference-lines.md)
-- [Suggest Zones From Overshoots](guides/suggest-zones-from-overshoots.md)
 
 ## Kerning
 
@@ -75,13 +74,9 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Display Previous Layer](masters/display-previous-layer.md)
 - [Duplicate Current Layer](masters/duplicate-current-layer.md)
 - [Interpolation Doctor](masters/interpolation-doctor.md)
-- [Interpolation Preview](masters/interpolation-preview.md)
 - [Layer Manager](masters/layer-manager.md)
-- [Master Twins](masters/master-twins.md)
 - [Reorder Shapes](masters/reorder-shapes.md)
 - [Selection Layer Navigator](masters/selection-layer-navigator.md)
-- [Set Intermediate Layer](masters/set-intermediate-layer.md)
-- [Show All Layers](masters/show-all-layers.md)
 - [Transform Background](masters/transform-background.md)
 - [Use Layer As Master](masters/use-layer-as-master.md)
 
@@ -106,13 +101,10 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Reports
 
-- [Empty Glyphs](reports/empty-glyphs.md)
 - [Font Audit](reports/font-audit.md)
 - [Font Revision Comparison](reports/font-revision-comparison.md)
 - [Geometry Audit](reports/geometry-audit.md)
-- [Label Statistics](reports/label-statistics.md)
 - [Live Glyph Info](reports/live-glyph-info.md)
-- [Unicode Coverage](reports/unicode-coverage.md)
 
 ## Utilities
 

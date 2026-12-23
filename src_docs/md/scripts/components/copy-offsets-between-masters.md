@@ -53,6 +53,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `ce9019d53270c6c8d070be4eb143ea0f5891dec824e07aa22a16eee2f3a56a20`
+SHA256: `477966ffe9c1c02833bb130a1fa5e742b20a322144f1b4ea8224f178b333bf82`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Copy%20Offsets%20Between%20Masters.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

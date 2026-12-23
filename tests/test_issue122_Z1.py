@@ -1,12 +1,8 @@
 # this_file: tests/test_issue122_Z1.py
 # SPDX-License-Identifier: Apache-2.0
-"""Offline tests for Metrics > Alignment Zones and Guides > Suggest Zones From Overshoots.
-
-The real App zone model (``alignment_zones``, ``zone_rows``, ``zone_data``,
-``zone_editor``) and the real ``zone_native`` refusal types run on top of the
-``_cov_a_support`` Qt and FontLab doubles; only ``zone_native.backend`` is a
-recording double. These tests prove call order and messages, not native
-FontLab writes, Undo or reopen.
+"""Vertical Metrics, Zones tab. Exercise the real panel and native refusal types
+over an offscreen shell with a recording backend. This covers call order and
+messages, not native FontLab writes, Undo or reopen.
 """
 
 from __future__ import annotations
@@ -17,29 +13,11 @@ from types import SimpleNamespace as NS
 from typing import Any
 
 import pytest
-from _cov_a_support import ROOT, Host, host as host_fixture  # noqa: F401
-from _cov_a_support import ROOT, Host
+from _cov_a_support import ROOT
 from _wp03_studio_support import studio_host  # noqa: F401
 from conftest import app_names_used, check_real_app_names
 
-
-@pytest.fixture
-def host(monkeypatch, real_app):
-    return Host(monkeypatch, real_app)
-
-
 ZONES = "Metrics/Alignment Zones.py"
-SUGGEST = "Guides/Suggest Zones From Overshoots.py"
-MODULES = (
-    "zone_data",
-    "zone_rows",
-    "alignment_zones",
-    "zone_editor",
-    "history",
-    "font_history",
-    "outline_extent",
-    "zone_native",
-)
 #: (bottom, top) extents per glyph and master.
 OUTLINES = {
     "Regular": {"H": (0, 700), "O": (-12, 712), "x": (0, 500), "o": (-10, 510)},
@@ -50,7 +28,7 @@ OUTLINES = {
 def test_scripts_when_real_app_imported_then_every_used_name_exists(tmp_path):
     from _wp03_metrics_tabs import historical_text
 
-    paths = [ROOT / "Scripts" / SUGGEST]
+    paths = []
     for index, original in enumerate((ZONES, "Font Info/Master Metrics Table.py")):
         target = tmp_path / f"historical-{index}.py"
         target.write_text(historical_text(ROOT / "Scripts" / original))
@@ -74,7 +52,8 @@ def alignment_studio(studio_host, monkeypatch):  # noqa: F811
     from fontlabapp.studios.vertical_metrics import app, zones
 
     studio_host.package = Package(
-        OUTLINES, {"Regular": (((500, 12, "x-height"),), ((0, 15, "baseline"),))}
+        {name: dict(outlines) for name, outlines in OUTLINES.items()},
+        {"Regular": (((500, 12, "x-height"),), ((0, 15, "baseline"),))},
     )
     backend = Backend(studio_host, data)
     captures, requested, opened = [], [], []
@@ -111,6 +90,8 @@ def alignment_studio(studio_host, monkeypatch):  # noqa: F811
         NS(show_vertical_metrics=open_panel),
     )
     return NS(
+        host=studio_host,
+        open=open_panel,
         backend=backend,
         captures=captures,
         requested=requested,
@@ -213,6 +194,7 @@ class Package:
 
     def __init__(self, outlines: dict, zones: dict, package_id: int = 21) -> None:
         self.id = package_id
+        self.isNull = False
         self.outlines = outlines
         self.zones = zones
         self.masters = list(outlines)
@@ -235,14 +217,11 @@ class Package:
 class Backend:
     """Recording ``zone_editor.Backend`` double over a ``Package``."""
 
-    def __init__(self, host: Host, data: Any) -> None:
+    def __init__(self, host: NS, data: Any) -> None:
         self.host, self.data = host, data
         self.applied: list = []
-        self.check_error: Exception | None = None
-        self.apply_error: Exception | None = None
+        self.apply_error: BaseException | None = None
         self.wrong_result = False
-        self.guarded, self.guard_error = 0, None
-        self.checked_after_guard: list[int] = []
         self.capture_error: Exception | None = None
 
     def capture(self) -> Any:
@@ -274,11 +253,6 @@ class Backend:
             )
         return z.Snapshot(package.id, package.master, tuple(masters))
 
-    def check(self, snapshot: Any) -> None:
-        self.checked_after_guard.append(self.guarded)
-        if self.check_error is not None:
-            raise self.check_error
-
     def apply(self, before: Any, changes: tuple) -> Any:
         self.applied.append(changes)
         if self.apply_error is not None:
@@ -304,34 +278,11 @@ class Backend:
         )
 
 
-def suggest_tool(host: Host) -> tuple[Any, Backend]:
-    """Load the script over the real zone model with a recording backend."""
-    module = host.load(SUGGEST, modules=MODULES)
-    backend = Backend(host, host.loaded["zone_data"])
-    host.mp.setattr(
-        host.loaded["zone_native"], "backend", lambda package_id=None: backend
-    )
+@pytest.fixture
+def module(studio_host):  # noqa: F811
+    from fontlabapp.studios.vertical_metrics import zones
 
-    def guard(package: Any, native: Any = None) -> None:
-        backend.guarded += 1
-        if backend.guard_error is not None:
-            raise backend.guard_error
-
-    host.mp.setattr(host.loaded["font_history"], "require_font_window", guard)
-    return module, backend
-
-
-def open_font(
-    host: Host, zones: dict | None = None, outlines: dict | None = None
-) -> Package:
-    source = {m: dict(v) for m, v in (outlines or OUTLINES).items()}
-    host.package = Package(
-        source,
-        zones
-        if zones is not None
-        else {"Regular": (((500, 12, "x-height"),), ((0, 15, "baseline"),))},
-    )
-    return host.package
+    return zones
 
 
 # ---------------------------------------------------------------- pure functions
@@ -345,16 +296,14 @@ def open_font(
     ],
 )
 def test_overshoot_zone_when_measured_then_edge_and_outward_width(
-    host, flat, curved, top, expected
+    module, flat, curved, top, expected
 ):
-    module, _ = suggest_tool(host)
     assert module.overshoot_zone(flat, curved, top) == expected, (
         f"overshoot zone {flat}/{curved}/{top}"
     )
 
 
-def test_suggestions_when_all_glyphs_measured_then_three_zones_in_rule_order(host):
-    module, _ = suggest_tool(host)
+def test_suggestions_when_all_glyphs_measured_then_three_zones_in_rule_order(module):
     found = module.suggestions(OUTLINES["Regular"])
     assert found == [
         module.Suggestion("baseline", False, 0, 12),
@@ -366,8 +315,7 @@ def test_suggestions_when_all_glyphs_measured_then_three_zones_in_rule_order(hos
     assert module.missing(OUTLINES["Regular"]) == [], "suggestions: nothing is skipped"
 
 
-def test_suggestions_when_a_glyph_is_missing_then_its_rules_are_skipped(host):
-    module, _ = suggest_tool(host)
+def test_suggestions_when_a_glyph_is_missing_then_its_rules_are_skipped(module):
     extents = {"H": (0, 700), "O": None, "x": (0, 500), "o": (-10, 510)}
     assert [s.name for s in module.suggestions(extents)] == ["x-height"], (
         "suggestions: no O, no baseline or caps zone"
@@ -377,9 +325,11 @@ def test_suggestions_when_a_glyph_is_missing_then_its_rules_are_skipped(host):
     )
 
 
-def test_merge_when_zone_at_same_position_then_replaced_keeping_name_and_identity(host):
-    module, _ = suggest_tool(host)
-    z = host.loaded["zone_data"]
+def test_merge_when_zone_at_same_position_then_replaced_keeping_name_and_identity(
+    module,
+):
+    from fontlabapp.metrics.zones import data as z
+
     origin = z.Origin("Top:T: 500", b"")
     zones = z.Zones(
         (z.Zone(500, 8, "T: 500", origin), z.Zone(700, 10, "cap")),
@@ -399,9 +349,9 @@ def test_merge_when_zone_at_same_position_then_replaced_keeping_name_and_identit
     )
 
 
-def test_merge_when_only_name_matches_then_that_zone_is_replaced(host):
-    module, _ = suggest_tool(host)
-    z = host.loaded["zone_data"]
+def test_merge_when_only_name_matches_then_that_zone_is_replaced(module):
+    from fontlabapp.metrics.zones import data as z
+
     zones = z.Zones((z.Zone(690, 20, "caps", z.Origin("Top:caps", b"")),), ())
     merged, replaced = module.merge(zones, [module.Suggestion("caps", True, 700, 12)])
     assert replaced == [zones.top[0]] and merged.top == (
@@ -409,9 +359,9 @@ def test_merge_when_only_name_matches_then_that_zone_is_replaced(host):
     ), f"merge: same name replaced, got {merged}"
 
 
-def test_merge_when_nothing_matches_then_zone_is_added_without_identity(host):
-    module, _ = suggest_tool(host)
-    z = host.loaded["zone_data"]
+def test_merge_when_nothing_matches_then_zone_is_added_without_identity(module):
+    from fontlabapp.metrics.zones import data as z
+
     zones = z.Zones((), (z.Zone(-250, 10, "desc"),))
     merged, replaced = module.merge(
         zones, [module.Suggestion("baseline", False, 0, 12)]
@@ -421,9 +371,9 @@ def test_merge_when_nothing_matches_then_zone_is_added_without_identity(host):
     )
 
 
-def test_merge_when_replaced_zone_has_no_name_then_new_name_and_no_identity(host):
-    module, _ = suggest_tool(host)
-    z = host.loaded["zone_data"]
+def test_merge_when_replaced_zone_has_no_name_then_new_name_and_no_identity(module):
+    from fontlabapp.metrics.zones import data as z
+
     zones = z.Zones((z.Zone(500, 8, "", z.Origin("Top:", b"")),), ())
     merged, _ = module.merge(zones, [module.Suggestion("x-height", True, 500, 12)])
     assert merged.top == (z.Zone(500, 12, "x-height"),), (
@@ -432,10 +382,10 @@ def test_merge_when_replaced_zone_has_no_name_then_new_name_and_no_identity(host
 
 
 def test_merge_when_two_suggestions_share_a_position_then_one_zone_is_replaced_once(
-    host,
+    module,
 ):
-    module, _ = suggest_tool(host)
-    z = host.loaded["zone_data"]
+    from fontlabapp.metrics.zones import data as z
+
     zones = z.Zones((z.Zone(500, 8, "T: 500", z.Origin("Top:T: 500", b"")),), ())
     proposed = [
         module.Suggestion("x-height", True, 500, 12),
@@ -450,8 +400,7 @@ def test_merge_when_two_suggestions_share_a_position_then_one_zone_is_replaced_o
     )
 
 
-def test_measure_when_glyphs_missing_null_or_flat_then_none(host):
-    module, _ = suggest_tool(host)
+def test_measure_when_glyphs_missing_null_or_flat_then_none(module):
     package = Package({"Regular": {"H": (0, 700), "O": "null", "x": (3, 3)}}, {})
     assert module.measure(package, "Regular") == {
         "H": (0.0, 700.0),
@@ -461,8 +410,7 @@ def test_measure_when_glyphs_missing_null_or_flat_then_none(host):
     }, "measure: only positive heights count"
 
 
-def test_measure_when_outline_unreadable_then_none_and_reason(host):
-    module, _ = suggest_tool(host)
+def test_measure_when_outline_unreadable_then_none_and_reason(module):
     package = Package({"Regular": {"H": "broken", "O": (-12, 712)}}, {})
     unreadable: dict = {}
     found = module.measure(package, "Regular", unreadable)
@@ -477,31 +425,7 @@ def test_measure_when_outline_unreadable_then_none_and_reason(host):
     )
 
 
-def test_panel_when_outline_unreadable_then_named_and_preview_still_shown(host):
-    module, backend = suggest_tool(host)
-    outlines = {
-        "Regular": {"H": "broken", "O": (-12, 712), "x": (0, 500), "o": (-10, 510)}
-    }
-    open_font(host, outlines=outlines)
-    dialog = module.Dialog(None)
-    text = dialog.status.text
-    assert "not measured: H in Regular (A segment needs" in text, (
-        f"panel: the unreadable glyph is named with its reason, got {text!r}"
-    )
-    assert "baseline in Regular, caps in Regular" in text, (
-        f"panel: the rules it blocks are named, got {text!r}"
-    )
-    assert dialog.apply_button.isEnabled(), (
-        f"panel: the preview of the other zones is usable, got {text!r}"
-    )
-    dialog.apply_button.clicked.emit()
-    assert backend.applied, (
-        f"panel: Apply still writes the measured zones, got {dialog.status.text!r}"
-    )
-
-
-def test_measure_when_glyph_is_null_then_its_layers_are_not_read(host):
-    module, _ = suggest_tool(host)
+def test_measure_when_glyph_is_null_then_its_layers_are_not_read(module):
     package = Package({"Regular": {"H": (0, 700)}}, {})
     read: list = []
     package.findName = lambda name: NS(isNull=True, findLayer=read.append)
@@ -511,9 +435,9 @@ def test_measure_when_glyph_is_null_then_its_layers_are_not_read(host):
     assert read == [], "measure: a null glyph's layers are never read"
 
 
-def test_preview_row_when_new_or_replacing_then_signed_width_and_source(host):
-    module, _ = suggest_tool(host)
-    z = host.loaded["zone_data"]
+def test_preview_row_when_new_or_replacing_then_signed_width_and_source(module):
+    from fontlabapp.metrics.zones import data as z
+
     top = module.Suggestion("caps", True, 700, 12)
     assert module.preview_row("Bold", top, None) == [
         "Bold",
@@ -533,271 +457,251 @@ def test_preview_row_when_new_or_replacing_then_signed_width_and_source(host):
 
 
 # ---------------------------------------------------------------- panel
-def test_panel_when_no_font_then_message_and_apply_off(host):
-    module, _ = suggest_tool(host)
-    dialog = module.Dialog(None)
-    assert dialog.subtitle.text == "Open a font, then reopen this tool.", (
-        f"panel: no font, got {dialog.subtitle.text!r}"
-    )
-    assert not dialog.apply_button.isEnabled() and dialog.table.rowCount == 0, (
-        "panel: nothing to apply"
-    )
+def merge(env, *, all_masters=False):
+    """Choose the measurement scope and press Merge overshoots in the actual tab."""
+    from PythonQt import QtGui
+
+    if not env.opened:
+        env.open()
+    opened = env.opened[0]
+    panel = opened.panel
+    panel.scope.setCurrentIndex(int(all_masters))
+    next(
+        button
+        for button in panel.widget.findChildren(QtGui.QPushButton)
+        if button.text() == "Merge overshoots"
+    ).click()
+    return opened
 
 
-def test_panel_when_opened_then_current_master_preview_and_apply_on(host):
-    module, _ = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    assert [dialog.table.row_texts(r) for r in range(dialog.table.rowCount)] == [
+def test_panel_when_outline_unreadable_then_named_and_preview_still_shown(
+    alignment_studio,
+):
+    env = alignment_studio
+    env.package.outlines["Regular"]["H"] = "broken"
+    opened = merge(env)
+    text = opened.tool.status
+    assert "not measured: H in Regular (A segment needs" in text
+    assert "baseline in Regular, caps in Regular" in text
+    assert opened.shell.apply_button.isEnabled()
+    opened.shell.apply_button.click()
+    assert env.backend.applied, opened.tool.status
+
+
+def test_panel_when_no_font_then_message_and_apply_off(alignment_studio):
+    env = alignment_studio
+    env.host.package = None
+    shell = env.open()
+    panel = env.opened[0].panel
+    assert "Open a font" in panel.subtitle.text()
+    assert not shell.apply_button.isEnabled() and not panel.suggested.count()
+
+
+def test_panel_when_merged_then_current_master_preview_and_apply_on(alignment_studio):
+    opened = merge(alignment_studio)
+    table = opened.panel.suggested
+    assert [[table.cell(r, c) for c in range(5)] for r in range(table.count())] == [
         ["Regular", "baseline", "0", "-12", "baseline at 0, width 15"],
         ["Regular", "x-height", "500", "+10", "x-height at 500, width 12"],
         ["Regular", "caps", "700", "+12", "nothing: added"],
-    ], "panel: one row per suggestion of the current master"
-    assert dialog.status.text == "3 suggested zones", (
-        f"panel: status, got {dialog.status.text!r}"
-    )
-    assert dialog.apply_button.isEnabled(), "panel: changed zones enable Apply"
+    ]
+    assert opened.tool.status == "3 suggested zones"
+    assert opened.shell.apply_button.isEnabled()
 
 
-def test_panel_when_apply_then_previewed_plan_written_once(host):
-    module, backend = suggest_tool(host)
-    package = open_font(host)
-    dialog = module.Dialog(None)
-    dialog.scope.setCurrentIndex(1)
-    assert dialog.table.rowCount == 6, "panel: all masters preview both masters"
-    dialog.apply_button.clicked.emit()
-    (changes,) = backend.applied
-    assert [c.master for c in changes] == ["Regular", "Bold"], (
-        f"apply: one batch in font order, got {changes}"
-    )
-    assert package.zones["Bold"] == (
+def test_panel_when_apply_then_previewed_plan_written_once(alignment_studio):
+    env = alignment_studio
+    opened = merge(env, all_masters=True)
+    assert opened.panel.suggested.count() == 6
+    opened.shell.apply_button.click()
+    (changes,) = env.backend.applied
+    assert [c.master for c in changes] == ["Regular", "Bold"]
+    assert env.requested == [
+        (env.package.id, "Vertical Metrics: set zones of Regular, Bold")
+    ]
+    assert env.package.zones["Bold"] == (
         ((520, 14, "x-height"), (700, 16, "caps")),
         ((0, 15, "baseline"),),
-    ), f"apply: Bold zones, got {package.zones['Bold']}"
-    assert dialog.last_result == {"masters": 2, "zones": 6}, (
-        f"apply: result, got {dialog.last_result}"
     )
-    assert dialog.status.text == "Wrote the zones of 2 masters", (
-        f"apply: status, got {dialog.status.text!r}"
-    )
-    assert not dialog.apply_button.isEnabled(), (
-        "apply: the new preview matches the font"
-    )
+    assert "Wrote 6 zones in 2 masters" in opened.tool.status
+    assert not opened.shell.apply_button.isEnabled()
 
 
-def test_panel_when_zones_already_match_then_apply_off(host):
-    module, _ = suggest_tool(host)
-    open_font(
-        host,
-        zones={
-            "Regular": (
-                ((700, 12, "caps"), (500, 10, "x-height")),
-                ((0, 12, "baseline"),),
-            )
-        },
+def test_panel_when_zones_already_match_then_apply_off(alignment_studio):
+    alignment_studio.package.zones["Regular"] = (
+        ((700, 12, "caps"), (500, 10, "x-height")),
+        ((0, 12, "baseline"),),
     )
-    dialog = module.Dialog(None)
-    assert dialog.status.text.endswith("the zones already match"), (
-        f"panel: no change, got {dialog.status.text!r}"
-    )
-    assert not dialog.apply_button.isEnabled(), "panel: nothing to apply"
+    opened = merge(alignment_studio)
+    assert opened.tool.status.endswith("the zones already match")
+    assert not opened.shell.apply_button.isEnabled()
 
 
-def test_panel_when_glyph_missing_then_status_names_skipped_rules(host):
-    module, _ = suggest_tool(host)
-    outlines = {"Regular": {"H": (0, 700), "x": (0, 500), "o": (-10, 510)}}
-    open_font(host, outlines=outlines)
-    dialog = module.Dialog(None)
+def test_panel_when_glyph_missing_then_status_names_skipped_rules(alignment_studio):
+    del alignment_studio.package.outlines["Regular"]["O"]
+    opened = merge(alignment_studio)
     assert (
-        dialog.status.text
+        opened.tool.status
         == "1 suggested zone · not measured: baseline in Regular, caps in Regular"
-    ), f"panel: skipped rules, got {dialog.status.text!r}"
-
-
-def test_panel_when_glyphs_change_after_preview_then_apply_refused(host):
-    module, backend = suggest_tool(host)
-    package = open_font(host)
-    dialog = module.Dialog(None)
-    package.outlines["Regular"]["o"] = (-11, 511)
-    dialog.apply_button.clicked.emit()
-    assert backend.applied == [], "apply: a stale measurement writes nothing"
-    assert (
-        dialog.status.text == "H, O, x or o changed since the preview; press Refresh."
-    ), f"apply: message, got {dialog.status.text!r}"
-    dialog.refresh_button.clicked.emit()
-    assert dialog.apply_button.isEnabled() and dialog.table.row_texts(1)[3] == "+11", (
-        "refresh: a new preview re-enables Apply"
     )
 
 
-def test_panel_when_zones_stale_then_refused_and_still_usable(host):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    backend.check_error = ValueError(host.loaded["zone_native"].STALE_TEXT)
-    dialog.apply_button.clicked.emit()
-    assert (
-        backend.applied == []
-        and dialog.status.text
-        == "The font, its masters or its zones changed; press Refresh."
-    ), f"apply: stale zones, got {dialog.status.text!r}"
-    backend.check_error = None
-    dialog.refresh_button.clicked.emit()
-    assert dialog.apply_button.isEnabled(), "refresh: the panel stays usable"
+def test_panel_when_glyphs_change_after_preview_then_apply_refused(alignment_studio):
+    env = alignment_studio
+    opened = merge(env)
+    env.package.outlines["Regular"]["o"] = (-11, 511)
+    opened.shell.apply_button.click()
+    assert not env.backend.applied
+    assert "H, O, x or o changed since the preview" in opened.tool.status
+    opened.tool.reload()
+    merge(env)
+    assert opened.shell.apply_button.isEnabled()
+    assert opened.panel.suggested.cell(1, 3) == "+11"
 
 
-@pytest.mark.parametrize("kind", ["row", "rolled"])
-def test_panel_when_backend_refuses_unchanged_then_message_and_usable(host, kind):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    native, history = host.loaded["zone_native"], host.loaded["font_history"]
-    backend.apply_error = (
-        native.RowRefusal("Zone names repeat in Top of 'Regular'.")
-        if kind == "row"
-        else history.RolledBackError(
+def test_panel_when_zones_stale_then_refused_and_still_usable(alignment_studio):
+    from fontlabapp.metrics.zones import native
+
+    env = alignment_studio
+    opened = merge(env)
+    env.package.zones.clear()
+    env.backend.apply_error = ValueError(native.STALE_TEXT)
+    opened.shell.apply_button.click()
+    assert not env.package.zones and not opened.panel.locked
+    assert "The font, its masters or its zones changed" in opened.tool.status
+    assert not opened.shell.apply_button.isEnabled()
+    env.backend.apply_error = None
+    opened.tool.reload()
+    merge(env)
+    assert opened.shell.apply_button.isEnabled()
+
+
+@pytest.mark.parametrize("kind", ["row", "rolled", "WINDOW_TEXT", "THREAD_TEXT"])
+def test_panel_when_backend_refuses_unchanged_then_message_and_usable(
+    alignment_studio, kind
+):
+    from fontlabapp.core.history import masters
+    from fontlabapp.metrics.zones import native
+
+    env = alignment_studio
+    opened = merge(env)
+    if kind == "row":
+        error = native.RowRefusal("Zone names repeat in Top of 'Regular'.")
+    elif kind == "rolled":
+        error = masters.RolledBackError(
             "Alignment Zones", RuntimeError("write failed"), native.RESTORED_TEXT
         )
-    )
-    dialog.apply_button.clicked.emit()
-    assert dialog.status.text == str(backend.apply_error), (
-        f"apply: the refusal text reaches the user, got {dialog.status.text!r}"
-    )
-    assert dialog.apply_button.isEnabled() and dialog._preview_valid, (
-        "apply: the preview stays and Apply stays on"
-    )
-    backend.apply_error = None
-    dialog.apply_button.clicked.emit()
+    else:
+        error = ValueError(getattr(masters, kind))
+    env.backend.apply_error = error
+    opened.shell.apply_button.click()
+    assert str(error) in opened.tool.status
+    assert not opened.panel.locked and opened.panel.measured
+    assert opened.shell.apply_button.isEnabled()
+    env.backend.apply_error = None
+    opened.shell.apply_button.click()
     assert (
-        len(backend.applied) == 2
-        and dialog.status.text == "Wrote the zones of 1 master"
-    ), f"apply: a second Apply writes, got {dialog.status.text!r}"
-
-
-@pytest.mark.parametrize("text", ["WINDOW_TEXT", "THREAD_TEXT", "STALE_TEXT"])
-def test_panel_when_backend_raises_plain_refusal_then_unchanged_and_usable(host, text):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    owner = (
-        host.loaded["zone_native"]
-        if text == "STALE_TEXT"
-        else host.loaded["font_history"]
-    )
-    backend.apply_error = ValueError(getattr(owner, text))
-    dialog.apply_button.clicked.emit()
-    assert dialog.status.text == getattr(owner, text), (
-        f"apply {text}: the text reaches the user, got {dialog.status.text!r}"
-    )
-    assert (
-        not dialog._locked and dialog._preview_valid and dialog.apply_button.isEnabled()
-    ), f"apply {text}: nothing was written; the panel stays usable"
-
-
-def test_panel_when_window_guard_refuses_then_no_master_switch_or_write(host):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    backend.guard_error = ValueError(host.loaded["font_history"].WINDOW_TEXT)
-    backend.checked_after_guard.clear()
-    dialog.apply_button.clicked.emit()
-    assert backend.checked_after_guard == [] and backend.applied == [], (
-        "guard: check() (master switches) and apply never run"
-    )
-    assert (
-        dialog.status.text == host.loaded["font_history"].WINDOW_TEXT
-        and dialog.apply_button.isEnabled()
-    ), f"guard: message and usable, got {dialog.status.text!r}"
-    backend.guard_error = None
-    dialog.apply_button.clicked.emit()
-    assert backend.checked_after_guard == [2], (
-        f"guard: runs before check(), got {backend.checked_after_guard}"
+        len(env.backend.applied) == 2
+        and "Wrote 3 zones in 1 master" in opened.tool.status
     )
 
 
-def test_panel_when_write_interrupted_then_locked_and_interrupt_raised(host):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    backend.apply_error = (
-        KeyboardInterrupt()
-    )  # commit_masters re-raises it after its rollback
+def test_panel_when_window_guard_refuses_then_no_master_switch_or_write(
+    alignment_studio, monkeypatch
+):
+    from fontlabapp.core.history import masters
+    from fontlabapp.metrics.zones import native
+
+    env = alignment_studio
+    opened = merge(env)
+    calls = []
+
+    def guard(package, host):
+        calls.append("guard")
+        if len(calls) == 1:
+            raise ValueError(masters.WINDOW_TEXT)
+
+    def check(snapshot):
+        calls.append("check")
+        raise ValueError(native.STALE_TEXT)
+
+    monkeypatch.setattr(env.backend, "apply", native.apply)
+    monkeypatch.setattr(native, "_native", lambda name: None)
+    monkeypatch.setattr(native, "require_font_window", guard)
+    monkeypatch.setattr(native, "check", check)
+    monkeypatch.setattr(
+        native, "commit_masters", lambda *a, **k: pytest.fail("unexpected write")
+    )
+    opened.shell.apply_button.click()
+    assert calls == ["guard"] and masters.WINDOW_TEXT in opened.tool.status
+    assert opened.shell.apply_button.isEnabled()
+    opened.shell.apply_button.click()
+    assert calls == ["guard", "guard", "check"]
+
+
+def test_panel_when_write_interrupted_then_locked_and_interrupt_raised(
+    alignment_studio,
+):
+    opened = merge(alignment_studio)
+    alignment_studio.backend.apply_error = KeyboardInterrupt()
     with pytest.raises(KeyboardInterrupt):
-        dialog.apply()
-    assert dialog._locked and not dialog._preview_valid, (
-        "interrupt: the masters may be partly written; the panel locks"
-    )
-    dialog.refresh_button.clicked.emit()
-    assert dialog.status.text.startswith("Zones may be partly written"), (
-        f"interrupt: refresh refuses, got {dialog.status.text!r}"
-    )
+        opened.panel.apply()
+    assert opened.panel.locked
+    opened.tool.reload()
+    assert "Zones may be partly written" in opened.panel.subtitle.text()
+    assert not opened.shell.apply_button.isEnabled()
 
 
-def test_panel_when_refresh_fails_after_write_then_success_still_shown(host):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    original = backend.apply
-
-    def apply_then_break(before: Any, changes: tuple) -> Any:
-        result = original(before, changes)
-        backend.capture_error = ValueError("capture failed")
-        return result
-
-    backend.apply = apply_then_break
-    dialog.apply_button.clicked.emit()
-    assert dialog.last_result == {"masters": 1, "zones": 3}, (
-        f"apply: the write is recorded, got {dialog.last_result}"
-    )
+def test_panel_when_refresh_fails_after_write_then_success_still_shown(
+    alignment_studio,
+):
+    env = alignment_studio
+    opened = merge(env)
+    env.backend.capture_error = ValueError("capture failed")
+    opened.shell.apply_button.click()
+    assert len(env.backend.applied) == 1
+    assert "Wrote 3 zones in 1 master" in opened.tool.status
     assert (
-        dialog.status.text
-        == "Wrote the zones of 1 master; the new preview failed: capture failed"
-    ), f"apply: both facts shown, got {dialog.status.text!r}"
+        "Refresh failed." in opened.tool.status
+        and "capture failed" in opened.tool.status
+    )
+    assert not opened.shell.apply_button.isEnabled()
 
 
 @pytest.mark.parametrize("kind", ["unrestored", "foreign", "not-stored"])
-def test_panel_when_write_outcome_unknown_then_message_and_locked(host, kind):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
+def test_panel_when_write_outcome_unknown_then_message_and_locked(
+    alignment_studio, kind
+):
+    from fontlabapp.core.history import glyphs, masters
+
+    backend = alignment_studio.backend
+    opened = merge(alignment_studio)
     if kind == "unrestored":
-        backend.apply_error = host.loaded["font_history"].UnrestoredError(
+        backend.apply_error = masters.UnrestoredError(
             "Alignment Zones", [RuntimeError("restore failed")]
         )
     elif kind == "not-stored":
-        backend.apply_error = host.loaded["history"].unstored_error(
-            ["zones of master Regular"]
-        )
+        backend.apply_error = glyphs.unstored_error(["zones of master Regular"])
     else:
         backend.wrong_result = True
-    dialog.apply_button.clicked.emit()
-    assert dialog.status.text and "Wrote" not in dialog.status.text, (
-        f"apply: the failure is shown, got {dialog.status.text!r}"
+    opened.shell.apply_button.click()
+    assert opened.tool.status and "Wrote" not in opened.tool.status
+    assert opened.panel.locked
+    opened.tool.reload()
+    assert "Zones may be partly written" in opened.panel.subtitle.text()
+    assert not opened.shell.apply_button.isEnabled()
+
+
+def test_panel_when_font_switched_then_apply_refused(alignment_studio, monkeypatch):
+    from fontlabapp.metrics.zones import native
+
+    monkeypatch.setattr(alignment_studio.backend, "apply", native.apply)
+    monkeypatch.setattr(
+        native, "commit_masters", lambda *a, **k: pytest.fail("unexpected write")
     )
-    dialog.refresh_button.clicked.emit()
-    assert (
-        dialog.status.text
-        == "Zones may be partly written; check every master and reopen this tool."
-    ), f"refresh: locked, got {dialog.status.text!r}"
-    assert not dialog.apply_button.isEnabled(), "locked: Apply stays off"
-
-
-def test_panel_when_font_switched_then_apply_refused(host):
-    module, backend = suggest_tool(host)
-    open_font(host)
-    dialog = module.Dialog(None)
-    host.package = Package(OUTLINES, {}, package_id=99)
-    dialog.apply_button.clicked.emit()
-    assert (
-        backend.applied == []
-        and dialog.status.text == "Activate the original font and reopen this tool."
-    ), f"apply: other font, got {dialog.status.text!r}"
-
-
-def test_suggest_main_when_run_as_script_then_window_opens(host):
-    suggest_tool(host)
-    open_font(host)
-    runpy.run_path(str(ROOT / "Scripts" / SUGGEST), run_name="__main__")
-    assert "zones_from_glyphs" in host.windows(), (
-        "suggest: __main__ opens the owned panel"
-    )
+    env = alignment_studio
+    opened = merge(env)
+    env.host.package = Package(OUTLINES, {}, package_id=99)
+    opened.shell.apply_button.click()
+    assert not env.host.package.zones
+    assert "The font, its masters or its zones changed" in opened.tool.status

@@ -35,6 +35,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `a42f01c194b451765ee990eab8628836e15a350e5f602ee70d875c3ca4228185`
+SHA256: `19fb5acd4ed1374b34348268d03981fc5a1ac45982fb010384a7a73ece6196d9`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Anchors/Mark%20Attachment%20Preview.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

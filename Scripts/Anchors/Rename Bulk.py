@@ -49,6 +49,7 @@ import fly.ap.anchors.panel.model as anchor_panel  # noqa: PLR0402 - fontlabapp.
 import fly.ap.anchors.writer as anchor_writer  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 from fly import qt
 import fly.ap.core.scripting as scripting
+from fly.ap.ui import set_help
 
 QtCore, QtGui = qt.QtCore, qt.QtGui
 TITLE = "Rename Anchors in Bulk"
@@ -132,6 +133,26 @@ class RenameBulk(anchor_panel.panel_type()):
         self.form.addWidget(self.glyph_scope, 2, 1, 1, 2)
         self.form.addWidget(QtGui.QLabel("Masters"), 3, 0)
         self.form.addWidget(self.scope, 3, 1, 1, 2)
+        set_help(
+            self.find,
+            "Find",
+            "Match text anywhere in an anchor name to preview renames.",
+        )
+        set_help(
+            self.regex,
+            "Regular expression",
+            "Match anchor names with a pattern and reuse captured text in the replacement.",
+        )
+        set_help(
+            self.replace,
+            "Replace",
+            "Substitute this text for each match. Empty or duplicate anchor names block the rename.",
+        )
+        set_help(
+            self.glyph_scope,
+            "Glyphs",
+            "Limit renaming to selected glyphs or include the whole font.",
+        )
         self.timer = QtCore.QTimer()  # one-shot: replans after typing pauses
         self.timer.setSingleShot(True)
         self.timers.append(self.timer)

@@ -14,8 +14,9 @@ write is recorded as one Undo step. No source glyph or layer is renamed.
 Why: Select component instance and Reset to current layer work on individual
 components. This panel adds batch scope, per-master values and kept rows.
 A multi-master base already answers font-axis locations; no conversion is
-needed. Glyph-local axes use source-layer locations. Use Set Intermediate
-Layer to create those layers; this panel uses the font's declared axes.
+needed. Glyph-local axes use source-layer locations. Create those layers in
+Layer Manager → Intermediate → Add layers. This panel uses the font's
+declared axes.
 Use: Select glyphs. Run this tool. Choose Set or Reset, the component scope
 and the host masters. Optionally enter an exact source-name filter. Review
 the preview before Apply. Selected components are read from each glyph's
@@ -52,6 +53,7 @@ import fly.ap.core.edit_guards as guards
 import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - native facade
 import fly.ap.core.scripting as scripting  # noqa: PLR0402 - native facade
 from fly import qt
+from fly.ap.ui import set_help
 
 TITLE = "Set Component Locations"
 KEY = "components_set_locations"
@@ -337,6 +339,36 @@ class LocationPanel(panels.panel_type()):
         self.axis_table.setMinimumHeight(120)
         self.axis_table.setMaximumHeight(200)
         self.form.addWidget(self.axis_table, 4, 0, 1, 2)
+        set_help(
+            self.mode_box,
+            "Action",
+            "Set custom axis coordinates or reset each component to use its host master "
+            "layer.",
+        )
+        set_help(
+            self.target_box,
+            "Components",
+            "Change only components selected in the Glyph window or all components in "
+            "the selected glyphs.",
+        )
+        set_help(
+            self.filter_edit,
+            "Source",
+            "Enter an exact base glyph name to limit the changes. Leave blank to include "
+            "every source.",
+        )
+        set_help(
+            self.master_scope,
+            "Masters",
+            "Change component locations in the current master or in every master of the "
+            "selected glyphs.",
+        )
+        set_help(
+            self.axis_table,
+            "Axis coordinates",
+            "Edit the axis values for each component and master. Set location changes "
+            "only the rows you edit.",
+        )
         self.watch(self.axis_table.itemChanged)
         self.coordinate_rows: list[RowKey] = []
         self.axis_controls: dict[tuple[RowKey, str], Any] = {}

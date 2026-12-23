@@ -48,6 +48,7 @@ from typing import Any
 import fly.ap.components.panel.model as component_panel  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 import fly.ap.components.writer as component_writer  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 from fly import qt
+from fly.ap.ui import set_help
 import fly.ap.core.scripting as scripting
 
 QtCore, QtGui = qt.QtCore, qt.QtGui
@@ -119,6 +120,23 @@ class CopyOffsets(component_panel.panel_type()):
         self.form.addWidget(QtGui.QLabel("To"), 1, 0)
         self.form.addWidget(self.target_list, 1, 1)
         self.form.addWidget(self.scale_box, 2, 1)
+        set_help(
+            self.source_box,
+            "From",
+            "Read the component positions from this master of each selected glyph.",
+        )
+        set_help(
+            self.target_list,
+            "To",
+            "Tick the masters that should receive the offsets. Layers with different "
+            "components or a different order stay unchanged.",
+        )
+        set_help(
+            self.scale_box,
+            "Scale horizontal offsets",
+            "Multiply each x offset by the target width divided by the source width. The "
+            "y offset is copied unchanged.",
+        )
         self.watch(self.source_box.currentIndexChanged, self.retarget)
         self.watch(self.scale_box.toggled)
         scripting.connect_guarded(self, self.target_list.itemChanged, self.toggled)

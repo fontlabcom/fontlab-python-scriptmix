@@ -9,7 +9,8 @@ categories: ["Reports"]
 Font Audit: a check on glyph coverage, names and character codes.
 What: Look for empty glyphs, gaps in case pairs and unexpected Unicode
 assignments. Review categories and compare letters in the preview.
-In Coverage, check small caps. Use Unreferenced to find glyphs that
+In Overview, select glyphs by mark colour or name suffix. In Coverage,
+check small caps or select glyphs by Unicode block. Use Unreferenced to find glyphs that
 other glyphs and features do not use.
 How: Refresh after editing or switching fonts to read the active font.
 Use: Start with the overview, then inspect the glyph list. Check the
@@ -25,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `c8b0065646dfa5c9f82352053402380acf9697668754e213fbd18c2bb5f9cbc5`
+SHA256: `42d6434ee2167cdec4af25c22f15601f4055b96d65cd0e542eb7e10840a3540f`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Reports/Font%20Audit.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

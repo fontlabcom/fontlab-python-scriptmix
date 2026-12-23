@@ -397,7 +397,8 @@ def offscreen_panel(monkeypatch):
         monkeypatch.setitem(sys.modules, spec.name, module)
         spec.loader.exec_module(module)
         window = getattr(module, class_name)() if class_name else module.main()
-        windows.append(window)
+        if window is not None:
+            windows.append(getattr(window, "widget", window))
         return window
 
     # Fly aliases and App panel bases can still point at an earlier test's Qt.

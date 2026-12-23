@@ -51,6 +51,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `8a1d87b5e40323e00a6ca2872bae7ccc88faf4cb4a7aa9f1b832ca1ea4c2ac1a`
+SHA256: `bdf925b14e2b0d9496139483c7866fa818fbc402aa3e17feaecb7675d441beb7`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Anchors/Rename%20Bulk.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

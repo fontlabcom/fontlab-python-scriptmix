@@ -4,11 +4,11 @@ this_file: README.md
 
 # FontLab practical scripts
 
-Inspect, proof and edit fonts with 74 tools in 14 categories in FontLab 9.
+Inspect, proof and edit fonts with 66 tools in 14 categories in FontLab 9.
 Browse [the menu](menu.toml) for a one-sentence description of each tool.
 [Find a former script](src_docs/md/moved.md) by name to see its tool, tab and button.
 
-These tools require a matching App build. The [lookup table](src_docs/md/moved.md) describes the actions available in App `46c71bf`.
+These tools require a matching App build. The [lookup table](src_docs/md/moved.md) describes the actions available in App `32f7b3b`.
 
 | Menu | Tools |
 | --- | --- |
@@ -22,7 +22,7 @@ These tools require a matching App build. The [lookup table](src_docs/md/moved.m
 | Masters | Background Tools, Interpolation Doctor, Layer Manager |
 | Metrics | Advance Widths, Spacing Studio, Vertical Metrics |
 | Names | Character Consistency, Glyph Labels |
-| Proof | Highest & Lowest Glyphs, Proof Studio |
+| Proof | Highest & Lowest Glyphs, Proof Studio, Show All Layers |
 | Reports | Font Audit, Font Revision Comparison, Geometry Audit |
 
 Looking for Font UI Lab or another demo? Find all 31 moved scripts in
@@ -107,6 +107,9 @@ FontLab qualification; no installed-version floor is inferred.
 
 ## Examples
 
+- **Proof > Show All Layers** opens a single strip or one row per glyph.
+  Select glyphs in a Font window or use selected or active slots in a Glyph
+  window. Repeated glyphs and exact layer names are preserved.
 - **Metrics > Advance Widths > Scale**: select glyphs in the Font window, choose current
   or all masters, enter a percentage, inspect the preview and press Apply.
   The outline stays centred. Automatic layers and unsafe dependencies are kept

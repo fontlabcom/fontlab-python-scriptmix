@@ -5,6 +5,8 @@
 What: Keep a spare drawing before a redraw, restore an earlier version
 or copy layers between masters. You can also add intermediate layers,
 clean up unused layers and send glyphs to another open font.
+In Copy, choose Twins to copy any combination of contours, components,
+anchors and metrics between masters for selected glyphs or the whole font.
 In Clean-up, delete empty layers or tick individual layers to remove.
 How: A list shows the layers that will change. Pick a row to inspect
 the drawing and check the master. If the font changes after you make

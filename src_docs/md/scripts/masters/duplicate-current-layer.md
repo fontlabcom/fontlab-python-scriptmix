@@ -44,6 +44,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `086ae01ae70fbb63cbb5c93c3c673b70a8cafd1cec6f8349ad625873cb48b2d7`
+SHA256: `242ca1ed5c1707e6a873d3f98c073e1a6c42beb3b07b6c3fb2cddbc395d751a4`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Masters/Duplicate%20Current%20Layer.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

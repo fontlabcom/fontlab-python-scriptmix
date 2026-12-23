@@ -6,17 +6,19 @@ categories: ["Proof"]
 
 # Show All Layers
 
-Show All Layers: every drawing of the selected glyphs in a new tab.
-What: See master and extra foreground layers together, including
-alternate drawings you keep in the same glyph. Backgrounds stay out
-of the proof. Your existing tabs and the font data stay as they are.
-How: Each selected glyph starts a new line. Its layers appear in the
-order stored in the glyph. The proof uses the layer names directly,
-so two drawings of the same character can appear next to each other.
-Use: Select glyphs in the Font window, then run Show All Layers.
-Compare the same detail from light to bold or check a spare drawing
-against your current one. Repeated glyphs appear again in the proof.
-If you select nothing, the command opens no tab.
+Show All Layers opens a new proof tab with every foreground drawing.
+
+What: Compare master and auxiliary layers without changing the font or
+existing tabs. Masks and service layers stay out of the proof.
+How: Choose One row per glyph to line up the layers of several glyphs,
+or Single strip to compare them side by side. Both layouts keep the
+stored layer order, exact layer names and repeated glyphs.
+Use: Select glyphs in the Font window or select slots in a Glyph window.
+Active slots are included too. With no selection or active slot, no tab opens.
+
+Independent behaviour rewrite after Alex Slobzheninov,
+Glyphs-Scripts/Glyphs/Show All Layers.py, Apache-2.0.
+Repository: https://github.com/slobzheninov/Glyphs-Scripts . No code copied.
 
 Run **Proof > Show All Layers** from FontLab's Scripts menu.
 
@@ -24,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `4863320ee77f904ea45a91d05a26da6b52305a4187c3173be365b735863ede4d`
+SHA256: `9dc06938c9799dc6c2fca944868825910b8322da1bfb8473ca69bad3e10d0d63`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Proof/Show%20All%20Layers.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

@@ -50,6 +50,7 @@ import fly.ap.core.edit_guards as edit_guards  # noqa: PLR0402 - native facade
 import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - native facade
 import fly.ap.core.scripting as scripting  # noqa: PLR0402 - native facade
 from fly import qt
+from fly.ap.ui import set_help
 
 TITLE = "Decompose Named Components"
 KEY = "components_decompose_named"
@@ -210,6 +211,18 @@ class NamedDecomposition(component_panel.panel_type()):
         self.form.addWidget(self.source_edit, 0, 1)
         self.form.addWidget(qt.QtGui.QLabel("Masters"), 1, 0)
         self.form.addWidget(self.master_scope, 1, 1)
+        set_help(
+            self.source_edit,
+            "Component",
+            "Enter the exact source glyph name. Only matching components and their "
+            "nested parts become outlines.",
+        )
+        set_help(
+            self.master_scope,
+            "Masters",
+            "Decompose matching components in the current master or in every master of "
+            "the selected glyphs.",
+        )
         self.watch(self.source_edit.textChanged)
         self.watch(self.master_scope.currentIndexChanged)
 

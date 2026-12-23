@@ -14,10 +14,7 @@ from _message_box_support import assert_owned_message, message_box_type
 from conftest import app_names_used, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
-PATHS = (
-    ROOT / "Scripts/Utilities/Magic Remover.py",
-    ROOT / "Scripts/Masters/Set Intermediate Layer.py",
-)
+MAGIC = ROOT / "Scripts/Utilities/Magic Remover.py"
 NATIVE_MEMBERS = {"render", "size", "layout", "update", "font", "move", "statusBar"}
 
 
@@ -208,6 +205,9 @@ class QtWidget(PanelBase):
 
     def __getattr__(self, name: str) -> Any:
         if name in {
+            "setPrefix",
+            "setSuffix",
+            "setMaximumWidth",
             "setWindowTitle",
             "setMinimumWidth",
             "setContentsMargins",
@@ -230,6 +230,9 @@ class QtWidget(PanelBase):
         }:
             return lambda *args: None
         raise AttributeError(name)
+
+    def setAccessibleName(self, text: str) -> None:
+        self.accessibleName = text
 
     def setText(self, text: str) -> None:
         self.text = text
@@ -382,7 +385,16 @@ def world(monkeypatch: Any, real_app: Any) -> Any:
         monkeypatch.setattr(mod, name, fake)
 
     def load(index: int) -> Any:
-        spec = importlib.util.spec_from_file_location(f"g7_{index}", PATHS[index])
+        if index == 1:
+            from test_issue122_S8 import fake_qt, layer_tool
+
+            qt.QtGui = fake_qt().QtGui
+            qt.QtGui.QDoubleSpinBox = QtWidget
+            state.tool = layer_tool(state, monkeypatch)
+            return importlib.import_module(
+                "fontlabapp.studios.layer_manager.intermediate"
+            )
+        spec = importlib.util.spec_from_file_location("g7_magic", MAGIC)
         module = importlib.util.module_from_spec(spec)
         monkeypatch.setitem(sys.modules, spec.name, module)
         spec.loader.exec_module(module)
@@ -425,7 +437,7 @@ def test_intermediate_when_coordinate_is_fractional_then_adds_interpolation_with
     world.glyphs = [glyph]
     facts = world.app["history"].auto_facts(())
     rows = module.survey(world.package, ["a"], {"wt": 512.5}, facts)
-    result = module.write_rows(world.package, rows, facts)
+    result = module.write_rows(world.tool, world.package, rows, facts)
     layer = glyph.findLayer(":wt=512.5")
     assert result["layers"] == 1 and layer.advanceWidth == 551.25
     assert world.calls == [(module.TITLE, [layer, glyph])]
@@ -433,7 +445,9 @@ def test_intermediate_when_coordinate_is_fractional_then_adds_interpolation_with
 
 
 def test_real_app_names_when_imported_then_all_script_dependencies_exist() -> None:
-    check_real_app_names(app_names_used(PATHS))
+    check_real_app_names(
+        app_names_used([MAGIC, ROOT / "Scripts/Masters/Layer Manager.py"])
+    )
 
 
 def facts(world: Any, records: tuple = ()) -> Any:
@@ -449,17 +463,17 @@ def test_panels_when_loaded_then_no_native_members_are_shadowed(
     assert not NATIVE_MEMBERS.intersection(vars(panel)), (
         "Panel shadows a native Qt member"
     )
-    assert module.main() == (panel, module.KEY)
+    if index == 0:
+        assert module.main() == (panel, module.KEY)
     with pytest.raises(AssertionError, match="Native member collision"):
         PanelBase().layout = None
 
 
-@pytest.mark.parametrize("index", [0, 1])
 @pytest.mark.parametrize("error_type", [ValueError, RuntimeError, TimeoutError])
 def test_main_when_opening_fails_then_warning_is_shown(
-    world: Any, monkeypatch: Any, index: int, error_type: type
+    world: Any, monkeypatch: Any, error_type: type
 ) -> None:
-    module = world.load(index)
+    module = world.load(0)
 
     def fail(dialog_type: Any, key: str) -> None:
         raise error_type("fixture refusal")
@@ -645,7 +659,7 @@ def test_writers_when_updates_are_pending_then_write_and_report_ids(
         )
     else:
         rows = module.survey(world.package, ["a"], {"wt": 500}, facts(world))
-        result = module.write_rows(world.package, rows, facts(world))
+        result = module.write_rows(world.tool, world.package, rows, facts(world))
     assert glyph.history and world.calls and world.pending == (100,)
     assert result["pending_updates"] == (100,)
 
@@ -729,7 +743,7 @@ def test_intermediate_when_one_glyph_refused_then_the_other_is_added(
         world.glyphs = [b]
     rows = module.survey(world.package, ["a", "b", "b"], {"wt": 500}, auto)
     assert len(rows) == 2 and "kept" in rows[0].note
-    assert module.write_rows(world.package, rows, auto)["layers"] == 1
+    assert module.write_rows(world.tool, world.package, rows, auto)["layers"] == 1
     assert b.findLayer(":wt=500") is not None
     assert a.history == [] and len(world.calls) == 1
 
@@ -742,7 +756,7 @@ def test_intermediate_when_interpolation_refuses_one_glyph_then_rest_still_added
     a.fail_interpolation = True
     world.glyphs = [a, b]
     rows = module.survey(world.package, ["a", "b"], {"wt": 500}, facts(world))
-    result = module.write_rows(world.package, rows, facts(world))
+    result = module.write_rows(world.tool, world.package, rows, facts(world))
     assert result["layers"] == 1 and "a" in result["kept"][0]
     assert b.findLayer(":wt=500") is not None
 
@@ -762,7 +776,7 @@ def test_intermediate_when_second_add_raises_then_partial_layer_is_in_final_noti
     with pytest.raises(
         RuntimeError, match="Native changes may remain; use Edit > Undo"
     ):
-        module.write_rows(world.package, rows, facts(world))
+        module.write_rows(world.tool, world.package, rows, facts(world))
     assert a.findLayer(":wt=500") in world.calls[0][1]
 
 
@@ -833,15 +847,20 @@ def test_magic_panel_when_no_unique_editor_slot_then_refuses(
 def test_intermediate_panel_when_values_are_set_then_survey_and_write(
     world: Any,
 ) -> None:
+    from test_issue122_S8 import tab
+
     module = world.load(1)
     world.glyphs = [Glyph("a", [Layer("Light"), Layer("Bold")])]
-    panel = module.IntermediatePanel()
-    panel.names = ["a"]
-    panel.axis_controls = {"wt": NS(value=612.25)}
-    rows = panel.plan_rows(world.package, world.package.masters)
-    assert panel.cells(rows[0]) == ["a", ":wt=612.25", "add interpolated layer"]
-    result = panel.write(world.package, rows)
-    assert panel.result_text(result) == "Added 1 intermediate layer(s)"
+    panel = tab(world, module.IntermediatePanel)
+    assert panel.axis_controls, (panel.subtitle.text, world.tool.shell.status.text)
+    spin = panel.axis_controls["wt"]
+    spin.setValue(612.25)
+    spin.valueChanged.emit(spin.value)
+    assert panel.grid.rows == [("a", None, (":wt=612.25", "add interpolated layer"))]
+    panel.apply_button.press()
+    assert panel.status.text == "Added 1 intermediate layer(s)"
+    assert world.glyphs[0].findLayer(":wt=612.25") is not None
+    assert len(world.calls) == 1
 
 
 def test_intermediate_when_location_binding_has_only_subscripts_then_can_match(
@@ -869,31 +888,26 @@ def test_removal_when_source_is_not_foreground_then_refuses(
 def test_coordinate_controls_when_built_then_one_spin_per_axis_and_guarded_watch(
     world: Any, monkeypatch: Any
 ) -> None:
+    from test_issue122_S8 import tab
+
     module = world.load(1)
-
-    class Spin(PanelBase):
-        def __init__(self) -> None:
-            self.valueChanged = Signal()
-
-        def setDecimals(self, value: int) -> None:
-            self.decimals = value
-
-        def setRange(self, low: float, high: float) -> None:
-            self.bounds = low, high
-
-        def setValue(self, value: float) -> None:
-            self.value = value
-
-    monkeypatch.setattr(module.qt.QtGui, "QDoubleSpinBox", Spin, raising=False)
-    panel = module.IntermediatePanel()
-    watched, added = [], []
-    panel.watch = lambda signal: watched.append(signal)
-    panel.add_row = lambda *args: added.append(args)
-    panel.build_controls()
+    world.glyphs = [Glyph("a", [Layer("Light"), Layer("Bold")])]
+    panel = tab(world, module.IntermediatePanel)
     assert list(panel.axis_controls) == ["wt"]
     spin = panel.axis_controls["wt"]
     assert spin.value == 500 and spin.bounds == (0, 1000) and spin.decimals == 6
-    assert watched == [spin.valueChanged] and added == [("Weight (wt)", spin)]
+    assert spin.accessibleName == "Weight (wt)" and spin.valueChanged.slots
+    captured = panel.facts
+    monkeypatch.setattr(
+        module.history,
+        "scan_auto_facts",
+        lambda *args: pytest.fail("Rescanned on edit"),
+    )
+    for value in (510, 513):
+        spin.setValue(value)
+        spin.valueChanged.emit(value)
+        assert panel.facts is captured and panel.grid.rows[0][2][0] == f":wt={value}"
+    assert panel.apply_button.isEnabled() and not world.calls
 
 
 def test_magic_panel_when_reselecting_then_refreshes_and_font_switch_refuses(
@@ -959,7 +973,9 @@ def test_intermediate_when_two_glyphs_ready_and_add_returns_none_then_both_added
     module = world.load(1)
     world.glyphs = [Glyph(name, [Layer("Light"), Layer("Bold")]) for name in ("a", "b")]
     rows = module.survey(world.package, ["a", "b"], {"wt": 500}, facts(world))
-    assert module.write_rows(world.package, rows, facts(world))["layers"] == 2
+    assert (
+        module.write_rows(world.tool, world.package, rows, facts(world))["layers"] == 2
+    )
     layers = [glyph.findLayer(":wt=500") for glyph in world.glyphs]
     assert all(layer is not None for layer in layers)
     assert world.calls == [(module.TITLE, [*layers, *world.glyphs])]
@@ -994,11 +1010,10 @@ def test_removal_when_one_master_keeps_an_item_then_every_master_keeps_it(
     assert not world.calls
 
 
-@pytest.mark.parametrize("index", [0, 1])
-def test_panels_when_using_real_selection_panel_then_open_plan_and_apply(
-    world: Any, index: int
+def test_magic_when_using_real_selection_panel_then_open_plan_and_apply(
+    world: Any,
 ) -> None:
-    module = world.load(index)
+    module = world.load(0)
     layers = [Layer(name, [polygon()]) for name in ("Light", "Bold")]
     world.glyphs = [Glyph("a", layers)]
     layers[0].shapes[0].contours[0]._nodes[1].selected = True
@@ -1006,8 +1021,7 @@ def test_panels_when_using_real_selection_panel_then_open_plan_and_apply(
     world.occurrences = [
         NS(package=world.package, glyph=world.glyphs[0], layer=layers[0])
     ]
-    panel_type = module.MagicPanel if index == 0 else module.IntermediatePanel
-    panel = panel_type()
+    panel = module.MagicPanel()
     assert isinstance(panel, world.app["selection_panel"].panel_type())
     assert type(panel).__mro__[1].__module__ == "fontlabapp.contours.selection.panel.ui"
     panel.show()
@@ -1015,9 +1029,9 @@ def test_panels_when_using_real_selection_panel_then_open_plan_and_apply(
     assert panel.table.row_count == len(panel.rows)
     panel.apply_button.clicked.emit(False)
     assert not hasattr(panel, "slot_error"), "Guarded callbacks must complete"
-    assert panel.last_result["layers"] == (2 if index == 0 else 1)
+    assert panel.last_result["layers"] == 2
     assert len(world.calls) == 1
-    assert panel.status.text.startswith("Removed" if index == 0 else "Added")
+    assert panel.status.text.startswith("Removed")
 
 
 def test_intermediate_when_axis_short_name_has_case_then_interpolation_uses_declared_key(
@@ -1037,7 +1051,9 @@ def test_intermediate_when_axis_short_name_has_case_then_interpolation_uses_decl
 
     glyph.interpolateInstance = interpolate
     rows = module.survey(world.package, ["a"], {"Wt": 500}, facts(world))
-    assert module.write_rows(world.package, rows, facts(world))["layers"] == 1
+    assert (
+        module.write_rows(world.tool, world.package, rows, facts(world))["layers"] == 1
+    )
     assert calls == [{"Wt": 500}] and rows[0].name == ":wt=500"
     glyph.layers[0].position = {"Wt": 600}
     assert (
@@ -1092,7 +1108,7 @@ def test_intermediate_when_add_is_ignored_then_readback_refuses(world: Any) -> N
     glyph.addLayer = lambda layer: None
     rows = module.survey(world.package, ["a"], {"wt": 500}, facts(world))
     with pytest.raises(RuntimeError, match="did not add the layer"):
-        module.write_rows(world.package, rows, facts(world))
+        module.write_rows(world.tool, world.package, rows, facts(world))
     assert glyph.findLayer(":wt=500") is None
 
 
@@ -1135,7 +1151,7 @@ def test_intermediate_when_no_layer_added_then_result_without_history_and_queue_
         if interpolate
         else []
     )
-    result = module.write_rows(world.package, rows, facts(world))
+    result = module.write_rows(world.tool, world.package, rows, facts(world))
     assert result["layers"] == 0 and not world.calls and not glyph.history
     assert result["pending_updates"] == ((100,) if interpolate else ())
     assert world.pending == (100,), "An empty or refused plan must not clear queued ids"

@@ -2,6 +2,20 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14rm3 — Studio replacements, layer proofs and F1
+
+- Moved seven tools into Vertical Metrics, Layer Manager, Interpolation
+  Doctor and Font Audit. Proof → Show All Layers now offers a single
+  strip or one row per glyph. The menu has 66 commands in 14 categories.
+  The [lookup](src_docs/md/moved.md) lists 110 old names.
+- Kept Duplicate Current Layer because Layer Manager rescans the font
+  on every suffix keystroke. The [report](WORK.md#issue-280-t14rm3--2026-12-23)
+  records the measurements, category counts, remaining gaps and tests.
+- Added contextual F1 tips, checked all 62 dialogs offscreen and fixed
+  Transform Background startup. Retained the original credits and rebuilt
+  the site. Against frozen App `32f7b3b`, 4,319 runtime tests passed with
+  four skips. All 61 docs checks passed. Native verification remains open.
+
 ## 2026-12-23 — Issue 280 T14rm2 — Anchors, components, guides and backgrounds
 
 - Consolidated 35 commands into ten tools, leaving 74 scripts in 14 categories.

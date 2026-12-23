@@ -73,7 +73,7 @@ uv run --no-project --python cpython-3.11-macos-aarch64-none \
   Scripts tests tests_docs menu_layout.py src_docs/build.py
 ```
 
-The current menu has 74 scripts in 14 categories. Add or remove a
+The current menu has 66 scripts in 14 categories. Add or remove a
 `Scripts/<Category>/<Tool>.py` file and its one `[[tool]]` row in `menu.toml`
 together. Use paths relative to `Scripts/`, including for verified replacements
 in `covers`. Preserve the module docstring, `this_file` and `FLM` headers.

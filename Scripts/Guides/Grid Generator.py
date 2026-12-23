@@ -62,7 +62,52 @@ class GridGenerator(guides_dialog_type()):
 
     def __init__(self, parent: Any = None) -> None:
         """Use the shared owned shell and late native binding."""
+        from fly.ap.ui import set_help
+
         super().__init__(parent, TITLE, KEY)
+        set_help(
+            self.direction,
+            "Lines",
+            "Add horizontal guides, vertical guides or both to the selected glyphs.",
+        )
+        set_help(
+            self.origin,
+            "Origin",
+            "Set the first guide position in font units. A two-way grid starts at this value on both axes.",
+        )
+        set_help(
+            self.step, "Step", "Set the gap between consecutive guides in font units."
+        )
+        set_help(
+            self.count,
+            "Count",
+            "Choose the number of guides in each direction, including the first guide.",
+        )
+        set_help(
+            self.preview,
+            "Grid preview",
+            "Compare the proposed grid with the outline and the ascender and descender before applying it.",
+        )
+        set_help(
+            self.table,
+            "Planned grid",
+            "Check how many guides each layer needs and how many already match.",
+        )
+        set_help(
+            self.apply_button,
+            "Apply",
+            "Add the missing grid guides to the listed glyphs. Existing guides and automatic layers stay unchanged.",
+        )
+        set_help(
+            self.scope,
+            "Masters",
+            "Add guides in the current master only or in every master of the selected glyphs.",
+        )
+        set_help(
+            self.close_button,
+            "Close",
+            "Discard the preview. Guides already added stay in the font.",
+        )
 
     def build(self) -> None:
         """Build all original controls before reading native source."""

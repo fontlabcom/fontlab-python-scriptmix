@@ -15,7 +15,7 @@ The TMetrics window in **Metrics > Spacing Studio > Strings** requires a FontLab
 and App's `fontport` extra. Its numeric release floor remains unverified.
 The documentation build uses a separate Python environment.
 
-The [merged tools](moved.md) were checked against App source `46c71bf`.
+The [merged tools](moved.md) were checked against App source `32f7b3b`.
 When upgrading, move your old Scriptmix files out of the Scripts folder
 before copying the new ones. Keep any personal scripts and local edits.
 Copying over the old files leaves retired commands in the menu.

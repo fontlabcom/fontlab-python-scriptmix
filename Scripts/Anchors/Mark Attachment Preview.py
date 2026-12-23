@@ -36,6 +36,7 @@ from fly.ap.core.scripting import (
     anchors_view_types,
     show_script_dialog,
 )
+from fly.ap.ui import set_help
 
 QtCore, QtGui = qt.QtCore, qt.QtGui
 fontlab = ap.fontlab
@@ -87,6 +88,24 @@ class MarkPreview(anchors_dialog_type()):
         self.close_button.setDefault(True)
         footer.addWidget(self.close_button)
         root.addLayout(footer)
+        set_help(
+            self.base,
+            "Base",
+            "Choose the glyph that the mark will sit on in the preview.",
+        )
+        set_help(
+            self.mark, "Mark", "Preview this mark on the base glyph in each master."
+        )
+        set_help(
+            self.family,
+            "Anchor",
+            "Align a pair of anchors such as top and _top to see where the mark will sit.",
+        )
+        set_help(
+            self.close_button,
+            "Close",
+            "Dismiss the preview without creating a composite.",
+        )
         self._connect(self.base.currentIndexChanged, lambda *a: self.pair_changed())
         self._connect(self.mark.currentIndexChanged, lambda *a: self.pair_changed())
         self._connect(self.family.currentIndexChanged, lambda *a: self.refresh())

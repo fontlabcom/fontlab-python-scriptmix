@@ -6,8 +6,6 @@ this_file: src_docs/md/moved.md
 
 Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. The table applies to App builds with the merged tools.
 
-**Using Vertical Metrics with glyph notes?** Work on a copy. Opening the tool reads glyph metadata for Calculate, which can clear the copy of a note held by FontLab.
-
 | Old script | Tool | Tab | Button or action |
 | --- | --- | --- | --- |
 | Add Anchors From File | Anchors → Anchor Transfer | CSV import | Import |
@@ -41,6 +39,7 @@ Find the old script by name. Open the tool from FontLab’s Scripts menu, then c
 | Dump Component Recipes | Components → Component Studio | Build | Show selection |
 | Duplicate Anchor Rings | Anchors → Anchor Studio | Overlays | Open live rings |
 | Duplicates Finder | Anchors → Anchor Studio | Clean-up | Open duplicate finder |
+| Empty Glyphs | Reports → Font Audit | Empty | Choose whether to hide spaces and controls → Select in Font window |
 | Empty Layers | Masters → Layer Manager | Clean-up | Empty layers → Use selection → Delete Empty Layers |
 | Feature Explorer | Features → Feature Authoring | Explorer | Choose Alternates, Ligatures or Suffixes → Refresh |
 | Font Metrics | Metrics → Vertical Metrics | Metrics table or Calculate | Edit heights or choose masters and groups → Apply Changes |
@@ -58,15 +57,18 @@ Find the old script by name. Open the tool from FontLab’s Scripts menu, then c
 | Guide List Editor | Guides → Guide Studio | Edit | Edit the first glyph’s guides → Preview → Apply edits |
 | Hoefler Lowercase | Proof → Proof Studio | Patterns | Kerning proof texts → Source = Hoefler lowercase → Open in Glyph tab |
 | Hoefler Uppercase | Proof → Proof Studio | Patterns | Kerning proof texts → Source = Hoefler uppercase → Open in Glyph tab |
+| Interpolation Preview | Masters → Interpolation Doctor | Preview | Choose two masters → Show blend |
 | Italic Angle | Metrics → Vertical Metrics | Italic angle | edit angles → review gauge → Apply Changes |
 | Kerning Proof | Kerning → Kerning Studio | Pair Editor | Task → Pairs from text, Text proof or Symmetry |
 | KernKing | Proof → Proof Studio | Patterns | Kerning proof texts → Source = KernKing → Open in Glyph tab |
 | KernSym | Proof → Proof Studio | Patterns | Kerning proof texts → Source = KernSym → Open in Glyph tab |
+| Label Statistics | Reports → Font Audit | Overview | Choose a mark colour or name suffix to select glyphs |
 | Layer Cleanup | Masters → Layer Manager | Clean-up | Delete ticked → Use selection → Tick row or a kind → Delete Ticked |
 | Make Lower Unicase | Contours → Derived Glyphs | Unicase | Preview Changes → Apply to uppercase → confirm |
 | Master Node Compatibility Report | Masters → Interpolation Doctor | Check | Master node report |
 | Master Structure Audit | Masters → Interpolation Doctor | Check | Master node report and Explain incompatibility |
 | Master Text Comparison | Proof → Proof Studio | By master | Master text comparison → enter custom text or choose a preset → Open in Glyph tab or Open preset |
+| Master Twins | Masters → Layer Manager | Copy | Twins → choose contours, components, anchors or metrics → Copy |
 | Metric Reports | Metrics → Vertical Metrics | Calculate | Compare open fonts or Refresh |
 | Mirror Across Masters | Anchors → Anchor Transfer | Masters | Copy |
 | Missing Bases | Components → Component Audit | Missing bases | grouped results, preview and Select affected |
@@ -99,12 +101,16 @@ Find the old script by name. Open the tool from FontLab’s Scripts menu, then c
 | Select Unreferenced Glyphs | Reports → Font Audit | Unreferenced | Refresh → Select in Font window |
 | Selection To All Backgrounds | Masters → Background Tools | Selection to all glyphs | Select whole contours → choose masters → Preview → Replace backgrounds |
 | Set Default Figures | Contours → Derived Glyphs | Default figures | choose figure set and Remove contours → Preview Changes → Apply to default figures |
+| Set Intermediate Layer | Masters → Layer Manager | Intermediate | Set axis coordinates → Add layers |
+| Show All Layers (Masters) | Proof → Show All Layers | — | Single strip or One row per glyph |
 | Smallcap Consistency | Reports → Font Audit | Coverage | Check small caps |
 | Snap To Metrics | Anchors → Anchor Studio | Align | Preview snapping → Snap anchors |
+| Suggest Zones From Overshoots | Metrics → Vertical Metrics | Zones | Merge overshoots → Apply Changes |
 | Sync Sidebearings | Metrics → Spacing Studio | Reference | Use font selection → choose reference master, scaling and targets → Preview synced sidebearings → Apply Changes |
 | Tallest and Shortest | Proof → Highest & Lowest Glyphs | Current master only | Run again |
 | Text By Master | Proof → Proof Studio | By master | Text by master → edit text and size or Refresh |
 | Text Filter | Proof → Proof Studio | Text | Text filter → Input and Keep → Simplify with optional Open in a new tab |
+| Unicode Coverage | Reports → Font Audit | Coverage | Choose a Unicode block → Select block |
 | Vertical Metrics Reporter | Metrics → Vertical Metrics | Calculate | Compare open fonts or Refresh |
 | Waterfall | Proof → Proof Studio | Waterfall | choose text, sizes and master → Refresh |
 | Where Used | Components → Component Audit | Where used | search, preview, select row and Select all |

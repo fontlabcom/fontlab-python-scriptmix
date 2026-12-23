@@ -64,6 +64,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `0ae15ec6b25aefba241459e79226cc7ecce0a890a60f63a626215741a36365d9`
+SHA256: `81d4e607946accd61685bd4d4acf025082722cca8c83e9389debe59024e2060b`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Nested%20Finder.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

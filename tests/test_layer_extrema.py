@@ -45,11 +45,11 @@ def test_highest_lowest_help_and_empty_state_without_a_font(offscreen_panel):
     root = offscreen_panel("Proof/" + MENU)
     assert missing_help(root) == []
     assert all(label.statusTip() for label in root.findChildren(QLabel))
-    assert root.refresh_button.text() == "Run again" and root.refresh_button.isDefault()
+    assert root.refresh_button.text() == "Run" and root.refresh_button.isDefault()
     root.current_only.setChecked(True)
     root.refresh_button.click()
     assert "Open a font" in root.status.text()
-    assert "Run again" in root.output.placeholderText()
+    assert "Click Run" in root.output.placeholderText()
     assert root.output.isReadOnly() and not root.output.toPlainText()
 
 

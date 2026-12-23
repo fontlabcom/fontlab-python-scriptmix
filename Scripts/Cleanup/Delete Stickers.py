@@ -136,6 +136,7 @@ def remove(package: Any, rows: list[Row]) -> dict[str, int]:
 def panel_type() -> type:
     """Use the shared non-modal table and signal-lifetime handling."""
     from fly import qt
+    from fly.ap.ui import set_help
 
     class StickerPanel(selection_panel.panel_type()):
         """Glyph scope and layer scope; every preview row represents one layer."""
@@ -143,6 +144,24 @@ def panel_type() -> type:
         TITLE, KEY, ACTION = TITLE, KEY, "Delete"
         HEADERS = ("Glyph", "Layer", "Stickers", "Action")
         SCOPE, CONSENT, ALIGN = False, "", False
+
+        def __init__(self, parent: Any = None) -> None:
+            super().__init__(parent)
+            set_help(
+                self.preview_button,
+                "Preview",
+                "Count stickers on each layer and list the protected layers that will be kept. Nothing is deleted yet.",
+            )
+            set_help(
+                self.glyph_scope,
+                "Glyphs",
+                "Limit deletion to selected glyphs or check the whole font. For the whole font, preview the counts before confirming.",
+            )
+            set_help(
+                self.layer_scope,
+                "Layers",
+                "Remove stickers from master layers only or include backgrounds and other stored layers.",
+            )
 
         def build_controls(self) -> None:
             self.preview_key: tuple | None = None

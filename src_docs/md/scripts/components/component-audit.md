@@ -28,4 +28,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `c05b10d0327fbc5b3b81f0342f37cc8021f31458e9da47448dd75c4133fdf8c6`
 
-This source is not committed at `25c95eadea8e`; no immutable link is offered.
+[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Components/Component%20Audit.py)

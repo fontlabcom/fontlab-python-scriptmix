@@ -2,9 +2,10 @@
 this_file: TODO.md
 ---
 
+- [ ] Verify both Proof > Show All Layers layouts, active and repeated slots and F1 balloons in the installed menu. Before retiring Duplicate Current Layer, verify that Layer Manager can edit the suffix without scanning the font on every keystroke.
 - [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
 - [ ] Regenerate the catalogue after the merged launchers are committed and verify the immutable links for changed sources.
-- [ ] Compare the installed menu with the 74 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
+- [ ] Compare the installed menu with the 66 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
 - [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
 - [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
 - [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the installed Advance Widths → Marks action, placement, Undo and saved reopen.
@@ -49,7 +50,7 @@ this_file: TODO.md
 - [ ] Regress earlier accepted workflows on the final matching installed App/Fly/Fontport combination; preserve original controls and acceptance scope.
 - [ ] Move the four contour-selection NodeEditor/selected_contours/chosen_masters scaffolds and three SelectionEditor/selection_changes planners into App; retain script-specific transforms and controls.
 - [ ] Consolidate the five contour spans helpers (Make Compatible, Comb, Straighten All Curves, Superaligner, Curve All Straights) in App.
-- [ ] Replace glyph_records in Unicode Ranges and Codepages, Glyph Order Preview and Export, and Vertical Metrics → Calculate with a metadata-safe shared App catalogue read. Verify glyph notes before and after opening Vertical Metrics, including read-only reports.
+- [ ] Replace glyph_records in Unicode Ranges and Codepages and Glyph Order Preview and Export with a metadata-safe shared App catalogue read. Verify glyph notes before and after opening Vertical Metrics, including read-only reports.
 - [ ] Qualify final App backup naming and restore helpers in the five layer tools plus both outline-copy tools: custom suffixes, legacy and overlapping names, active selection, contour names, notes, flags, complete Undo/Redo and saved/reopened fonts.
 - [ ] Qualify Background Tools → Selection to all glyphs on masks with components: retained shape/data/builder ownership, contour/component read-back diagnostics, complete-font history and save/reopen.
 - [ ] Qualify the seven fact-reusing panels in FontLab: control changes, reselect/Refresh, stale-font refusal, fresh Apply facts, painting and Close.
@@ -60,7 +61,7 @@ this_file: TODO.md
 - [ ] Complete Select Different Colour displayed-cell scope with a verified package-qualified chart snapshot, mark mapping and full native preservation; empty-selection and additive source repairs alone do not qualify the original.
 - [ ] Migrate and verify the remaining practical reports and tools from issue 111.
 - [ ] Reconcile the full archive cleanup, additional scripts/reporters and docs.
-- [ ] Qualify Metrics > Alignment Zones, Guides > Suggest Zones From Overshoots and Font Info > Master Metrics Table on owned fonts: one Undo step per Apply, Undo/Redo, refusals in a Glyph window, row refusals, tags/lock of replaced zones, save/reopen; fl#8574 guide display after Undo.
+- [ ] Qualify Metrics > Vertical Metrics (Zones, Merge overshoots and Metrics table) on owned fonts: one Undo step per Apply, Undo/Redo, refusals in a Glyph window, row refusals, tags/lock of replaced zones, save/reopen; fl#8574 guide display after Undo.
 - [ ] Font Info ttfautohint writer: live check (2026-11-10) found the claim stands; `Info` has no ttfautohint attributes and the options are global export options (`fgOpt_TTFAutohint`), so a per-font writer is impossible without a native per-font route. Ask Fontlab/fl for one, then restore the stem tool.
 - [ ] Anchor rounding: live on Lato A, all masters, native anchors round to integers on every `applyTransform` (+0.4 and +0.2 steps swallowed, y +0.6 rounds up). A +0.6/-0.6 round trip does not drift (A2 report 16). `READ_BACK_TOLERANCE` is 0.5 and the Metrics panel passes only integer dx. Remaining: add a test pinning that fractional dx is never passed to `shift_and_set`.
 - [ ] Consolidate selected-editor-layer capture, font validation, scope mapping, selected-contour checks and coordinate/transform planning in App.

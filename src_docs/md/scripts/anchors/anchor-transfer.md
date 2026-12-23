@@ -27,4 +27,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `b0ed03689aabfc1ec13fba8804594d7e4a454154b9365acdfd68ce9aac343301`
 
-This source is not committed at `25c95eadea8e`; no immutable link is offered.
+[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Anchors/Anchor%20Transfer.py)

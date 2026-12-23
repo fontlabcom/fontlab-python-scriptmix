@@ -57,6 +57,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `dd522fa06e1943ecbe4d68d16e8ef8002eb7fb12624598ef909213946df8b394`
+SHA256: `304cf328338a50b888c8cf379ca3a9acebdcad22d96904bb7c9fe4ac95593be2`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Masters/Transform%20Background.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

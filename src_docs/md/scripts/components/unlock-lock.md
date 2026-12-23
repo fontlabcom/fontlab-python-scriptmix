@@ -54,6 +54,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `6843ba684bfaea21376959452c2dbc678fc16b75a58bced14bbbf493d62fb8fc`
+SHA256: `3ec4b2436f3981568b50a40643247c8191d955b82dec90079a89730b765c5622`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Unlock%20Lock.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

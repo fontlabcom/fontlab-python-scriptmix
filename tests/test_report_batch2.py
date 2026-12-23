@@ -13,24 +13,14 @@ def load(monkeypatch):
     return report_load.__wrapped__(monkeypatch)
 
 
-TITLES = [
-    "Live Glyph Info",
-    "Label Statistics",
-    "Unicode Coverage",
-]
-
-
-@pytest.mark.parametrize("title", TITLES)
-def test_migration_when_requested_then_executable_module_exists(title):
+def test_migration_when_requested_then_executable_module_exists():
     from pathlib import Path
 
-    assert (
-        Path(__file__).parents[1] / "Scripts/Reports" / (title + ".py")
-    ).is_file(), "Requested report must exist"
+    assert (Path(__file__).parents[1] / "Scripts/Reports/Live Glyph Info.py").is_file()
 
 
 def test_calculations_when_owned_layers_then_preserve_real_values(load):
-    module, native, _state = load
+    module, _native, _state = load
     box = NS(x=lambda: 10, y=lambda: -20, width=lambda: 400, height=lambda: 700)
     contour = NS(nodes=lambda: [1, 2, 3])
     layer = NS(
@@ -54,47 +44,6 @@ def test_calculations_when_owned_layers_then_preserve_real_values(load):
         "acute",
         "1",
     ]
-    labels = module("Label Statistics")
-    assert labels.statistics([("a.sc", 89), ("b.sc", 89), (".notdef", 0)])[1] == [
-        (".sc", ["a.sc", "b.sc"]),
-        ("", [".notdef"]),
-    ]
-    coverage = module("Unicode Coverage")
-    native.CurrentFont = lambda: NS(
-        glyphs=[
-            NS(name="A", unicodes=[65]),
-            NS(name="dup", unicodes=[65]),
-            NS(name="smile", unicodes=[0x1F600]),
-        ]
-    )
-    assert coverage.font_codes() == {65: "A", 0x1F600: "smile"}
-    rows, outside = coverage.coverage([65, 0x1F600, 0x20000])
-    assert sum(r[3] for r in rows) == 2 and outside == [0x20000]
-
-
-@pytest.mark.parametrize(
-    "title,cls,method",
-    [
-        ("Label Statistics", "LabelStatistics", "select_group"),
-        ("Unicode Coverage", "Coverage", "select_block"),
-    ],
-)
-def test_selection_when_snapshot_missing_or_font_changed_then_refused(
-    load, title, cls, method
-):
-    module, _native, state = load
-    obj = getattr(module(title), cls).__new__(getattr(module(title), cls))
-    obj.package_id = None
-    with pytest.raises(ValueError, match="Refresh"):
-        getattr(obj, method)([], 0) if method == "select_group" else getattr(
-            obj, method
-        )(0)
-    obj.package_id = 7
-    state.package = NS(id=8)
-    with pytest.raises(ValueError, match="stale font"):
-        getattr(obj, method)(
-            [("x", ["A"])], 0
-        ) if method == "select_group" else getattr(obj, method)(0)
 
 
 class Widget:
@@ -127,40 +76,25 @@ class Widget:
         self.text = text
 
 
-CASES = [
-    ("Live Glyph Info", "GlyphInfoLive", "refresh"),
-    ("Label Statistics", "LabelStatistics", "refresh"),
-    ("Unicode Coverage", "Coverage", "refresh"),
-]
-
-
-@pytest.mark.parametrize("title,cls,method", CASES)
 @pytest.mark.parametrize("failure", ["none", "scan", "display", "success"])
 def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
-    load, monkeypatch, title, cls, method, failure
+    load, monkeypatch, failure
 ):
     module, native, state = load
-    mod = module(title)
-    obj = getattr(mod, cls).__new__(getattr(mod, cls))
+    mod = module("Live Glyph Info")
+    obj = mod.GlyphInfoLive.__new__(mod.GlyphInfoLive)
     for name in [
         "table",
-        "mark_table",
-        "suffix_table",
         "subtitle",
         "status",
         "glyph_label",
         "context",
-        "show_all",
     ]:
         setattr(obj, name, Widget())
     obj.palette = NS(color=lambda *a: "blue")
     obj.package_id = 7
     obj.rows = [("old",)]
-    obj.marks = obj.suffixes = [("old", ["A"])]
-    obj.codes = {65: "A"}
-    obj.header = ["old"]
     obj.shown_name = "A"
-    obj.outside = [1]
     state.package = (
         None
         if failure == "none"
@@ -182,7 +116,6 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
         QBrush=lambda *a: None,
         QPalette=NS(Link=1),
         QTableWidgetItem=lambda *a: item,
-        QProgressBar=Widget,
         QHeaderView=NS(Stretch=1, ResizeToContents=2),
     )
     mod.QtCore = NS(
@@ -190,76 +123,37 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
         QTime=NS(currentTime=lambda: NS(toString=lambda *a: "now")),
     )
     monkeypatch.setattr(mod, "muted", lambda *a: "grey")
-    if hasattr(mod, "selected_names"):
-        monkeypatch.setattr(mod, "selected_names", lambda: ["A"])
-    if hasattr(mod, "focused_name"):
-        monkeypatch.setattr(mod, "focused_name", lambda: "A")
-    calculations = {
-        "Live Glyph Info": ("glyph_info", [("Regular", ["500"] * 8)]),
-        "Label Statistics": ("statistics", ([(89, ["A"])], [("", ["A"])])),
-        "Unicode Coverage": ("coverage", ([(0, 127, "Basic Latin", 1, 128)], [])),
-    }
-    calc, result = calculations[title]
+    monkeypatch.setattr(mod, "focused_name", lambda: "A")
 
     def calculate(*args):
         if failure == "scan":
             raise RuntimeError("owned scan failure")
-        return result
+        return [("Regular", ["500"] * 8)]
 
-    monkeypatch.setattr(mod, calc, calculate)
-    if title == "Label Statistics":
-        monkeypatch.setattr(mod, "swatch", lambda *a: None)
+    monkeypatch.setattr(mod, "glyph_info", calculate)
     if failure == "display":
-        obj.table.fail = obj.mark_table.fail = True
+        obj.table.fail = True
     if failure in {"none", "success"}:
-        getattr(obj, method)()
+        obj.refresh()
     else:
         with pytest.raises(RuntimeError, match=f"owned {failure} failure"):
-            getattr(obj, method)()
+            obj.refresh()
     if failure == "success":
         assert obj.package_id == 8, "Completed display publishes the current font id"
         return
     assert obj.package_id is None, "Failed snapshots must stay unselectable"
-    if title == "Label Statistics":
-        assert (
-            obj.marks == obj.suffixes == []
-            and obj.mark_table.count == obj.suffix_table.count == 0
-        )
-    else:
-        assert obj.rows == [] and obj.table.count == 0
-    if title == "Unicode Coverage":
-        assert obj.codes == {} and obj.outside == []
+    assert obj.rows == [] and obj.table.count == 0
 
 
-def test_add_selection_when_same_font_then_preserves_prior_names(load, monkeypatch):
+def test_close_when_owned_signals_then_disconnects_and_stops_timer(load):
     module, _native, state = load
-    mod = module("Label Statistics")
-    obj = mod.LabelStatistics.__new__(mod.LabelStatistics)
-    obj.package_id = 7
-    obj.add = NS(isChecked=lambda: True)
-    obj.status = Widget()
-    state.package = NS(id=7)
-    monkeypatch.setattr(mod, "selected_names", lambda: ["existing"])
-    obj.select_group([(".sc", ["a.sc"])], 0)
-    assert state.selections == [["existing", "a.sc"]], (
-        "Add must retain the existing current-font selection"
-    )
-
-
-@pytest.mark.parametrize("title,cls,method", CASES)
-def test_close_when_owned_signals_then_disconnects_and_stops_timer(
-    load, title, cls, method
-):
-    module, _native, state = load
-    mod = module(title)
-    obj = getattr(mod, cls).__new__(getattr(mod, cls))
+    mod = module("Live Glyph Info")
+    obj = mod.GlyphInfoLive.__new__(mod.GlyphInfoLive)
     obj.timer = object()
     obj.closeEvent(None)
     dialog, event, key, owned = state.lifecycle
     assert (dialog, event, key) == (obj, None, mod.KEY), "Delegate this owned dialog"
-    expected = {}
-    if title == "Live Glyph Info":
-        expected["timers"] = (obj.timer,)
+    expected = {"timers": (obj.timer,)}
     assert owned == expected, "Pass only resources owned by this report"
 
 

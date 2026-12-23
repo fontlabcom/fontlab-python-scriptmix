@@ -29,4 +29,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `a7b54602e20d891ce21c4544818b8c740d8cd9e0948ada6dbef53047ec66acce`
 
-This source is not committed at `25c95eadea8e`; no immutable link is offered.
+[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Anchors/Anchor%20Studio.py)

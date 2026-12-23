@@ -63,6 +63,7 @@ import fly.ap.components.writer as component_writer  # noqa: PLR0402 - fontlabap
 import fly.ap.core.edit_guards as edit_guards  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 from fly import ap, qt
+from fly.ap.ui import set_help
 import fly.ap.core.scripting as scripting
 
 QtGui = qt.QtGui
@@ -255,6 +256,17 @@ class BuildRecipes(component_panel.panel_type()):
         self.form.addWidget(QtGui.QLabel("Masters"), 1, 0)
         self.form.addWidget(self.scope, 1, 1)
         self.form.addWidget(self.replace, 2, 1)
+        set_help(
+            self.recipes,
+            "Recipes",
+            "Enter one construction per line, such as Aacute.alt = A + acute@acute.",
+        )
+        set_help(
+            self.replace,
+            "Replace existing layers",
+            "Rebuild existing target layers from the recipes. Leave this off to keep "
+            "their drawings.",
+        )
         for signal in (
             self.recipes.textChanged,
             self.scope.currentIndexChanged,
@@ -267,6 +279,17 @@ class BuildRecipes(component_panel.panel_type()):
 
     def first_scan(self) -> None:
         """No dry run on open: FontLab's builder can refresh glyph data."""
+        set_help(
+            self.reload_button,
+            "Check",
+            "Test each recipe in the chosen masters without changing the drawings.",
+        )
+        set_help(
+            self.apply_button,
+            "Build",
+            "Create or rebuild the listed layers. Save a copy first because Undo "
+            "may not restore every layer.",
+        )
         self.read_font()
         self.relabel()
         self.refresh()

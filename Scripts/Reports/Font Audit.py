@@ -4,7 +4,8 @@
 """Font Audit: a check on glyph coverage, names and character codes.
 What: Look for empty glyphs, gaps in case pairs and unexpected Unicode
 assignments. Review categories and compare letters in the preview.
-In Coverage, check small caps. Use Unreferenced to find glyphs that
+In Overview, select glyphs by mark colour or name suffix. In Coverage,
+check small caps or select glyphs by Unicode block. Use Unreferenced to find glyphs that
 other glyphs and features do not use.
 How: Refresh after editing or switching fonts to read the active font.
 Use: Start with the overview, then inspect the glyph list. Check the

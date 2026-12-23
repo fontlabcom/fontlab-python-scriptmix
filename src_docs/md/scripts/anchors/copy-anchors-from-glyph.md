@@ -37,6 +37,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `0965587509f7942c8b55b5a62b425ebffe162bdbcda7859a18c0fe86a1f62aab`
+SHA256: `7f099a728c68074e0079290bdf618a0ec3788aa83adac0b69b807a988e0a3295`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Anchors/Copy%20Anchors%20From%20Glyph.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

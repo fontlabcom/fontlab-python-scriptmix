@@ -37,6 +37,7 @@ from fly.ap.core.scripting import (
     masters_make_table,
     show_script_dialog,
 )
+from fly.ap.ui import set_help
 
 QtCore, QtGui = qt.QtCore, qt.QtGui
 fontlab = ap.fontlab
@@ -55,6 +56,37 @@ class CopyAnchors(anchor_copy_dialog_type()):
 
     def __init__(self, parent: Any = None) -> None:
         super().__init__(parent, TITLE, KEY)
+        set_help(
+            self.source,
+            "Source glyph",
+            "Enter the name of the glyph whose anchors the selected glyphs should receive.",
+        )
+        set_help(
+            self.mode,
+            "Mode",
+            "Add and move keeps extra anchors on the target. Replace removes them.",
+        )
+        set_help(
+            self.scale,
+            "Scale x",
+            "Adjust each anchor’s horizontal position in proportion to the target glyph’s width. Its height stays the same.",
+        )
+        set_help(
+            self.scope,
+            "Masters",
+            "Copy anchors in the current master or match each target master to its own source layer.",
+        )
+        set_help(
+            self.table,
+            "Anchor changes",
+            "Compare current and proposed coordinates and check which anchors will be removed.",
+        )
+        set_help(
+            self.apply_button,
+            "Copy",
+            "Apply the listed changes to selected glyphs in one Undo step. Automatic layers are skipped.",
+        )
+        set_help(self.close_button, "Close", "Discard any unapplied anchor changes.")
 
     def build(self) -> None:
         """Retain all original copy controls before binding any native font data."""

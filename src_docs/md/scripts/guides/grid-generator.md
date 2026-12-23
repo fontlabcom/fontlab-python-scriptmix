@@ -37,6 +37,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `efcbe437478e425332c3f561d8d080bfe1977dd219dddfd98afa7f2bdd3fd09e`
+SHA256: `cc8959bc7362087f0300aa9465bbdb1371345996e5c737245f3f2c65507dd0ce`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Guides/Grid%20Generator.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

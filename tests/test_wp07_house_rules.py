@@ -20,8 +20,8 @@ def test_routed_app_source_when_checked_then_exact_this_file_and_spdx(
 
 def test_expected_this_file_when_unrouted_then_scriptmix_relative_path() -> None:
     assert (
-        expected_this_file(ROOT / "Scripts/Masters/Master Twins.py")
-        == "Scripts/Masters/Master Twins.py"
+        expected_this_file(ROOT / "Scripts/Masters/Layer Manager.py")
+        == "Scripts/Masters/Layer Manager.py"
     )
 
 

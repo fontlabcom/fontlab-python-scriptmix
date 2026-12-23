@@ -19,8 +19,9 @@ write is recorded as one Undo step. No source glyph or layer is renamed.
 Why: Select component instance and Reset to current layer work on individual
 components. This panel adds batch scope, per-master values and kept rows.
 A multi-master base already answers font-axis locations; no conversion is
-needed. Glyph-local axes use source-layer locations. Use Set Intermediate
-Layer to create those layers; this panel uses the font's declared axes.
+needed. Glyph-local axes use source-layer locations. Create those layers in
+Layer Manager → Intermediate → Add layers. This panel uses the font's
+declared axes.
 Use: Select glyphs. Run this tool. Choose Set or Reset, the component scope
 and the host masters. Optionally enter an exact source-name filter. Review
 the preview before Apply. Selected components are read from each glyph's
@@ -52,6 +53,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `f33b1ce4628e23d326c3dcdeeb914097e994542de4119b0d4dedab5ab9fb5484`
+SHA256: `c3ef96bcc5ad65ec9c5452c7775730a84ffd0e5494c801dacca8088d08e355d7`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Set%20Component%20Locations.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

@@ -59,6 +59,7 @@ from typing import Any
 import fly.ap.components.panel.model as component_panel  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 import fly.ap.components.writer as component_writer  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 from fly import qt
+from fly.ap.ui import set_help
 import fly.ap.core.scripting as scripting
 
 QtGui = qt.QtGui
@@ -124,6 +125,12 @@ class NestedFinder(component_panel.panel_type()):
         self.form.addWidget(self.glyph_scope, 0, 1)
         self.form.addWidget(QtGui.QLabel("Masters"), 1, 0)
         self.form.addWidget(self.scope, 1, 1)
+        set_help(
+            self.glyph_scope,
+            "Glyphs",
+            "Find nested components in the selected glyphs or the whole font. Unnest "
+            "removes one level of nesting.",
+        )
         self.watch(self.glyph_scope.currentIndexChanged, self.reload)
         self.watch(self.scope.currentIndexChanged)
 

@@ -19,7 +19,7 @@ The [working with scripts](use.md) page explains font selection, previews and
 window cleanup. The [documentation guide](contribute.md) explains how to rebuild
 this site from the checked-out source.
 
-These tools require a matching App build. The [lookup table](moved.md) describes the actions available in App `46c71bf`.
+These tools require a matching App build. The [lookup table](moved.md) describes the actions available in App `32f7b3b`.
 
 | Menu | Tools |
 | --- | --- |
@@ -33,12 +33,12 @@ These tools require a matching App build. The [lookup table](moved.md) describes
 | Masters | Background Tools, Interpolation Doctor, Layer Manager |
 | Metrics | Advance Widths, Spacing Studio, Vertical Metrics |
 | Names | Character Consistency, Glyph Labels |
-| Proof | Highest & Lowest Glyphs, Proof Studio |
+| Proof | Highest & Lowest Glyphs, Proof Studio, Show All Layers |
 | Reports | Font Audit, Font Revision Comparison, Geometry Audit |
 
 ## Catalogue and acceptance scope
 
-The catalogue lists 74 tools in 14 categories. The 31 demonstrations, including
+The catalogue lists 66 tools in 14 categories. The 31 demonstrations, including
 the entire Font UI Lab category, moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts).
 Look up an old path in the `[[moved]]` entries of [menu.toml](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/main/menu.toml).
 Under **Tools** in Examples, look for **Find Font Source Files** and **Font Reference Image Viewer**.

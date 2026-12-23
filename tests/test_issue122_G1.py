@@ -1869,6 +1869,7 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
         "fly.ap.contours.selection.panel.model",
         "fly.ap.contours.copy",
         "fly.ap.core.edit_guards",
+        "fly.ap.ui",
     }
     assert {"commit", "scan_auto_facts", "refusal"} <= names[
         "fly.ap.core.history.glyphs"

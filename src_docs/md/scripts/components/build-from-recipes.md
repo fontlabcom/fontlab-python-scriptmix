@@ -64,6 +64,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `ef9ca00b0af5514721829e63fc20c00fe2ed8a57a01e11ceebac6533721f4b9d`
+SHA256: `cfa1515534bbca090374ef37467e33369625c37b8de00bcc6bd6cdc72f7a9dfb`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Build%20From%20Recipes.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

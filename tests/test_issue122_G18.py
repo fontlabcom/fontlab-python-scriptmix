@@ -29,7 +29,7 @@ PATHS = [
     "Kerning/Kern To Max",
     "Features/Generate Random Alternates Feature",
     "Masters/Reorder Shapes",
-    "Masters/Show All Layers",
+    "Proof/Show All Layers",
     "Kerning/Steal Kerning From Next Pair",
 ]
 
@@ -282,6 +282,7 @@ def test_show_layers_preserves_occurrences_and_exact_names(
         NS(name="Bold@backup", isMaskLayer=False, isService=False),
         NS(name="mask.Regular", isMaskLayer=True, isService=True),
     ]
+    host.selection.occurrences += (host.rows[0],)
     for row in host.rows:
         row.glyph = NS(layers=layers)
     calls = []
@@ -290,12 +291,14 @@ def test_show_layers_preserves_occurrences_and_exact_names(
         "fly.ap.proof.tabs.named",
         open_layer_tab=lambda *a, **k: calls.append((a, k)),
     )
-    load(4).run()
+    load(4).open_strip()
     assert calls[0][0][0] == (
         ("A", "Regular"),
         ("A", "Bold@backup"),
         ("V", "Regular"),
         ("V", "Bold@backup"),
+        ("A", "Regular"),
+        ("A", "Bold@backup"),
     )
     assert calls[0][1]["expected_id"] == 7
 
@@ -668,7 +671,7 @@ def test_show_empty_selection_opens_no_tab(host: Any, monkeypatch: Any) -> None:
         open_layer_tab=lambda *a, **k: calls.append(a),
     )
     with pytest.raises(ValueError):
-        load(4).run()
+        load(4).open_strip()
     assert calls == []
 
 
@@ -1205,6 +1208,6 @@ def test_layer_proof_budget_is_per_glyph(host: Any, monkeypatch: Any) -> None:
     )
     tool = load(4)
     monkeypatch.setattr(tool, "monotonic", lambda: clock[0])
-    assert tool.run() == 2
+    assert tool.open_strip() == 2
     assert clock[0] == 3
     assert calls[0][1]["deadline"] == 7

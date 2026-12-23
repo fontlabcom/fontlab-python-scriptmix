@@ -261,6 +261,33 @@ def panel_type(QtGui: Any) -> Any:
             footer.addWidget(self.status, 1)
             footer.addWidget(self.close_button)
             root.addLayout(footer)
+            from fly.ap.ui import set_help
+
+            set_help(
+                self.scale_edit,
+                "Scale to",
+                "Enter a positive percentage of the current background size. Press Return to scale.",
+            )
+            set_help(
+                self.shift_edit,
+                "Shift by",
+                "Enter font units, positive to move right or negative to move left. Press Return to shift.",
+            )
+            set_help(
+                self.scale_button,
+                "Scale",
+                "Resize the selected backgrounds about the glyph origin. Foreground drawings stay in place.",
+            )
+            set_help(
+                self.shift_button,
+                "Shift",
+                "Move the selected backgrounds horizontally without changing glyph widths.",
+            )
+            set_help(
+                self.close_button,
+                "Close",
+                "Dismiss this panel. Applied changes stay in the font.",
+            )
             for signal, action in (
                 (self.scale_button.clicked, "scale"),
                 (self.scale_edit.returnPressed, "scale"),
@@ -305,9 +332,10 @@ def panel_type(QtGui: Any) -> Any:
 
 def main() -> Any:
     """Open the panel (one instance, reused through the shared registry)."""
-    from fly import ap, qt
+    from fly import qt
+    from fly.ap.core.scripting import show_script_dialog
 
-    return ap.core.scripting.show_script_dialog(panel_type(qt.QtGui), KEY)
+    return show_script_dialog(panel_type(qt.QtGui), KEY)
 
 
 if __name__ == "__main__":

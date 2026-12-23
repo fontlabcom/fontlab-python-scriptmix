@@ -49,6 +49,7 @@ from typing import Any
 import fly.ap.components.panel.model as component_panel  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 import fly.ap.components.writer as component_writer  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 from fly import qt
+from fly.ap.ui import set_help
 import fly.ap.core.scripting as scripting
 
 QtGui = qt.QtGui
@@ -184,6 +185,12 @@ class LockUnlock(component_panel.panel_type()):
         self.form.addWidget(self.action, 0, 1)
         self.form.addWidget(QtGui.QLabel("Masters"), 1, 0)
         self.form.addWidget(self.scope, 1, 1)
+        set_help(
+            self.action,
+            "Action",
+            "Lock components to prevent accidental moves in the Glyph window, or unlock "
+            "them for editing.",
+        )
         self.watch(self.action.currentIndexChanged)
         self.watch(self.scope.currentIndexChanged)
 

@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://code.fontlab.com/fontlab-python-scriptmix/scripts/masters/layer-manager.html">
       
       
-        <link rel="prev" href="interpolation-preview.html">
+        <link rel="prev" href="interpolation-doctor.html">
       
       
-        <link rel="next" href="master-twins.html">
+        <link rel="next" href="reorder-shapes.html">
       
       
         
@@ -2531,35 +2531,6 @@
 
               
             
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../guides/suggest-zones-from-overshoots.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Suggest Zones From Overshoots
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
           </ul>
         </nav>
       
@@ -2969,35 +2940,6 @@
   
   
   
-  
-  
-    <li class="md-nav__item">
-      <a href="interpolation-preview.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Interpolation Preview
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
     
   
   
@@ -3089,35 +3031,6 @@
   
   
     <li class="md-nav__item">
-      <a href="master-twins.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Master Twins
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="reorder-shapes.html" class="md-nav__link">
         
   
@@ -3155,64 +3068,6 @@
     
   
     Selection Layer Navigator
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="set-intermediate-layer.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Set Intermediate Layer
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="show-all-layers.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Show All Layers
   
 
     
@@ -3922,35 +3777,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../reports/empty-glyphs.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Empty Glyphs
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../reports/font-audit.html" class="md-nav__link">
         
   
@@ -4038,35 +3864,6 @@
   
   
     <li class="md-nav__item">
-      <a href="../reports/label-statistics.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Label Statistics
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="../reports/live-glyph-info.html" class="md-nav__link">
         
   
@@ -4075,35 +3872,6 @@
     
   
     Live Glyph Info
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../reports/unicode-coverage.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Unicode Coverage
   
 
     
@@ -4308,6 +4076,8 @@
 What: Keep a spare drawing before a redraw, restore an earlier version
 or copy layers between masters. You can also add intermediate layers,
 clean up unused layers and send glyphs to another open font.
+In Copy, choose Twins to copy any combination of contours, components,
+anchors and metrics between masters for selected glyphs or the whole font.
 In Clean-up, delete empty layers or tick individual layers to remove.
 How: A list shows the layers that will change. Pick a row to inspect
 the drawing and check the master. If the font changes after you make
@@ -4319,8 +4089,8 @@ you deliver new glyphs, each added glyph has its own Undo step.</p>
 <p>Run <strong>Masters &gt; Layer Manager</strong> from FontLab's Scripts menu.</p>
 <p>Read <a href="../../install.html">installation</a> and <a href="../../use.html">working with scripts</a> before use.</p>
 <h2 id="source-identity">Source identity</h2>
-<p>SHA256: <code>7ed08f1d5236b0020d0437c82d5066f2d2b6bba482a8d03d090f346bbd785b1b</code></p>
-<p><a href="https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Masters/Layer%20Manager.py">Python source at <code>25c95eadea8e</code></a></p>
+<p>SHA256: <code>5d6e27c6f424b7e4bfdc4b0a392a0208885da96adbfcf978d043cb2e22043a01</code></p>
+<p>This source is not committed at <code>623a5f643f88</code>; no immutable link is offered.</p>
 
 
 

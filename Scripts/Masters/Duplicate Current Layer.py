@@ -248,6 +248,7 @@ def panel_type() -> type:
     import fly.ap.contours.selection.panel.model as selection_panel  # noqa: PLR0402
     import fly.ap.masters.inspect.model as masters_api
     from fly import qt
+    from fly.ap.ui import set_help
 
     class BackupPanel(selection_panel.panel_type()):
         TITLE, KEY, ACTION = (
@@ -258,6 +259,15 @@ def panel_type() -> type:
         HEADERS = ("Glyph · master", "Backup layer", "Status")
         CONSENT = ""
         ALIGN = False
+
+        def __init__(self, parent: Any = None) -> None:
+            super().__init__(parent)
+            set_help(
+                self.suffix,
+                "Suffix",
+                "Adds this text after the master name and “backup” on each new layer. "
+                "A number keeps existing backups from being overwritten.",
+            )
 
         def build_controls(self) -> None:
             self.suffix = qt.QtGui.QLineEdit(

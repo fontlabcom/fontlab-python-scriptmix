@@ -52,6 +52,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `bc54acbfa9efc4c9001f61f3afd7ec906d1bdd8d8218e036a12102c1efdab84e`
+SHA256: `f8d8812c14494d1e88a4bda61399acd493bee44eb7a5581bcfa824716293b68c`
 
-[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Components/Decompose%20Named%20Components.py)
+This source is not committed at `623a5f643f88`; no immutable link is offered.

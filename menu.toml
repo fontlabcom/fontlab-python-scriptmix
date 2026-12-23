@@ -391,13 +391,6 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Guides/Suggest Zones From Overshoots.py"
-title = "Suggest Zones From Overshoots"
-summary = "Suggest alignment zones from the overshoots of H, O, x and o, then apply them."
-opens = ""
-covers = []
-
-[[tool]]
 path = "Kerning/Kerning Batch.py"
 title = "Kerning Batch"
 summary = "Round, scale or limit kerning values, remove small pairs or copy kerning across masters."
@@ -486,19 +479,13 @@ covers = [
     "Anchors/Compatibility Report.py",
     "Components/Compatibility.py",
     "Masters/Compatibility Check.py",
+    "Masters/Interpolation Preview.py",
     "Reports/Master Node Compatibility Report.py",
     "Reports/Master Structure Audit.py",
     "Reports/Point Counter (Master Layers).py",
     "Reports/Point Counter.py",
     "Reports/Why You Not Compatible.py",
 ]
-
-[[tool]]
-path = "Masters/Interpolation Preview.py"
-title = "Interpolation Preview"
-summary = "Preview a glyph between two masters with a slider, from the masters' own nodes."
-opens = ""
-covers = []
 
 [[tool]]
 path = "Masters/Layer Manager.py"
@@ -510,16 +497,10 @@ covers = [
     "Masters/Copy Layer Between Masters.py",
     "Masters/Deliver Glyphs.py",
     "Masters/Layer Cleanup.py",
+    "Masters/Master Twins.py",
     "Masters/Restore Backup Layer.py",
+    "Masters/Set Intermediate Layer.py",
 ]
-
-[[tool]]
-path = "Masters/Master Twins.py"
-title = "Master Twins"
-summary = "Copy selected kinds of master-layer content across the current font."
-opens = ""
-flm = false
-covers = []
 
 [[tool]]
 path = "Masters/Reorder Shapes.py"
@@ -533,22 +514,6 @@ covers = []
 path = "Masters/Selection Layer Navigator.py"
 title = "Selection Layer Navigator"
 summary = "Step through layers by name or along a design axis for the selected glyphs."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Masters/Set Intermediate Layer.py"
-title = "Set Intermediate Layer"
-summary = "Add interpolated intermediate layers to selected glyphs at specified axis coordinates."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Masters/Show All Layers.py"
-title = "Show All Layers"
-summary = "Open every foreground layer of the selected glyph occurrences in a proof."
 opens = ""
 flm = false
 covers = []
@@ -611,6 +576,7 @@ covers = [
     "Font Info/Calculate Vertical Metrics.py",
     "Font Info/Font Metrics.py",
     "Font Info/Master Metrics Table.py",
+    "Guides/Suggest Zones From Overshoots.py",
     "Masters/Italic Angle.py",
     "Masters/Overview.py",  # Masters Overview
     "Metrics/Alignment Zones.py",
@@ -715,17 +681,12 @@ covers = [
 [[tool]]
 path = "Proof/Show All Layers.py"
 title = "Show All Layers"
-summary = "Open all foreground layers of the selected glyphs in a new proof tab."
+summary = "Show foreground layers in a single strip or one row per glyph, keeping repeated glyphs."
 opens = "fly.ap.masters.layers.show_all.model"
 flm = false
-covers = []
-
-[[tool]]
-path = "Reports/Empty Glyphs.py"
-title = "Empty Glyphs"
-summary = "List glyphs that have no outlines and no components on some or all masters, and select them."
-opens = ""
-covers = []
+covers = [
+    "Masters/Show All Layers.py",
+]
 
 [[tool]]
 path = "Reports/Font Audit.py"
@@ -735,9 +696,12 @@ opens = "fly.ap.studios.font_audit.practical"
 covers = [
     "Cleanup/Select Unreferenced Glyphs.py",
     "Reports/Case Coverage.py",
+    "Reports/Empty Glyphs.py",
     "Reports/Font Overview.py",
     "Reports/Glyph Table CSV.py",
+    "Reports/Label Statistics.py",
     "Reports/Smallcap Consistency.py",
+    "Reports/Unicode Coverage.py",
 ]
 
 [[tool]]
@@ -764,25 +728,9 @@ covers = [
 ]
 
 [[tool]]
-path = "Reports/Label Statistics.py"
-title = "Label Statistics"
-summary = "Count glyphs by mark colour and name suffix and click a row to select them."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Reports/Live Glyph Info.py"
 title = "Live Glyph Info"
 summary = "Watch widths, sidebearings and bounds across masters as you draw."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Reports/Unicode Coverage.py"
-title = "Unicode Coverage"
-summary = "See how many characters the current font covers in each Unicode block."
 opens = ""
 flm = false
 covers = []

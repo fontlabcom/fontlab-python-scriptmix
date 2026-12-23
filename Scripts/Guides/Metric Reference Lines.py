@@ -61,7 +61,40 @@ class MetricLines(guides_dialog_type()):
 
     def __init__(self, parent: Any = None) -> None:
         """Use the shared owned shell and late native binding."""
+        from fly.ap.ui import set_help
+
         super().__init__(parent, TITLE, KEY)
+        for level, check in self.metric_checks.items():
+            set_help(
+                check,
+                level,
+                f"Add a horizontal guide at each chosen master’s {level.lower()} level, including the offset.",
+            )
+        set_help(
+            self.offset,
+            "Offset",
+            "Move the new guides up by a positive number of font units or down by a negative number. The metrics stay unchanged.",
+        )
+        set_help(
+            self.table,
+            "Planned lines",
+            "Check the height of each guide and see which lines already exist in each master.",
+        )
+        set_help(
+            self.apply_button,
+            "Apply",
+            "Add missing metric guides to the selected glyphs in one Undo step. Automatic layers stay unchanged.",
+        )
+        set_help(
+            self.scope,
+            "Masters",
+            "Add guides in the current master only or in every master of the selected glyphs.",
+        )
+        set_help(
+            self.close_button,
+            "Close",
+            "Discard the preview. Guides already added stay in the font.",
+        )
 
     def build(self) -> None:
         """Build all original controls before reading native source."""

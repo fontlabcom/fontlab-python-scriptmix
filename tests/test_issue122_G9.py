@@ -23,13 +23,14 @@ from conftest import (
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = {
-    "Master Twins": ROOT / "Scripts/Masters/Master Twins.py",
     "Style Linker": behavior_path(ROOT / "Scripts/Names/Style Linker.py"),
 }
 
 
 def load(title: str) -> Any:
     """Load one menu or its App implementation without starting the UI."""
+    if title == "Master Twins":
+        return importlib.import_module("fontlabapp.studios.layer_manager.twins")
     if title == "Deliver Glyphs":
         return importlib.import_module("fontlabapp.studios.layer_manager.deliver")
     spec = importlib.util.spec_from_file_location(
@@ -892,9 +893,7 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     state.tool = layer_tool(state, monkeypatch)
     for name in (
         "anchor_writer",
-        "outline_writer",
         "instance_style_names",
-        "glyph_catalog",
         "layer_selection",
         "glyph_creation",
         "glyph_copies",
@@ -994,13 +993,17 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     monkeypatch.setattr(
         state.app["layer_selection"],
-        "capture",
-        lambda deadline: NS(occurrences=[NS(glyph_name=n) for n in state.selection]),
+        "document_context",
+        lambda deadline: (state.package.id, "Light", "editor"),
     )
     monkeypatch.setattr(
-        state.app["glyph_catalog"],
+        state.app["layer_selection"],
         "capture",
-        lambda: NS(rows=[(n, "", "") for n in state.package.glyphs]),
+        lambda deadline, **kwargs: NS(
+            context=(state.package.id, "Light", "editor"),
+            occurrences=[NS(glyph_name=n) for n in state.selection],
+            skipped=[],
+        ),
     )
     return state
 
@@ -1043,12 +1046,12 @@ def test_master_copy_restores_names_flags_and_has_one_notification(world: Any) -
     facts = world.facts()
     work = tool.copy_work(package, ["A", "A"], "Light", "Bold", tool.Content(), facts)
     assert len(work) == 1
-    result = world.app["outline_writer"].apply_work(
-        work, "Copy", facts, tool.editor_type()()
-    )
+    result = tool.apply_editor(world.tool, "Copy", work, tool.editor_type()())
     target = glyph.findLayer("Bold")
     assert result == {
         "pending_note": "",
+        "linked": {},
+        "mismatches": [],
         "edits": 1,
         "layers": 1,
         "pending_updates": (),
@@ -1080,9 +1083,7 @@ def test_component_only_copy_keeps_target_contours_and_retains_removed_component
     work = tool.copy_work(
         package, ["A"], "Light", "Bold", tool.Content(False, True, False, False), facts
     )
-    world.app["outline_writer"].apply_work(
-        work, "Components", facts, tool.editor_type()()
-    )
+    tool.apply_editor(world.tool, "Components", work, tool.editor_type()())
     assert target.shapes[0] is outline
     assert target.shapes[1].isComponent
     assert target.shapes[1].shapeData.componentLayer == "Bold"
@@ -1105,7 +1106,7 @@ def test_empty_source_clears_only_chosen_content(world: Any) -> None:
     work = tool.copy_work(
         package, ["A"], "Light", "Bold", tool.Content(True, False, False, False), facts
     )
-    world.app["outline_writer"].apply_work(work, "Clear", facts, tool.editor_type()())
+    tool.apply_editor(world.tool, "Clear", work, tool.editor_type()())
     assert glyph.findLayer("Bold").shapes == []
     assert glyph.findLayer("Bold").advanceWidth == 650
 
@@ -1161,7 +1162,7 @@ def test_anchor_copy_add_remove_move_and_origin_refusal(world: Any) -> None:
     work = tool.copy_work(
         package, ["A"], "Light", "Bold", tool.Content(False, False, True, False), facts
     )
-    world.app["outline_writer"].apply_work(work, "Anchors", facts, tool.editor_type()())
+    tool.apply_editor(world.tool, "Anchors", work, tool.editor_type()())
     assert world.app["anchor_writer"].anchor_points(target) == {
         "top": (20, 80),
         "bottom": (0, 0),
@@ -1180,12 +1181,8 @@ def test_master_write_failure_has_undo_hint(world: Any) -> None:
     glyph.findLayer("Bold").update_ok = False
     facts = world.facts()
     work = tool.copy_work(package, ["A"], "Light", "Bold", tool.Content(), facts)
-    with pytest.raises(
-        RuntimeError, match="Native changes may remain; use Edit > Undo"
-    ):
-        world.app["outline_writer"].apply_work(
-            work, "Copy", facts, tool.editor_type()()
-        )
+    assert tool.apply_editor(world.tool, "Copy", work, tool.editor_type()()) is None
+    assert "Native changes may remain; use Edit > Undo" in world.tool.shell.status.text
     assert len(world.history) == 1
 
 
@@ -1277,6 +1274,7 @@ def test_delivery_new_glyph_creation_and_one_outline_action(
     result = tool.deliver(world.tool, target, jobs, False)
     assert result == {
         "pending_note": "",
+        "linked": {},
         "created": 1,
         "glyphs": 1,
         "layers": 2,
@@ -1324,6 +1322,7 @@ def test_delivery_preserves_existing_by_default_and_replaces_explicitly(
     world.package = target
     assert tool.deliver(world.tool, target, jobs, False) == {
         "pending_note": "",
+        "linked": {},
         "created": 0,
         "glyphs": 1,
         "layers": 2,
@@ -1390,18 +1389,26 @@ def test_panels_are_nonmodal_use_owned_signals_and_close(
     assert ("close", True) in LOG, "Close uses the common lifecycle"
 
 
+def twins_panel(world: Any) -> Any:
+    from test_issue122_S8 import tab
+
+    world.native.AllFonts = lambda: [NS(id=ident, path="") for ident in world.fonts]
+    world.package.fgPackage = NS(glyphs=world.package.fgPackage)
+    return tab(world, load("Master Twins").TwinsPanel)
+
+
 def test_panel_reports_capture_timeout(
     world: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seed(world)
     monkeypatch.setattr(fakes.FakeColor, "HexArgb", 1, raising=False)
 
-    def timeout(deadline: float) -> Any:
+    def timeout(deadline: float, *, names_only: bool) -> Any:
         raise TimeoutError("capture timed out")
 
     monkeypatch.setattr(world.app["layer_selection"], "capture", timeout)
-    panel = load("Master Twins").panel_type()(None)
-    assert "capture timed out" in panel.status.text
+    panel = twins_panel(world)
+    assert "capture timed out" in panel.subtitle.text
     assert not panel.apply_button.isEnabled()
 
 
@@ -1480,9 +1487,10 @@ def test_master_panel_copy_and_font_switch_refusal(
 ) -> None:
     package, glyph, _ = seed(world)
     monkeypatch.setattr(fakes.FakeColor, "HexArgb", 1, raising=False)
-    panel = load("Master Twins").panel_type()(None)
+    panel = twins_panel(world)
+    assert not world.history
     assert panel.apply_button.isEnabled()
-    assert panel.table.all_texts() == [["A", "Light", "Bold", "copy"]]
+    assert panel.grid.rows == [("A", "Bold", ("Light", "Bold", "copy"))]
     panel.apply_button.press()
     assert glyph.findLayer("Bold").advanceWidth == 480
     assert len(world.history) == 1
@@ -1599,9 +1607,7 @@ def test_clone_topology_loss_refuses_before_history(world: Any) -> None:
     facts = world.facts()
     work = tool.copy_work(package, ["A"], "Light", "Bold", tool.Content(), facts)
     with pytest.raises(ValueError):
-        world.app["outline_writer"].apply_work(
-            work, "Copy", facts, tool.editor_type()()
-        )
+        tool.apply_editor(world.tool, "Copy", work, tool.editor_type()())
     assert not world.history
 
 
@@ -1689,9 +1695,7 @@ def test_hints_do_not_keep_non_outline_master_operations(
         package, ["A"], "Light", "Bold", tool.Content(**choices), world.facts(), kept
     )
     assert len(work) == 1 and kept == []
-    world.app["outline_writer"].apply_work(
-        work, "Copy", world.facts(), tool.editor_type()()
-    )
+    tool.apply_editor(world.tool, "Copy", work, tool.editor_type()())
     assert len(world.history) == 1
     assert all(getattr(layer, hint) for layer in glyph.layers)
 
@@ -1707,9 +1711,7 @@ def test_master_kept_glyph_does_not_stop_eligible_glyph(world: Any) -> None:
     )
     assert [(g.name, layer.name) for g, layer, _ in work] == [("A", "Bold")]
     assert kept == [("locked", "locked layer")]
-    world.app["outline_writer"].apply_work(
-        work, "Copy", world.facts(), tool.editor_type()()
-    )
+    tool.apply_editor(world.tool, "Copy", work, tool.editor_type()())
     assert world.history == [("Copy", [glyph.findLayer("Bold"), glyph])]
 
 
@@ -1773,6 +1775,7 @@ def test_delivery_unicode_collision_is_kept_while_other_glyph_copies(
     result = tool.deliver(world.tool, target, jobs, False)
     assert result == {
         "pending_note": "",
+        "linked": {},
         "created": 0,
         "glyphs": 1,
         "layers": 2,
@@ -1843,27 +1846,21 @@ def test_master_toggles_reuse_catalogue_and_auto_facts(
     world: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     seed(world)
-    counts = {"facts": 0, "catalogue": 0}
-    old_scan = world.app["history"].scan_auto_facts
-
-    def scan(package: Any) -> Any:
-        counts["facts"] += 1
-        return old_scan(package)
-
-    def catalogue() -> Any:
-        counts["catalogue"] += 1
-        return NS(rows=[("A", "", "")])
-
-    monkeypatch.setattr(world.app["history"], "scan_auto_facts", scan)
-    monkeypatch.setattr(world.app["glyph_catalog"], "capture", catalogue)
-    panel = load("Master Twins").panel_type()(None)
-    assert counts == {"facts": 1, "catalogue": 1}
-    panel.all_glyphs.tick(True)
-    panel.switches[2].tick(False)
-    panel.switches[3].tick(False)
-    assert counts == {"facts": 1, "catalogue": 1}
+    panel = twins_panel(world)
+    names, facts = panel.all_names, panel.facts
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            world.app["history"],
+            "scan_auto_facts",
+            lambda *args: pytest.fail("Rescanned on edit"),
+        )
+        panel.all_glyphs.tick(True)
+        panel.switches[2].tick(False)
+        panel.switches[3].tick(False)
+        assert panel.all_names is names and panel.facts is facts
     panel.apply_button.press()
-    assert counts["facts"] == counts["catalogue"] == 2
+    assert panel.all_names is not names and panel.facts is not facts
+    assert len(world.history) == 1
 
 
 def test_style_empty_tsn_is_visible_and_per_instance_family_is_retained(

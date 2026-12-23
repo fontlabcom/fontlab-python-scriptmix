@@ -1,5 +1,5 @@
 # this_file: tests/test_reports.py
-"""Exercise real migrated calculations and stale-state handling with owned data."""
+"""Check menu source and Live Glyph Info dialog ownership."""
 
 import ast
 import importlib.util
@@ -17,13 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def load(monkeypatch):
     """Import report modules without loading FontLab or Qt binaries."""
     native = NS()
-    state = NS(package=None, selections=[])
-
-    def select(names, *, package_id):
-        if state.package is None or state.package.id != package_id:
-            raise ValueError("stale font")
-        state.selections.append(names)
-        return names
+    state = NS(package=None)
 
     def close_dialog(dialog, event, key, **owned):
         state.lifecycle = (dialog, event, key, owned)
@@ -33,7 +27,6 @@ def load(monkeypatch):
         close_script_dialog=close_dialog,
         show_script_dialog=lambda *args: setattr(state, "shown", args),
         current_package=lambda: state.package,
-        select_glyphs=select,
     )
     monkeypatch.setitem(
         sys.modules,
@@ -68,149 +61,10 @@ def test_menu_scripts_parse_on_python_311_and_avoid_exec():
             assert "from fly.ap.core.scripting import" in source, path
 
 
-def test_calculations_when_multiple_masters_then_real_report_results(load):
-    module, native, _state = load
-    contour = NS(closed=False, nodes=lambda: [NS(x=0, y=0), NS(x=3, y=4)])
-    empty = NS(getContours=list, shapes=[])
-    drawn = NS(getContours=lambda: [contour], shapes=[])
-    glyphs = {
-        "A": NS(
-            findLayer=lambda master: empty if master == "Bold" else drawn,
-            mark=1,
-            note="note",
-        ),
-        "space": NS(findLayer=lambda master: empty, mark=0, note=""),
-    }
-    package = NS(
-        masters=["Regular", "Bold"],
-        master="Regular",
-        findName=glyphs.get,
-        kerning=lambda master: [1],
-    )
-    native.CurrentFont = lambda: NS(
-        glyphs=[NS(name="A", unicodes=[65]), NS(name="space", unicodes=[32])]
-    )
-    native.FontMetrics = lambda package, master: NS(
-        ascender=800, capsHeight=700, xHeight=500, descender=-200
-    )
-    assert module("Empty Glyphs").scan(package, True) == [("A", ["Bold"])]
-    assert module("Empty Glyphs").scan(package, False) == [
-        ("A", ["Bold"]),
-        ("space", ["Regular", "Bold"]),
-    ]
-
-
-@pytest.mark.parametrize(
-    "title,cls,method",
-    [
-        ("Empty Glyphs", "EmptyGlyphs", "rescan"),
-    ],
-)
-def test_refresh_when_font_closed_then_clears_old_results(load, title, cls, method):
-    module, _native, _state = load
-    report = getattr(module(title), cls)
-    obj = report.__new__(report)
-    counts = []
-    label = NS(setText=lambda value: None)
-    obj.rows = [("old",)]
-    obj.table = NS(setRowCount=counts.append)
-    obj.status = obj.subtitle = label
-    obj.select_button = NS(setEnabled=lambda value: None)
-    getattr(obj, method)()
-    assert obj.rows == [] and counts == [0]
-    assert obj.package_id is None
-
-
-@pytest.mark.parametrize("title,cls", [("Empty Glyphs", "EmptyGlyphs")])
-def test_selection_when_font_changed_then_refuses_actual_module(load, title, cls):
+def test_lifecycle_when_report_called_then_delegates_exact_objects(load):
     module, _native, state = load
-    report = getattr(module(title), cls)
-    obj = report.__new__(report)
-    obj.rows, obj.package_id = [("A",)], 7
-    state.package = NS(id=8)
-    with pytest.raises(ValueError, match="stale font"):
-        obj.select_rows([0])
-    assert state.selections == []
-
-
-@pytest.mark.parametrize("title,cls", [("Empty Glyphs", "EmptyGlyphs")])
-@pytest.mark.parametrize("failure", ["scan", "table"])
-def test_refresh_when_scan_or_display_fails_then_refuses_selection(
-    load, monkeypatch, title, cls, failure
-):
-    """A successful A snapshot must never become selectable in B on failure."""
-    module, _native, state = load
-    report_module = module(title)
-    report = getattr(report_module, cls)
-    obj = report.__new__(report)
-    display = NS(fail=False, rows=[], enabled=False)
-    label = NS(setText=lambda text: None)
-    item = NS(setTextAlignment=lambda value: None, setForeground=lambda value: None)
-    header = NS(setSectionResizeMode=lambda *args: None)
-
-    def set_item(row, column, value):
-        if display.fail:
-            raise RuntimeError("owned table failure")
-        display.rows.append((row, column))
-
-    def set_count(count):
-        if count == 0:
-            display.rows.clear()
-
-    obj.rows, obj.package_id = [], None
-    obj.subtitle = obj.status = label
-    obj.skip_whitespace = NS(isChecked=lambda: True)
-    obj.select_button = NS(setEnabled=lambda value: setattr(display, "enabled", value))
-    obj.table = NS(
-        clear=lambda: display.rows.clear(),
-        setColumnCount=lambda count: None,
-        setHorizontalHeaderLabels=lambda labels: None,
-        horizontalHeader=lambda: header,
-        setRowCount=set_count,
-        setItem=set_item,
-    )
-    report_module.QtGui = NS(
-        QColor=lambda value: value,
-        QBrush=lambda value: value,
-        QHeaderView=NS(Stretch=1, ResizeToContents=2),
-        QTableWidgetItem=lambda value: item,
-    )
-    report_module.QtCore = NS(Qt=NS(AlignCenter=1, AlignRight=2, AlignVCenter=4))
-    monkeypatch.setattr(report_module, "muted", lambda widget: "grey")
-
-    def scan(package, *args):
-        if package.id == 8 and failure == "scan":
-            raise RuntimeError("owned scan failure")
-        return [("A", ["Regular"])]
-
-    monkeypatch.setattr(report_module, "scan", scan)
-    state.package = NS(id=7, masters=["Regular"])
-    obj.rescan()
-    assert obj.package_id == 7 and obj.rows and display.enabled
-    state.package = NS(id=8, masters=["Regular"])
-    display.fail = failure == "table"
-    with pytest.raises(RuntimeError, match=f"owned {failure} failure"):
-        obj.rescan()
-    with pytest.raises(ValueError, match="Refresh"):
-        obj.select_rows([0])
-    assert state.selections == [], "Failed B refresh must never select old A names in B"
-    assert obj.package_id is None and not display.enabled
-    assert obj.rows == [] and display.rows == []
-
-
-@pytest.mark.parametrize(
-    "title,cls",
-    [
-        ("Empty Glyphs", "EmptyGlyphs"),
-        ("Live Glyph Info", "GlyphInfoLive"),
-        ("Label Statistics", "LabelStatistics"),
-        ("Unicode Coverage", "Coverage"),
-    ],
-)
-def test_lifecycle_when_report_called_then_delegates_exact_objects(load, title, cls):
-    module, _native, state = load
-    mod = module(title)
-    dialog_type = getattr(mod, cls)
+    mod = module("Live Glyph Info")
+    dialog_type = mod.GlyphInfoLive
     obj = dialog_type.__new__(dialog_type)
     signal, slot = object(), object()
     obj._connect(signal, slot)

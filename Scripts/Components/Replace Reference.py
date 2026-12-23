@@ -55,6 +55,7 @@ import fly.ap.components.panel.model as component_panel  # noqa: PLR0402 - fontl
 import fly.ap.components.writer as component_writer  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
 from fly import qt
+from fly.ap.ui import set_help
 import fly.ap.core.scripting as scripting
 
 QtCore, QtGui = qt.QtCore, qt.QtGui
@@ -186,6 +187,23 @@ class ReplaceReference(component_panel.panel_type()):
         self.form.addWidget(self.glyph_scope, 2, 1)
         self.form.addWidget(QtGui.QLabel("Masters"), 3, 0)
         self.form.addWidget(self.scope, 3, 1)
+        set_help(
+            self.old_edit,
+            "Replace",
+            "Enter the name of the base glyph whose component references you want to "
+            "change.",
+        )
+        set_help(
+            self.new_edit,
+            "With",
+            "Enter the new base glyph name. Each component keeps its position, scale and "
+            "slant.",
+        )
+        set_help(
+            self.glyph_scope,
+            "Glyphs",
+            "Replace matching references in the selected glyphs or throughout the font.",
+        )
         self.timer = QtCore.QTimer()
         self.timer.setSingleShot(True)
         self.timer.setInterval(DEBOUNCE_MS)

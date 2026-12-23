@@ -2640,7 +2640,7 @@ def test_figures_when_applied_then_contours_are_removed_only_by_opt_in(
                 Shape(w, contours=[[(0, 0, 1), (100, 0, 1), (100, 100, 1)]])
             )
             old_component = layer.add(Shape(w, f"{name}.{suffix}"))
-            layer.anchors = [f"anchor-{name}-{layer_index}"]
+            layer.anchors = [(f"anchor-{name}-{layer_index}", 20, 40)]
             base.layers[layer_index].advanceWidth = 500 + index + layer_index / 2
             originals.append(
                 (
