@@ -25,4 +25,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `0e22ac03546dbdafe86c22b41a510fdf758cfd0353894061acfcb4ecbc9dd9cf`
 
-This source is not committed at `6bfcbe5b7da4`; no immutable link is offered.
+[Python source at `01f2a4385682`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/01f2a43856821082fe448f610c1558aeafec3196/Scripts/Masters/Layer%20Manager.py)

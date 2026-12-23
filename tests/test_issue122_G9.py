@@ -466,6 +466,24 @@ class FakeTransform:
     ):
         self.m = (m11, m12, m21, m22, dx, dy)
 
+    def m11(self) -> float:
+        return self.m[0]
+
+    def m12(self) -> float:
+        return self.m[1]
+
+    def m21(self) -> float:
+        return self.m[2]
+
+    def m22(self) -> float:
+        return self.m[3]
+
+    def dx(self) -> float:
+        return self.m[4]
+
+    def dy(self) -> float:
+        return self.m[5]
+
     def point(self, x: float, y: float) -> tuple[float, float]:
         m11, m12, m21, m22, dx, dy = self.m
         return m11 * x + m21 * y + dx, m12 * x + m22 * y + dy
@@ -550,11 +568,13 @@ class Shape:
         name: str = "",
     ) -> None:
         self.id = next(IDS)
+        self.transform = FakeTransform()
         self.isComponent = component is not None
         self.shapeData = NS(
             note=note,
             name=name,
             componentGlyph=component or "",
+            componentLayer="",
             builder=NS(builds=component or ""),
         )
         self.contours = list(contours)
@@ -948,7 +968,6 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     monkeypatch.setattr(fakes.Layer, "hasHints", False, raising=False)
     monkeypatch.setattr(fakes.Shape, "name", "", raising=False)
-    monkeypatch.setattr(fakes.Shape, "transform", NS(marker="identity"), raising=False)
     # Match native clone's component identity; its lossy notes/nodes stay lossy.
     original_init = Shape.__init__
 

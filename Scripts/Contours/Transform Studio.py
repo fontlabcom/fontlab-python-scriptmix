@@ -4,9 +4,9 @@
 """Slant, rotate or reflect drawings and adjust ascenders.
 
 Use Smart slant to control width and sidebearings without changing the
-italic angle in Font Info. Preview each master before applying. Undo
-reverses a slant in one step. On Ascenders, undo each layer selection
-separately.
+italic angle in Font Info. In Rotate & reflect, the 1°, 10° and 45° buttons
+apply immediately. Use the Angle field to preview first. Undo reverses a
+rotation or slant in one step. On Ascenders, undo each layer selection separately.
 
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.

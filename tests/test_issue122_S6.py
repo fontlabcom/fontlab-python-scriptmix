@@ -538,6 +538,8 @@ Spec = list[tuple[float, float, int]]  # (x, y, on) per node
 
 
 class Node:
+    selected = False
+
     def __init__(self, contour: "Contour", x: float, y: float, on: bool) -> None:
         self.contour, self._x, self._y, self.on = contour, float(x), float(y), bool(on)
         self.smooth = False
@@ -754,6 +756,8 @@ class ShapeData:
 
 
 class Shape:
+    contentLocked = False
+
     def __init__(
         self,
         world: "World",
@@ -890,7 +894,7 @@ class Pin:
 
 
 class Layer:
-    isNull = False
+    isNull = isLocked = False
 
     def __init__(
         self, world: "World", glyph: str, master: str, advance: float, auto: bool
@@ -1587,6 +1591,7 @@ def test_round_when_shape_moved_by_fraction_then_kept(world: World) -> None:
     assert light(panel) == [
         ["A · Light", "1 shape", "", "fractional shape offset, kept"]
     ]
+    assert panel.status.text == "Nothing to change: fractional shape offset, kept"
     assert not panel.apply_button.enabled, "nothing to write"
 
 
@@ -1599,6 +1604,24 @@ def test_round_when_components_then_offsets_rounded_matrix_kept(world: World) ->
     assert mark.transform.values == (1, 0, 0.2, 1, 10, -2)
     panel.offsets.setChecked(False)
     assert texts(panel) == []
+
+
+@pytest.mark.parametrize("lock", ["layer", "shape"])
+def test_round_when_target_locked_then_name_skip_and_round_other_glyph(
+    world: World, lock: str
+) -> None:
+    for name in ("A", "B"):
+        world.same(name, square(0.6, 0, 100))
+    layer = world.layer("A")
+    layer.isLocked = lock == "layer"
+    layer.shapes[0].contentLocked = lock == "shape"
+    panel, _ = panel_of("Round Coordinates")
+    press(panel)
+    assert "A/Light" in panel.status.text
+    assert world.points("A")[0][0][0] == 0.6
+    assert world.points("B")[0][0][0] == 1
+    assert world.notifications()[0][2] == ["B/Light", "B"]
+    assert not panel.apply_button.enabled
 
 
 def test_round_when_grid_five_then_counts_and_moves(world: World) -> None:

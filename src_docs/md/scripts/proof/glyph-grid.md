@@ -20,4 +20,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `e2d21235520d735c3c4d68a4985115186ebdcab851acc3ae61c3c45d76d1aa6e`
 
-[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Proof/Glyph%20Grid.py)
+[Python source at `01f2a4385682`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/01f2a43856821082fe448f610c1558aeafec3196/Scripts/Proof/Glyph%20Grid.py)

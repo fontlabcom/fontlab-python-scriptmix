@@ -3569,10 +3569,18 @@ have changed. Refresh the preview after editing the font.</p>
 Selection is a change to the workspace, even when the font data stays intact.
 Rescan a report after switching fonts. A failed scan clears partial results.</p>
 <h2 id="editors-and-history">Editors and history</h2>
-<p>Read the complete preview before you choose <strong>Apply</strong>. The current editors use
-shared history helpers and refuse conditions that cannot preserve the recorded
-Undo and Redo behavior. A no-op plan does not add a history step. The individual
-script's source and description give its scope and remaining host restrictions.</p>
+<p>Check the preview for skipped glyphs and layers. For example, Round Coordinates
+can leave a locked target alone and round the rest. If <strong>Apply</strong> is disabled,
+read the status line. A message such as “Nothing to change: fractional shape
+offset, kept” explains why the editor left a shape alone. An empty preview
+adds no Undo step. Refresh after changing the selection.</p>
+<p>In <strong>Contours → Transform Studio → Rotate &amp; reflect</strong>, one click on a 1°, 10°
+or 45° button previews and applies the rotation. To inspect the result first,
+enter an angle in the field instead. Use <strong>Edit → Undo</strong> to reverse a turn.</p>
+<p><strong>Keep the foreground active in Align and Nudge.</strong> On the Align and Overlap
+tabs, if you switch to an embedded background after previewing, <strong>Apply</strong>
+can still move foreground nodes. Return to the foreground and reload the
+selection before continuing.</p>
 <h2 id="canvas-reporters">Canvas reporters</h2>
 <p>Open a Glyph window before you start a reporter. Set its direction or handle size
 in the panel. <strong>Disable</strong> or <strong>Close</strong> removes the overlay. Reopen the reporter

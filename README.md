@@ -109,7 +109,7 @@ Use FontLab App 1.2.44 or later with matching Fly, Fontport and Glyport packages
 
 **Metrics > Spacing Studio > Strings** needs `fontlabapp.fontui.tmetrics` and App’s Fontport extra. Kerning requires the current master. Press Return to send literal text to a matching Glyph window. Named-glyph slash text stays local. Native two-way updates still need verification.
 
-Work on a copy first. Writers can report queued glyph updates and possible date changes (FontLab issue 8537). Offline checks do not establish native Undo, save/reopen or window lifetime. The historical 350-script offline classification and 68 of 130 native checks are separate from this menu. See [porting history](PORTING-BACKLOG.md) and [provenance](provenance/).
+Work on a copy first. Check the preview for skipped layers and the reason if Apply is disabled. Transform Studio’s angle buttons rotate immediately. In Align and Nudge, keep the foreground active when using Align or Overlap. See [editing and Undo](src_docs/md/use.md). Writers can report queued updates and possible date changes (FontLab issue 8537). Offline checks do not establish native Undo, save/reopen or window lifetime. The historical 350-script offline classification and 68 of 130 native checks are separate from this menu. See [porting history](PORTING-BACKLOG.md) and [provenance](provenance/).
 
 ## Change the menu
 

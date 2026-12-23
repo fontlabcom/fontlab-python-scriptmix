@@ -531,6 +531,7 @@ class Layer:
     def __init__(
         self, world: "World", glyph: str, master: str, advance: float, auto: bool
     ) -> None:
+        self.id = next(IDS)
         self.world, self.glyph, self.master, self.name = world, glyph, master, master
         self.marker = f"{glyph}/{master}"
         self.advanceWidth, self.autoLayer = advance, auto
@@ -566,6 +567,7 @@ class Glyph:
     isNull = False
 
     def __init__(self, world: "World", name: str) -> None:
+        self.id = next(IDS)
         self.world, self.name = world, name
         self.by_master: dict[str, Layer] = {}
         self._modified = "before"
@@ -770,15 +772,14 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Install selected-layer capture over the local native fakes."""
     import fly.ap.masters.layers.selection as selection
 
-    def capture(deadline: float, *, editing: bool) -> Any:
-        assert editing is True
+    def capture(deadline: float, *, editing: str) -> Any:
+        assert editing == "outline"
+        package = native_world.package
         rows = [
-            NS(
-                package=native_world.package,
-                glyph=glyph,
-                layer=glyph.findLayer(native_world.package.master),
+            selection.LayerOccurrence(
+                package, glyph, glyph.findLayer(package.master), 1, index
             )
-            for name, glyph in native_world.glyphs.items()
+            for index, (name, glyph) in enumerate(native_world.glyphs.items())
             if name in native_world.selected
         ]
         return NS(occurrences=tuple(rows))
@@ -944,6 +945,28 @@ def test_live_node_selection_is_replanned(world: Any, title: str) -> None:
         node.selected = False
     press(panel)
     assert not world.history(), "no write from an old selection preview"
+
+
+@pytest.mark.parametrize("title", NAMES[:3])
+def test_transform_when_switched_to_background_then_foreground_stays(
+    world: World, title: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from fly.ap.masters.layers import selection
+
+    nodes = seed(world, title)
+    before = [(node.x, node.y) for node in nodes]
+    panel = load(title)["main"]()
+    assert panel.apply_button.enabled
+    layer = world.layer("A")
+    mask = NS(name=layer.name, id=layer.id, isGeometryView=True)
+    slot = selection.LayerOccurrence(world.package, world.glyphs["A"], mask, 1, 0)
+    monkeypatch.setattr(
+        selection, "capture", lambda deadline, *, editing: NS(occurrences=(slot,))
+    )
+    press(panel)
+    assert "foreground" in panel.status.text
+    assert [(node.x, node.y) for node in nodes] == before
+    assert not world.history()
 
 
 @pytest.mark.parametrize("title", NAMES[:3])
@@ -1129,7 +1152,7 @@ def test_auxiliary_editor_layer_uses_exact_selected_occurrence(
         selection,
         "capture",
         lambda deadline, *, editing: NS(
-            occurrences=(NS(package=world.package, glyph=glyph, layer=layer),)
+            occurrences=(selection.LayerOccurrence(world.package, glyph, layer, 1, 0),)
         ),
     )
     panel = load(title)["main"]()
@@ -1166,12 +1189,10 @@ def test_mixed_editor_layers_do_not_edit_cross_product(
     import fly.ap.masters.layers.selection as selection
 
     rows = tuple(
-        NS(
-            package=world.package,
-            glyph=world.glyphs[name],
-            layer=world.layer(name, master),
+        selection.LayerOccurrence(
+            world.package, world.glyphs[name], world.layer(name, master), 1, index
         )
-        for name, master in (("A", "Light"), ("B", "Bold"))
+        for index, (name, master) in enumerate((("A", "Light"), ("B", "Bold")))
     )
     monkeypatch.setattr(
         selection, "capture", lambda deadline, *, editing: NS(occurrences=rows)
@@ -1240,7 +1261,7 @@ def test_overlap_auxiliary_own_master_angle(
         selection,
         "capture",
         lambda deadline, *, editing: NS(
-            occurrences=(NS(package=world.package, glyph=glyph, layer=layer),)
+            occurrences=(selection.LayerOccurrence(world.package, glyph, layer, 1, 0),)
         ),
     )
     panel = load("Overlap Nodes")["main"]()
@@ -1264,7 +1285,7 @@ def test_overlap_unassociated_layer_is_refused(
         selection,
         "capture",
         lambda deadline, *, editing: NS(
-            occurrences=(NS(package=world.package, glyph=glyph, layer=layer),)
+            occurrences=(selection.LayerOccurrence(world.package, glyph, layer, 1, 0),)
         ),
     )
     panel = load("Overlap Nodes")["main"]()

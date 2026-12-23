@@ -209,6 +209,7 @@ class Layer:
         self, world: "World", glyph: str, master: str, advance: float, auto: bool
     ) -> None:
         self.world, self.glyph, self.master, self.name = world, glyph, master, master
+        self.id = next(IDS)
         self.marker = f"{glyph}/{master}"
         self.advanceWidth, self.autoLayer = advance, auto
         self.anchors: list[Any] = []
@@ -247,6 +248,7 @@ class Glyph:
     isNull = False
 
     def __init__(self, world: "World", name: str) -> None:
+        self.id = next(IDS)
         self.world, self.name = world, name
         self.by_master: dict[str, Layer] = {}
         self._modified = "before"
@@ -913,7 +915,7 @@ def test_decompose_panel_when_applied_then_parts_replace_component_in_place(
         ["Aacute · Light", "acute", "2 contours"],
     ]
     press(panel)
-    assert "Decomposed 2 components on 1 layer" in panel.tool.status, panel.tool.status
+    assert panel.tool.status == "Decomposed 2 components in 1 glyph.", panel.tool.status
     layer = world.layer("Aacute")
     assert [s.isComponent for s in layer.shapes] == [False, False]
     first, second = layer.shapes
@@ -1208,7 +1210,7 @@ def test_lock_panel_when_applied_then_sets_own_flag_and_reads_back(
         ["Aacute · Light", "acute", "unlocked", "locked"],
     ], "the getter says locked for every component; the stored flags say otherwise"
     press(panel)
-    assert "Changed 2 components on 1 layer" in panel.tool.status, panel.tool.status
+    assert panel.tool.status == "Locked 2 components in 1 glyph.", panel.tool.status
     assert [s._locked for s in world.layer("Aacute").shapes] == [True, True]
     assert world.layer("Aacute", "Bold").shapes[0]._locked is False, (
         "current master only"
@@ -1339,8 +1341,8 @@ def test_build_panel_when_built_then_reports_layers_and_masters_still_to_build(
         "never ask FontLab for an auto layer: it would notify an auto owner"
     )
     assert panel.tool.status == (
-        "Built 3 layers · added 1 empty layer · "
-        "1 master still to build: press Build again"
+        "Built 5 components in 2 glyphs. Added 1 empty layer. "
+        "Press Build again for 1 remaining master."
     ), panel.tool.status
 
 
@@ -1370,7 +1372,7 @@ def test_build_panel_when_fontlab_fails_later_then_reports_and_keeps_others(
     }
     panel.reloaded()
     press(panel)
-    assert panel.tool.status.endswith("1 failed: no anchor"), panel.tool.status
+    assert panel.tool.status == "Built 0 layers in 0 glyphs. 1 layer failed. no anchor"
     assert not panel.results[0].ok and "no anchor" in texts(panel)[0][-1]
 
 

@@ -4,6 +4,7 @@
 import importlib
 import importlib.util
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from conftest import resolve_app_sources
@@ -58,8 +59,8 @@ def boundary(monkeypatch):
             api, "_native", lambda name: native if name == "fontlab" else qt
         )
 
-        def selected_layers(deadline: float, *, editing: bool):
-            assert editing is True
+        def selected_layers(deadline: float, *, editing: Literal["outline"]):
+            assert editing == "outline"
             return provider(deadline)
 
         monkeypatch.setattr(capture, "selected_layers", selected_layers)

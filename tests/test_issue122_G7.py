@@ -162,12 +162,14 @@ class PanelBase:
 
 
 class Pin:
-    """Only a bound pin name; reading a selection member must fail."""
+    """Bound pin geometry without a selection member."""
 
-    __slots__ = ("name",)
+    __slots__ = ("id", "name", "point")
 
     def __init__(self, name: str) -> None:
+        self.id = id(self)
         self.name = name
+        self.point = NS(x=lambda: 120, y=lambda: 700)
 
 
 class Signal:

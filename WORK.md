@@ -2,6 +2,61 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T39 — 2026-12-23
+
+Scriptmix `01f2a438` used the supplied read-only App checkout at
+`806ef2dfff7f9efc9bcaac3534c3c3d3db13b156`. The first full run had
+**183 failures, 4,015 passes and four skips**. The earlier 63 failures
+were reported against another revision. No launcher logic changed.
+
+| Failing group | Before | Cause |
+| --- | ---: | --- |
+| G15, G16, G4, G8 and literal node actions and scope | 106 | Outline selection mode and signature, captured layer identity, smooth nodes and stale preview handling |
+| G1, G5, G7 and G9 | 42 | Embedded background identity, linked geometry argument, pin and component records, matrix getters and result counts |
+| Guides and G2 | 11 | Layer IDs and the font family in the confirmation |
+| S4 and S5 | 7 | Target IDs, component action verbs and counts of affected glyphs |
+| S6 | 17 | Lock flags and selected nodes used by Round Coordinates |
+
+The checks cover a named locked target alongside an editable glyph,
+disabled Apply after rounding, a specific reason for keeping a fractional
+offset, and one write per quick-angle click. A stale Align preview must
+refuse before history and work again after reload. Added six cases for
+Back up, Rotate and both reflections on embedded backgrounds and for
+rounding with a locked layer or shape.
+
+**Final full run — zero failures, 4,204 passes and four skips.** Three
+optional original-source audits and one inapplicable Spacing Preview
+selection check stayed skipped. The menu check, repository docs build,
+43 pipeline tests and 18 legacy docs tests passed. Verified all 47 page
+hashes. Only the help text changed in the two edited launchers. No new
+Ruff findings in changed Python files. No FontLab session or native Undo
+verification. The fault probes below ran separately from the suite.
+
+### App faults reproduced offline
+
+**Align and Nudge can write to the foreground after switching to an
+embedded background.** Both probes ran the App routes with the G15/G16
+native doubles. Preview the foreground of A/Light, then return a
+`LayerOccurrence` with the same package, glyph, layer name and ID but
+`isGeometryView=True` on its layer. Press Apply. Both routes match by
+name and record one foreground notification. They should refuse without
+writing, as Rotate and Reflect do. Keep the foreground active until fixed.
+
+1. **Align** — Use G15 `seed(world)` and the default left alignment.
+   The first three selected x coordinates change from 0, 20, 100 to
+   0, 0, 0. See App `fontui/outline_routes/align_and_distribute.py`,
+   `capture_layers` and `apply`.
+2. **Overlap** — Run the G16 background-switch test with the additional
+   title `Overlap Nodes`. At −12° the selected tip is (20, 30). The
+   foreground corner moves from (40, 10) to (20, 30) and its control
+   from (50, 50) to (24, 50). See `overlap_nodes.py`, `chosen_masters`.
+
+**Unicase confirmation** — With one encoded a/A pair and two masters,
+preview and apply Derived Glyphs → Unicase. The confirmation says
+“1 glyphs, 2 layers.” The count is right, the singular is wrong.
+See G2 `test_unicase_preview_confirmation_and_race[0]` and App
+`studios/derived_glyphs/unicase.py` line 240.
+
 ## Issue 280 T14rm5 — 2026-12-23
 
 **47 commands in 14 categories, down from 48.** The only removal is

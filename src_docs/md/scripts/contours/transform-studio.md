@@ -9,9 +9,9 @@ categories: ["Contours"]
 Slant, rotate or reflect drawings and adjust ascenders.
 
 Use Smart slant to control width and sidebearings without changing the
-italic angle in Font Info. Preview each master before applying. Undo
-reverses a slant in one step. On Ascenders, undo each layer selection
-separately.
+italic angle in Font Info. In Rotate & reflect, the 1°, 10° and 45° buttons
+apply immediately. Use the Angle field to preview first. Undo reverses a
+rotation or slant in one step. On Ascenders, undo each layer selection separately.
 
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.
@@ -22,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `a1429803bc745130843bc95f3eb76dd675111011c5e3cdd7688ca3a04c298154`
+SHA256: `f2896c046c8b38fbb52391301448d43b3bc6588f3b10690c4657662ac04ebf2a`
 
-[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Contours/Transform%20Studio.py)
+This source is not committed at `01f2a4385682`; no immutable link is offered.

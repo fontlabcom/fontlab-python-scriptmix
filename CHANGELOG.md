@@ -2,6 +2,14 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T39 — App compatibility
+
+- Updated selection, geometry, identity and lock test doubles. Checked
+  stale previews, named skips, component totals and disabled Apply.
+- Documented immediate rotation presets, Ascenders scope and the risk
+  of editing foreground nodes after switching to an embedded background.
+  The [report](WORK.md#issue-280-t39--2026-12-23) includes reproductions.
+
 ## 2026-12-23 — Issue 280 T14rm5 — Layer backups
 
 - Moved Duplicate Current Layer to Masters → Layer Manager → Backups →

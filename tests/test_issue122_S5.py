@@ -58,6 +58,7 @@ class Layer:
     ) -> None:
         self.world, self.glyph, self.master = world, glyph, master
         self.name = master
+        self.id = id(self)
         self.marker = f"{glyph}/{master}"
         self.advanceWidth, self.autoLayer = advance, auto
         self.box = box

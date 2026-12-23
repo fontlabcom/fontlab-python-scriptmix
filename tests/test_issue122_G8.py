@@ -8,7 +8,7 @@ import inspect
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from types import SimpleNamespace as NS
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 from _help_widget import HelpWidget
@@ -28,7 +28,10 @@ def fake_catalog(*, deadline: float | None = None) -> Any:
 
 
 def fake_selection(
-    deadline: float, *, editing: bool = False, names_only: bool = False
+    deadline: float,
+    *,
+    editing: bool | Literal["outline"] = False,
+    names_only: bool = False,
 ) -> LayerSelection:
     """Require the native selection deadline instead of hiding missing arguments."""
     fake_selection.calls.append(

@@ -10,7 +10,8 @@ Line up, distribute or move nodes with their handles.
 
 Select on-curve nodes in the Glyph window. In Nudge, enter the distances and
 check the smooth joins in the preview. Overlap moves a corner onto a tip
-without joining the paths. Undo reverses the last batch.
+without joining the paths. Keep the foreground active through Apply. Switching
+to a background can still change the foreground. Undo reverses the last batch.
 
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.
@@ -21,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `2884e6e777e75f58cf9ae0955a365ef2716f3b517a057c5b503cbf510ea722aa`
+SHA256: `33c602cd494afd06e51b2604d1c0f93a7a5fc88d977ae09b2ab6f76ed882795b`
 
-[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Contours/Align%20and%20Nudge.py)
+This source is not committed at `01f2a4385682`; no immutable link is offered.

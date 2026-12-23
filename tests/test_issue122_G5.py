@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from _wp03_studio_support import studio_host  # noqa: F401
 from conftest import app_names_used, check_real_app_names, resolve_app_sources
+from test_issue122_S4 import Transform
 
 STUDIO = resolve_app_sources() / "studios/component_studio"
 SCRIPT = STUDIO / "decompose.py"
@@ -59,7 +60,7 @@ class Shape:
         self.name = "element"
         self.isComponent = bool(name)
         self.isComposite = self.isComponent
-        self.transform = NS(isAffine=lambda: True)
+        self.transform = Transform(dx=x)
         self.x = x
         self.contentLocked = True
         self.contours: list[Any] = [] if name else [NS(nodes=list)]
@@ -367,6 +368,7 @@ def test_apply_mixed_selection_only_notifies_eligible_layer(
     assert panel.last_result == {
         "pending_note": "",
         "edits": 1,
+        "glyphs": 1,
         "layers": 1,
         "mismatches": [],
         "linked": {},
@@ -791,6 +793,7 @@ def test_location_panel_applies_previewed_batch_and_refreshes(
     assert panel.last_result == {
         "pending_note": "",
         "edits": 1,
+        "glyphs": 1,
         "layers": 1,
         "mismatches": [],
         "linked": {},

@@ -20,10 +20,20 @@ Rescan a report after switching fonts. A failed scan clears partial results.
 
 ## Editors and history
 
-Read the complete preview before you choose **Apply**. The current editors use
-shared history helpers and refuse conditions that cannot preserve the recorded
-Undo and Redo behavior. A no-op plan does not add a history step. The individual
-script's source and description give its scope and remaining host restrictions.
+Check the preview for skipped glyphs and layers. For example, Round Coordinates
+can leave a locked target alone and round the rest. If **Apply** is disabled,
+read the status line. A message such as “Nothing to change: fractional shape
+offset, kept” explains why the editor left a shape alone. An empty preview
+adds no Undo step. Refresh after changing the selection.
+
+In **Contours → Transform Studio → Rotate & reflect**, one click on a 1°, 10°
+or 45° button previews and applies the rotation. To inspect the result first,
+enter an angle in the field instead. Use **Edit → Undo** to reverse a turn.
+
+**Keep the foreground active in Align and Nudge.** On the Align and Overlap
+tabs, if you switch to an embedded background after previewing, **Apply**
+can still move foreground nodes. Return to the foreground and reload the
+selection before continuing.
 
 ## Canvas reporters
 

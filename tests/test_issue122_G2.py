@@ -1046,6 +1046,7 @@ def components(components_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
 
     w.package.addGlyph = refuse_raw
     w.package.name = "owned font"
+    w.package.info = NS(familyName=w.package.name)
     w.package.marker = "package"
     w.package.checkInitHistoryState = lambda index: w.events.append(("init", "package"))
     container = NS(

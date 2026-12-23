@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace as NS
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Literal
 from unittest.mock import create_autospec
 
 import pytest
@@ -502,6 +502,8 @@ Spec = list[tuple[float, float, int]]
 
 
 class Node:
+    smooth = False
+
     def __init__(self, contour: "Contour", x: float, y: float, on: bool) -> None:
         self.contour, self._x, self._y, self.on = (
             contour,
@@ -861,8 +863,8 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Keep real App modules; provide only native selection and drawing objects."""
     import fly.ap.masters.layers.selection as selection
 
-    def capture(deadline: float, *, editing: bool) -> Any:
-        assert editing is True
+    def capture(deadline: float, *, editing: Literal["outline"]) -> Any:
+        assert editing == "outline"
         if native_world.no_font:
             return NS(occurrences=())
         return NS(
@@ -996,7 +998,11 @@ def test_batch_all_masters_and_live_replan(world: Any) -> None:
     panel.scope.setCurrentIndex(1)
     nodes[0].selected = False
     press(panel)
-    assert nodes[1].x == nodes[2].x == 20, "Apply uses the live selection"
+    assert "Selection or proposed edits changed" in panel.status.text
+    assert not world.history()
+    panel.reload()
+    press(panel)
+    assert nodes[1].x == nodes[2].x == 20, "Apply uses the refreshed selection"
     assert nodes[0].x == 0
     one_step(world, "Align And Distribute", ["A/Light", "A/Bold"], ["A"])
 
@@ -1106,8 +1112,8 @@ def test_timeout_is_contained(world: Any, monkeypatch: pytest.MonkeyPatch) -> No
     module = load()
     panel = module["main"]()
 
-    def fail(deadline: float, *, editing: bool) -> Any:
-        assert editing is True
+    def fail(deadline: float, *, editing: Literal["outline"]) -> Any:
+        assert editing == "outline"
         raise TimeoutError("selection took too long")
 
     monkeypatch.setattr(module["layer_selection"], "capture", fail)
@@ -1246,6 +1252,7 @@ def test_grid_rounding_is_checked_with_half_unit_tolerance(world: Any) -> None:
     panel.operation_box.setCurrentIndex(6)
     for node in world.layer("A").shapes[0].contours[0].nodes():
         node.selected = True
+    panel.reload()
     press(panel)
     assert "Error" not in panel.status.text, panel.status.text
     assert sorted(n.x for n in world.layer("A").shapes[0].contours[0].nodes()) == [
@@ -1368,8 +1375,8 @@ def test_capture_once_per_scan_and_not_on_controls(
     calls = []
     original = module["layer_selection"].capture
 
-    def capture(deadline: float, *, editing: bool) -> Any:
-        assert editing is True
+    def capture(deadline: float, *, editing: Literal["outline"]) -> Any:
+        assert editing == "outline"
         calls.append(deadline)
         return original(deadline, editing=editing)
 
@@ -1450,6 +1457,10 @@ def test_auxiliary_editor_layer_and_live_layer_change(
     )
     panel = module["main"]()
     active[0] = auxiliary
+    press(panel)
+    assert "Selection or proposed edits changed" in panel.status.text, panel.status.text
+    assert not world.history()
+    panel.reload()
     press(panel)
     assert [n.x for n in auxiliary.shapes[0].contours[0].nodes()] == [0, 0, 100]
     one_step(world, "Align And Distribute", ["A/Light@ sketch"], ["A"])

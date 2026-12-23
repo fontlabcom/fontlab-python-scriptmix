@@ -26,6 +26,7 @@ def rewrite(studio_host, monkeypatch):  # noqa: F811
         glyph.layers = list(layers[glyph.name].values())
         glyph.checkInitHistoryState = lambda index: None
         for master, layer in layers[glyph.name].items():
+            layer.id = id(layer)
             layer.name = master
             layer.isLocked = False
             layer.shapes = []

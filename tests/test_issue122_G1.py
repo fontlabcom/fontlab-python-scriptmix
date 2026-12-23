@@ -340,6 +340,7 @@ class World:
             layer=layer,
             glyph_id=glyph.id,
             layer_id=layer.id,
+            geometry_view=self.app["masters.background.mask"].is_view(layer),
             glyph_name=glyph.name,
             layer_name=layer.name,
             block_id=block,
@@ -659,6 +660,17 @@ def test_run_when_layer_not_plain_body_then_refused_without_change(
     with pytest.raises(ValueError, match="mask, service or automatic"):
         back_up(world)
     assert len(glyph.layers) == 1 and world.notifier.calls == []
+
+
+def test_backup_when_displaying_embedded_mask_then_refused_before_history(
+    world: World,
+) -> None:
+    glyph = Glyph("a", ["Regular"])
+    glyph.layers[0].isGeometryView = True
+    world.occupy(glyph, "Regular")
+    with pytest.raises(ValueError, match="is a mask. Choose a body layer"):
+        back_up(world)
+    assert len(glyph.layers) == 1 and not glyph.history and not world.notifier.calls
 
 
 def test_run_when_add_fails_then_notification_still_sent_and_undo_hint(
@@ -1851,8 +1863,9 @@ def test_transform_backgrounds_when_pending_updates_then_writes_and_keeps_queue(
     writer = module.apply_work
     disclosure = {}
 
-    def write(*args: Any) -> dict:
-        result = writer(*args)
+    def write(*args: Any, linked_geometry: bool) -> dict:
+        assert linked_geometry is False
+        result = writer(*args, linked_geometry=linked_geometry)
         disclosure.update(result)
         return result
 
