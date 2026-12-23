@@ -9,28 +9,28 @@ categories: ["Reports"]
 Unicode coverage of the current font, block by block, with progress bars.
 
 What it does:
-For every Unicode block that the font touches, shows how many of the
-block's assigned characters (per Python's unicodedata) have a glyph.
-Double-click a block to select its glyphs in the Font window. Block ranges
-are embedded (planes 0 and 1). Nothing in the font changes.
+    For every Unicode block that the font touches, shows how many of the
+    block's assigned characters (per Python's unicodedata) have a glyph.
+    Double-click a block to select its glyphs in the Font window. Block ranges
+    are embedded (planes 0 and 1). Nothing in the font changes.
 
 How it works:
-Collect all font encodings and compare them with embedded Unicode block
-ranges. Count assigned characters with Python's Unicode data and report
-codes outside those ranges.
+    Collect all font encodings and compare them with embedded Unicode block
+    ranges. Count assigned characters with Python's Unicode data and report
+    codes outside those ranges.
 
 Why this design:
-Block percentages depend on the assigned-character denominator; displaying
-counts avoids implying complete Unicode support from a progress bar alone.
+    Block percentages depend on the assigned-character denominator; displaying
+    counts avoids implying complete Unicode support from a progress bar alone.
 
 How to use:
-Run Reports > Unicode Coverage. Inspect covered and assigned counts,
-change the block visibility option and double-click a block to select its
-encoded glyphs.
+    Run Reports > Unicode Coverage. Inspect covered and assigned counts,
+    change the block visibility option and double-click a block to select its
+    encoded glyphs.
 
 Benefit:
-Review the reported Unicode-block coverage without assigning code points
-or changing export flags.
+    Review the reported Unicode-block coverage without assigning code points
+    or changing export flags.
 
 Run **Reports > Unicode Coverage** from FontLab's Scripts menu.
 
@@ -40,4 +40,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `74c02fdcafa4d45122df5bfb97b804e2c28f5dd6e297df85d234136e35c67dfd`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Unicode%20Coverage.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Unicode%20Coverage.py)

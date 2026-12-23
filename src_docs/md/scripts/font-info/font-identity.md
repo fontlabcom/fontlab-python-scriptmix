@@ -6,23 +6,18 @@ categories: ["Font Info"]
 
 # Font Identity
 
-Font Identity: Inspect names and credits, prepare version changes and create a trial font using the retained task controls. Font-level identity fields belong to the captured font; a version change does not rename glyphs or regenerate feature code. Trial font creation retains its own destination and export checks.
-
-Tabs: Bump Font Version; Names and Credits; Trial Font Maker.
-
-How to use: Open the font and choose this tool from Font Info. Choose the
-named tab for the task, enter its inputs and inspect its result before using
-an action. Refresh reads the tool's source context. Preview Changes prepares
-the selected task for review; Apply Changes is available for supported edits.
-Read-only tasks keep their inspection, copy or export actions separate from
-font changes. A refusal explains which input or context must be corrected.
-
-The window groups the original task controls with a shared preview and resizeable
-layout. Switching fonts elsewhere is not a request to transfer an existing
-plan to that font. Recheck the selected glyphs, source, target and layer before
-applying work, and refresh when the source changes. Close ends the tool session;
-it does not save the borrowed font. Source credits and help appear in About.
-Requires FontLab 9 and matching Fly/App packages containing this studio.
+Font Identity: make trial copies or update names, credits and versions.
+What: Build trial fonts from static OTF or TTF files you already exported.
+Keep the glyphs you select, .notdef and the components they need.
+How: Each trial font gets a name prefix. Your open font and existing
+files stay unchanged. FontLab’s Undo cannot remove the trial copies.
+Use: Select glyphs in the Font window. In Trial copies, choose the
+export folder and a different output folder. Enter a prefix and click
+Preview. Check the files and glyphs, then click Make copies.
+To edit the open font, preview the fields in Names & credits or Version.
+The style name belongs to the current master. Family, credits and
+version apply to the whole font. After editing these fields you may
+need to use Undo twice to get the previous values back.
 
 Run **Font Info > Font Identity** from FontLab's Scripts menu.
 
@@ -30,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `69e44cd93064aedf7c375412f118ea02c7e434531df379412fcd79d076534285`
+SHA256: `708bf354dca49accf926c2b18cdaef8f46328d3a75849343e8dc84bc46568aaa`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Font%20Info/Font%20Identity.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Font%20Info/Font%20Identity.py)

@@ -6,20 +6,16 @@ categories: ["Proof"]
 
 # Highest & Lowest Glyphs
 
-Open the exact highest and lowest foreground layers in a fresh FontLab tab.
+Highest & Lowest Glyphs: see which layers reach furthest above and below.
 
-Run this Proof command with a font open. Scan all foreground masters and ordinary auxiliary layers; omit masks/service caches.
-Keep font glyph order and the first layer on equal coordinates. Empty bounds
-participate, and the same winner appears twice when it is both extrema. Preserve
-unencoded glyph names and exact layer names rather than substituting Unicode or
-slash text. Missing/ambiguous layers and stale/slow reads fail before a proof.
-A modeless coordinate panel preserves the source messages without changing Output. Run Again repeats the complete scan and new-tab action.
-
-Fly loads shared App capture, extrema selection and native named-layer tabs.
-No missing layer is created; no master/selection/font/history/Output writer or
-application-wide event loop is used. A native tab failure can leave a new tab;
-no atomic UI rollback is claimed.
-Requires App>=1.2.0 and Fly in FontLab9/Python3.11.
+What: A new Glyph tab shows the two layers side by side. The report lists
+their glyph and layer names and the top and bottom positions in font units.
+How: The tool checks all masters and auxiliary layers, including empty
+layers, and skips backgrounds. The first match in font order wins a tie.
+If one layer reaches both extremes, it appears twice in the tab.
+Use: Open a font and choose Proof > Highest & Lowest Glyphs. No selection
+is needed. Double-click a row to open its layer. Click Run again after
+editing to compare the results in another tab. The font stays unchanged.
 Modified from slobzheninov--Glyphs-Scripts/Testing/Highest & Lowest Glyphs.py; see NOTICE/additional-tools.json.
 The port fixes zero being mistaken for an unset extrema value.
 
@@ -29,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `9635679e4e0b0dbff2c2631a76bb78713d6aa1f5fac37e974a9bde67f786fa6b`
+SHA256: `520a701c9746dd0ffd309f74ebdc42bfde94e9f9903c1f4795c6d93b17cb7d8a`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Highest%20%26%20Lowest%20Glyphs.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Highest%20%26%20Lowest%20Glyphs.py)

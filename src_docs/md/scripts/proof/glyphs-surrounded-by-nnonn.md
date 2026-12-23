@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `74d1f14969eb63bb691c894d50c63324412ec6e716fff8d8f86927f3b41c452c`
+SHA256: `559ae949cea56219e6232c667b76b95800f62db0565a7f96d5dfd931379794d2`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Glyphs%20Surrounded%20by%20Nnonn.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Glyphs%20Surrounded%20by%20Nnonn.py)

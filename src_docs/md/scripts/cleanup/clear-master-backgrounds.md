@@ -9,28 +9,28 @@ categories: ["Cleanup"]
 Inspect every current-font glyph, then clear entire mapped backgrounds.
 
 What it does:
-Only declared master foreground layers are included. Refresh rereads the original
-font; Clear removes complete background objects in one history batch. Shared
-master/auxiliary masks and automatic-layer dependencies refuse before writing.
-See the background-cleaning guide for scope and supported background types.
+    Only declared master foreground layers are included. Refresh rereads the original
+    font; Clear removes complete background objects in one history batch. Shared
+    master/auxiliary masks and automatic-layer dependencies refuse before writing.
+    See the background-cleaning guide for scope and supported background types.
 
 How it works:
-Delegate background inspection and removal to the shared App workflow. Map
-declared master foreground layers and refuse shared masks or unsafe
-automatic dependencies.
+    Delegate background inspection and removal to the shared App workflow. Map
+    declared master foreground layers and refuse shared masks or unsafe
+    automatic dependencies.
 
 Why this design:
-Restricting scope to declared masters keeps auxiliary foreground
-backgrounds outside this cleaning operation.
+    Restricting scope to declared masters keeps auxiliary foreground
+    backgrounds outside this cleaning operation.
 
 How to use:
-Run Cleanup > Clear Master Backgrounds. Inspect the current-font preview,
-use Refresh after edits and press Clear for the shown master-layer
-proposal. Read the background-cleaning guide before use.
+    Run Cleanup > Clear Master Backgrounds. Inspect the current-font preview,
+    use Refresh after edits and press Clear for the shown master-layer
+    proposal. Read the background-cleaning guide before use.
 
 Benefit:
-Remove mapped master backgrounds in one recorded history batch while
-retaining auxiliary scope boundaries.
+    Remove mapped master backgrounds in one recorded history batch while
+    retaining auxiliary scope boundaries.
 
 Run **Cleanup > Clear Master Backgrounds** from FontLab's Scripts menu.
 
@@ -38,6 +38,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `10e44ef3e8e121b2000dee22ec143d86d18edc10bb7f054622eb98cb77e56169`
+SHA256: `15d3ba90c4c7c246d76e2d0d2109dd0694b010b7d1422eb99b1a674d91a641e3`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Cleanup/Clear%20Master%20Backgrounds.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Cleanup/Clear%20Master%20Backgrounds.py)

@@ -6,24 +6,15 @@ categories: ["Contours"]
 
 # Outline Doctor
 
-Inspect and apply outline changes through named task tabs and a live glyph view.
-
-Add extremes, correct contour direction, delete close points or duplicate and
-small contours, repair zero handles, optimise starts, remove overlaps and round
-coordinates.
-Choose glyphs and master scope in the task tab. Preview Changes lists the exact
-planned edits without writing. Inspect the sortable, filterable result table
-and the captured glyph and layer in the read-only canvas. Apply Changes rechecks
-the accepted input and source state before the original guarded native writer.
-
-Staged previews stay in their tabs. Use Discard Preview before Refresh. Locked,
-shared and automatic targets retain their operation-specific refusals; changes
-to bases of automatic composites need explicit consent. Structural operations
-retain the original compatibility rules. Partial native failures remain visible
-and require checking the font and Undo. Save/reopen caveats for raw Smooth flags
-remain in the relevant operation's status advice.
-
-Requires FontLab App with the Outline Doctor composition and fontlab-fly.
+Outline Doctor: clean up outlines across glyphs and masters.
+What: Add extremes, remove close points, round coordinates and repair
+zero-length handles. Check contour direction and starting points.
+How: Choose one fix at a time. Clean up can remove overlaps, duplicate
+contours or shapes below an area limit. Small dots may be intentional.
+Use: Choose the glyphs and masters. Unlock their layers and elements.
+For small contours, set the area limit. Click Preview Changes.
+Check the results in each master before Apply Changes. Preview again after
+changing a setting. One Undo reverses the last batch of outline edits.
 Sources: FontLab App contributors, Apache-2.0; independent adaptations after
 Simon Cozens (MIT) and Pedro Arilla (Apache-2.0). See Scriptmix NOTICE and the
 preserved provenance manifests for the complete original source identities.
@@ -34,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `aa245a80c122a259203c257192df856b8e8dd18e3e78614837a53cbfcd58a043`
+SHA256: `808643b7e93c5536ca2ad3f0f4280603819bdb8e25445fe31a9ae6fec4920bbe`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Contours/Outline%20Doctor.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Contours/Outline%20Doctor.py)

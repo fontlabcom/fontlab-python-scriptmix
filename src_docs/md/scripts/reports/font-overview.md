@@ -9,27 +9,27 @@ categories: ["Reports"]
 A one-screen dashboard of the current font: glyphs, encoding, masters, kerning, composites.
 
 What it does:
-Cards show glyph and code point counts, composites, glyphs without
-outlines on the current master, marks and notes; the table lists each
-master's vertical metrics and kerning pair count. Click Refresh after
-editing. Nothing in the font changes.
+    Cards show glyph and code point counts, composites, glyphs without
+    outlines on the current master, marks and notes; the table lists each
+    master's vertical metrics and kerning pair count. Click Refresh after
+    editing. Nothing in the font changes.
 
 How it works:
-Count glyph encodings, composites, empty current-master drawings, marks
-and notes. Read each master's vertical metrics and explicit kerning-pair
-count for the table.
+    Count glyph encodings, composites, empty current-master drawings, marks
+    and notes. Read each master's vertical metrics and explicit kerning-pair
+    count for the table.
 
 Why this design:
-Cards give a compact census, while the master rows keep family-specific
-metrics visible beside it.
+    Cards give a compact census, while the master rows keep family-specific
+    metrics visible beside it.
 
 How to use:
-Run Reports > Font Overview with a font open. Inspect the cards and master
-rows; press Refresh after edits or a font change to obtain a new report.
+    Run Reports > Font Overview with a font open. Inspect the cards and master
+    rows; press Refresh after edits or a font change to obtain a new report.
 
 Benefit:
-Review the reported font inventory without modifying outlines, labels,
-metrics or kerning.
+    Review the reported font inventory without modifying outlines, labels,
+    metrics or kerning.
 
 Run **Reports > Font Overview** from FontLab's Scripts menu.
 
@@ -39,4 +39,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `7801721daf5b5866fbcc4cbc9f768855ee9b9a1d0d10e97046dd44d2d63b2976`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Font%20Overview.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Font%20Overview.py)

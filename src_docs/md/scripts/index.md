@@ -5,6 +5,8 @@ Choose a category, then a script. Each page retains its usage and exact source i
 ## Anchors
 
 - [Add Anchors From File](anchors/add-anchors-from-file.md)
+- [Anchor Studio](anchors/anchor-studio.md)
+- [Anchor Transfer](anchors/anchor-transfer.md)
 - [Auto Cursive Attachment Add Anchors](anchors/auto-cursive-attachment-add-anchors.md)
 - [Auto Cursive Attachment Get Sample](anchors/auto-cursive-attachment-get-sample.md)
 - [Center Horizontally](anchors/center-horizontally.md)
@@ -18,6 +20,7 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Duplicate Anchor Rings](anchors/duplicate-anchor-rings.md)
 - [Duplicates Finder](anchors/duplicates-finder.md)
 - [Mark Attachment Preview](anchors/mark-attachment-preview.md)
+- [Mark Attachment](anchors/mark-attachment.md)
 - [Mirror Across Masters](anchors/mirror-across-masters.md)
 - [Optical Center](anchors/optical-center.md)
 - [Place From Bounds](anchors/place-from-bounds.md)
@@ -40,7 +43,9 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Align By Anchor](components/align-by-anchor.md)
 - [Build From Recipes](components/build-from-recipes.md)
 - [Compatibility](components/compatibility.md)
+- [Component Audit](components/component-audit.md)
 - [Component Graph](components/component-graph.md)
+- [Component Studio](components/component-studio.md)
 - [Copy Offsets Between Masters](components/copy-offsets-between-masters.md)
 - [Decompose Named Components](components/decompose-named-components.md)
 - [Decompose Serif Components](components/decompose-serif-components.md)
@@ -88,6 +93,7 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Font Guides Panel](guides/font-guides-panel.md)
 - [Grid Generator](guides/grid-generator.md)
 - [Guide List Editor](guides/guide-list-editor.md)
+- [Guide Studio](guides/guide-studio.md)
 - [Metric Reference Lines](guides/metric-reference-lines.md)
 - [Perpendicular Guides](guides/perpendicular-guides.md)
 - [Suggest Zones From Overshoots](guides/suggest-zones-from-overshoots.md)
@@ -101,6 +107,7 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Masters
 
+- [Background Tools](masters/background-tools.md)
 - [Common Glyphs](masters/common-glyphs.md)
 - [Compatibility Check](masters/compatibility-check.md)
 - [Copy Layer Between Masters](masters/copy-layer-between-masters.md)
@@ -110,9 +117,11 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Display Previous Layer](masters/display-previous-layer.md)
 - [Duplicate Current Layer](masters/duplicate-current-layer.md)
 - [Glyph Weight Chart](masters/glyph-weight-chart.md)
+- [Interpolation Doctor](masters/interpolation-doctor.md)
 - [Interpolation Preview](masters/interpolation-preview.md)
 - [Italic Angle](masters/italic-angle.md)
 - [Layer Cleanup](masters/layer-cleanup.md)
+- [Layer Manager](masters/layer-manager.md)
 - [Master Text Comparison](masters/master-text-comparison.md)
 - [Master Twins](masters/master-twins.md)
 - [Overview](masters/overview.md)
@@ -159,6 +168,7 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Hoefler Uppercase](proof/hoefler-uppercase.md)
 - [KernKing](proof/kernking.md)
 - [KernSym](proof/kernsym.md)
+- [Proof Studio](proof/proof-studio.md)
 - [Random Lowercase Nontext](proof/random-lowercase-nontext.md)
 - [Random Lowercase Words](proof/random-lowercase-words.md)
 - [Random Numbers](proof/random-numbers.md)

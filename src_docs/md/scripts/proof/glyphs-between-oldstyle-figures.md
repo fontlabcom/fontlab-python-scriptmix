@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `803d6dcf30d8c5a50696c26713a99410e683b863dc2ac50cc2ace10af0f67124`
+SHA256: `f3ef544e38d92889442fe67149f1d47f973ed63efacf70afc4a95435d57d3231`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Glyphs%20Between%20Oldstyle%20Figures.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Glyphs%20Between%20Oldstyle%20Figures.py)

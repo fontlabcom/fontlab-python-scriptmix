@@ -6,29 +6,17 @@ categories: ["Kerning"]
 
 # Kerning Batch
 
-Open Kerning Batch with a live preview and named tools.
-
-What it does:
-Choose Copy masters, Round, Scale, Remove small or Clamp. Each action shows its affected pairs and master scope. Copy masters keeps the source master separate from the ticked destinations.
-
-How it works:
-The menu opens the shared App studio through Fly. Importing the menu for
-discovery does not open a window or read a font. The studio owns its controls,
-preview and callbacks; its About tab records the underlying tools and credits.
-Requires fontlabapp.studios.kerning_batch, matching Fly and Fontport, and FontLab 9.
-
-How to use:
-Open a font, run this menu and choose a tab. Use Refresh to read the current
-data. For editing tools, review the selected glyphs, masters and proposed rows
-with Preview Changes, then use the named apply action to accept that plan.
-Read-only views display results without changing font data. After changing a
-source font or closing it, reopen the studio before preparing another edit.
-
-Benefit:
-Related actions share one window and a generous preview. Resize the window
-and table columns to inspect longer names and values. Close releases the
-studio's owned callbacks and child previews; keep any reported cleanup error
-visible and retry Close before opening another instance.
+Kerning Batch: a whole set of kerning edits in one pass.
+What: Round or scale kerning values, limit the largest adjustments,
+remove small pairs or copy kerning from one master to others.
+How: A preview lists the pairs that would change. Remove small looks
+at the size of each adjustment in font units, in either direction.
+With a limit of 5 it includes −4, 0 and 4, but leaves −5 and 5 alone.
+Use: Choose a task and the masters to edit. For a copy, check which
+master supplies the values and which masters will receive them.
+Review the pairs before applying, especially zero pairs that may
+cancel class kerning. If the kerning changes, preview again. Use
+Edit > Undo to reverse the last batch of kerning edits together.
 
 Run **Kerning > Kerning Batch** from FontLab's Scripts menu.
 
@@ -36,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `74aba1c4220ab6bbd1abe644c482af91e2c177362a9ba24cfa596c4f52adafa6`
+SHA256: `26e199c9396dac67bfe2acf8ae5a0367c451fe4496c8dfbbe5ca578d210c016d`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Kerning/Kerning%20Batch.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Kerning/Kerning%20Batch.py)

@@ -6,29 +6,17 @@ categories: ["Kerning"]
 
 # Kerning Studio
 
-Open Kerning Studio with a live preview and named tools.
-
-What it does:
-Use Pair Editor for staged cells across masters, Kern To Max for selected occurrences, and the named selected-pair tabs for deletion or copying the next pair. Punctuation provides the punctuation conversion workflow.
-
-How it works:
-The menu opens the shared App studio through Fly. Importing the menu for
-discovery does not open a window or read a font. The studio owns its controls,
-preview and callbacks; its About tab records the underlying tools and credits.
-Requires fontlabapp.studios.kerning_studio, matching Fly and Fontport, and FontLab 9.
-
-How to use:
-Open a font, run this menu and choose a tab. Use Refresh to read the current
-data. For editing tools, review the selected glyphs, masters and proposed rows
-with Preview Changes, then use the named apply action to accept that plan.
-Read-only views display results without changing font data. After changing a
-source font or closing it, reopen the studio before preparing another edit.
-
-Benefit:
-Related actions share one window and a generous preview. Resize the window
-and table columns to inspect longer names and values. Close releases the
-studio's owned callbacks and child previews; keep any reported cleanup error
-visible and retry Close before opening another instance.
+Kerning Studio: pair adjustments you can compare across masters.
+What: Set kerning for a pair in several masters, tighten a pair or
+match the spacing of the next pair. You can also delete pairs and
+work on punctuation kerning. Check the result in the text preview.
+How: In the pair editor each master has its own column. You can enter
+several values and check them together before writing to the font.
+Deleting a pair removes its own value. Class kerning may still apply.
+Use: Start with a short sample containing the pair you want to edit.
+Compare its light and bold settings, enter the new values and check
+the preview before applying. Edit > Undo reverses the pair edits from
+one application. Refresh after Undo or Redo to see the latest values.
 
 Run **Kerning > Kerning Studio** from FontLab's Scripts menu.
 
@@ -36,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `7a6d95748cfcc594aa6867bbd588a1781b34001ae06c5563cfb75254e329b947`
+SHA256: `2dfa0c091631ee98b6ed82d3e821590990de8d651463ad240390a6d81b9c3146`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Kerning/Kerning%20Studio.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Kerning/Kerning%20Studio.py)

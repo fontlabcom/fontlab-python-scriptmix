@@ -6,23 +6,14 @@ categories: ["Cleanup"]
 
 # Start From Scratch
 
-Clear chosen glyph data to prepare a fresh design.
-
-What: Remove chosen anchors, layer guides, backgrounds, images, colour marks,
-kerning class memberships, auxiliary layers, stickers, or paths and components.
-Reset
-layer metric expressions and advances to 600 when requested. All options start
-off. Choose selected or all glyphs, current or all masters, masters or all
-foreground layers. Glyph marks and kerning membership use the glyph scope.
-How: Preview the exact scope, then confirm the font and counts before Clear.
-A changed scope needs a new Preview. Image and sticker shapes stay unless
-chosen.
-Why: Explicit switches prevent accidental deletion of unrelated design data.
-Use: Select glyphs, choose the scope and data, Preview, then Clear chosen data.
-Benefit: Several cleanup operations are recorded as one Undo step. Automatic
-layers and their bases are refused. Shared background mappings also refuse.
-Font-level guides stay; the guide option clears only guides on scoped layers.
-
+Start From Scratch: clear parts of a glyph without deleting the glyph.
+What: Clear outlines, backgrounds, images, stickers, anchors or layer guides.
+You can also remove colour marks, kerning class memberships or entire
+non-master layers, or clear metric expressions and set widths to 600 units.
+How: Choose glyphs, masters and layers. Tick only what you want to clear.
+Marks affect whole glyphs. Kerning classes change in every master.
+Use: Press Preview, check the counts, then confirm what to clear.
+Edit > Undo reverses this cleanup in one step. Setup: App>=1.2.44 via Fly.
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
 Repository: https://github.com/pedroarilla/glyphs-scripts . No source code
@@ -34,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `19c453a8da6f294df2c7848285fa8211dd721f505c15e302a5366a41ee744609`
+SHA256: `488b96a18efb33dfcef967bbd832fd276355c8fef4bfb1d423a9c43838008717`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Cleanup/Start%20From%20Scratch.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Cleanup/Start%20From%20Scratch.py)

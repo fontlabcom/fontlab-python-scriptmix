@@ -6,28 +6,28 @@ categories: ["Anchors"]
 
 # Mark Attachment Preview
 
-Preview a mark attached to a base glyph by matching anchors (top + \_top), side by side for every master.
+Preview a mark attached to a base glyph by matching anchors (top + _top), side by side for every master.
 
 What it does:
-Pick a base glyph, a mark glyph and an anchor family; the mark is drawn where
-mark positioning would put it: base anchor minus mark anchor. Offsets per master
-are listed under the drawing. Nothing in the font is changed.
+    Pick a base glyph, a mark glyph and an anchor family; the mark is drawn where
+    mark positioning would put it: base anchor minus mark anchor. Offsets per master
+    are listed under the drawing. Nothing in the font is changed.
 
 How it works:
-Find a shared anchor family between the chosen base and mark. Draw the
-mark at base-anchor minus mark-anchor and list the offset for each master.
+    Find a shared anchor family between the chosen base and mark. Draw the
+    mark at base-anchor minus mark-anchor and list the offset for each master.
 
 Why this design:
-The offset preview exposes missing or inconsistent anchor pairs without
-constructing a composite or compiling mark features.
+    The offset preview exposes missing or inconsistent anchor pairs without
+    constructing a composite or compiling mark features.
 
 How to use:
-Run Anchors > Mark Attachment Preview. Choose base, mark and family, then
-inspect every master panel and its offset or missing-anchor message.
+    Run Anchors > Mark Attachment Preview. Choose base, mark and family, then
+    inspect every master panel and its offset or missing-anchor message.
 
 Benefit:
-Check anchor-based placement before editing anchors or building a marked
-glyph.
+    Check anchor-based placement before editing anchors or building a marked
+    glyph.
 
 Run **Anchors > Mark Attachment Preview** from FontLab's Scripts menu.
 
@@ -37,4 +37,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `a42f01c194b451765ee990eab8628836e15a350e5f602ee70d875c3ca4228185`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Anchors/Mark%20Attachment%20Preview.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Anchors/Mark%20Attachment%20Preview.py)

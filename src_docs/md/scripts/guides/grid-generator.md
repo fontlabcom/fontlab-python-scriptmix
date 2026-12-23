@@ -9,27 +9,27 @@ categories: ["Guides"]
 Preview and add named horizontal, vertical or combined glyph-guide grids.
 
 What it does:
-Select glyphs, choose current or all masters and inspect the complete preview.
-Existing matching guides and automatic layers are kept. Apply uses one named Undo
-step. Unsafe automatic dependants are refused before history. Close releases all
-owned signals and preview paths. No font-wide guides or outlines are changed.
+    Select glyphs, choose current or all masters and inspect the complete preview.
+    Existing matching guides and automatic layers are kept. Apply uses one named Undo
+    step. Unsafe automatic dependants are refused before history. Close releases all
+    owned signals and preview paths. No font-wide guides or outlines are changed.
 
 How it works:
-Generate named horizontal, vertical or combined guide records from origin,
-step and count. Compare them with existing guides and add only missing
-records.
+    Generate named horizontal, vertical or combined guide records from origin,
+    step and count. Compare them with existing guides and add only missing
+    records.
 
 Why this design:
-Matching-guide checks let the user extend a construction grid without
-adding duplicate guides at the same records.
+    Matching-guide checks let the user extend a construction grid without
+    adding duplicate guides at the same records.
 
 How to use:
-Select glyphs and run Guides > Grid Generator. Set scope, direction,
-origin, step and count, inspect the complete preview and press Apply.
+    Select glyphs and run Guides > Grid Generator. Set scope, direction,
+    origin, step and count, inspect the complete preview and press Apply.
 
 Benefit:
-Build consistent glyph-guide grids without changing font-wide guides or
-outlines.
+    Build consistent glyph-guide grids without changing font-wide guides or
+    outlines.
 
 Run **Guides > Grid Generator** from FontLab's Scripts menu.
 
@@ -39,4 +39,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `efcbe437478e425332c3f561d8d080bfe1977dd219dddfd98afa7f2bdd3fd09e`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Guides/Grid%20Generator.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Guides/Grid%20Generator.py)

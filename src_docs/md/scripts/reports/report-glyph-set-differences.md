@@ -22,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `6e3ca96f20b12320ec9e5ae720ad51260edbd20a324523125f2e253d9a1232cd`
+SHA256: `d6687a33f80572cf758f836561fbec1490c514b65361c32d6a4ff82ff51d5031`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Report%20Glyph%20Set%20Differences.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Report%20Glyph%20Set%20Differences.py)

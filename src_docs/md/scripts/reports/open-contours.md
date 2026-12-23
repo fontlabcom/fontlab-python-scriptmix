@@ -9,28 +9,28 @@ categories: ["Reports"]
 Find open contours on every master and select the glyphs that have them.
 
 What it does:
-Open paths are usually unintended in a font for filling: they render
-unpredictably and break overlap removal. Each row is one open contour with
-its master, node count and the gap between its end points. Nothing in the
-font changes.
+    Open paths are usually unintended in a font for filling: they render
+    unpredictably and break overlap removal. Each row is one open contour with
+    its master, node count and the gap between its end points. Nothing in the
+    font changes.
 
 How it works:
-Scan glyph layers on every declared master. For each open contour, list
-its node count and the distance between its end points; keep source
-identity for selection.
+    Scan glyph layers on every declared master. For each open contour, list
+    its node count and the distance between its end points; keep source
+    identity for selection.
 
 Why this design:
-An open contour can be intentional, so the report identifies it for review
-rather than closing paths automatically.
+    An open contour can be intentional, so the report identifies it for review
+    rather than closing paths automatically.
 
 How to use:
-Run Reports > Open Contours. Inspect the glyph, master and gap columns.
-Select report rows to locate their glyphs in the Font window, then review
-the actual paths.
+    Run Reports > Open Contours. Inspect the glyph, master and gap columns.
+    Select report rows to locate their glyphs in the Font window, then review
+    the actual paths.
 
 Benefit:
-Find open-path candidates across masters without changing their topology
-or geometry.
+    Find open-path candidates across masters without changing their topology
+    or geometry.
 
 Run **Reports > Open Contours** from FontLab's Scripts menu.
 
@@ -40,4 +40,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `a0712c8d9f242ceae05745b752da7e9621523827e504ebb4abe53f32b9775f0f`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Open%20Contours.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Open%20Contours.py)

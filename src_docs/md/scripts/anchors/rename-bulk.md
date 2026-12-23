@@ -10,7 +10,7 @@ Find and replace anchor names across glyphs and masters.
 
 What: Renames anchors by plain text or by regular expression. Scope: the
 selected glyphs or the whole font; the current master or all masters.
-Example: find "^(top|bottom)$", replace "\\1_alt".
+Example: find "^(top|bottom)$", replace "\1_alt".
 
 How: The table updates with each key press. It lists every rename and flags
 a blocked row in red. Rename writes all renames as one Undo step.
@@ -53,4 +53,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `8a1d87b5e40323e00a6ca2872bae7ccc88faf4cb4a7aa9f1b832ca1ea4c2ac1a`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Anchors/Rename%20Bulk.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Anchors/Rename%20Bulk.py)

@@ -6,29 +6,17 @@ categories: ["Proof"]
 
 # Glyph Grid
 
-Show the selected glyphs on every master side by side, drawn from their outlines.
+Glyph Grid: compare selected glyphs across masters at the same scale.
 
-What it does:
-Rows are glyphs, columns are masters; all cells share one scale so weights
-and widths compare directly. The slider zooms. Composites are drawn with
-their components in place. Nothing in the font changes.
-
-How it works:
-Read selected glyph layers and build a grid with glyphs as rows and
-masters as columns. Fit outlines and advance labels at one common scale.
-
-Why this design:
-A shared scale keeps width and weight differences visible rather than
-fitting each glyph independently.
-
-How to use:
-Select glyphs and run Proof > Glyph Grid. Adjust the zoom slider and
-inspect each master column. Use Reload selection after choosing another
-set in the Font window.
-
-Benefit:
-Compare master drawings directly without exporting fonts or altering the
-current outlines.
+What: Each row shows one glyph. Read across to compare its weight, width
+and proportions, or down a column to check several glyphs in one master.
+How: The grid fits the widest and tallest drawings at one common scale.
+You see composites with their components in place. Numbers give advance
+widths in font units. A dash means the glyph has no layer for that master.
+Use: Select glyphs in the Font window and choose Proof > Glyph Grid.
+With no selection, the grid uses the current glyph if one is open.
+Drag Zoom to enlarge every cell. Choose Reload selection after you edit
+an outline, select other glyphs or switch fonts. The font stays unchanged.
 
 Run **Proof > Glyph Grid** from FontLab's Scripts menu.
 
@@ -36,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `49a2a92fe9d27e135e2195ed2cbb6cdb5955ebf7408f3cc3650caf1f35386d4d`
+SHA256: `b5ce450d1ad44b4b37cbaadffb20dd490d2041e0d17af734e6ac5a460597aca8`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Glyph%20Grid.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Glyph%20Grid.py)

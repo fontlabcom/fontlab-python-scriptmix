@@ -6,40 +6,13 @@ categories: ["Masters"]
 
 # Selection Layer Navigator
 
-Compare selected glyph slots by layer name or by one design axis.
-
-What: A non-modal navigator with Previous and Next. Layer order uses the first
-usable selected slot to choose one name for all selected slots, across masters
-and auxiliary layers. Skip locked layers in this mode. An unusable reference
-gets a named kept row; the next usable slot supplies the reference instead.
-Axis mode moves each slot to its next coordinate while keeping
-all other axis coordinates fixed. Wrap at either end. Italic / Slant selects
-the first axis tagged ital or slnt. All font axes are available.
-
-How: Read the live selection on each click through App. Explicit text-block
-layer names stay explicit, so repeated glyphs can show different layers. Slots
-without an explicit layer name continue to follow the glyph's active layer.
-Changing that active layer also affects other following slots of that glyph.
-Read native master positions for intermediate layers; keep layers without
-complete coordinates.
-In a Font window, axis mode changes the current font master. Layer order needs
-a Glyph window. Missing or ambiguous targets produce named kept rows. No
-outlines, metrics, preferences or font history are written.
-
-Why: Native Layer > Next (Alt+.) and Layer > Previous (Alt+,) navigate the
-active glyph only and skip locked layers.
-This panel adds selection-only synchronization, axis filtering, reverse travel
-and per-slot results. Master Switcher chooses a named master; this tool finds
-the next related coordinate instead. Display Next Layer and Display Previous
-Layer cycle each glyph's backups separately within one master.
-
-Usage: Open a font. Run the tool, select glyph slots in a Glyph window, choose
-Layer order or an axis, then click Previous or Next. Each click reads the live
-selection. After changing fonts, click Use Current Font. The result area lists
-every changed or kept slot. Close releases the panel's signal connections.
-
-Benefit: Compare matching drawings while keeping explicit unselected slots fixed.
-
+Selection Layer Navigator: compare layers across selected glyphs.
+What: Show matching layers by name or step along one design axis.
+Layer > Next (Alt+.) and Previous (Alt+,) move the active glyph only.
+How: Layer order skips locked layers. An axis keeps other coordinates fixed.
+Only the view changes. There is no Undo step.
+Use: Select glyphs in a Glyph window, choose a mode and click Next or Previous.
+In a Font window, choose an axis to switch masters.
 Credit: Alex Slobzheninov, https://github.com/slobzheninov/Glyphs-Scripts,
 Apache-2.0, copyright 2020 Alex Slobzheninov. Independent behaviour rewrite of
 App/Next Layer in Selection.py, Previous Layer in Selection.py, Toggle Axis
@@ -52,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `a174b2d3739e711bc6d8776235a0b870c9ed13280007b60d38c6f1b06d97ba98`
+SHA256: `9cdac0959641b49ba36f86fbc8ef9f072a1ed17896ab530c63b332321833d489`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Masters/Selection%20Layer%20Navigator.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Selection%20Layer%20Navigator.py)

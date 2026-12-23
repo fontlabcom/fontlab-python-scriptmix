@@ -9,26 +9,26 @@ categories: ["Reports"]
 Count glyphs by mark colour and by name suffix (.sc, .ss01, .loclPLK…); click a row to select them.
 
 What it does:
-Two lists side by side give a quick census of a big font's working labels
-and alternate sets. Clicking a row selects those glyphs in the Font window
-(hold Add to extend the selection). Nothing in the font changes.
+    Two lists side by side give a quick census of a big font's working labels
+    and alternate sets. Clicking a row selects those glyphs in the Font window
+    (hold Add to extend the selection). Nothing in the font changes.
 
 How it works:
-Group font glyphs by mark value and complete name suffix. Sort each group
-list by count and retain the names behind each row for explicit selection.
+    Group font glyphs by mark value and complete name suffix. Sort each group
+    list by count and retain the names behind each row for explicit selection.
 
 Why this design:
-Counts expose the size of alternate sets and marked work batches without
-altering their labels.
+    Counts expose the size of alternate sets and marked work batches without
+    altering their labels.
 
 How to use:
-Run Reports > Label Statistics. Compare the mark and suffix lists. Click a
-group to select its glyphs; enable Add when the current selection must be
-kept.
+    Run Reports > Label Statistics. Compare the mark and suffix lists. Click a
+    group to select its glyphs; enable Add when the current selection must be
+    kept.
 
 Benefit:
-Locate a labelled work set quickly while preserving mark values and glyph
-names.
+    Locate a labelled work set quickly while preserving mark values and glyph
+    names.
 
 Run **Reports > Label Statistics** from FontLab's Scripts menu.
 
@@ -38,4 +38,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `45ddd1ff6208ee65cc0d7451fa7bc812778f88aef7874b7bf33507d1e7a9e304`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Label%20Statistics.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Label%20Statistics.py)

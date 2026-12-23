@@ -2,6 +2,19 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T17fix1 — Guide Studio and Background Tools
+
+- Added Guide Studio under Guides and Background Tools under Masters.
+  The menu and regenerated catalogue contain 176 tools in 14 categories.
+- Verified the Spacing Studio hash in Markdown and HTML. The documentation
+  test checks exact source links for committed scripts and requires the
+  generator's uncommitted notice for other source bytes.
+- Updated the Sansomatic and selection fixtures and exercised Suffix Tool
+  preview signals. Unicode stays intact by default and when removing a suffix.
+  App `9b1f20a` also passes the original Nastaliq Reload check.
+- The offline gate passed 4,820 tests with four existing skips. All 61
+  documentation checks passed.
+
 ## 2026-12-23 — Issue 280 T17 — Scriptmix tests against App
 
 - Updated Qt doubles and selection fixtures. Tests now check the shared

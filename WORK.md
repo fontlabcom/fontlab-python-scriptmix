@@ -2,6 +2,39 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T17fix1 — 2026-12-23
+
+The four-part Scriptmix gate passed 4,820 tests with four existing skips,
+zero failures and zero errors. It used the archived App
+`9b1f20ab2350cdf8ae49b6e05daab8d74a42ff3e` with the 1.2.44 version
+override, archived peers and Python 3.11 arm64. The unchanged Nastaliq
+Reload test now passes.
+
+| T17b cases | Count | Classification and check |
+| --- | ---: | --- |
+| G13 Sansomatic controls and unsupported glyph | 2 | A. Supply package-owned Unicode records and compare uni0048 with H. |
+| G6 and G7 selection signatures | 2 | A. Model the keyword-only limit and check truncation and invalid limits. |
+| S3 rename, queued updates, default and ticked Unicode clearing | 4 | A. Drive the connected edit and toggle signals before Apply. Check the preview and the renamed glyph records. |
+| Spacing Studio requirements | 1 | Stale generated source hash. The existing assertion passes after regeneration. |
+
+No class B or C failures remained among the nine cases. The Suffix Tool
+starts in Add mode with Unicode clearing off. A separate offscreen Qt check
+with a simulated font showed U+0061 in the removal column only after ticking
+the box. Switching to Remove hid the option and kept the codes in the
+write test.
+
+Both new Fly modules resolved to the archived App entry points and both
+launchers reached 100% branch-inclusive coverage. The menu check and
+strict Python 3.13 hash-locked build passed. All 43 pipeline and 18 legacy
+documentation tests passed. All 176 source snapshots and both page formats
+matched the script hashes. The generator withholds immutable links for the
+two new files until a commit contains them.
+
+Independent review and changed-file Ruff 0.14.10 passed. Repository Ruff
+still reports 15 findings in unchanged tests. The authored diff passes
+the whitespace check. Generated HTML retains the theme's trailing spaces.
+No native session, installation or publication took place.
+
 ## Issue 280 T17 — 2026-12-23
 
 The four T10 logs contain 234 failures and six setup errors. Of those

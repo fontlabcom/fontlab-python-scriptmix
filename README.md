@@ -4,7 +4,7 @@ this_file: README.md
 
 # FontLab practical scripts
 
-Inspect, proof and edit fonts with 174 tools in 14 categories in FontLab 9.
+Inspect, proof and edit fonts with 176 tools in 14 categories in FontLab 9.
 Browse [the menu](menu.toml) for a one-sentence description of each tool.
 
 The following tools need a matching App build that includes these studios.
@@ -13,7 +13,8 @@ The following tools need a matching App build that includes these studios.
 | --- | --- |
 | Anchors | Anchor Studio, Anchor Transfer, Mark Attachment |
 | Components | Component Studio, Component Audit |
-| Masters | Layer Manager, Interpolation Doctor |
+| Guides | Guide Studio |
+| Masters | Background Tools, Interpolation Doctor, Layer Manager |
 | Proof | Proof Studio |
 
 Looking for Font UI Lab or another demo? Find all 31 moved scripts in

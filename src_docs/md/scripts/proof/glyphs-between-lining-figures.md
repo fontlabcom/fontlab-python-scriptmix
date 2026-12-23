@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `5d442ace5ab15ddd00997721648c1c0abfc5fd179600ef63186778be8beb1248`
+SHA256: `da087de2b674fd2f5d27c12f6c9833e2832c23d7707d0f44fca40b728a38073e`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Glyphs%20Between%20Lining%20Figures.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Glyphs%20Between%20Lining%20Figures.py)

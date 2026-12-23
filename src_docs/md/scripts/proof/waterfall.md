@@ -9,28 +9,28 @@ categories: ["Proof"]
 Render a line of text in a cascade of sizes, drawn straight from the glyph outlines.
 
 What it does:
-Type any text (use /glyphname for unencoded glyphs, e.g. /a.ss01), pick a
-master and edit the list of pixel sizes. Characters the font lacks show as
-red boxes. Advance widths only: kerning is not applied. Nothing in the font
-changes.
+    Type any text (use /glyphname for unencoded glyphs, e.g. /a.ss01), pick a
+    master and edit the list of pixel sizes. Characters the font lacks show as
+    red boxes. Advance widths only: kerning is not applied. Nothing in the font
+    changes.
 
 How it works:
-Resolve characters and slash-name tokens against the captured font maps.
-Draw the chosen master at the requested pixel sizes and mark missing
-characters visibly.
+    Resolve characters and slash-name tokens against the captured font maps.
+    Draw the chosen master at the requested pixel sizes and mark missing
+    characters visibly.
 
 Why this design:
-Drawing the current outlines avoids generating a test font, while the
-missing boxes prevent unsupported text from disappearing unnoticed.
+    Drawing the current outlines avoids generating a test font, while the
+    missing boxes prevent unsupported text from disappearing unnoticed.
 
 How to use:
-Run Proof > Waterfall. Enter text, choose a master and edit the size list.
-Scroll through the cascade to compare the drawings at small and large
-sizes.
+    Run Proof > Waterfall. Enter text, choose a master and edit the size list.
+    Scroll through the cascade to compare the drawings at small and large
+    sizes.
 
 Benefit:
-Judge the same text at several sizes with advance spacing and no kerning
-or font edits.
+    Judge the same text at several sizes with advance spacing and no kerning
+    or font edits.
 
 Run **Proof > Waterfall** from FontLab's Scripts menu.
 
@@ -40,4 +40,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `a019aec9cf77088904935933c1f6e2aea6ba588248709661c5666af77d32b2a2`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Waterfall.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Waterfall.py)

@@ -34,6 +34,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `793716f7677b3cd1c1b717a3e5cee8d793042fbf578191ba0914d2e7d61f463a`
+SHA256: `ae749d17547c48d9e94e77575acf60a5897779d2e7ba4e6ac6ce41ac3a054bca`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/KernSym.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/KernSym.py)

@@ -246,8 +246,16 @@ class SiteTests(unittest.TestCase):
     def test_complete_content_and_source_identity(self):
         import hashlib
         import ast
+        import subprocess
         from urllib.parse import quote
 
+        from src_docs.build import blob_id, committed_blobs
+
+        revision = subprocess.check_output(
+            ["git", "log", "-1", "--format=%H", "--", "Scripts"], cwd=ROOT, text=True
+        ).strip()
+        committed = committed_blobs(ROOT, revision)
+        self.assertTrue(committed)
         menus = sorted((ROOT / "Scripts").glob("*/*.py"))
         self.assertTrue(menus)
         pages = [
@@ -266,14 +274,12 @@ class SiteTests(unittest.TestCase):
             text = matches[0].read_text()
             self.assertIn(description, text)
             relative = source.relative_to(ROOT).as_posix()
-            if (
-                "Immutable source link pending a reviewed containing commit." in text
-                or "Source link awaits a reviewed commit containing this new menu script."
-                in text
-            ):
-                # Candidate launchers carry no immutable link until a reviewed commit contains them.
-                self.assertNotRegex(text, r"/blob/[0-9a-f]{40}/")
-                continue
-            self.assertIn(quote(relative, safe="/"), text)
-            self.assertRegex(text, r"/blob/[0-9a-f]{40}/")
             self.assertNotIn("codeinclude", text)
+            if committed.get(relative) == blob_id(data):
+                self.assertIn(f"/blob/{revision}/{quote(relative, safe='/')}", text)
+            else:
+                self.assertIn(
+                    f"This source is not committed at `{revision[:12]}`; no immutable link is offered.",
+                    text,
+                )
+                self.assertNotIn("/blob/", text)

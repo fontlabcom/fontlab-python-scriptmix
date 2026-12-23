@@ -9,8 +9,8 @@ categories: ["Components"]
 Build composite glyphs from one-line recipes with FontLab's own builder.
 
 What: One recipe per line, for example "Aacute.alt = A + acute@acute". It
-attaches the "\_acute" anchor of acute to the "acute" anchor of A.
-"a & b" places glyphs side by side; "mark@top[\_top]" names both anchors.
+attaches the "_acute" anchor of acute to the "acute" anchor of A.
+"a & b" places glyphs side by side; "mark@top[_top]" names both anchors.
 Check runs every line on every chosen master as a dry run: no outline,
 component, anchor or width changes (FontLab may refresh its internal glyph
 data), so it runs only when you press it. Build creates the glyphs, or
@@ -64,6 +64,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `27c15a82f0b2714ba8aee8ef66f1d0bb4f8c219f1a2c0dfe13ab43798e5a7479`
+SHA256: `ef9ca00b0af5514721829e63fc20c00fe2ed8a57a01e11ceebac6533721f4b9d`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Components/Build%20From%20Recipes.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Components/Build%20From%20Recipes.py)

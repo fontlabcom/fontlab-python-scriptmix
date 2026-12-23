@@ -6,32 +6,15 @@ categories: ["Utilities"]
 
 # Magic Remover
 
-Remove corresponding selected items from compatible glyph layers.
-
-What: Preview selected polygon nodes, whole contours and components on every
-compatible foreground master or intermediate layer of one glyph. If any
-compatible master must keep an item, every master keeps that item.
-How: Match stored shape, contour and node indices and component bases.
-Use the shared outline writer. Components retain their
-original history objects. The change is recorded as one Undo step.
-Why: FontLab Delete with Preferences > Variations > Synchronize "Remove node"
-and matching edits removes corresponding nodes, including curve nodes, on the
-other masters. This panel adds a per-layer preview and explicit kept reasons.
-Use: Select items in one Glyph window slot. Run the tool, inspect the rows,
-then press Remove. Use selection refreshes the current editor selection.
-Benefit: Remove the same detail over compatible masters without repeated edits.
-
-Partial curve-node selections are kept: use FontLab's Delete as described above.
-The public contour API does not expose curve-preserving node deletion.
-Whole curved contours can be removed, along with any outline shape left empty.
-Anchors are not part of selection removal: the public pin binding exposes no
-selection member. Existing anchors stay unchanged.
-Polygon endpoints and the minimum of three closed or two open nodes are kept.
-Masks, service, locked, shared and transformed outlines are kept. Automatic
-glyphs and their bases are kept. Glyphs corner-component hints have no FontLab
-counterpart. For a separate outline backup, use Masters > Copy Outline To Mask
-before removal; this tool never overwrites a mask on a modifier-key press.
-
+Magic Remover: remove matching details across compatible masters.
+What: Preview selected polygon nodes, whole contours and components
+in the masters and intermediate layers of one glyph. Anchors stay put.
+How: If one compatible layer must keep an item, all keep it. The list
+explains why. To remove part of a curve, use FontLab’s Delete instead.
+Use: Select items in one glyph in the Glyph window. Run Magic Remover.
+After a new selection, click Use selection to check the list again.
+Click Remove to edit the current selection. Use Edit > Undo to undo
+the removals on all affected layers together.
 Independent behaviour rewrite after Reza Bohloul, RezaBohloul,
 Edit/Magic Remover.py; no licence declared.
 Repository: https://github.com/RezaBohloul/RezaBohloul . No source code copied.
@@ -42,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `e24e7839c0b7fe6ad37bbd83c6414597dc871b2959e57e29d9e3a83476262a19`
+SHA256: `805f4b8685b0c6b4d0691d3c10419f19e273f12c91bc31a4cf230b8c2a8dceef`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Utilities/Magic%20Remover.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Utilities/Magic%20Remover.py)

@@ -6,30 +6,17 @@ categories: ["Contours"]
 
 # Transform Studio
 
-Transform Studio: review outline edits in one modeless window.
-
-What: Open named task tabs for Transform, Slant, Smart Slant, Rotate Selection, Reflect Horizontally, Reflect Vertically and Raise Ascender. Keep the original operation's
-numerical rules, selection policy and guarded native writer. The generous glyph
-preview shows the captured font and explicit layer; it cannot edit by dragging.
-
-How: Choose a task and its controls, then Preview Changes. Inspect the result
-rows, including skipped glyphs and refusals, before Apply Changes. Changing the
-font, selected target, controls or geometry invalidates the accepted preview.
-Discard preview before Refresh. Table columns can be resized and rows resorted;
-activating a row retains its captured glyph and layer.
-
-Why: Related outline operations belong together without losing their different
-master, auxiliary-layer, component and history scopes. A refused or partial
-write remains visible; use the operation's Undo guidance before continuing.
-
-Use: Open a font, select the intended glyphs or editor layers, run this menu,
-and choose the named task. Read each task's scope before applying. Close retires
-owned callbacks; a failed Close keeps its owner available for another attempt.
-
+Transform Studio: slant glyphs while controlling their spacing.
+What: Transform outlines, raise ascenders or rotate and reflect selected
+nodes and components around their shared centre in each layer.
+How: Smart slant can adjust the advance width to keep both sidebearings.
+Or keep the width and centre the new drawing on the old ink centre.
+The italic angle in Font Info stays put. Positive angles lean right.
+Use: Select glyphs, choose Smart slant and set the angle and spacing.
+Click Preview Changes and check each master before Apply Changes.
+Undo a slant in one step. On Ascenders, undo each layer selection separately.
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
-adaptations after Simon Cozens' GlyphsScripts, MIT. Original attribution and
-immutable source identities remain in Scriptmix NOTICE and provenance records.
-Setup: Requires the matching FontLab App outline-studio composition through Fly.
+adaptations after Simon Cozens' GlyphsScripts, MIT.
 
 Run **Contours > Transform Studio** from FontLab's Scripts menu.
 
@@ -37,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `a6350b4da5fcaa774ae4fd35801591bf48437dff18cb165670971af0edaa0a1a`
+SHA256: `46b981791dadf4c19543472afeb566b8ef0d696aae75cac1aef25e200885fb09`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Contours/Transform%20Studio.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Contours/Transform%20Studio.py)

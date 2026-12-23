@@ -9,26 +9,26 @@ categories: ["Masters"]
 Line chart of the advance widths of the selected glyphs across masters.
 
 What it does:
-Masters run left to right in axis order; each glyph is one line with its widths labelled, so a
-master that breaks the progression stands out at once. Read-only.
+    Masters run left to right in axis order; each glyph is one line with its widths labelled, so a
+    master that breaks the progression stands out at once. Read-only.
 
 How it works:
-Read selected glyph widths in master axis order. Draw one labelled series
-per glyph through the shared Masters chart, with a limit on displayed
-series.
+    Read selected glyph widths in master axis order. Draw one labelled series
+    per glyph through the shared Masters chart, with a limit on displayed
+    series.
 
 Why this design:
-A chart makes a reversed width progression easier to see than a table of
-individual values.
+    A chart makes a reversed width progression easier to see than a table of
+    individual values.
 
 How to use:
-Select glyphs in the Font window. Run Masters > Width Chart. Compare each
-line and its labels; select fewer glyphs if the series limit hides a
-glyph.
+    Select glyphs in the Font window. Run Masters > Width Chart. Compare each
+    line and its labels; select fewer glyphs if the series limit hides a
+    glyph.
 
 Benefit:
-Find masters that need spacing review without changing advance widths or
-outlines.
+    Find masters that need spacing review without changing advance widths or
+    outlines.
 
 Run **Masters > Width Chart** from FontLab's Scripts menu.
 
@@ -38,4 +38,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `ceb3ff28466c781fa0129eea8a506dbdb5d9787385b1a072435e8187f69f795e`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Masters/Width%20Chart.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Width%20Chart.py)

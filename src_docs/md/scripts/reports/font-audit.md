@@ -6,24 +6,17 @@ categories: ["Reports"]
 
 # Font Audit
 
-Inspect whole-font inventory, encoding, categories and case consistency.
-
-Eight named report tabs retain the original report controls, CSV export,
-selection guards and case-coverage proof workflow. The shared App shell has
-an independent read-only TMetrics preview. Category XML includes every glyph
-in font order; select the fragment for manual insertion into a UFO lib.
-
+Font Audit: a check on glyph coverage, names and character codes.
+What: Look for empty glyphs, gaps in case pairs and unexpected Unicode
+assignments. Review categories and compare letters in the preview.
+How: Each report reads the font you had open when you started the audit.
+Refresh after editing that font. Open another audit to check a different one.
+Use: Start with the overview, then inspect the glyph list. Check the
+uppercase and lowercase pairs in a proof before adding missing letters.
+You can export results as CSV or copy category XML for a UFO file.
 Credits: FontLab App contributors (Apache-2.0); mekkablue Casefolding Report
 workflow (Apache-2.0); Simon Cozens Categories to XML lib key workflow (MIT).
-See NOTICE for full source credits. Requires App's WP08 Font Audit assembly,
-Fontport, Fly and Glyport with maintained glyphsLib GlyphData.
-
-Open the tool with the intended font active, then select the named report tab.
-Refresh rereads the captured source. Report controls retain their own selection
-and export actions; the shared preview is read-only. Switching to another font
-does not silently retarget an existing audit window. Close releases the owned
-report controls and preview without saving or closing the source document.
-Use the individual report menus for separate windows when comparing results.
+See NOTICE for full source credits.
 
 Run **Reports > Font Audit** from FontLab's Scripts menu.
 
@@ -31,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `c9e841a026e79192a99ba924e153088fb658eb12b14189b10da03ffaa37f84ea`
+SHA256: `0648711c1236c2835421e5cbc675c7dbce49df6c147fa4cdfa76bc943228816c`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Font%20Audit.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Font%20Audit.py)

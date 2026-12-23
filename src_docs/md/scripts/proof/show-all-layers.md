@@ -6,18 +6,17 @@ categories: ["Proof"]
 
 # Show All Layers
 
-Open every foreground layer of each selected glyph occurrence in a new proof.
-
-Keep selected occurrence order, repeated parents, stored layer order, mixed
-masters/auxiliaries and a trailing newline for each parent. Empty selection opens
-no tab. Exact layer names are used, without Unicode/slash-text substitution.
-Masks/service records are backgrounds.
-
-How to use: activate the Font window, select one or more glyphs, then run this
-command. The new proof lists each parent's layers in stored order, so a repeated
-selection stays repeated and compatible masters can be compared side by side.
-Nothing in the font is edited, and no existing proof tab is replaced or reused.
-Requires Fly and App 1.2.0 or later.
+Show All Layers: every drawing of the selected glyphs in a new tab.
+What: See master and extra foreground layers together, including
+alternate drawings you keep in the same glyph. Backgrounds stay out
+of the proof. Your existing tabs and the font data stay as they are.
+How: Each selected glyph starts a new line. Its layers appear in the
+order stored in the glyph. The proof uses the layer names directly,
+so two drawings of the same character can appear next to each other.
+Use: Select glyphs in the Font window, then run Show All Layers.
+Compare the same detail from light to bold or check a spare drawing
+against your current one. Repeated glyphs appear again in the proof.
+If you select nothing, the command opens no tab.
 
 Run **Proof > Show All Layers** from FontLab's Scripts menu.
 
@@ -25,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `df44a608bff6ec335f6768333b69dc9101237cc727ee3ca7c61e99035012929f`
+SHA256: `4863320ee77f904ea45a91d05a26da6b52305a4187c3173be365b735863ede4d`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Show%20All%20Layers.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Show%20All%20Layers.py)

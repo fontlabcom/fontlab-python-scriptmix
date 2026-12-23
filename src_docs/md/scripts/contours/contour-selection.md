@@ -6,20 +6,16 @@ categories: ["Contours"]
 
 # Contour Selection
 
-Preview and apply complete, partial or small contour selection in one studio.
-
-Requires FontLab App with Contour Selection and fontlab-fly. The first selected
-layer is captured; Preview Changes stages selection and Apply Selection rechecks
-it before writing. Geometry is never changed. Small-contour selection clears
-other selected items. Partial selection retains the original cross-contour toggle.
-
-Choose a task tab, then inspect the before/after counts in its sortable table.
-Drag column edges to resize them or filter the rows. The read-only glyph pane
-shows the captured glyph and layer; it cannot move nodes. Tab switches retain
-your staged selection. Use Discard Preview before Refresh if the source changes.
-Native context, topology and selection are checked again immediately before
-the write; a stale target is refused instead of redirecting to another layer.
-
+Contour Selection: pick whole contours, stretches of nodes or tiny shapes.
+What: Change only the selection on the first layer you picked. No Undo.
+How: Pick a node or handle and use Whole contours to select its path.
+Use Between nodes to select from one selected node to the next.
+An unpaired node can extend that run into the following contour.
+On Small contours, paths below an area limit replace your selection.
+The tool measures open paths as if closed and clears other selections.
+Use: To find specks, choose Small contours and set Area below in square
+font units. Click Preview Changes. Compare Now and After for each path,
+then click Apply Selection.
 Independent adaptations after Pedro Arilla, glyphs-scripts (2018–2022),
 Apache-2.0. See NOTICE and additional-tools.json for original source identities.
 
@@ -29,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `c806bdb567d2c28f3793607ca20638f40c7136cfdaab214f135a1406c9ed0395`
+SHA256: `d59cd017283f6617e41a26fc3d3397b22f0148ab8a1e39b5defc1aa75621345c`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Contours/Contour%20Selection.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Contours/Contour%20Selection.py)

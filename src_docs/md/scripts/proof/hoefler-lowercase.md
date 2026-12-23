@@ -34,6 +34,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `b405f57793af421b7ba3f19d2c94096a6db0901de46940423cb0e4a0ca4f7a21`
+SHA256: `accf109c1fa42826861f2e5bc7f2c4e0c3c2b3c831594205dc3a0967ece199dc`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Hoefler%20Lowercase.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Hoefler%20Lowercase.py)

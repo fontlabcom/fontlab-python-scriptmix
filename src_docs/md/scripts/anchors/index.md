@@ -1,6 +1,8 @@
 # Anchors
 
 - [Add Anchors From File](add-anchors-from-file.md)
+- [Anchor Studio](anchor-studio.md)
+- [Anchor Transfer](anchor-transfer.md)
 - [Auto Cursive Attachment Add Anchors](auto-cursive-attachment-add-anchors.md)
 - [Auto Cursive Attachment Get Sample](auto-cursive-attachment-get-sample.md)
 - [Center Horizontally](center-horizontally.md)
@@ -14,6 +16,7 @@
 - [Duplicate Anchor Rings](duplicate-anchor-rings.md)
 - [Duplicates Finder](duplicates-finder.md)
 - [Mark Attachment Preview](mark-attachment-preview.md)
+- [Mark Attachment](mark-attachment.md)
 - [Mirror Across Masters](mirror-across-masters.md)
 - [Optical Center](optical-center.md)
 - [Place From Bounds](place-from-bounds.md)

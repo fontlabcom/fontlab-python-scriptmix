@@ -6,29 +6,17 @@ categories: ["Metrics"]
 
 # Advance Widths
 
-Open Advance Widths with a live preview and named tools.
-
-What it does:
-Inspect advances in Table, prepare Round and Scale edits, use Tabular for setting or checking equal widths, and review Marks before setting mark advances. Choose the master scope and inspect excluded layers.
-
-How it works:
-The menu opens the shared App studio through Fly. Importing the menu for
-discovery does not open a window or read a font. The studio owns its controls,
-preview and callbacks; its About tab records the underlying tools and credits.
-Requires fontlabapp.studios.advance_widths, matching Fly and Fontport, and FontLab 9.
-
-How to use:
-Open a font, run this menu and choose a tab. Use Refresh to read the current
-data. For editing tools, review the selected glyphs, masters and proposed rows
-with Preview Changes, then use the named apply action to accept that plan.
-Read-only views display results without changing font data. After changing a
-source font or closing it, reopen the studio before preparing another edit.
-
-Benefit:
-Related actions share one window and a generous preview. Resize the window
-and table columns to inspect longer names and values. Close releases the
-studio's owned callbacks and child previews; keep any reported cleanup error
-visible and retry Close before opening another instance.
+Advance Widths: even figures and predictable spacing for marks.
+What: Compare glyph widths in a table or chart. Round or scale widths,
+check whether figures line up in columns and give combining marks a
+zero advance so they take up no extra space after a base letter.
+How: You can check a set of figures without changing it. For edits,
+the preview lists the layers that would change. For marks, choose
+where the drawing should sit when its advance becomes zero.
+Use: Select your tabular figures and choose the masters to check.
+On Tabular, look for a figure with a different width. Set the target
+width, review the list and apply. Use Edit > Undo to reverse the
+width and drawing changes from the last batch in one step.
 
 Run **Metrics > Advance Widths** from FontLab's Scripts menu.
 
@@ -36,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `ca0b1017e850fd54fe7303c5c68091fd142b0de36002a1a44322dc8d91dbc143`
+SHA256: `bf247512d8e2978872310c04c4f398826a2c4fb2d553fcbcdca95fee199f9ab6`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Metrics/Advance%20Widths.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Metrics/Advance%20Widths.py)

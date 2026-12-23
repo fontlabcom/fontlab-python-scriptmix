@@ -1,5 +1,6 @@
 # Masters
 
+- [Background Tools](background-tools.md)
 - [Common Glyphs](common-glyphs.md)
 - [Compatibility Check](compatibility-check.md)
 - [Copy Layer Between Masters](copy-layer-between-masters.md)
@@ -9,9 +10,11 @@
 - [Display Previous Layer](display-previous-layer.md)
 - [Duplicate Current Layer](duplicate-current-layer.md)
 - [Glyph Weight Chart](glyph-weight-chart.md)
+- [Interpolation Doctor](interpolation-doctor.md)
 - [Interpolation Preview](interpolation-preview.md)
 - [Italic Angle](italic-angle.md)
 - [Layer Cleanup](layer-cleanup.md)
+- [Layer Manager](layer-manager.md)
 - [Master Text Comparison](master-text-comparison.md)
 - [Master Twins](master-twins.md)
 - [Overview](overview.md)

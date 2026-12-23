@@ -6,23 +6,18 @@ categories: ["Features"]
 
 # Feature Authoring
 
-Feature Authoring: Build suffix substitutions, browse classes, inspect feature code and generate random alternates. The original generators retain their exact naming and replacement checks. Feature source is stored text: this tool does not claim to compile it or apply OpenType shaping to the proof.
-
-Tabs: Build Suffix Substitution; Classes Browser; Feature Code Viewer; Generate Random Alternates Feature.
-
-How to use: Open the font and choose this tool from Features. Choose the
-named tab for the task, enter its inputs and inspect its result before using
-an action. Refresh reads the tool's source context. Preview Changes prepares
-the selected task for review; Apply Changes is available for supported edits.
-Read-only tasks keep their inspection, copy or export actions separate from
-font changes. A refusal explains which input or context must be corrected.
-
-The window groups the original task controls with a shared preview and resizeable
-layout. Switching fonts elsewhere is not a request to transfer an existing
-plan to that font. Recheck the selected glyphs, source, target and layer before
-applying work, and refresh when the source changes. Close ends the tool session;
-it does not save the borrowed font. Source credits and help appear in About.
-Requires FontLab 9 and matching Fly/App packages containing this studio.
+Feature Authoring: write OpenType rules for alternate glyphs.
+What: Pair glyphs by suffix or generate contextual substitutions.
+Browse the font’s classes and read the code for an existing feature.
+How: A suffix such as .ss01 pairs a with a.ss01 if both glyphs exist.
+In Random alternates, the seed controls how the rules are generated.
+The rules give the same result each time you type the same text.
+Use: In Substitutions, enter the suffix and tag. Click Preview, check
+the pairs and click Append to feature. For Random alternates, enter
+one base and its alternates per line. Preview both versions of the code.
+Write feature can replace the existing rules for the chosen tag.
+Undo once to reverse the last change to the font’s feature code.
+Compile the code and test your alternates in the Features panel.
 
 Run **Features > Feature Authoring** from FontLab's Scripts menu.
 
@@ -30,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `951304e748631075274c9cb7e7d9748a8e285196c9a51a61652aefec7b8d9315`
+SHA256: `28d5c514e091e40188ca6f909cb71eebbded67d71cf9afdf8b4d00c5edb02e6d`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Features/Feature%20Authoring.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Features/Feature%20Authoring.py)

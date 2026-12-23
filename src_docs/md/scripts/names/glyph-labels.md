@@ -6,23 +6,18 @@ categories: ["Names"]
 
 # Glyph Labels
 
-Glyph Labels: Edit glyph notes and tags, assign mark colours and select glyphs by mark. Selection actions retain the Font-window requirement and their original additive or replacement scope. Notes, tags and colours are separate metadata fields; changing one does not imply changing the others.
-
-Tabs: Batch Glyph Notes; Glyph Notes; Glyph Tags; Mark Color Palette; Select Different Mark Colours; Select by Mark.
-
-How to use: Open the font and choose this tool from Names. Choose the
-named tab for the task, enter its inputs and inspect its result before using
-an action. Refresh reads the tool's source context. Preview Changes prepares
-the selected task for review; Apply Changes is available for supported edits.
-Read-only tasks keep their inspection, copy or export actions separate from
-font changes. A refusal explains which input or context must be corrected.
-
-The window groups the original task controls with a shared preview and resizeable
-layout. Switching fonts elsewhere is not a request to transfer an existing
-plan to that font. Recheck the selected glyphs, source, target and layer before
-applying work, and refresh when the source changes. Close ends the tool session;
-it does not save the borrowed font. Source credits and help appear in About.
-Requires FontLab 9 and matching Fly/App packages containing this studio.
+Glyph Labels: add notes, tags and colour marks to a group of glyphs.
+What: Write a note for one glyph or many, label a group with a tag
+or use mark colours to find the glyphs you want to work on next.
+How: Batch notes can replace each note or append text on a new line.
+An empty replacement clears the notes. Notes apply across masters.
+In Tags, type a tag to add or tick tags to remove. In Marks, choose
+a colour to replace the current marks or None to clear them.
+Use: Select glyphs in the Font window. In Batch notes, append a note
+such as “Check spacing”. Click Preview to compare notes, then Apply Changes.
+One Undo reverses the last batch of note, tag or mark edits.
+In Select, tick Add to extend the selection. Click Preview, then Select.
+Use Other colours to add visible glyphs with marks your selection lacks.
 
 Run **Names > Glyph Labels** from FontLab's Scripts menu.
 
@@ -30,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `e626b25322ba78792b8df5822a3b5bca4eca13ac32a5ca40527364de9054409f`
+SHA256: `c61b4b9fc6ebac86ada720ea1345c153f48af4df79393b2b68ef66618aec7d1c`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Names/Glyph%20Labels.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Names/Glyph%20Labels.py)

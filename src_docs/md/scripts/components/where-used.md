@@ -9,26 +9,26 @@ categories: ["Components"]
 Find every glyph that uses a given glyph as a component, on any master.
 
 What it does:
-Type a glyph name (the field completes as you type). The table lists the composites,
-the masters where the component appears and whether those layers are auto layers.
-Click a row to select that glyph in the Font window; "Select all" selects them all.
+    Type a glyph name (the field completes as you type). The table lists the composites,
+    the masters where the component appears and whether those layers are auto layers.
+    Click a row to select that glyph in the Font window; "Select all" selects them all.
 
 How it works:
-Search component references on all masters through App and list the owning
-composite glyphs. Keep the captured source guarded when selecting results.
+    Search component references on all masters through App and list the owning
+    composite glyphs. Keep the captured source guarded when selecting results.
 
 Why this design:
-Reverse lookup shows which composites need review after a base glyph
-changes, without rewriting those composites.
+    Reverse lookup shows which composites need review after a base glyph
+    changes, without rewriting those composites.
 
 How to use:
-Run Components > Where Used. Enter a base glyph name, inspect the
-composites and master columns, then click a row or use Select all to
-select the results.
+    Run Components > Where Used. Enter a base glyph name, inspect the
+    composites and master columns, then click a row or use Select all to
+    select the results.
 
 Benefit:
-Trace component use across masters while leaving references, transforms
-and outlines intact.
+    Trace component use across masters while leaving references, transforms
+    and outlines intact.
 
 Run **Components > Where Used** from FontLab's Scripts menu.
 
@@ -38,4 +38,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `e0f97c011212d6ccedae4c14c19e6d0ae16a3d5f375d729b63e531595d6472b3`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Components/Where%20Used.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Components/Where%20Used.py)

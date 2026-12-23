@@ -598,6 +598,13 @@ flm = false
 covers = []
 
 [[tool]]
+path = "Guides/Guide Studio.py"
+title = "Guide Studio"
+summary = "Copy glyph guides between masters, edit them, create grids or clear matching guides."
+opens = "fly.ap.studios.guide_studio"
+covers = []
+
+[[tool]]
 path = "Guides/Metric Reference Lines.py"
 title = "Metric Reference Lines"
 summary = "Add named glyph guides at the selected metric levels of each master."
@@ -672,6 +679,13 @@ covers = [
     "Kerning/Steal Kerning From Next Pair.py",
     "Kerning/Unbundle Punctuation Kerning.py",
 ]
+
+[[tool]]
+path = "Masters/Background Tools.py"
+title = "Background Tools"
+summary = "Copy outlines or selected contours to backgrounds, then scale or shift them."
+opens = "fly.ap.studios.background_tools"
+covers = []
 
 [[tool]]
 path = "Masters/Common Glyphs.py"

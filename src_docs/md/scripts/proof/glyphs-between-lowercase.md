@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `13201ca8c7d7b15b16724578506d826adcbbf1fcbc77b36dcdee7d9a369081e3`
+SHA256: `0cd684938c967ac3975df6309dfccb8a6b56cd0dc3b5594f8ad8674bf8fdbf3e`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Glyphs%20Between%20Lowercase.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Glyphs%20Between%20Lowercase.py)

@@ -6,31 +6,17 @@ categories: ["Reports"]
 
 # Live Glyph Info
 
-A live panel for the glyph you are working on: widths, side-bearings, bounds and counts per master.
-
-What it does:
-It follows the first glyph selected in the Font window (or the glyph being
-edited) and re-reads it twice a second, so edits show up as you make them.
-A line under the glyph name shows the active font, glyph and layer.
-Values that differ between masters stand out. Nothing in the font changes.
-
-How it works:
-Poll the focused glyph and read width, sidebearings, bounds and object
-counts for its master layers. Highlight columns whose displayed values
-differ.
-
-Why this design:
-Live values remove the need to reopen a static report after each drawing
-or spacing edit.
-
-How to use:
-Run Reports > Live Glyph Info with a font open. Select a glyph in the Font
-window or edit a glyph and inspect the updated master rows. Close the
-panel when finished.
-
-Benefit:
-Monitor the reported metrics and counts while leaving the font data
-unchanged.
+Live Glyph Info: compare a glyph across masters as you draw.
+What: See the width, left and right sidebearings and bounds in font units.
+Each row also lists the component names and counts the contours, nodes
+and anchors in one master. A dash replaces a missing sidebearing.
+How: The panel follows the first glyph selected in the Font window.
+With no selection it follows the glyph you are editing. It checks twice
+a second and highlights differences in contour and node counts and in
+component lists. The glyph name appears beside its Unicode values.
+Use: Run Reports > Live Glyph Info. Select a glyph and compare the rows.
+Tick Pause to keep the figures on screen while you try a different shape
+or spacing. Clear Pause to see the new values. The report makes no edits.
 
 Run **Reports > Live Glyph Info** from FontLab's Scripts menu.
 
@@ -38,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `cff55f51dc0905472bcb3edb342be32c0f128e44ab0e880572e7f6fb92c40ad7`
+SHA256: `f8d99a4c5efe7598c0341850864714b18a2f16e8dc0e52a56f9f28a53bad9e87`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Reports/Live%20Glyph%20Info.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Live%20Glyph%20Info.py)

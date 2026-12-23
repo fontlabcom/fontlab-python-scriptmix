@@ -29,6 +29,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `fc4aae77c9e7fd9b9598fb8c6e794521033216313da52a1cc5994a06ec5f25ae`
+SHA256: `1f3af747e886d2711cd6a08f28a0ba8c10668ae6bf3cdf1e5e86742a8bfc3eec`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Cleanup/Delete%20Stickers.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Cleanup/Delete%20Stickers.py)

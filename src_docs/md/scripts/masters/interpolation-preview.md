@@ -9,27 +9,27 @@ categories: ["Masters"]
 Preview a glyph between two masters with a slider, from the masters' own nodes.
 
 What it does:
-Pick two masters and drag the slider: the painter blends every node linearly (0 % = first
-master, 100 % = second) and draws the result over faint outlines of both masters. Incompatible
-layers (different contour or node structure) are reported instead of drawn. Read-only.
+    Pick two masters and drag the slider: the painter blends every node linearly (0 % = first
+    master, 100 % = second) and draws the result over faint outlines of both masters. Incompatible
+    layers (different contour or node structure) are reported instead of drawn. Read-only.
 
 How it works:
-Use the shared Masters preview to compare contour and node structure
-before blending corresponding node coordinates linearly between two chosen
-masters.
+    Use the shared Masters preview to compare contour and node structure
+    before blending corresponding node coordinates linearly between two chosen
+    masters.
 
 Why this design:
-The tool reports incompatible structures instead of drawing a misleading
-blend from unrelated node positions.
+    The tool reports incompatible structures instead of drawing a misleading
+    blend from unrelated node positions.
 
 How to use:
-Select a glyph and run Masters > Interpolation Preview. Choose two
-masters, move the percentage slider and compare the blended path with the
-faint source paths.
+    Select a glyph and run Masters > Interpolation Preview. Choose two
+    masters, move the percentage slider and compare the blended path with the
+    faint source paths.
 
 Benefit:
-Inspect a node-based interpolation proposal without adding instances or
-changing master outlines.
+    Inspect a node-based interpolation proposal without adding instances or
+    changing master outlines.
 
 Run **Masters > Interpolation Preview** from FontLab's Scripts menu.
 
@@ -39,4 +39,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `5e496815615ef150072c68a5bd66cfc11aac402e83280adcb285a92768d15a2e`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Masters/Interpolation%20Preview.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Interpolation%20Preview.py)

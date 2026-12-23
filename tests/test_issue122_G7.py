@@ -324,8 +324,12 @@ def world(monkeypatch: Any, real_app: Any) -> Any:
             else None
         )
 
-    def names_selected_names() -> list[str]:
-        return [g.name for g in state.glyphs]
+    def names_selected_names(*, limit: int | None = None) -> list[str]:
+        if state.package is None:
+            return []
+        if limit is not None and limit < 1:
+            raise ValueError("Selection limit must be positive.")
+        return [g.name for g in state.glyphs[:limit]]
 
     def show_script_dialog(dialog_type: Any, key: str) -> Any:
         return dialog_type, key
@@ -942,6 +946,11 @@ def test_app_fakes_when_compared_with_installed_functions_then_signatures_match(
     for name, real, fake in world.signatures:
         assert signature_shape(fake) == signature_shape(real), name
     assert world.app["scripting"].current_package(expected_id=99) is None
+    world.glyphs = [Glyph(name, []) for name in ("a", "b")]
+    selected = world.app["scripting"].names_selected_names
+    assert selected(limit=1) == ["a"] and selected() == ["a", "b"]
+    with pytest.raises(ValueError, match="Selection limit must be positive"):
+        selected(limit=-1)
 
 
 def test_intermediate_when_two_glyphs_ready_and_add_returns_none_then_both_added(

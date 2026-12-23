@@ -9,29 +9,29 @@ categories: ["Cleanup"]
 Inspect every current-font glyph, then clear entire mapped backgrounds.
 
 What it does:
-All physical foreground layers are included. Refresh rereads the original
-font; Clear removes complete background objects in one history batch. Shared
-master/auxiliary masks are removed once; automatic-layer dependencies refuse
-before writing.
-See the background-cleaning guide for scope and supported background types.
+    All physical foreground layers are included. Refresh rereads the original
+    font; Clear removes complete background objects in one history batch. Shared
+    master/auxiliary masks are removed once; automatic-layer dependencies refuse
+    before writing.
+    See the background-cleaning guide for scope and supported background types.
 
 How it works:
-Delegate background inspection and removal to the shared App workflow. Map
-every physical foreground layer, deduplicate shared masks and refuse invalid
-mappings or automatic dependencies.
+    Delegate background inspection and removal to the shared App workflow. Map
+    every physical foreground layer, deduplicate shared masks and refuse invalid
+    mappings or automatic dependencies.
 
 Why this design:
-Removing a complete background object differs from deleting only its
-outlines, so the preview shows the actual mapped scope.
+    Removing a complete background object differs from deleting only its
+    outlines, so the preview shows the actual mapped scope.
 
 How to use:
-Run Cleanup > Clear All Layer Backgrounds. Inspect the preview for the
-current font, use Refresh after changes and press Clear only for the shown
-proposal. Read the background-cleaning guide for supported domains.
+    Run Cleanup > Clear All Layer Backgrounds. Inspect the preview for the
+    current font, use Refresh after changes and press Clear only for the shown
+    proposal. Read the background-cleaning guide for supported domains.
 
 Benefit:
-Clear mapped backgrounds across foreground layers in one recorded history
-batch.
+    Clear mapped backgrounds across foreground layers in one recorded history
+    batch.
 
 Run **Cleanup > Clear All Layer Backgrounds** from FontLab's Scripts menu.
 
@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `3dadebc2cabfc82b102e2c35ec3135ff578943a39e4d76eb8f54422305eba673`
+SHA256: `81694b6fd19ad15e80bd32f930754aa8fe91ea91aae3c92983af9892d74713b5`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Cleanup/Clear%20All%20Layer%20Backgrounds.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Cleanup/Clear%20All%20Layer%20Backgrounds.py)

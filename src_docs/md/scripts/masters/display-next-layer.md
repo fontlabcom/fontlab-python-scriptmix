@@ -9,35 +9,35 @@ categories: ["Masters"]
 Show the next layer of each selected glyph in the Glyph window.
 
 What it does:
-Cycle the displayed layer of the selected glyph slot(s) to the next layer
-of the same master. After the last layer, wrap to the first one.
+    Cycle the displayed layer of the selected glyph slot(s) to the next layer
+    of the same master. After the last layer, wrap to the first one.
 
 How it works:
-FontLab binds a layer to a master by its name. The text before the first
-"@" (or "#") identifies master and alternate layers. Backups use
-<master> backup <suffix>; legacy @ and space-prefixed backups also take
-part, resolved by the longest master prefix. Masks and service layers stay out.
-The script reads the shown layer of each selected slot, lists the glyph layers
-of the same master in glyph order, and picks the next one. A slot with an
-explicit layer name gets the new name. A slot that follows the active layer
-gets a new active layer for its glyph.
+    FontLab binds a layer to a master by its name. The text before the first
+    "@" (or "#") identifies master and alternate layers. Backups use
+    <master> backup <suffix>; legacy @ and space-prefixed backups also take
+    part, resolved by the longest master prefix. Masks and service layers stay out.
+    The script reads the shown layer of each selected slot, lists the glyph layers
+    of the same master in glyph order, and picks the next one. A slot with an
+    explicit layer name gets the new name. A slot that follows the active layer
+    gets a new active layer for its glyph.
 
 Why this design:
-\- fly.ap.masters.inspect.model.associated_master resolves native layer names; the same
-backup resolver as Restore Backup Layer adds plain backup names.
-\- All slots are planned first. One bad slot stops the run before any change.
-\- The script writes no font data. No Undo step is needed.
+    - fly.ap.masters.inspect.model.associated_master resolves native layer names; the same
+      backup resolver as Restore Backup Layer adds plain backup names.
+    - All slots are planned first. One bad slot stops the run before any change.
+    - The script writes no font data. No Undo step is needed.
 
 How to use:
-Open a Glyph window. Select a glyph. Run the script. Assign a shortcut to
-this script and to "Display Previous Layer" to walk through backups fast.
+    Open a Glyph window. Select a glyph. Run the script. Assign a shortcut to
+    this script and to "Display Previous Layer" to walk through backups fast.
 
 Benefit:
-One key press compares master, backup and alternate layers in place.
+    One key press compares master, backup and alternate layers in place.
 
 Credit:
-Behaviour after Pedro Arilla's Glyphs script "Display next layer"
-(Apache-2.0). Independent rewrite. No source code was copied.
+    Behaviour after Pedro Arilla's Glyphs script "Display next layer"
+    (Apache-2.0). Independent rewrite. No source code was copied.
 
 Run **Masters > Display Next Layer** from FontLab's Scripts menu.
 
@@ -45,6 +45,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `da6b423b0e3c8cec550e183a08b488138f2ddf8ab673126c73f8d3332f2b259f`
+SHA256: `6df66d7a66cd4550e3b323265607898acfe13256915afa5b9db2cb9e41fd2509`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Masters/Display%20Next%20Layer.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Display%20Next%20Layer.py)

@@ -39,6 +39,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `6632c375ec7e03686e0f60545ce2ebc641c33e81937f6da8021498cd237ff0ba`
+SHA256: `8200005a9e35347c8a451d06275d994334ee8bc23ef5eecc543f80b9cf9b29ae`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Glyphs%20Surrounded%20by%20H.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Glyphs%20Surrounded%20by%20H.py)

@@ -364,8 +364,12 @@ def panels(monkeypatch: pytest.MonkeyPatch, real_app: Any) -> Any:
             else None
         )
 
-    def names_selected_names() -> list[str]:
-        return list(state.selection)
+    def names_selected_names(*, limit: int | None = None) -> list[str]:
+        if state.active is None:
+            return []
+        if limit is not None and limit < 1:
+            raise ValueError("Selection limit must be positive.")
+        return state.selection[:limit]
 
     def connect_guarded(dialog: Any, signal: Any, callback: Callable[..., Any]) -> None:
         signal.connect(callback)
@@ -468,6 +472,11 @@ def test_every_app_fake_has_the_installed_signature(panels: Any) -> None:
     assert set(panels.fakes) == set(panels.signatures)
     for name, fake in panels.fakes.items():
         assert inspect.signature(fake) == panels.signatures[name], name
+    panels.state.selection = ["A", "B"]
+    selected = panels.app["scripting"].names_selected_names
+    assert selected(limit=1) == ["A"] and selected() == ["A", "B"]
+    with pytest.raises(ValueError, match="Selection limit must be positive"):
+        selected(limit=0)
 
 
 def test_main_and_absent_font_or_selection(panels: Any) -> None:

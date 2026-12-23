@@ -312,9 +312,17 @@ def fake_gui():
         **{"toPlainText.return_value": ""}
     )
     gui.QComboBox.side_effect = lambda *a, **k: widget(currentIndex=0, currentText="")
-    gui.QCheckBox.side_effect = lambda *a, **k: widget(
-        **{"isChecked.return_value": False}
-    )
+
+    def checkbox(text=""):
+        box = widget(text=text, **{"isChecked.return_value": False})
+
+        def set_checked(checked):
+            box.isChecked.return_value = checked
+
+        box.setChecked.side_effect = set_checked
+        return box
+
+    gui.QCheckBox.side_effect = checkbox
     return gui
 
 
@@ -943,11 +951,16 @@ def test_apply_suffix_when_bad_input_then_value_error_before_history(
     )
 
 
-def test_suffix_panel_when_apply_then_selected_glyphs_renamed(mods, world, env):
+def preview_alt_suffix(mods, env):
     dialog = open_panel(mods, "Suffix Tool", env)
+    assert dialog.mode_key() == "add"
     dialog.suffix.currentText = ".alt"
-    dialog.replacement.currentText = ""
-    dialog.mode.currentIndex = 0
+    slot_of(dialog, dialog.suffix.editTextChanged)(".alt")
+    return dialog
+
+
+def test_suffix_panel_when_apply_then_selected_glyphs_renamed(mods, world, env):
+    dialog = preview_alt_suffix(mods, env)
     slot_of(dialog, dialog.apply_button.clicked)()
     assert sorted(world.glyphs) == ["a.alt", "b.alt", "e", "ecircumflex"]
     assert dialog.last_result["renamed"] == [("a", "a.alt"), ("b", "b.alt")]
@@ -955,9 +968,7 @@ def test_suffix_panel_when_apply_then_selected_glyphs_renamed(mods, world, env):
 
 def test_suffix_panel_when_preview_then_table_and_refusals(mods, world, env):
     world.selected = ["a", "e"]
-    dialog = open_panel(mods, "Suffix Tool", env)
-    dialog.suffix.currentText = ".alt"
-    dialog.refresh()
+    dialog = preview_alt_suffix(mods, env)
     assert dialog.plan == [
         ("a", "a.alt", "ok"),
         ("e", "e.alt", "base of auto ecircumflex"),
@@ -1637,20 +1648,44 @@ def test_unicode_loss_when_rows_ok_then_codes_listed(mods, world):
 def test_suffix_panel_when_opened_then_unicode_removal_is_off_by_default(
     mods, world, env
 ):
-    dialog = open_panel(mods, "Suffix Tool", env)
-    dialog.suffix.currentText = ".alt"
+    world.records[0]._codes = [97]
+    dialog = preview_alt_suffix(mods, env)
+    assert dialog.clear_unicode.text == "Clear Unicode on renamed glyphs"
+    assert not dialog.clear_unicode.isChecked()
+    assert dialog.table.item(0, 3).text() == ""
     slot_of(dialog, dialog.apply_button.clicked)()
     assert dialog.last_result["cleared_unicode"] is False
+    assert world.records[0].name == "a.alt" and world.records[0].unicodes == [97]
 
 
 def test_suffix_panel_when_removal_ticked_then_codes_cleared(mods, world, env):
     world.records[0]._codes = [97]
-    dialog = open_panel(mods, "Suffix Tool", env)
-    dialog.suffix.currentText = ".alt"
-    dialog.clear_unicode.isChecked.return_value = True
+    dialog = preview_alt_suffix(mods, env)
+    dialog.clear_unicode.setChecked(True)
+    slot_of(dialog, dialog.clear_unicode.toggled)(True)
+    assert dialog.table.item(0, 3).text() == "U+0061"
     slot_of(dialog, dialog.apply_button.clicked)()
     assert dialog.last_result["cleared_unicode"] is True
+    assert world.records[0].name == "a.alt"
     assert world.records[0].unicodes == []
+
+
+def test_suffix_panel_when_switched_to_remove_then_hidden_clear_keeps_codes(
+    mods, world, env
+):
+    world.add("c.alt", codes=(99,))
+    world.selected = ["c.alt"]
+    dialog = preview_alt_suffix(mods, env)
+    dialog.clear_unicode.setChecked(True)
+    slot_of(dialog, dialog.clear_unicode.toggled)(True)
+    dialog.mode.currentIndex = 1
+    slot_of(dialog, dialog.mode.currentIndexChanged)(1)
+    dialog.clear_unicode.setVisible.assert_called_with(False)
+    assert dialog.table.item(0, 3).text() == ""
+    slot_of(dialog, dialog.apply_button.clicked)()
+    assert dialog.last_result["renamed"] == [("c.alt", "c")]
+    assert world.records[-1].unicodes == [99]
+    assert world.edits() == [("rename", "c.alt", "c")]
 
 
 @pytest.mark.parametrize(
@@ -1770,10 +1805,7 @@ def test_real_names_dialog_when_parsed_then_has_the_hooks_the_panels_use():
 def test_suffix_panel_when_apply_then_selected_glyphs_renamed_with_queued_id_discloses_once(
     mods, world, env
 ):
-    dialog = open_panel(mods, "Suffix Tool", env)
-    dialog.suffix.currentText = ".alt"
-    dialog.replacement.currentText = ""
-    dialog.mode.currentIndex = 0
+    dialog = preview_alt_suffix(mods, env)
     world.pending = [17]
     slot_of(dialog, dialog.apply_button.clicked)()
     assert sorted(world.glyphs) == ["a.alt", "b.alt", "e", "ecircumflex"]

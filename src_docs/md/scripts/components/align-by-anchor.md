@@ -9,7 +9,7 @@ categories: ["Components"]
 Align mark components on their base component by anchors.
 
 What: In each selected composite, the first component is the base. Every
-later component (a mark) moves so that its "\_name" anchor lands on the base's
+later component (a mark) moves so that its "_name" anchor lands on the base's
 "name" anchor. The table shows the anchor pair, the current offset and the new
 offset per master.
 
@@ -56,4 +56,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `db5bfc9568c585473b2508e0f46e91d123ad7f66b2ab6228e9ac180045e8f4ab`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Components/Align%20By%20Anchor.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Components/Align%20By%20Anchor.py)

@@ -13,6 +13,7 @@ from typing import Any
 from unittest.mock import create_autospec, patch
 
 import pytest
+from _fgpackage_support import fg_package
 from conftest import (
     app_module_name,
     app_names_used,
@@ -467,6 +468,12 @@ class OutlineBase(SelectionBase):
         return NS(value=value)
 
 
+def sans_glyph(name: str, code: int) -> Any:
+    glyph = NS(name=name, codes=[code])
+    glyph.package = NS(fgPackage=fg_package({name: glyph}))
+    return glyph
+
+
 def test_sans_controls_planner_and_kept_rows(host: Any, monkeypatch: Any) -> None:
     patch_app(
         monkeypatch, host.modules["outline_panel"], "panel_type", lambda: OutlineBase
@@ -477,15 +484,15 @@ def test_sans_controls_planner_and_kept_rows(host: Any, monkeypatch: Any) -> Non
     panel.build_controls()
     assert len(panel.control_rows) == 5
     layer = Layer()
-    glyph = NS(name="H", unicodes=[72])
+    glyph = sans_glyph("H", 72)
     row = panel.planner()(glyph, "Regular", layer)[0]
     assert row.edit[1] == 540 and row.key == ("capital", "H")
+    encoded = panel.planner()(sans_glyph("uni0048", 72), "Regular", layer)[0]
+    assert encoded.key == row.key and encoded.edit == row.edit
     layer.shapes = [object()]
     kept = panel.planner()(glyph, "Regular", layer)[0]
     assert kept.edit is None and "kept" in kept.new
-    assert (
-        panel.planner()(NS(name="Q", unicodes=[81]), "Regular", Layer())[0].edit is None
-    )
+    assert panel.planner()(sans_glyph("Q", 81), "Regular", Layer())[0].edit is None
 
 
 def punctuation_panel(module: Any) -> Any:
@@ -1102,7 +1109,7 @@ def test_sans_unsupported_glyph_is_named(host: Any, monkeypatch: Any) -> None:
     panel = tool.panel_type()()
     panel.control_rows, panel.watched = [], []
     panel.build_controls()
-    row = panel.planner()(NS(name="Aacute", unicodes=[193]), "Regular", Layer())[0]
+    row = panel.planner()(sans_glyph("Aacute", 193), "Regular", Layer())[0]
     assert row.edit is None and "Aacute" in row.new and "kept" in row.new
 
 

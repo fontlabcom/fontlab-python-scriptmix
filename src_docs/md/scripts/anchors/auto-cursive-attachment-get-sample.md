@@ -29,6 +29,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `8e2734d66f895b9ccba17cfbac0144b1b4b98cb443e1c03abaa5569903de285b`
+SHA256: `031fa07d1b5dbed1df897e662bcf6256f19f0bf4d7a3e920a9b07334e4771c8b`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Anchors/Auto%20Cursive%20Attachment%20Get%20Sample.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Anchors/Auto%20Cursive%20Attachment%20Get%20Sample.py)

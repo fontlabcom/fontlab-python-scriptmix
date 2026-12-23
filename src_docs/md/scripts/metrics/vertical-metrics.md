@@ -6,29 +6,17 @@ categories: ["Metrics"]
 
 # Vertical Metrics
 
-Open Vertical Metrics with a live preview and named tools.
-
-What it does:
-Zones prepares alignment-zone changes for inspection. Diagram shows vertical metrics for the selected master. Refresh after changing the font, and use the diagram to compare the displayed values before further work.
-
-How it works:
-The menu opens the shared App studio through Fly. Importing the menu for
-discovery does not open a window or read a font. The studio owns its controls,
-preview and callbacks; its About tab records the underlying tools and credits.
-Requires fontlabapp.studios.vertical_metrics.app, matching Fly and Fontport, and FontLab 9.
-
-How to use:
-Open a font, run this menu and choose a tab. Use Refresh to read the current
-data. For editing tools, review the selected glyphs, masters and proposed rows
-with Preview Changes, then use the named apply action to accept that plan.
-Read-only views display results without changing font data. After changing a
-source font or closing it, reopen the studio before preparing another edit.
-
-Benefit:
-Related actions share one window and a generous preview. Resize the window
-and table columns to inspect longer names and values. Close releases the
-studio's owned callbacks and child previews; keep any reported cleanup error
-visible and retry Close before opening another instance.
+Vertical Metrics: alignment zones based on the letters you drew.
+What: Compare vertical measurements in a diagram and adjust the zones
+around the baseline, x-height and cap height for each master.
+How: The overshoot suggestions compare H with O and x with o. They use
+the actual outlines, so a change to a curve can change the proposed
+zone. Check which existing zones each suggestion would replace.
+Use: Choose a master and inspect the diagram. In Zones, edit a row or
+ask for suggestions. Switch masters to compare positions and widths.
+Review every master in the list before applying, as the changes go
+into the font together. Edit > Undo reverses that set of zone edits
+in one step. The diagram itself makes no changes to the font.
 
 Run **Metrics > Vertical Metrics** from FontLab's Scripts menu.
 
@@ -36,6 +24,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `717c818e588049d714b618181832cc874dd16d1cf24dade5aa67a6d7a538dd72`
+SHA256: `9d3c4416c5a49c32dd32ce1d8801010fc4dac5e4aa5ca9f0c2717beec51c176f`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Metrics/Vertical%20Metrics.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Metrics/Vertical%20Metrics.py)

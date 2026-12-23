@@ -35,6 +35,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `f7562404619b1331ce24816740a3cebc496a39b123e7d0feba072909c78c8ef0`
+SHA256: `172906334d056ab7c7370ccb4097cc7e79eeb4b966def5435dd4b6a3aa03f789`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Proof/Random%20Title%20Nontext.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Random%20Title%20Nontext.py)

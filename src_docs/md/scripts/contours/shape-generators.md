@@ -6,19 +6,15 @@ categories: ["Contours"]
 
 # Shape Generators
 
-Build specialized outlines with the original algorithms in five task tabs.
-
-Angularizzle keeps opening source paths for repeated Process and explicit
-Restore, retaining its processed colour mark. Comb makes compatible ribbon
-strips. Sandblast places bounded, seeded holes within filled outlines.
-Sansomatic builds only supported empty capital layers. Myanmar Medial Ra fits
-width groups on every master and retains complete-target refusal behavior.
-Choose Preview Changes before Apply, inspect the target/master rows and the
-read-only glyph canvas, and use Discard staged plan before refreshing a draft.
-Creation and editing keep their original history scopes and automatic-layer
-safety checks; newly generated glyphs have separate Add Glyph history steps.
-
-Requires FontLab 9 PythonQt, matching FontLab App, Fontport and FontLab Fly.
+Shape Generators: cut ribbons into strips or punch holes in outlines.
+What: Comb needs ribbons with straight ends. Sandblast cuts holes.
+Angularizzle replaces curves with straight segments and marks the layers.
+How: Sansomatic draws geometric capitals in supported empty layers and
+sets their widths. Medial ra builds Myanmar variants in every master.
+Use: For Comb, set the strip count and fill percentage. Click
+Preview Changes and check each glyph and master before applying.
+One Undo reverses the last Comb pass. For Medial ra, undo the outlines
+first, then use Undo once for each new glyph you want to remove.
 Credits: NaN Angularizzle and independent rewrites after Simon Cozens, MIT;
 App integration Apache-2.0. Full notices and sources:
 https://github.com/fontlabcom/fontlab-python-scriptmix
@@ -29,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `2d046bb661fd4b4a5651c614ee71ee5968ec7e6de2273ab86cf4e1749b1f32c0`
+SHA256: `907dfeb06ce867287b4aa060ffc6f78efa59147b90dea50a3c79c08c332f7b62`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Contours/Shape%20Generators.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Contours/Shape%20Generators.py)

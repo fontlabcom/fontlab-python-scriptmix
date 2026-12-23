@@ -8,7 +8,7 @@ categories: ["Anchors"]
 
 Remove opposite-side anchors from selected marks on all masters.
 
-What: Remove bottom where \_top exists, and top where \_bottom exists.
+What: Remove bottom where _top exists, and top where _bottom exists.
 How: Preview conditional removals across named masters. Keep all other pins
 and automatic layers; refuse unsafe dependencies before writing.
 Why: A conditional rule preserves useful stacking anchors that an
@@ -29,4 +29,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `064d9c35c8505171e47508d5f33651ad476033965b58e818b1618c7f69152d49`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Anchors/Remove%20Extraneous%20Mark%20Anchors.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Anchors/Remove%20Extraneous%20Mark%20Anchors.py)

@@ -9,28 +9,28 @@ categories: ["Masters"]
 Check that every master of each glyph can interpolate: same contours, nodes, anchors, components.
 
 What it does:
-The tree lists each glyph with ✓ or ✗; expand it to see the counts per master, with the values
-that differ from the other masters highlighted. Contour structure is compared node by node
-(on-curve / handle pattern), anchors by name and components by base glyph. Select the failing
-glyphs in the Font window with one click. Read-only.
+    The tree lists each glyph with ✓ or ✗; expand it to see the counts per master, with the values
+    that differ from the other masters highlighted. Contour structure is compared node by node
+    (on-curve / handle pattern), anchors by name and components by base glyph. Select the failing
+    glyphs in the Font window with one click. Read-only.
 
 How it works:
-Use the shared Masters compatibility checks for corresponding contours and
-node patterns, anchor names and component bases. Display the counts under
-each glyph.
+    Use the shared Masters compatibility checks for corresponding contours and
+    node patterns, anchor names and component bases. Display the counts under
+    each glyph.
 
 Why this design:
-Matching totals alone do not establish structural compatibility; node
-patterns and named objects need separate checks.
+    Matching totals alone do not establish structural compatibility; node
+    patterns and named objects need separate checks.
 
 How to use:
-Select glyphs and run Masters > Compatibility Check. Expand failing rows,
-compare their master details and use the action button to select
-incompatible glyphs.
+    Select glyphs and run Masters > Compatibility Check. Expand failing rows,
+    compare their master details and use the action button to select
+    incompatible glyphs.
 
 Benefit:
-Locate reported interpolation obstacles without reordering contours or
-changing glyph data.
+    Locate reported interpolation obstacles without reordering contours or
+    changing glyph data.
 
 Run **Masters > Compatibility Check** from FontLab's Scripts menu.
 
@@ -40,4 +40,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `536a54227e6d654684d4eace3494d01cd0f106d2a7df0a7d8ad227633cbaec00`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Masters/Compatibility%20Check.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Compatibility%20Check.py)

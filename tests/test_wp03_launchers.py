@@ -16,6 +16,8 @@ ROUTES = {
     "Anchors/Mark Attachment": ("mark_attachment", "show", {}),
     "Components/Component Studio": ("component_studio", "show", {}),
     "Components/Component Audit": ("component_audit", "show", {}),
+    "Guides/Guide Studio": ("guide_studio", "show", {}),
+    "Masters/Background Tools": ("background_tools", "show", {}),
     "Masters/Layer Manager": ("layer_manager", "show", {}),
     "Masters/Interpolation Doctor": ("interpolation_doctor", "show", {}),
     "Proof/Proof Studio": ("proof_studio", "show", {}),

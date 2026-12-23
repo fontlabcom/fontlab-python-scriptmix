@@ -6,17 +6,17 @@ categories: ["Contours"]
 
 # Hint Tools
 
-Preview and apply PostScript hint changes to explicitly captured glyph layers.
-
-Choose Autohint or Remove PostScript hints. Refresh captures the Font window
-selection; Preview Changes shows glyph/master targets and hint counts. Apply
-rechecks that source before the existing single history transaction. The right
-canvas is read-only. Automatic and locked layers stay protected; composite-base
-editing requires explicit consent. Before/after counts and pending updates stay
-visible. Autohint also uses native package hint settings and node links.
-
-Requires FontLab App with Hint Tools and read-only TGlyph support, Fontport and
-FontLab Fly in FontLab 9 Python 3.11. Credits: FontLab sample authors and App
+Hint Tools: add or remove PostScript hints on selected glyphs.
+What: Autohint uses the font’s hint settings. Remove hints can clear
+horizontal hints, vertical hints or both. TrueType instructions stay.
+How: Preview lists current hint counts and skips locked and automatic
+layers. After applying, compare the New H and New V counts with H and V.
+Use: Set alignment zones and standard stems in Font Info first. Select
+glyphs in the Font window, open Hint Tools and choose All masters or
+keep the opening master. Click Preview, then Autohint or Remove hints.
+Undo reverses the hint edit in one step. If you edit composite bases,
+rebuilt composites can lose anchors or locks that Undo cannot recover.
+Credits: FontLab sample authors and App
 contributors, Apache-2.0. Source: https://github.com/fontlabcom/fontlab-python-scriptmix
 
 Run **Contours > Hint Tools** from FontLab's Scripts menu.
@@ -25,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `aed7f248d6285e1bf06d96f24137d1aa0cb22266eb30a05465927c7f98b15770`
+SHA256: `cacf42793a05ad32724ac307acbb0ae7c60a29c526ec6ba37f0cf38b8d1c08b8`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Contours/Hint%20Tools.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Contours/Hint%20Tools.py)

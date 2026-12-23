@@ -37,6 +37,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `1e751e9f4d541cebdc3aed8d4069c01ae0421d5cb8e528fbb9e2c66bcb711f2b`
+SHA256: `884ac98d8f05096bae465dac549d6ed33aa86a46a6a855a3c44bec3af0621c51`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Masters/Set%20Intermediate%20Layer.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Set%20Intermediate%20Layer.py)

@@ -9,27 +9,27 @@ categories: ["Anchors"]
 Copy a source glyph's anchors to selected glyphs, master by master.
 
 What it does:
-Type a source name with fontwide completion; choose merge/replace, width scaling
-and current/all masters. Automatic layers are skipped. Unsafe automatic
-dependants and stale source previews refuse the complete write before history.
-One Copy is one native Undo. Close disconnects every owned callback.
+    Type a source name with fontwide completion; choose merge/replace, width scaling
+    and current/all masters. Automatic layers are skipped. Unsafe automatic
+    dependants and stale source previews refuse the complete write before history.
+    One Copy is one native Undo. Close disconnects every owned callback.
 
 How it works:
-Plan source anchors master by master through App. Apply merge or replace
-with optional width scaling; retain automatic layers and refuse unsafe or
-stale sources.
+    Plan source anchors master by master through App. Apply merge or replace
+    with optional width scaling; retain automatic layers and refuse unsafe or
+    stale sources.
 
 Why this design:
-A preview makes replacement and scaling decisions explicit before the
-selected target anchor sets change.
+    A preview makes replacement and scaling decisions explicit before the
+    selected target anchor sets change.
 
 How to use:
-Select target glyphs and run Anchors > Copy Anchors From Glyph. Enter the
-source, choose scope and options, inspect the preview and press Copy.
+    Select target glyphs and run Anchors > Copy Anchors From Glyph. Enter the
+    source, choose scope and options, inspect the preview and press Copy.
 
 Benefit:
-Reuse anchor placement across a selected set; Copy is recorded as one Undo
-step.
+    Reuse anchor placement across a selected set; Copy is recorded as one Undo
+    step.
 
 Run **Anchors > Copy Anchors From Glyph** from FontLab's Scripts menu.
 
@@ -39,4 +39,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `0965587509f7942c8b55b5a62b425ebffe162bdbcda7859a18c0fe86a1f62aab`
 
-[Python source at `f4c16f20ef10`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/f4c16f20ef10163f48d550f3e8d74ab71620f1ec/Scripts/Anchors/Copy%20Anchors%20From%20Glyph.py)
+[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Anchors/Copy%20Anchors%20From%20Glyph.py)
