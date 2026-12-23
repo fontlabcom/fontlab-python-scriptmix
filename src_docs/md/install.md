@@ -21,7 +21,7 @@ If you also use [FontLab Python Examples](https://github.com/fontlabcom/fontlab-
 scripts moved from Scriptmix to Examples. In the wrong order the Examples
 installer stops and changes none of these scripts. A new Instamix then asks
 you to update Scriptmix. The installer reuses a compatible Instamix with the
-required installer functions. A standard release must be 1.0.13 or later.
+required installer functions. A standard release must be 1.0.21 or later.
 An older Examples installer may show the message "refusing to
 overwrite install conflicts" and tells you to move the files. Do not move them:
 update Scriptmix, then run the Examples installer again.

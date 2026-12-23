@@ -23,7 +23,7 @@ PKG = "fontlab_instamix"
 PYPI = "https://pypi.org/pypi/fontlab-python-instamix/json"
 SELF_INSTALL = False
 # Oldest instamix that sets up uv and reinstalls correctly on Windows.
-MINIMUM = (1, 0, 13)
+MINIMUM = (1, 0, 21)
 
 
 def site():

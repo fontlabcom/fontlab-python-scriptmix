@@ -13,7 +13,8 @@ this_file: WORK.md
   compared all 47 catalogue links and hashes in Markdown and HTML with the
   linked Git blobs. The runtime suite and site build were not rerun.
 - Remaining checks include final matched artifacts, installed FontLab
-  behaviour, Windows, light-theme rendering and publication. See [TODO](TODO.md).
+  behaviour, Windows, light-theme rendering, exact-release CI, GitHub release
+  archives and the [published site](https://code.fontlab.com/fontlab-python-scriptmix/). See [TODO](TODO.md).
 
 ## Issue 280 T39 — 2026-12-23
 
@@ -1079,4 +1080,4 @@ The latest merged-source runtime run passed 5,282 tests with six skips. The stri
 
 The planning audit verified the rendered source links and hashes for all 197 current menu scripts. The source-snapshot and batch-recipe checks passed all 13 tests. The installer matches the reviewed Instamix 1.0.18 template (`dd47ed44`). Consumer CI, released archives and native execution remain open.
 
-PLAN and TODO retain the installed, history, save/reopen and delivery checks. D43 native admission and private Pages remain held. Issue 123 remains paused. The previous round log is available at `5d066804:WORK.md`.
+PLAN and TODO retain the installed, history, save/reopen and delivery checks. D43 native admission remains held. Issue 123 remains paused. The previous round log is available at `5d066804:WORK.md`.

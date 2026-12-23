@@ -4,6 +4,8 @@ this_file: CHANGELOG.md
 
 ## 1.2.18 — 2026-12-23
 
+- The installer now updates Instamix to 1.0.21 or later, which never deletes your own links or folders.
+
 ### 2026-12-23 — Issue 280 T59 — Tests for the newest App
 
 - Test glyphs now supply the component data that FontLab exports, so App can

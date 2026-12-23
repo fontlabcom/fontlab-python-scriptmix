@@ -146,7 +146,7 @@ installing into its user folder or publishing a site.
 
 ## Public site qualification
 
-Build the catalogue from the current menu. Keep the historical 350-script offline classification and 68-of-130 native boundary distinct from the current tool count. Source identity links and hashes must remain exact. Keep authored retained guides outside generated `docs/`. Follow README for the current exact-lock build. Independent source/privacy/legal review, actual main CI, immutable generated-output verification, settings readback and live browser checks remain required. The lock pins fly-january 0.4.0 (remote theme assets) with FontLab chrome and records 33 packages and 44 vendor assets before English-only omission. The complete transitive browser licence review remains open.
+Build the catalogue from the current menu. Keep the historical 350-script offline classification and 68-of-130 native boundary distinct from the current tool count. Source identity links and hashes must remain exact. Keep authored retained guides outside generated `docs/`. Follow README for the current exact-lock build. Independent source/privacy/legal review, main CI, immutable generated-output verification, settings readback and browser checks of the [published site](https://code.fontlab.com/fontlab-python-scriptmix/) remain required. The lock pins fly-january 0.4.0 (remote theme assets) with FontLab chrome and records 33 packages and 44 vendor assets before English-only omission. The complete transitive browser licence review remains open.
 
 ## Integration rounds
 

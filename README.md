@@ -103,7 +103,7 @@ For a JSON checklist of contour problems, see FontLab Python Examples → Tools 
 
 ## Requirements and installation
 
-Open [install.vfpy](install.vfpy) in FontLab 9 and restart FontLab. The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second. See [installation](src_docs/md/install.md) for updates and manual copying.
+Open [install.vfpy](install.vfpy) in FontLab 9 and restart FontLab. The installer requires [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.21 or later and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second. See [installation](src_docs/md/install.md) for updates and manual copying.
 
 The installer declares App 1.2.44 or later, Fly 1.2.0 or later, `fontTools` for trial copies and `glyphsLib` for Font Audit. Use FontLab's embedded Python 3.11. For manual setup, Font Audit also needs Glyport. Feature editors need App's `fontedit` extra and FontLab's `fontpr` module. Editable installation into FontLab is owner-managed.
 
@@ -189,7 +189,7 @@ PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 .docs-venv/bin/python -m unittest discover -s tests_docs -p 'test_pipeline_*.py' -v
 ```
 
-Legacy pytest documentation checks also require pytest in a separate test environment. The older root `uv.lock` is retained for historical tooling. Every push to `main` builds the site and verifies generated output, source identity, parentage and source epoch. The workflow requests Pages when generated output changes or from a manual run. Configure `main:/docs` only after independent privacy, licence, build and settings qualification. Verify the live site separately.
+Legacy pytest documentation checks also require pytest in a separate test environment. The older root `uv.lock` is retained for historical tooling. Every push to `main` builds the site and verifies generated output, source identity, parentage and source epoch. The workflow requests a Pages build when generated output changes or from a manual run. Check the Pages settings and verify the [published Scriptmix site](https://code.fontlab.com/fontlab-python-scriptmix/) after the build.
 
 `./build.sh`, `./build.sh --offline` and `./build.sh --serve` use the same lock. The build regenerates the catalogue under `src_docs/md/scripts/` and writes the static site to `docs/`. Historical guides remain byte-exact under `source_guides/`.
 
