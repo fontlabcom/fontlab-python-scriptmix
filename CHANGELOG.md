@@ -11,6 +11,10 @@ this_file: CHANGELOG.md
   Python Examples. Tests compare both pages with `menu.toml`.
 - Start From Scratch finds stickers in FontLab 9.2, which returns the shape
   type as text.
+- Use Layer As Master names the old master `<Master> backup <time>`. FontLab
+  cuts a layer name at `@` on Undo and Redo, which could leave two layers with
+  the master's name. Old backups with `@` are renamed first, in a separate
+  Undo step.
 - Removed tests that only read the text of retired scripts, and the lint
   exceptions for six scripts that no longer exist.
 

@@ -5,6 +5,8 @@
 Show the layer you want in each selected Glyph window slot, then run the
 command. The old master becomes a dated backup. Backgrounds move with their
 drawings. Check interpolation afterwards. Undo reverses the swaps together.
+Old backups with @ in the name are renamed first, in a separate Undo step,
+because FontLab cuts layer names at @ on Undo.
 
 Setup: App>=1.2.44 via Fly.
 
@@ -34,6 +36,16 @@ def mask_name_for(layer_name: str, masters: Sequence[str]) -> str:
     return f"mask.{layer_name}"
 
 
+def _plain_backup(
+    master: str, taken: Collection[str], suffix: str, masters: Sequence[str]
+) -> str:
+    """Return a free App backup name without "@" whose mask name is free too."""
+    from fly.ap.masters.inspect.model import backup_layer_name
+
+    owners = [name[5:] for name in taken if name.lower().startswith("mask.")]
+    return backup_layer_name(master, [*taken, *owners], suffix, masters)
+
+
 def plan_swap(
     master: str,
     chosen: str,
@@ -49,11 +61,7 @@ def plan_swap(
     Raise ValueError when a new name would clash. Names are compared without case.
     """
     used = {name.lower() for name in taken}
-    backup = f"{master}@ {stamp}"
-    number = 2
-    while backup.lower() in used or mask_name_for(backup, masters).lower() in used:
-        backup = f"{master}@ {stamp} ({number})"
-        number += 1
+    backup = _plain_backup(master, taken, stamp, masters)
     steps = []
     if masks[0]:
         steps.append(
@@ -103,10 +111,40 @@ def _mask_of(layer: Any, masters: Sequence[str]) -> Any | None:
     return mask
 
 
+def _without_at(
+    glyph: Any, taken: Sequence[str], masters: Sequence[str]
+) -> list[tuple[Any, str]]:
+    """Return [(layer or mask, plain name)] for the old "@" backups of a glyph."""
+    from fly.ap.masters.inspect.model import backup_master
+
+    renames, used = [], list(taken)
+    for layer in glyph.layers:
+        name = str(layer.name)
+        if (
+            "@" not in name
+            or layer.isMaskLayer
+            or layer.isService
+            or layer.autoLayer
+            or layer.isLocked
+        ):
+            continue
+        master = backup_master(name, masters)
+        if master is None:
+            continue
+        suffix = name.split("@", 1)[1].replace("@", "_").strip() or "old"
+        plain = _plain_backup(master, used, suffix, masters)
+        used.append(plain)
+        mask = _mask_of(layer, masters)
+        if mask is not None:
+            renames.append((mask, mask_name_for(plain, masters)))
+        renames.append((layer, plain))
+    return renames
+
+
 def plan() -> list[dict[str, Any]]:
     """Check every selected layer and plan its swap. Raise before any change."""
     from fly.ap.masters.layers.selection import capture
-    from fly.ap.masters.inspect.model import associated_master
+    from fly.ap.masters.inspect.model import associated_master, backup_master
     from fly.ap.core.scripting import current_package
 
     selection = capture(monotonic() + DEADLINE_SECONDS, editing=True)
@@ -120,7 +158,9 @@ def plan() -> list[dict[str, Any]]:
         if item.glyph_id in seen:
             raise ValueError(f"'{item.glyph_name}' is selected twice; select it once.")
         seen.add(item.glyph_id)
-        master = associated_master(item.layer_name, masters)
+        master = associated_master(item.layer_name, masters) or backup_master(
+            item.layer_name, masters
+        )
         if master is None:
             raise ValueError(
                 f"Layer '{item.layer_name}' of '{item.glyph_name}' belongs to no master."
@@ -148,10 +188,11 @@ def plan() -> list[dict[str, Any]]:
                     f"Layer '{layer.name}' has an image layer; not supported."
                 )
         old_mask, new_mask = _mask_of(old, masters), _mask_of(chosen, masters)
+        taken = [str(x.name) for x in item.glyph.layers]
         steps = plan_swap(
             master,
             item.layer_name,
-            [str(x.name) for x in item.glyph.layers],
+            taken,
             stamp,
             masters,
             (old_mask is not None, new_mask is not None),
@@ -162,14 +203,39 @@ def plan() -> list[dict[str, Any]]:
             "master mask": old_mask,
             "chosen mask": new_mask,
         }
-        jobs.append({"glyph": item.glyph, "steps": steps, "targets": targets})
+        first = _without_at(
+            item.glyph, [*taken, *(new for _, _, new in steps)], masters
+        )
+        jobs.append(
+            {"glyph": item.glyph, "steps": steps, "targets": targets, "first": first}
+        )
     return jobs
 
 
 def apply_renames(
     jobs: Sequence[dict[str, Any]], *, disclosure: dict[str, Any] | None = None
 ) -> None:
-    """Rename all planned layers in one history step. Restore names on failure.
+    """Rename all planned layers in one history step.
+
+    Old "@" backups first lose the "@" in a step of their own, so that Undo of
+    the swap brings back names that FontLab can restore.
+    """
+    first = [(job["glyph"], job["first"]) for job in jobs if job["first"]]
+    if first:
+        _rename(first, f"Before {TITLE}", disclosure)
+    swaps = [
+        (job["glyph"], [(job["targets"][role], new) for role, _, new in job["steps"]])
+        for job in jobs
+    ]
+    _rename(swaps, TITLE, disclosure)
+
+
+def _rename(
+    work: Sequence[tuple[Any, list[tuple[Any, str]]]],
+    title: str,
+    disclosure: dict[str, Any] | None,
+) -> None:
+    """Write one history step of (layer, new name). Restore names on failure.
 
     The shared App history commit refuses the whole run before any change when
     a glyph owns an automatic layer
@@ -178,30 +244,29 @@ def apply_renames(
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly.ap.core.scripting import current_package
 
-    layers = [t for job in jobs for t in job["targets"].values() if t is not None]
-    glyphs = [job["glyph"] for job in jobs]
+    pairs = [pair for _, renames in work for pair in renames]
 
     def mutate() -> Sequence[Any]:
         done: list[tuple[Any, str]] = []
         try:
-            for job in jobs:
-                for role, old, new in job["steps"]:
-                    layer = job["targets"][role]
-                    layer.name = new
-                    done.append((layer, old))
-                    if str(layer.name) != new:
-                        raise RuntimeError(
-                            f"FontLab kept the name '{layer.name}' instead of '{new}'."
-                        )
+            for layer, new in pairs:
+                old = str(layer.name)
+                layer.name = new
+                done.append((layer, old))
+                if str(layer.name) != new:
+                    raise RuntimeError(
+                        f"FontLab kept the name '{layer.name}' instead of '{new}'."
+                    )
         except Exception:
             for layer, old in reversed(done):
                 layer.name = old
             raise
         return ()
 
+    layers, glyphs = [layer for layer, _ in pairs], [glyph for glyph, _ in work]
     facts = history.scan_auto_facts(current_package())
     _done = history.commit(
-        TITLE, layers, glyphs, mutate, operation="geometry", facts=facts
+        title, layers, glyphs, mutate, operation="geometry", facts=facts
     )
     import fly.ap.core.edit_guards as _guards
 
@@ -218,7 +283,12 @@ def run(*, disclosure: dict[str, Any] | None = None) -> list[str]:
     _guards.disclose(captured, disclosure)
     return [
         _guards.append_note(
-            f"{job['glyph'].name}: '{job['steps'][-1][1]}' is now the master layer",
+            f"{job['glyph'].name}: '{job['steps'][-1][1]}' is now the master layer"
+            + (
+                ". Old backups with @ in the name were renamed first, in a separate Undo step"
+                if job["first"]
+                else ""
+            ),
             captured,
         )
         for job in jobs

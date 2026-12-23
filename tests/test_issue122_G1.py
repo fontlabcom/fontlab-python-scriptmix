@@ -719,69 +719,132 @@ def test_backup_when_updates_pending_then_keeps_queue_and_discloses_dates(
 def test_mask_name_for_when_single_master_then_master_layer_uses_plain_mask() -> None:
     module = load("Use Layer As Master")
     assert module.mask_name_for("Regular", ("Regular",)) == "mask"
-    assert module.mask_name_for("Regular@ a", ("Regular",)) == "mask.Regular@ a"
+    assert module.mask_name_for("Regular backup a", ("Regular",)) == "mask.Regular backup a"
     assert module.mask_name_for("Regular", ("Regular", "Bold")) == "mask.Regular"
 
 
 def test_plan_swap_when_both_masks_then_order_and_names_exact() -> None:
     module = load("Use Layer As Master")
-    taken = ["Regular", "Regular@ a", "mask.Regular", "mask.Regular@ a", "Bold"]
+    taken = ["Regular", "Regular backup a", "mask.Regular", "mask.Regular backup a", "Bold"]
     assert module.plan_swap(
-        "Regular", "Regular@ a", taken, STAMP, ("Regular", "Bold"), (True, True)
+        "Regular", "Regular backup a", taken, STAMP, ("Regular", "Bold"), (True, True)
     ) == [
-        ("master mask", "mask.Regular", f"mask.Regular@ {STAMP}"),
-        ("master", "Regular", f"Regular@ {STAMP}"),
-        ("chosen mask", "mask.Regular@ a", "mask.Regular"),
-        ("chosen", "Regular@ a", "Regular"),
+        ("master mask", "mask.Regular", f"mask.Regular backup {STAMP}"),
+        ("master", "Regular", f"Regular backup {STAMP}"),
+        ("chosen mask", "mask.Regular backup a", "mask.Regular"),
+        ("chosen", "Regular backup a", "Regular"),
     ]
 
 
 def test_plan_swap_when_single_master_then_plain_mask_follows_master() -> None:
     module = load("Use Layer As Master")
-    taken = ["Regular", "Regular@ a", "mask", "mask.Regular@ a"]
+    taken = ["Regular", "Regular backup a", "mask", "mask.Regular backup a"]
     steps = module.plan_swap(
-        "Regular", "Regular@ a", taken, STAMP, ("Regular",), (True, True)
+        "Regular", "Regular backup a", taken, STAMP, ("Regular",), (True, True)
     )
-    assert steps[2] == ("chosen mask", "mask.Regular@ a", "mask")
-    assert steps[0] == ("master mask", "mask", f"mask.Regular@ {STAMP}")
+    assert steps[2] == ("chosen mask", "mask.Regular backup a", "mask")
+    assert steps[0] == ("master mask", "mask", f"mask.Regular backup {STAMP}")
 
 
 def test_plan_swap_when_no_masks_then_two_renames_and_backup_counts_up() -> None:
     module = load("Use Layer As Master")
-    taken = ["Regular", "Regular@ a", f"Regular@ {STAMP}"]
+    taken = ["Regular", "Regular backup a", f"Regular backup {STAMP}"]
     steps = module.plan_swap(
-        "Regular", "Regular@ a", taken, STAMP, ("Regular", "Bold"), (False, False)
+        "Regular", "Regular backup a", taken, STAMP, ("Regular", "Bold"), (False, False)
     )
     assert steps == [
-        ("master", "Regular", f"Regular@ {STAMP} (2)"),
-        ("chosen", "Regular@ a", "Regular"),
+        ("master", "Regular", f"Regular backup {STAMP} (2)"),
+        ("chosen", "Regular backup a", "Regular"),
     ]
 
 
 def test_plan_swap_when_chosen_mask_would_clash_then_value_error() -> None:
     module = load("Use Layer As Master")
-    taken = ["Regular", "Regular@ a", "mask.Regular@ a", "mask.Regular"]
+    taken = ["Regular", "Regular backup a", "mask.Regular backup a", "mask.Regular"]
     with pytest.raises(
         ValueError, match="chosen mask cannot take the name 'mask.Regular'"
     ):
         module.plan_swap(
-            "Regular", "Regular@ a", taken, STAMP, ("Regular", "Bold"), (False, True)
+            "Regular", "Regular backup a", taken, STAMP, ("Regular", "Bold"), (False, True)
         )
+
+
+@pytest.mark.parametrize("mask", ["mask.Regular backup now", "MASK.regular backup now"])
+def test_plan_swap_when_backup_mask_name_taken_then_next_number(mask: str) -> None:
+    module = load("Use Layer As Master")
+    steps = module.plan_swap(
+        "Regular",
+        "Regular:alt",
+        ["Regular", "Regular:alt", mask],
+        "now",
+        ("Regular", "Bold"),
+        (False, False),
+    )
+    assert steps[0] == ("master", "Regular", "Regular backup now (2)")
+
+
+def test_run_when_undone_and_redone_then_one_layer_keeps_the_master_name(
+    world: World, monkeypatch: Any
+) -> None:
+    """FontLab 9.2 cuts every layer name of the glyph at "@" on Undo and Redo."""
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph = Glyph("a", ["Regular", "Regular@ a", "Regular@", "Bold@A+B"])
+    recipe = glyph.layer("Bold@A+B")
+    recipe.autoLayer = True
+    world.occupy(glyph, "Regular@ a")
+    history = world.app["history"]
+    commit, states = history.commit, [[x.name for x in glyph.layers]]
+
+    def record(*args: Any, **kwargs: Any) -> Any:
+        done = commit(*args, **kwargs)
+        states.append([x.name for x in glyph.layers])
+        return done
+
+    monkeypatch.setattr(history, "commit", record)
+    (message,) = module.run()
+    first, second = states[1:]
+    assert first == ["Regular", "Regular backup a", "Regular backup old", "Bold@A+B"]
+    assert second == [
+        f"Regular backup {STAMP}",
+        "Regular",
+        "Regular backup old",
+        "Bold@A+B",
+    ]
+    assert [title for title, _ in world.notifier.calls] == [
+        "Before Use Layer As Master",
+        "Use Layer As Master",
+    ]
+    assert "Regular@ a" in message and "separate Undo step" in message
+    for state in (first, second):
+        restored = [name.split("@")[0] for name in state[:3]]
+        assert restored == state[:3] and restored.count("Regular") == 1
+
+
+def test_run_when_old_at_backup_is_locked_then_it_keeps_its_name(world: World) -> None:
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, _master, _chosen = master_glyph(world, with_masks=False)
+    glyph.layers.append(Layer("Regular@ locked", glyph))
+    glyph.layers[-1].isLocked = True
+    module.run()
+    assert glyph.layers[-1].name == "Regular@ locked"
+    assert len(world.notifier.calls) == 1
 
 
 def master_glyph(world: World, with_masks: bool = True) -> tuple[Glyph, Layer, Layer]:
     glyph = Glyph(
         "a",
-        ["Regular", "Regular@ a"]
-        + (["mask.Regular", "mask.Regular@ a"] if with_masks else []),
+        ["Regular", "Regular backup a"]
+        + (["mask.Regular", "mask.Regular backup a"] if with_masks else []),
     )
-    master, chosen = glyph.layer("Regular"), glyph.layer("Regular@ a")
+    master, chosen = glyph.layer("Regular"), glyph.layer("Regular backup a")
     if with_masks:
         master.masks[True], chosen.masks[True] = (
             glyph.layer("mask.Regular"),
-            glyph.layer("mask.Regular@ a"),
+            glyph.layer("mask.Regular backup a"),
         )
-    world.occupy(glyph, "Regular@ a")
+    world.occupy(glyph, "Regular backup a")
     return glyph, master, chosen
 
 
@@ -793,12 +856,12 @@ def test_run_when_promoting_then_names_swap_masks_follow_and_one_notification(
     glyph, master, chosen = master_glyph(world)
     old_master_mask, old_chosen_mask = master.masks[True], chosen.masks[True]
     messages = module.run()
-    assert (master.name, chosen.name) == (f"Regular@ {STAMP}", "Regular")
+    assert (master.name, chosen.name) == (f"Regular backup {STAMP}", "Regular")
     assert (
-        old_master_mask.name == f"mask.Regular@ {STAMP}"
+        old_master_mask.name == f"mask.Regular backup {STAMP}"
         and old_chosen_mask.name == "mask.Regular"
     )
-    assert messages == ["a: 'Regular@ a' is now the master layer"]
+    assert messages == ["a: 'Regular backup a' is now the master layer"]
     ((title, objects),) = world.notifier.calls
     assert title == "Use Layer As Master" and objects[-1] is glyph
     assert {id(x) for x in objects[:-1]} == {
@@ -826,9 +889,9 @@ def test_run_when_masks_embedded_then_only_real_layers_are_renamed(
 
     module.run()
 
-    expected = [f"Regular@ {STAMP}", "Regular"]
+    expected = [f"Regular backup {STAMP}", "Regular"]
     if with_masks:
-        expected += [f"mask.Regular@ {STAMP}", "mask.Regular"]
+        expected += [f"mask.Regular backup {STAMP}", "mask.Regular"]
     assert [layer.name for layer in glyph.layers] == expected
     for layer in (master, chosen):
         view = layer.getMaskLayer(False)
@@ -848,9 +911,9 @@ def test_run_when_rename_fails_midway_then_old_names_restored(world: World) -> N
         module.run()
     assert [x.name for x in glyph.layers] == [
         "Regular",
-        "Regular@ a",
+        "Regular backup a",
         "mask.Regular",
-        "mask.Regular@ a",
+        "mask.Regular backup a",
     ]
     assert len(world.notifier.calls) == 1
 
@@ -864,7 +927,7 @@ def test_run_when_fontlab_keeps_old_name_then_runtime_error_and_restore(
     chosen.ignore_rename = True
     with pytest.raises(RuntimeError, match="kept the name"):
         module.run()
-    assert [x.name for x in glyph.layers] == ["Regular", "Regular@ a"]
+    assert [x.name for x in glyph.layers] == ["Regular", "Regular backup a"]
 
 
 @pytest.mark.parametrize(
@@ -885,7 +948,7 @@ def test_run_when_fontlab_keeps_old_name_then_runtime_error_and_restore(
         ),
         (
             lambda g, m, c: setattr(c.masks[True], "_name", "mask.odd"),
-            "not 'mask.Regular@ a'",
+            "not 'mask.Regular backup a'",
         ),
     ],
 )
@@ -907,7 +970,7 @@ def test_run_when_master_candidate_is_read_only_then_no_rename(world: World) -> 
     world.occurrences[0].read_only = True
     with pytest.raises(ValueError, match="locked"):
         load("Use Layer As Master").run()
-    assert [layer.name for layer in glyph.layers] == ["Regular", "Regular@ a"]
+    assert [layer.name for layer in glyph.layers] == ["Regular", "Regular backup a"]
     assert not world.notifier.calls
 
 
@@ -916,16 +979,16 @@ def test_run_when_already_master_or_no_master_or_twice_then_value_error(
 ) -> None:
     module = load("Use Layer As Master")
     fixed_clock(module)
-    glyph = Glyph("a", ["Regular", "Regular@ a", "Odd"])
+    glyph = Glyph("a", ["Regular", "Regular backup a", "Odd"])
     world.occupy(glyph, "Regular")
     with pytest.raises(ValueError, match="already the master layer"):
         module.run()
-    world.occupy(glyph, "Regular@ a")
+    world.occupy(glyph, "Regular backup a")
     with pytest.raises(ValueError, match="already the master"):
         module.run()  # first occurrence is the master layer
     world.occurrences.clear()
-    world.occupy(glyph, "Regular@ a")
-    world.occupy(glyph, "Regular@ a")
+    world.occupy(glyph, "Regular backup a")
+    world.occupy(glyph, "Regular backup a")
     with pytest.raises(ValueError, match="selected twice"):
         module.run()
     world.occurrences.clear()
@@ -1935,6 +1998,7 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
     assert names["fly.ap.core.history.glyphs"] == {"commit", "scan_auto_facts"}
     assert names["fly.ap.masters.inspect.model"] == {
         "associated_master",
+        "backup_layer_name",
         "backup_master",
     }
     assert (
