@@ -2,17 +2,63 @@
 """Exercise the menu checker on real scripts and a disposable one-tool menu."""
 
 import shutil
+import tomllib
 from pathlib import Path
 
 import pytest
 
-from menu_layout import check, load_menu
+from menu_layout import check, load_menu, retired, retired_list
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_repository_menu_matches_scripts():
     assert check(ROOT) == []
+
+
+def _old_menu():
+    return (ROOT / "provenance/menu-v1.2.17.txt").read_text("utf-8").splitlines()
+
+
+def test_every_old_script_is_kept_or_retired_in_the_menu():
+    old = _old_menu()
+    kept = [path for path in old if (ROOT / "Scripts" / path).is_file()]
+    assert len(old) == 197 and len(retired(ROOT)) == 160
+    assert sorted(kept + retired(ROOT)) == sorted(old)
+
+
+def test_every_retired_script_has_a_row_in_the_lookup_page():
+    page = (ROOT / "src_docs/md/moved.md").read_text("utf-8")
+    rows = [
+        line.split("|")[1].strip()
+        for line in page.splitlines()
+        if line.startswith("| ") and not line.startswith(("| Old script", "| ---"))
+    ]
+    # Two old scripts can share a name. The page adds the old category in brackets.
+    names = sorted(
+        row.partition(" (Proof)")[0].partition(" (Reports)")[0] for row in rows
+    )
+    names = [
+        name.removesuffix(" (Masters Overview)")
+        .removesuffix(" (Components Report)")
+        .removesuffix(" (Masters)")
+        for name in names
+    ]
+    assert sorted(names) == sorted(Path(path).stem for path in retired(ROOT))
+
+
+def test_lookup_page_gives_the_examples_destination_of_each_moved_script():
+    menu = tomllib.loads((ROOT / "menu.toml").read_text("utf-8"))
+    page = (ROOT / "src_docs/md/moved.md").read_text("utf-8")
+    for row in menu["moved"]:
+        target = row["destination"].removeprefix("fontlab-python-examples/Scripts/")
+        place = target.removesuffix(".py").replace("/", " → ")
+        assert f"| {Path(row['path']).stem} | {place} |" in page, row["path"]
+
+
+def test_install_page_lists_every_retired_script():
+    page = (ROOT / "src_docs/md/install.md").read_text("utf-8")
+    assert retired_list(ROOT) in page, "run: python3.11 menu_layout.py retired"
 
 
 @pytest.fixture

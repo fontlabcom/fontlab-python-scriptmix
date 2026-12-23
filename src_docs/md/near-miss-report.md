@@ -4,9 +4,9 @@ this_file: src_docs/md/near-miss-report.md
 
 # Close But No Cigar
 
-Select glyphs in a Font or Glyph window, then choose **Scripts → Reports → Geometry Audit → Near misses → Refresh**. The modeless report has selectable text, **Refresh**, and **Close**. It reports suspicions; it does not move nodes or change stem values. It preserves the Output panel.
+Select glyphs in a Font or Glyph window, then choose **Scripts → Reports → Geometry Audit → Near misses → Refresh**. The window stays open while you work, and you can select and copy its text. The report lists what looks almost right. It does not move nodes or change stem values.
 
-The [Geometry Audit launcher](scripts/reports/geometry-audit.md) requires a matching App build with Near misses. Native FontLab qualification remains pending. Python 3.11 source, ordinary archive installations, independent original-contract controls and standalone Qt checks are separate evidence.
+[Geometry Audit](scripts/reports/geometry-audit.md) needs FontLab App 1.2.44 or later. The old command Close But No Cigar is now its Near misses tab. See [Where did my script go?](moved.md) for other old commands.
 
 ## Selection and master scope
 
@@ -32,6 +32,6 @@ TrueType contours with off-curve controls and malformed non-line/non-cubic runs 
 
 ## Source and licence
 
-Adapted from Simon Cozens' [GlyphsScripts](https://github.com/simoncozens/GlyphsScripts), `Close But No Cigar.py` and `glyphmonkey.py`, under MIT. Both original hashes and the complete original copyright/permission notice are in `NOTICE` and `provenance/additional-tools.json`. The original scripts are not executed or redistributed. The sample migration denominator remains 130; this additional tool is not a native acceptance increment.
+Adapted from Simon Cozens' [GlyphsScripts](https://github.com/simoncozens/GlyphsScripts), `Close But No Cigar.py` and `glyphmonkey.py`, under MIT. Both original hashes and the complete original copyright/permission notice are in `NOTICE` and `provenance/additional-tools.json`. The original scripts are not executed or redistributed.
 
 [Complete Simon Cozens MIT licence and copyright notice](licenses/simon-cozens-mit.txt).

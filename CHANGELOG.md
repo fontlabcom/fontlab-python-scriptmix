@@ -2,6 +2,18 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T56 — Updates and lookup pages
+
+- The [installation page](src_docs/md/install.md) starts with `install.vfpy`, gives the
+  update order (Scriptmix first, Examples second) and lists the 160 scripts
+  to move away before a manual copy.
+- The [lookup page](src_docs/md/moved.md) also lists the 31 scripts that moved to FontLab
+  Python Examples. Tests compare both pages with `menu.toml`.
+- Start From Scratch finds stickers in FontLab 9.2, which returns the shape
+  type as text.
+- Removed tests that only read the text of retired scripts, and the lint
+  exceptions for six scripts that no longer exist.
+
 ## 2026-12-23 — Issue 280 T39 — App compatibility
 
 - Updated selection, geometry, identity and lock test doubles. Checked

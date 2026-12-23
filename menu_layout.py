@@ -2,6 +2,7 @@
 """Check the FontLab Scripts menu without importing or executing its tools."""
 
 import ast
+import sys
 import tomllib
 from pathlib import Path
 
@@ -18,6 +19,27 @@ def _entries(menu: dict, key: str) -> list[dict]:
 def load_menu(root: Path = ROOT) -> list[dict]:
     """Read only active tools in menu order."""
     return _entries(tomllib.loads((root / "menu.toml").read_text("utf-8")), "tool")
+
+
+def retired(root: Path = ROOT) -> list[str]:
+    """Return the 1.2.17 scripts that the menu merged into a tool or moved away."""
+    menu = tomllib.loads((root / "menu.toml").read_text("utf-8"))
+    gone = {old for tool in _entries(menu, "tool") for old in tool["covers"]}
+    for row in [*_entries(menu, "moved"), *_entries(menu, "removed")]:
+        gone.update([row["path"], *row["covers"]])
+    old = (root / "provenance/menu-v1.2.17.txt").read_text("utf-8").splitlines()
+    return [path for path in old if path in gone]
+
+
+def retired_list(root: Path = ROOT) -> str:
+    """Return the retired scripts as Markdown, one line for each category."""
+    folders: dict[str, list[str]] = {}
+    for path in retired(root):
+        folder, name = path.split("/")
+        folders.setdefault(folder, []).append(f"`{name}`")
+    return "\n".join(
+        f"- **{folder}:** {', '.join(names)}" for folder, names in folders.items()
+    )
 
 
 def _script_path(path: str) -> bool:
@@ -130,6 +152,9 @@ def check(root: Path = ROOT) -> list[str]:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["retired"]:  # The list in src_docs/md/install.md.
+        print(retired_list())
+        raise SystemExit
     errors = check()
     for error in errors:
         print(error)

@@ -12,7 +12,7 @@ Use these 47 tools in FontLab 9 to draw and space letters, check interpolation a
 
 [Install Scriptmix](install.md) · [Find an old command](moved.md) · [Work with scripts](use.md) · [Clear backgrounds](background-cleaning.md)
 
-The [catalogue](scripts/index.md) includes source hashes. These tools require FontLab App 1.2.44 or later. See [Building the docs](contribute.md) for the site workflow.
+You need FontLab App 1.2.44 or later. The [catalogue](scripts/index.md) describes every tool. If an old script is no longer in the menu, see [Where did my script go?](moved.md).
 
 ## Metrics
 
@@ -105,12 +105,10 @@ For a JSON checklist of contour problems, see FontLab Python Examples → Tools 
 
 - **[Magic Remover](scripts/utilities/magic-remover.md)** — Remove matching details from compatible masters and intermediate layers.
 
-## Catalogue and acceptance scope
+## Demonstration scripts
 
 The catalogue lists 47 tools in 14 categories. The 31 demonstrations, including
 the entire Font UI Lab category, moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts).
-Look up an old path in the `[[moved]]` entries of [menu.toml](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/main/menu.toml).
+See the [list of moved scripts](moved.md#moved-to-fontlab-python-examples).
 Under **Tools** in Examples, look for **Find Font Source Files** and **Font Reference Image Viewer**.
 The latter replaces both Reference Image Viewer launchers.
-
-The broader classified offline smoke covers 350 scripts; that classification is separate from native acceptance. The original native denominator remains 130, with only the historically qualified 68 smokes retained. New documentation renews none of those native results. Read the full [porting backlog](backlog.md) and [historical integration guide](guides/pre-integration.md).

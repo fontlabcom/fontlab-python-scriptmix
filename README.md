@@ -8,7 +8,7 @@ Use these 47 tools in FontLab 9 to draw and space letters, check interpolation a
 
 [Find a former script](src_docs/md/moved.md) · [Browse the catalogue](src_docs/md/scripts/index.md) · [Install](#requirements-and-installation)
 
-The tools span 14 categories. All 31 demonstrations moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). See [menu.toml](menu.toml) for old paths and search aliases.
+The tools span 14 categories. The 31 demonstration scripts are now in [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). To find an old script, see [Where did my script go?](src_docs/md/moved.md).
 
 ## Metrics
 
@@ -103,7 +103,7 @@ For a JSON checklist of contour problems, see FontLab Python Examples → Tools 
 
 ## Requirements and installation
 
-Open `install.vfpy` in FontLab 9 and restart FontLab. The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) and registers `com.fontlab.python-scriptmix`. For manual upgrades, move old Scriptmix files out of the Scripts folder first. Preserve your own scripts. See [installation](src_docs/md/install.md).
+Open `install.vfpy` in FontLab 9 and restart FontLab. The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second, because some scripts moved from Scriptmix to Examples. See [installation](src_docs/md/install.md) for updates from a Git clone and for copying the scripts by hand.
 
 Use FontLab App 1.2.44 or later with matching Fly, Fontport and Glyport packages and embedded Python 3.11 arm64. Trial copies require `fontTools`. Editable installation into FontLab is owner-managed.
 
@@ -155,8 +155,7 @@ sh test.sh -p no:cacheprovider
 
 Use matching artifacts with genuine build metadata. Cached builds with the same development version can be stale. Tests leave the live FontLab installation alone.
 
-Ruff 0.14.10 reports 18 existing findings in tests (2026-12-23).
-Lint checks existing source without rewriting it. Six historical Kerning paths retain lint exceptions in `pyproject.toml`.
+Ruff 0.14.10 reports 10 existing findings in tests (2026-12-23).
 
 ```sh
 uv run --no-project --python cpython-3.11-macos-aarch64-none \

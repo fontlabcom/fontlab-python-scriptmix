@@ -42,6 +42,18 @@ ASD-STE100-inspired writing; it is not a claim of controlled-language certificat
 Use page tags and categories to connect related tasks. The navigation follows
 `.nav.yml`. Use the print page for a combined printable copy.
 
+## Test status
+
+The broader classified offline smoke covers 350 scripts; that classification is separate from native acceptance. The original native denominator remains 130, with only the historically qualified 68 smokes retained. New documentation renews none of those native results. Read the full [porting backlog](backlog.md) and [historical integration guide](guides/pre-integration.md).
+
+The Near misses report has source, package and standalone Qt checks. It still
+needs a check in FontLab. It is an additional tool and does not count towards
+the 130 native checks.
+
+After you change `covers` or `[[moved]]` in `menu.toml`, run
+`python3.11 menu_layout.py retired`. Put its output in `install.md` and update
+the tables in `moved.md`. The tests compare both pages with the menu.
+
 ## Build function reference
 
 This section documents the source-only build helper for contributors.

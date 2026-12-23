@@ -1,0 +1,197 @@
+Anchors/Add Anchors From File.py
+Anchors/Auto Cursive Attachment Add Anchors.py
+Anchors/Auto Cursive Attachment Get Sample.py
+Anchors/Center Horizontally.py
+Anchors/Cloud View.py
+Anchors/Compatibility Report.py
+Anchors/Copy Anchors Between Fonts.py
+Anchors/Copy Anchors From Glyph.py
+Anchors/Copy Myanmar Anchors.py
+Anchors/Delete By Name.py
+Anchors/Derive Anchors From Components.py
+Anchors/Duplicate Anchor Rings.py
+Anchors/Duplicates Finder.py
+Anchors/Mark Attachment Preview.py
+Anchors/Mirror Across Masters.py
+Anchors/Optical Center.py
+Anchors/Place From Bounds.py
+Anchors/Remove Extraneous Mark Anchors.py
+Anchors/Rename Bulk.py
+Anchors/Round To Grid.py
+Anchors/Snap To Metrics.py
+Cleanup/Clear All Layer Backgrounds.py
+Cleanup/Clear Master Backgrounds.py
+Cleanup/Delete Stickers.py
+Cleanup/Empty Layers.py
+Cleanup/Select Unreferenced Glyphs.py
+Cleanup/Start From Scratch.py
+Components/Align By Anchor.py
+Components/Build From Recipes.py
+Components/Compatibility.py
+Components/Component Graph.py
+Components/Copy Offsets Between Masters.py
+Components/Count Badges.py
+Components/Decompose Named Components.py
+Components/Decompose Serif Components.py
+Components/Decompose.py
+Components/Dump Component Recipes.py
+Components/Make Lower Unicase.py
+Components/Missing Bases.py
+Components/Nested Finder.py
+Components/Replace Reference.py
+Components/Report.py
+Components/Set Component Locations.py
+Components/Set Default Figures.py
+Components/Unlock Lock.py
+Components/Where Used.py
+Contours/Align and Nudge.py
+Contours/Contour Selection.py
+Contours/Curve Editor.py
+Contours/Derived Glyphs.py
+Contours/Hint Tools.py
+Contours/Node Editor.py
+Contours/Outline Compatibility.py
+Contours/Outline Doctor.py
+Contours/Shape Generators.py
+Contours/TGlyph Window.py
+Contours/Transform Studio.py
+Features/Feature Authoring.py
+Features/Feature Explorer.py
+Features/Nastaliq Connections.py
+Font Info/Encoding and Order.py
+Font Info/Font Identity.py
+Font Info/Font Metrics.py
+Font UI Lab/Anchor and Component Inspector.py
+Font UI Lab/Batch UFO Recipe Workbench.py
+Font UI Lab/Designspace Source Comparison.py
+Font UI Lab/Detached Transform Preview.py
+Font UI Lab/Feature Source and Proof.py
+Font UI Lab/Font Info and Vertical Metrics.py
+Font UI Lab/Glyph Browser and Metrics.py
+Font UI Lab/Interpolation Preview.py
+Font UI Lab/Kerning Group Explorer.py
+Font UI Lab/Kerning Proof Workbench.py
+Font UI Lab/Master Compatibility Browser.py
+Font UI Lab/Master Width Comparison.py
+Font UI Lab/Node Counts Across Masters.py
+Font UI Lab/Open Fonts and Master Overview.py
+Font UI Lab/Representation and Notification Explorer.py
+Font UI Lab/Tabular Width Audit.py
+Font UI Lab/UFO Roundtrip Inspector.py
+Font UI Lab/Unicode and Glyph Order Explorer.py
+Guides/Clear Glyph Guides.py
+Guides/Copy Guides Between Masters.py
+Guides/Font Guides Panel.py
+Guides/Grid Generator.py
+Guides/Guide List Editor.py
+Guides/Metric Reference Lines.py
+Guides/Perpendicular Guides.py
+Guides/Suggest Zones From Overshoots.py
+Kerning/Kerning Batch.py
+Kerning/Kerning Browser.py
+Kerning/Kerning Proof.py
+Kerning/Kerning Studio.py
+Masters/Common Glyphs.py
+Masters/Compatibility Check.py
+Masters/Copy Layer Between Masters.py
+Masters/Copy Outline To Mask.py
+Masters/Deliver Glyphs.py
+Masters/Display Next Layer.py
+Masters/Display Previous Layer.py
+Masters/Duplicate Current Layer.py
+Masters/Glyph Weight Chart.py
+Masters/Interpolation Preview.py
+Masters/Italic Angle.py
+Masters/Layer Cleanup.py
+Masters/Master Switcher.py
+Masters/Master Text Comparison.py
+Masters/Master Twins.py
+Masters/Overview.py
+Masters/Reorder Shapes.py
+Masters/Restore Backup Layer.py
+Masters/Select Different Colour.py
+Masters/Selection Layer Navigator.py
+Masters/Selection To All Backgrounds.py
+Masters/Set Intermediate Layer.py
+Masters/Show All Layers.py
+Masters/Sync Sidebearings.py
+Masters/Transform Background.py
+Masters/Use Layer As Master.py
+Masters/Width Chart.py
+Metrics/Advance Widths.py
+Metrics/Spacing Studio.py
+Metrics/Vertical Metrics.py
+Metrics/Zero-Width Marks.py
+Names/Character Consistency.py
+Names/Glyph Browser.py
+Names/Glyph Identity.py
+Names/Glyph Labels.py
+Proof/Bracket Layers and Components.py
+Proof/Character Map.py
+Proof/Context Proof.py
+Proof/Glyph Grid.py
+Proof/Glyphs Between Lining Figures.py
+Proof/Glyphs Between Lowercase.py
+Proof/Glyphs Between Oldstyle Figures.py
+Proof/Glyphs Between Uppercase.py
+Proof/Glyphs Surrounded by H.py
+Proof/Glyphs Surrounded by HHOHH.py
+Proof/Glyphs Surrounded by I.py
+Proof/Glyphs Surrounded by Nnonn.py
+Proof/Highest & Lowest Glyphs.py
+Proof/Hoefler Lowercase.py
+Proof/Hoefler Uppercase.py
+Proof/KernKing.py
+Proof/KernSym.py
+Proof/Random Lowercase Nontext.py
+Proof/Random Lowercase Words.py
+Proof/Random Numbers.py
+Proof/Random Title Nontext.py
+Proof/Random Title Words.py
+Proof/Random Uppercase Nontext.py
+Proof/Random Uppercase Words.py
+Proof/Real English Text.py
+Proof/Real Spanish Text.py
+Proof/Show All Layers.py
+Proof/Tallest and Shortest.py
+Proof/Text By Master.py
+Proof/Text Filter.py
+Proof/Waterfall.py
+Proof/Word Finder.py
+Reports/Bracket Layers and Components.py
+Reports/Case Coverage.py
+Reports/Categories to XML Lib Key.py
+Reports/Close But No Cigar.py
+Reports/Compare Open Font Revisions.py
+Reports/Dangerous Offcurves.py
+Reports/Dump to Svg Path Commands.py
+Reports/Empty Glyphs.py
+Reports/Event Log.py
+Reports/Font Audit.py
+Reports/Font Overview.py
+Reports/Font Revision Comparison.py
+Reports/Geometry Audit.py
+Reports/Glyph Table CSV.py
+Reports/Label Statistics.py
+Reports/Live Glyph Info.py
+Reports/Master Node Compatibility Report.py
+Reports/Master Structure Audit.py
+Reports/Metric Reports.py
+Reports/Nodes Near Zones App.py
+Reports/Nodes Near Zones.py
+Reports/Open Contours App.py
+Reports/Open Contours.py
+Reports/Point Counter (Master Layers).py
+Reports/Point Counter.py
+Reports/Report Composite Differences.py
+Reports/Report Glyph Set Differences.py
+Reports/Sidebearing Direction Marker.py
+Reports/Smallcap Consistency.py
+Reports/Unicode Coverage.py
+Reports/Vertical Metrics Reporter.py
+Reports/Why You Not Compatible.py
+Utilities/Find Font Files.py
+Utilities/Magic Remover.py
+Utilities/Reference Image Viewer App.py
+Utilities/Reference Image Viewer.py
+Utilities/Text Holder.py

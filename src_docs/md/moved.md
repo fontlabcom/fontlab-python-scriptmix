@@ -4,7 +4,7 @@ this_file: src_docs/md/moved.md
 
 # Where did my script go?
 
-Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. Use FontLab App 1.2.44 or later.
+Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. Use FontLab App 1.2.44 or later. Demonstration scripts are in the [second table](#moved-to-fontlab-python-examples).
 
 | Old script | Tool | Tab | Button or action |
 | --- | --- | --- | --- |
@@ -124,7 +124,7 @@ Find the old script by name. Open the tool from FontLab’s Scripts menu, then c
 | Snap To Metrics | Anchors → Anchor Studio | Align | Preview snapping → Snap anchors |
 | Suggest Zones From Overshoots | Metrics → Vertical Metrics | Zones | Merge overshoots → Apply Changes |
 | Sync Sidebearings | Metrics → Spacing Studio | Reference | Use font selection → choose reference master, scaling and targets → Preview synced sidebearings → Apply Changes |
-| Tallest and Shortest | Proof → Highest & Lowest Glyphs | Current master only | Run again |
+| Tallest and Shortest | Proof → Highest & Lowest Glyphs | — | Tick Current master only → Run |
 | Text By Master | Proof → Proof Studio | By master | Text by master → edit text and size or Refresh |
 | Text Filter | Proof → Proof Studio | Text | Text filter → Input and Keep → Simplify with optional Open in a new tab |
 | Transform Background | Masters → Background Tools | Transform | Scale or Shift → Preview Changes → Transform |
@@ -137,3 +137,41 @@ Find the old script by name. Open the tool from FontLab’s Scripts menu, then c
 | Width Chart | Metrics → Advance Widths | Chart | clear Show ink area → Refresh |
 | Word Finder | Proof → Proof Studio | Word finder | set case, letters and length → Copy |
 | Zero-Width Marks | Metrics → Advance Widths | Marks | Refresh → choose masters, mark filter and outline placement → Apply Changes |
+
+## Moved to FontLab Python Examples
+
+These 31 scripts show how to write scripts for FontLab. They are now in [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples). Update Scriptmix first, then install Examples.
+
+| Old script | Place in the Scripts menu |
+| --- | --- |
+| Anchor and Component Inspector | Font UI Lab → Anchor and Component Inspector |
+| Batch UFO Recipe Workbench | Font UI Lab → Batch UFO Recipe Workbench |
+| Categories to XML Lib Key | Reports → Categories to XML Lib Key |
+| Character Map | Proof → Character Map |
+| Count Badges | Components → Count Badges |
+| Designspace Source Comparison | Font UI Lab → Designspace Source Comparison |
+| Detached Transform Preview | Font UI Lab → Detached Transform Preview |
+| Dump to Svg Path Commands | Reports → Dump to Svg Path Commands |
+| Event Log | Reports → Event Log |
+| Feature Source and Proof | Font UI Lab → Feature Source and Proof |
+| Find Font Files | Tools → Find Font Source Files |
+| Font Info and Vertical Metrics | Font UI Lab → Font Info and Vertical Metrics |
+| Glyph Browser | Names → Glyph Browser |
+| Glyph Browser and Metrics | Font UI Lab → Glyph Browser and Metrics |
+| Interpolation Preview | Font UI Lab → Interpolation Preview |
+| Kerning Group Explorer | Font UI Lab → Kerning Group Explorer |
+| Kerning Proof Workbench | Font UI Lab → Kerning Proof Workbench |
+| Master Compatibility Browser | Font UI Lab → Master Compatibility Browser |
+| Master Switcher | Masters → Master Switcher |
+| Master Width Comparison | Font UI Lab → Master Width Comparison |
+| Node Counts Across Masters | Font UI Lab → Node Counts Across Masters |
+| Open Fonts and Master Overview | Font UI Lab → Open Fonts and Master Overview |
+| Reference Image Viewer | Tools → Font Reference Image Viewer |
+| Reference Image Viewer App | Tools → Font Reference Image Viewer |
+| Representation and Notification Explorer | Font UI Lab → Representation and Notification Explorer |
+| Sidebearing Direction Marker | Reports → Sidebearing Direction Marker |
+| Tabular Width Audit | Font UI Lab → Tabular Width Audit |
+| Text Holder | Utilities → Text Holder |
+| TGlyph Window | Contours → TGlyph Window |
+| UFO Roundtrip Inspector | Font UI Lab → UFO Roundtrip Inspector |
+| Unicode and Glyph Order Explorer | Font UI Lab → Unicode and Glyph Order Explorer |
