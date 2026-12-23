@@ -12,7 +12,6 @@
 - [Interpolation Preview](interpolation-preview.md)
 - [Italic Angle](italic-angle.md)
 - [Layer Cleanup](layer-cleanup.md)
-- [Master Switcher](master-switcher.md)
 - [Master Text Comparison](master-text-comparison.md)
 - [Master Twins](master-twins.md)
 - [Overview](overview.md)

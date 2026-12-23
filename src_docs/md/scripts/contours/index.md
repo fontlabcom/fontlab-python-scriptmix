@@ -9,5 +9,4 @@
 - [Outline Compatibility](outline-compatibility.md)
 - [Outline Doctor](outline-doctor.md)
 - [Shape Generators](shape-generators.md)
-- [TGlyph Window](tglyph-window.md)
 - [Transform Studio](transform-studio.md)

@@ -5,7 +5,6 @@
 - [Compatibility](compatibility.md)
 - [Component Graph](component-graph.md)
 - [Copy Offsets Between Masters](copy-offsets-between-masters.md)
-- [Count Badges](count-badges.md)
 - [Decompose Named Components](decompose-named-components.md)
 - [Decompose Serif Components](decompose-serif-components.md)
 - [Decompose](decompose.md)

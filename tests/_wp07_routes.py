@@ -2,6 +2,7 @@
 """Keep original behavior oracles on their relocated, live App implementations."""
 
 from pathlib import Path
+
 from conftest import resolve_app_sources
 
 ROUTES = {
@@ -22,12 +23,8 @@ ROUTES = {
     "Scripts/Names/Batch Glyph Notes.py": "glyphs/identity_tools/glyph_labels/batch_glyph_notes.py",
     "Scripts/Names/Batch Rename.py": "glyphs/identity_tools/glyph_identity/batch_rename.py",
     "Scripts/Names/Case Pairs.py": "glyphs/identity_tools/character_consistency/case_pairs.py",
-    "Scripts/Names/Character Info.py": "glyphs/identity_tools/glyph_browser/character_info.py",
     "Scripts/Names/Character Set Compare.py": "glyphs/identity_tools/character_consistency/character_set_compare.py",
     "Scripts/Names/Duplicate Unicodes.py": "glyphs/identity_tools/glyph_identity/duplicate_unicodes.py",
-    "Scripts/Names/Glyph Finder.py": "glyphs/identity_tools/glyph_browser/glyph_finder.py",
-    "Scripts/Names/Glyph Metadata Tree.py": "glyphs/identity_tools/glyph_browser/glyph_metadata_tree.py",
-    "Scripts/Names/Glyph Name Completion.py": "glyphs/identity_tools/glyph_browser/glyph_name_completion.py",
     "Scripts/Names/Glyph Notes.py": "glyphs/identity_tools/glyph_labels/glyph_notes.py",
     "Scripts/Names/Glyph Tags.py": "glyphs/identity_tools/glyph_labels/glyph_tags.py",
     "Scripts/Names/Mark Color Palette.py": "glyphs/identity_tools/glyph_labels/mark_color_palette.py",

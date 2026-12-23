@@ -17,7 +17,6 @@ STUDIOS = {
     "Scripts/Font Info/Encoding and Order.py": "encoding_order",
     "Scripts/Names/Glyph Identity.py": "glyph_identity",
     "Scripts/Names/Glyph Labels.py": "glyph_labels",
-    "Scripts/Names/Glyph Browser.py": "glyph_browser",
     "Scripts/Names/Character Consistency.py": "character_consistency",
 }
 

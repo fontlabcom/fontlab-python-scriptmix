@@ -13,7 +13,6 @@ SCRIPT = ROOT / "Scripts/Reports/Geometry Audit.py"
 ORIGINALS = [
     "Close But No Cigar",
     "Dangerous Offcurves",
-    "Dump to Svg Path Commands",
     "Point Counter (Master Layers)",
     "Point Counter",
 ]

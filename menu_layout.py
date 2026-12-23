@@ -8,40 +8,73 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 
 
+def _entries(menu: dict, key: str) -> list[dict]:
+    rows = menu.get(key, [])
+    if not isinstance(rows, list) or not all(isinstance(t, dict) for t in rows):
+        raise ValueError(f"Expected [[{key}]] entries")
+    return rows
+
+
 def load_menu(root: Path = ROOT) -> list[dict]:
-    """Read the tools in menu order, with paths relative to Scripts/."""
-    with (root / "menu.toml").open("rb") as stream:
-        tools = tomllib.load(stream).get("tool", [])
-    if not isinstance(tools, list) or not all(isinstance(t, dict) for t in tools):
-        raise ValueError("Expected [[tool]] entries")
-    return tools
+    """Read only active tools in menu order."""
+    return _entries(tomllib.loads((root / "menu.toml").read_text("utf-8")), "tool")
+
+
+def _script_path(path: str) -> bool:
+    parts = path.split("/")
+    return (
+        len(parts) == 2
+        and all(part.strip() and part not in {".", ".."} for part in parts)
+        and "\\" not in path
+        and parts[1].endswith(".py")
+        and parts[1] != ".py"
+    )
 
 
 def check(root: Path = ROOT) -> list[str]:
     """Return all menu and script problems, including unlisted files."""
     try:
-        tools = load_menu(root)
+        menu = tomllib.loads((root / "menu.toml").read_text("utf-8"))
+        entries = [
+            (key, row)
+            for key in ("tool", "moved", "removed")
+            for row in _entries(menu, key)
+        ]
     except (OSError, ValueError) as error:
         return [f"menu.toml: {error}"]
 
     problems = []
     rows = {}
     covered = {}
-    for number, tool in enumerate(tools, 1):
+    history = set()
+    for number, (kind, tool) in enumerate(entries, 1):
         path = tool.get("path")
         if not isinstance(path, str) or not path:
-            problems.append(f"tool {number}: missing path")
+            problems.append(f"{kind} {number}: missing path")
             continue
         if path in rows:
             problems.append(f"duplicate path: {path}")
         rows[path] = tool
-        for key in ("title", "summary", "opens"):
+        keys = ("title", "summary", "opens")
+        if kind != "tool":
+            history.add(path)
+            keys = ("destination", "reason")
+            if kind == "moved":
+                target = tool.get("destination")
+                prefix = "fontlab-python-examples/Scripts/"
+                if not (
+                    isinstance(target, str)
+                    and target.startswith(prefix)
+                    and _script_path(target[len(prefix) :])
+                ):
+                    problems.append(f"{path}: invalid Examples destination")
+        for key in keys:
             value = tool.get(key)
             if not isinstance(value, str) or (key != "opens" and not value.strip()):
                 problems.append(f"{path}: missing or invalid {key}")
         covers = tool.get("covers")
         if not isinstance(covers, list) or not all(
-            isinstance(p, str) and p for p in covers
+            isinstance(p, str) and _script_path(p) for p in covers
         ):
             problems.append(f"{path}: invalid covers")
             continue
@@ -52,6 +85,9 @@ def check(root: Path = ROOT) -> list[str]:
                 )
             covered[old] = path
 
+    for path in sorted(rows.keys() & covered.keys()):
+        problems.append(f"duplicate covers entry {path}: also a menu path")
+
     scripts = root / "Scripts"
     files = {
         p.relative_to(scripts).as_posix(): p
@@ -59,9 +95,12 @@ def check(root: Path = ROOT) -> list[str]:
         if p.is_file()
     }
     for path in sorted(rows.keys() | files.keys()):
-        parts = path.split("/")
-        if len(parts) != 2 or any(p in {"", ".", ".."} for p in parts) or "\\" in path:
+        if not _script_path(path):
             problems.append(f"wrong folder depth: {path}")
+        if path in history:
+            if path in files:
+                problems.append(f"historical path still installed: {path}")
+            continue
         if path not in rows:
             problems.append(f"file without row: {path}")
         if path not in files:

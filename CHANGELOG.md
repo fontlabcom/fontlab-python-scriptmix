@@ -2,6 +2,50 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14a — Demo scripts
+
+Scriptmix now has 166 tools in 14 categories. These 31 launchers moved to
+[FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). The two image viewers share a destination. Its standalone window
+omits the App shell’s About tab and extra Close button. The menu checker
+validates move records and earlier names, including Glyph Browser’s four aliases.
+
+| Removed from Scriptmix | Find in Examples |
+| --- | --- |
+| `Scripts/Components/Count Badges.py` | `Scripts/Components/Count Badges.py` |
+| `Scripts/Contours/TGlyph Window.py` | `Scripts/Contours/TGlyph Window.py` |
+| `Scripts/Font UI Lab/Anchor and Component Inspector.py` | `Scripts/Font UI Lab/Anchor and Component Inspector.py` |
+| `Scripts/Font UI Lab/Batch UFO Recipe Workbench.py` | `Scripts/Font UI Lab/Batch UFO Recipe Workbench.py` |
+| `Scripts/Font UI Lab/Designspace Source Comparison.py` | `Scripts/Font UI Lab/Designspace Source Comparison.py` |
+| `Scripts/Font UI Lab/Detached Transform Preview.py` | `Scripts/Font UI Lab/Detached Transform Preview.py` |
+| `Scripts/Font UI Lab/Feature Source and Proof.py` | `Scripts/Font UI Lab/Feature Source and Proof.py` |
+| `Scripts/Font UI Lab/Font Info and Vertical Metrics.py` | `Scripts/Font UI Lab/Font Info and Vertical Metrics.py` |
+| `Scripts/Font UI Lab/Glyph Browser and Metrics.py` | `Scripts/Font UI Lab/Glyph Browser and Metrics.py` |
+| `Scripts/Font UI Lab/Interpolation Preview.py` | `Scripts/Font UI Lab/Interpolation Preview.py` |
+| `Scripts/Font UI Lab/Kerning Group Explorer.py` | `Scripts/Font UI Lab/Kerning Group Explorer.py` |
+| `Scripts/Font UI Lab/Kerning Proof Workbench.py` | `Scripts/Font UI Lab/Kerning Proof Workbench.py` |
+| `Scripts/Font UI Lab/Master Compatibility Browser.py` | `Scripts/Font UI Lab/Master Compatibility Browser.py` |
+| `Scripts/Font UI Lab/Master Width Comparison.py` | `Scripts/Font UI Lab/Master Width Comparison.py` |
+| `Scripts/Font UI Lab/Node Counts Across Masters.py` | `Scripts/Font UI Lab/Node Counts Across Masters.py` |
+| `Scripts/Font UI Lab/Open Fonts and Master Overview.py` | `Scripts/Font UI Lab/Open Fonts and Master Overview.py` |
+| `Scripts/Font UI Lab/Representation and Notification Explorer.py` | `Scripts/Font UI Lab/Representation and Notification Explorer.py` |
+| `Scripts/Font UI Lab/Tabular Width Audit.py` | `Scripts/Font UI Lab/Tabular Width Audit.py` |
+| `Scripts/Font UI Lab/UFO Roundtrip Inspector.py` | `Scripts/Font UI Lab/UFO Roundtrip Inspector.py` |
+| `Scripts/Font UI Lab/Unicode and Glyph Order Explorer.py` | `Scripts/Font UI Lab/Unicode and Glyph Order Explorer.py` |
+| `Scripts/Masters/Master Switcher.py` | `Scripts/Masters/Master Switcher.py` |
+| `Scripts/Names/Glyph Browser.py` | `Scripts/Names/Glyph Browser.py` |
+| `Scripts/Proof/Character Map.py` | `Scripts/Proof/Character Map.py` |
+| `Scripts/Reports/Categories to XML Lib Key.py` | `Scripts/Reports/Categories to XML Lib Key.py` |
+| `Scripts/Reports/Dump to Svg Path Commands.py` | `Scripts/Reports/Dump to Svg Path Commands.py` |
+| `Scripts/Reports/Event Log.py` | `Scripts/Reports/Event Log.py` |
+| `Scripts/Reports/Sidebearing Direction Marker.py` | `Scripts/Reports/Sidebearing Direction Marker.py` |
+| `Scripts/Utilities/Find Font Files.py` | `Scripts/Tools/Find Font Source Files.py` |
+| `Scripts/Utilities/Reference Image Viewer App.py` | `Scripts/Tools/Font Reference Image Viewer.py` |
+| `Scripts/Utilities/Reference Image Viewer.py` | `Scripts/Tools/Font Reference Image Viewer.py` |
+| `Scripts/Utilities/Text Holder.py` | `Scripts/Utilities/Text Holder.py` |
+
+Both Guides tools remain. They create named guides across selected glyphs
+and masters. Metric Reference Lines also supports offsets.
+
 ## 2026-11-18 — Issue 271 installer source alignment
 
 The generated installer matches the reviewed Instamix 1.0.18 template: it requires

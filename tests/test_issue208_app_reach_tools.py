@@ -17,9 +17,6 @@ ROOT = Path(__file__).resolve().parents[1]
 SHOW_TOOLS = {
     "Scripts/Components/Component Graph.py": ("components.graph.model", "show"),
     "Scripts/Metrics/Sidebearing Offset Preview.py": ("studios.spacing_studio", "show"),
-    "Scripts/Proof/Character Map.py": ("glyphs.character_map.model", "show"),
-    "Scripts/Utilities/Find Font Files.py": ("qt.find_files.model", "show"),
-    "Scripts/Utilities/Reference Image Viewer.py": ("qt.images.viewer.model", "show"),
 }
 RINGS = ROOT / "Scripts/Anchors/Duplicate Anchor Rings.py"
 ALL_TOOLS = [*SHOW_TOOLS, str(RINGS.relative_to(ROOT))]

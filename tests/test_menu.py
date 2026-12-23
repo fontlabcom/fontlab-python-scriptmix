@@ -86,3 +86,43 @@ def test_bad_toml_reports_the_manifest(menu, tmp_path):
     manifest, _ = menu
     manifest.write_text("[[tool]")
     assert check(tmp_path)[0].startswith("menu.toml:")
+
+
+@pytest.mark.parametrize("kind", ["moved", "removed"])
+def test_history_is_not_an_active_tool(menu, tmp_path, kind):
+    manifest, script = menu
+    destination = (
+        "fontlab-python-examples/Scripts/Tools/New.py"
+        if kind == "moved"
+        else "View menu"
+    )
+    entry = (
+        f'[[{kind}]]\npath = "Tools/Former.py"\ndestination = "{destination}"\n'
+        'reason = "Replaced."\ncovers = ["Old/Former.py"]\n'
+    )
+    active = manifest.read_text()
+    manifest.write_text(active + entry)
+    assert check(tmp_path) == []
+    assert len(load_menu(tmp_path)) == 1
+    for old, new in [
+        ("Replaced.", " "),
+        (destination, ""),
+        ("Old/Former.py", "Old/Sample.py"),
+        ("Tools/Former.py", script.relative_to(tmp_path / "Scripts").as_posix()),
+        ("Tools/Former.py", "../Former.py"),
+        ("Old/Former.py", "Tools/Former.py"),
+    ]:
+        manifest.write_text(active + entry.replace(old, new))
+        assert check(tmp_path), (old, new)
+    manifest.write_text(active + entry * 2)
+    assert check(tmp_path)
+
+
+def test_move_requires_examples_script_path(menu, tmp_path):
+    manifest, _ = menu
+    with manifest.open("a") as stream:
+        stream.write(
+            '[[moved]]\npath = "Tools/Former.py"\nreason = "Demo."\ncovers = []\n'
+            'destination = "fontlab-python-examples/Scripts/../New.py"\n'
+        )
+    assert any("invalid Examples destination" in p for p in check(tmp_path))

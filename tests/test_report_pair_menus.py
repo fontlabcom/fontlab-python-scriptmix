@@ -16,7 +16,6 @@ ROOT = Path(__file__).parents[1]
     "title,key",
     [
         ("Master Node Compatibility Report", "master_node_report"),
-        ("Dump to Svg Path Commands", "svg_path_commands"),
     ],
 )
 def test_menus_when_inspected_then_lazy_and_when_run_then_shared_show(

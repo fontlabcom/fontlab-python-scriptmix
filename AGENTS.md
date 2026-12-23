@@ -73,7 +73,7 @@ uv run --no-project --python cpython-3.11-macos-aarch64-none \
   Scripts tests tests_docs menu_layout.py src_docs/build.py
 ```
 
-The current menu has 197 scripts in 15 categories. Add or remove a
+The current menu has 166 scripts in 14 categories. Add or remove a
 `Scripts/<Category>/<Tool>.py` file and its one `[[tool]]` row in `menu.toml`
 together. Use paths relative to `Scripts/`, including for verified replacements
 in `covers`. Preserve the module docstring, `this_file` and `FLM` headers.
@@ -82,7 +82,7 @@ Only legacy files without an FLM header use `flm = false`. Follow README for
 Keep behaviour tests and NOTICE credits when consolidating tools.
 
 Ruff 0.14.10 reports 18 existing findings in tests (2026-12-23).
-Eight scripts have E402/E741 exceptions in `pyproject.toml`. Keep the paths
+Seven scripts have E402/E741 exceptions in `pyproject.toml`. Keep the paths
 in sync with moves and removals. Export an external `UV_CACHE_DIR` as in README.
 
 ## Host limits

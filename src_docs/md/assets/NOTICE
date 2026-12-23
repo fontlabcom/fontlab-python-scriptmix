@@ -85,13 +85,13 @@ retains exact original/menu SHA-256 pairs; all original source identities remain
 Read-only Components provenance
 ==============================
 
-Five complete inspectors adapt Apache-2.0 components_compatibility.py,
-components_count_badges.py, components_missing_bases.py, components_report.py and
+Four inspectors adapt Apache-2.0 components_compatibility.py,
+components_missing_bases.py, components_report.py and
 components_where_used.py from fontlab-python-examples/_old/part4/fontlab-samples-L1/samples/.
 App components.py shares ordered component/count/offset/missing/reverse-index
 reads, plain source snapshots and existing native-verified placed outline paths.
 _components_dialog.py extends existing Proof/Names binding, signal and Close
-lifecycle; _components_views.py retains the complete original badge-card painter.
+lifecycle.
 Scriptmix retains original controls/class/key/helper/scenario interfaces and
 appends exact source/destination hashes to migration.json. Originals remain
 unchanged. Reviewed Appv0.2.13/Scriptmixv1.0.9 native/artifact acceptance is
@@ -136,18 +136,6 @@ context with explicit None checks. Shared Names heading/lifecycle and Masters
 tables supply the UI; timer/Copy guards clear incomplete or stale values.
 Original sources remain. Reviewed Appv0.2.16/Scriptmixv1.0.12 pass artifact/native
 and independent downloaded-tag acceptance; receipts are recorded in WORK.md.
-
-Compact Master Switcher provenance
-=================================
-
-Master Switcher adapts Apache-2.0 masters_switcher_palette.py from historical
-fontlab-samples sources. Nine copies match central; L2 removes palette safeguards.
-Original location formatting and existing master_order calculation are retained.
-MastersDialog supplies owned theme/binding/refresh/Close; added guards verify the
-actual master choices and visible labels before an explicit target switch.
-Three columns retain the three-master row while wrapping larger master sets.
-All originals remain. Reviewed Appv0.2.17/Scriptmixv1.0.13 pass source/artifact/native/prior60 and
-independent downloaded-tag acceptance, recorded in WORK.md.
 
 Guide tools provenance
 ======================
@@ -468,18 +456,19 @@ best-effort flag rollback. Mixed non-node clearing requires a single displayed
 glyph and supported native visual kinds. No Output clearing or geometry Undo.
 Native workflows, complete selection transport and preservation remain pending.
 
-Categories to XML Lib Key (issue120 candidate): behavior adapted from Simon
+Font Audit’s Category XML tab adapts behavior from Simon
 Cozens/GlyphsScripts/Categories to XML lib key.py. Copyright (c) 2017 Simon
 Cozens. MIT licence: the complete Simon Cozens MIT terms retained above apply.
 Modified for a FontLab all-glyph snapshot, XML escaping and owned Refresh/Close
 panel. Category policy remains Glyport's GSGlyph.category implementation.
 Native qualification pending.
 
-Issue120 reporting pair adaptations
+Issue120 report adaptations
 - Fernando Díaz & Reset Type Studio, Copyright 2025, Paths/Compatibility Check.py,
   Apache-2.0 as declared in upstream README.md License section. Full Apache terms
   are retained in LICENSE-APACHE-2.0 (App) / LICENSE (Scriptmix).
-- Simon Cozens, Dump to SVG.py, MIT; existing Simon Cozens MIT terms above apply.
+- Geometry Audit retains Simon Cozens’ Dump to SVG.py adaptation (MIT).
+  The existing Simon Cozens MIT terms above apply.
   Preserve own-path command scope and unconditional Z; native qualification pending.
 
 
@@ -534,16 +523,6 @@ N119 Anchors/Duplicates Finder adapts the complete Apache-2.0 rescued sample
 anchors_duplicates_finder.py, SHA2567cda723f2e4499930aa49d701bb1dd1cca703bc92de44e5ec2a18876ff130f71.
 The historical rescue ledger retains the original source identity. Native
 one-Undo/full-font/history/dirty/save/reopen acceptance remains pending.
-
-
-Reza Bohloul — Text Holder (independent implementation)
-----------------------------------------------------
-Source: https://github.com/RezaBohloul/RezaBohloul
-Original path: Window/Text holder.py
-Original SHA-256: 182c1c2486d79729632ea08ddc45c4c3aab8ccb19508ddb0276498a43c8c1410
-No licence declaration was found in the inspected source tree. No original
-body is copied, executed or redistributed. This independently written
-implementation is Apache-2.0; complete terms are in LICENSE.
 
 
 Reza Bohloul Point Counter (master layers)

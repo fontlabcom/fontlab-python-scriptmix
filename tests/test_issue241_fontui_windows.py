@@ -1,5 +1,5 @@
 # this_file: tests/test_issue241_fontui_windows.py
-"""The TMetrics and TGlyph menu demos open one App fontui window each, lazily."""
+"""Spacing Studio provides the former TMetrics Window menu."""
 
 import builtins
 import hashlib
@@ -9,35 +9,15 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-import pytest
-
 ROOT = Path(__file__).resolve().parents[1]
 
-# script -> (App module under fly.ap, entry point it must call)
-DEMOS = {
-    "Scripts/Metrics/TMetrics Window.py": ("fontui.tmetrics", "show_tmetrics"),
-    "Scripts/Contours/TGlyph Window.py": ("fontui.tglyph", "show_tglyph"),
-}
+SCRIPT = ROOT / "Scripts/Metrics/Spacing Studio.py"
+ENTRY = ("studios.spacing_studio", "show")
 
 
-def active_path(script):
-    return ROOT / (
-        "Scripts/Metrics/Spacing Studio.py" if "TMetrics Window" in script else script
-    )
-
-
-def active_entry(script):
-    return (
-        ("studios.spacing_studio", "show")
-        if "TMetrics Window" in script
-        else DEMOS[script]
-    )
-
-
-@pytest.mark.parametrize("script", DEMOS)
-def test_requirements_when_published_then_name_the_required_app_module(script):
-    module = "fontlabapp." + DEMOS[script][0]
-    path = active_path(script)
+def test_requirements_when_published_then_name_the_required_app_module():
+    module = "fontlabapp.fontui.tmetrics"
+    path = SCRIPT
     page = path.relative_to(ROOT / "Scripts").with_suffix("").as_posix()
     page = page.lower().replace(" ", "-")
     for source in (
@@ -78,41 +58,37 @@ def block_import(monkeypatch, prefix: str) -> None:
     monkeypatch.setattr(builtins, "__import__", fake)
 
 
-@pytest.mark.parametrize("script", DEMOS)
-def test_main_when_called_then_opens_the_window_with_defaults(monkeypatch, script):
-    calls, window = stub_entry(monkeypatch, *active_entry(script))
-    namespace = runpy.run_path(str(active_path(script)), run_name="inspection")
+def test_main_when_called_then_opens_the_window_with_defaults(monkeypatch):
+    calls, window = stub_entry(monkeypatch, *ENTRY)
+    namespace = runpy.run_path(str(SCRIPT), run_name="inspection")
     assert calls == [], "importing the script must not open a window"
     assert namespace["main"]() is window, "main returns the window the App opened"
     assert calls == [((), {})], "the current font and glyph come from the App defaults"
 
 
-@pytest.mark.parametrize("script", DEMOS)
-def test_script_when_run_as_main_then_opens_once(monkeypatch, script):
-    calls, _ = stub_entry(monkeypatch, *active_entry(script))
-    runpy.run_path(str(active_path(script)), run_name="__main__")
+def test_script_when_run_as_main_then_opens_once(monkeypatch):
+    calls, _ = stub_entry(monkeypatch, *ENTRY)
+    runpy.run_path(str(SCRIPT), run_name="__main__")
     assert calls == [((), {})]
 
 
-@pytest.mark.parametrize("script", DEMOS)
 def test_main_when_app_missing_then_prints_install_hint_without_traceback(
-    monkeypatch, capsys, script
+    monkeypatch, capsys
 ):
-    namespace = runpy.run_path(str(active_path(script)), run_name="inspection")
-    monkeypatch.delitem(sys.modules, "fly.ap." + active_entry(script)[0], raising=False)
+    namespace = runpy.run_path(str(SCRIPT), run_name="inspection")
+    monkeypatch.delitem(sys.modules, "fly.ap." + ENTRY[0], raising=False)
     block_import(monkeypatch, "fly.ap")
     assert namespace["main"]() is None
     out = capsys.readouterr().out
     assert "fontlab-fontlabapp[fontport]" in out and "fontlab-fly" in out, out
 
 
-@pytest.mark.parametrize("script", DEMOS)
 def test_main_when_fontport_missing_then_prints_install_hint(
-    monkeypatch, capsys, script
+    monkeypatch, capsys
 ):
     """An ImportError from the App module (as require_fontport raises) is reported."""
-    module, _ = active_entry(script)
-    namespace = runpy.run_path(str(active_path(script)), run_name="inspection")
+    module, _ = ENTRY
+    namespace = runpy.run_path(str(SCRIPT), run_name="inspection")
     monkeypatch.delitem(sys.modules, "fly.ap." + module, raising=False)
     real = builtins.__import__
 
@@ -128,12 +104,11 @@ def test_main_when_fontport_missing_then_prints_install_hint(
     assert "needs fontlab-fontport" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("script", DEMOS)
-def test_module_level_when_parsed_then_imports_only_the_standard_library(script):
+def test_module_level_when_parsed_then_imports_only_the_standard_library():
     import ast
 
     for node in ast.parse(
-        active_path(script).read_text(), feature_version=(3, 11)
+        SCRIPT.read_text(), feature_version=(3, 11)
     ).body:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             names = (
@@ -142,18 +117,17 @@ def test_module_level_when_parsed_then_imports_only_the_standard_library(script)
                 else [node.module or ""]
             )
             assert {n.split(".")[0] for n in names} <= sys.stdlib_module_names, (
-                f"{script}: lazy imports only"
+                f"{SCRIPT}: lazy imports only"
             )
 
 
-@pytest.mark.parametrize("script", DEMOS)
-def test_entry_point_when_app_scanned_then_it_is_defined(script):
+def test_entry_point_when_app_scanned_then_it_is_defined():
     import ast
 
     from conftest import app_names_used, app_source_path, resolve_app_sources
 
-    module, entry = active_entry(script)
-    assert app_names_used([active_path(script)]) == {"fly.ap." + module: {entry}}
+    module, entry = ENTRY
+    assert app_names_used([SCRIPT]) == {"fly.ap." + module: {entry}}
     path = app_source_path(resolve_app_sources(), module)
     if not path.is_file():
         path = path.with_suffix("") / "__init__.py"

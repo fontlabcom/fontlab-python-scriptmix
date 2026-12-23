@@ -42,7 +42,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Compatibility](components/compatibility.md)
 - [Component Graph](components/component-graph.md)
 - [Copy Offsets Between Masters](components/copy-offsets-between-masters.md)
-- [Count Badges](components/count-badges.md)
 - [Decompose Named Components](components/decompose-named-components.md)
 - [Decompose Serif Components](components/decompose-serif-components.md)
 - [Decompose](components/decompose.md)
@@ -68,7 +67,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Outline Compatibility](contours/outline-compatibility.md)
 - [Outline Doctor](contours/outline-doctor.md)
 - [Shape Generators](contours/shape-generators.md)
-- [TGlyph Window](contours/tglyph-window.md)
 - [Transform Studio](contours/transform-studio.md)
 
 ## Features
@@ -82,27 +80,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Encoding and Order](font-info/encoding-and-order.md)
 - [Font Identity](font-info/font-identity.md)
 - [Font Metrics](font-info/font-metrics.md)
-
-## Font UI Lab
-
-- [Anchor and Component Inspector](font-ui-lab/anchor-and-component-inspector.md)
-- [Batch UFO Recipe Workbench](font-ui-lab/batch-ufo-recipe-workbench.md)
-- [Designspace Source Comparison](font-ui-lab/designspace-source-comparison.md)
-- [Detached Transform Preview](font-ui-lab/detached-transform-preview.md)
-- [Feature Source and Proof](font-ui-lab/feature-source-and-proof.md)
-- [Font Info and Vertical Metrics](font-ui-lab/font-info-and-vertical-metrics.md)
-- [Glyph Browser and Metrics](font-ui-lab/glyph-browser-and-metrics.md)
-- [Interpolation Preview](font-ui-lab/interpolation-preview.md)
-- [Kerning Group Explorer](font-ui-lab/kerning-group-explorer.md)
-- [Kerning Proof Workbench](font-ui-lab/kerning-proof-workbench.md)
-- [Master Compatibility Browser](font-ui-lab/master-compatibility-browser.md)
-- [Master Width Comparison](font-ui-lab/master-width-comparison.md)
-- [Node Counts Across Masters](font-ui-lab/node-counts-across-masters.md)
-- [Open Fonts and Master Overview](font-ui-lab/open-fonts-and-master-overview.md)
-- [Representation and Notification Explorer](font-ui-lab/representation-and-notification-explorer.md)
-- [Tabular Width Audit](font-ui-lab/tabular-width-audit.md)
-- [UFO Roundtrip Inspector](font-ui-lab/ufo-roundtrip-inspector.md)
-- [Unicode and Glyph Order Explorer](font-ui-lab/unicode-and-glyph-order-explorer.md)
 
 ## Guides
 
@@ -136,7 +113,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Interpolation Preview](masters/interpolation-preview.md)
 - [Italic Angle](masters/italic-angle.md)
 - [Layer Cleanup](masters/layer-cleanup.md)
-- [Master Switcher](masters/master-switcher.md)
 - [Master Text Comparison](masters/master-text-comparison.md)
 - [Master Twins](masters/master-twins.md)
 - [Overview](masters/overview.md)
@@ -162,14 +138,12 @@ Choose a category, then a script. Each page retains its usage and exact source i
 ## Names
 
 - [Character Consistency](names/character-consistency.md)
-- [Glyph Browser](names/glyph-browser.md)
 - [Glyph Identity](names/glyph-identity.md)
 - [Glyph Labels](names/glyph-labels.md)
 
 ## Proof
 
 - [Bracket Layers and Components](proof/bracket-layers-and-components.md)
-- [Character Map](proof/character-map.md)
 - [Context Proof](proof/context-proof.md)
 - [Glyph Grid](proof/glyph-grid.md)
 - [Glyphs Between Lining Figures](proof/glyphs-between-lining-figures.md)
@@ -205,13 +179,10 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 - [Bracket Layers and Components](reports/bracket-layers-and-components.md)
 - [Case Coverage](reports/case-coverage.md)
-- [Categories to XML Lib Key](reports/categories-to-xml-lib-key.md)
 - [Close But No Cigar](reports/close-but-no-cigar.md)
 - [Compare Open Font Revisions](reports/compare-open-font-revisions.md)
 - [Dangerous Offcurves](reports/dangerous-offcurves.md)
-- [Dump to Svg Path Commands](reports/dump-to-svg-path-commands.md)
 - [Empty Glyphs](reports/empty-glyphs.md)
-- [Event Log](reports/event-log.md)
 - [Font Audit](reports/font-audit.md)
 - [Font Overview](reports/font-overview.md)
 - [Font Revision Comparison](reports/font-revision-comparison.md)
@@ -230,7 +201,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Point Counter](reports/point-counter.md)
 - [Report Composite Differences](reports/report-composite-differences.md)
 - [Report Glyph Set Differences](reports/report-glyph-set-differences.md)
-- [Sidebearing Direction Marker](reports/sidebearing-direction-marker.md)
 - [Smallcap Consistency](reports/smallcap-consistency.md)
 - [Unicode Coverage](reports/unicode-coverage.md)
 - [Vertical Metrics Reporter](reports/vertical-metrics-reporter.md)
@@ -238,8 +208,4 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Utilities
 
-- [Find Font Files](utilities/find-font-files.md)
 - [Magic Remover](utilities/magic-remover.md)
-- [Reference Image Viewer App](utilities/reference-image-viewer-app.md)
-- [Reference Image Viewer](utilities/reference-image-viewer.md)
-- [Text Holder](utilities/text-holder.md)

@@ -2,6 +2,93 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14a — 2026-12-23
+
+The [path table](CHANGELOG.md) covers all 31 moves. Of 28 same-path
+destinations, 21 matched after removing module documentation, six reordered
+imports and Count Badges renamed a local. The finder and plain viewer use
+the same Fly functions in Examples. Their launchers omit the returned
+window. Both viewer forms share the same image controls. The standalone
+example lacks the App wrapper’s About tab and extra Close button.
+
+Both Guides actions stay. Dragging a guide does not batch-create missing
+named glyph guides across selections and masters. Displaying metrics does
+not create persistent offset guides at each master's own heights.
+
+All 166 active menu rows and scripts are unchanged across 14 categories.
+Of 118 earlier names, 114 still point to 26 active tools and four follow
+Glyph Browser. There were no plain removals. The checker validates both
+history formats locally. All 31 destinations were checked separately in
+the sibling checkout. No script-specific generator code was needed.
+
+### Tests removed
+
+Counts refer to collected cases. File names omit `tests/test_` and `.py`.
+Shared checks retain their remaining cases. Fifteen changed case names
+cover retained component rows, TMetrics, character sets and mark sorting.
+
+| File | Cases | Reason |
+| --- | ---: | --- |
+| `canvas_reporters` | 2 | Only Sidebearing Direction Marker used these launch and Close checks. |
+| `category_xml_menu` | 1 | The separate XML launcher moved. Font Audit retains its tab. |
+| `components` | 31 | Count Badges cards, painting, selection, stale data and Close belonged to this launcher. |
+| `cov_a_names` | 46 | Glyph Browser and its four earlier routes moved together. |
+| `detached_transform_menu` | 7 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `event_log` | 5 | The event monitor and its connection lifetime moved. |
+| `font_ui_lab_menus` | 36 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_batch_recipes_menu` | 3 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_font_info_metrics_menu` | 2 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_inspector_compositions` | 4 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_inspector_menus` | 10 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_interpolation_preview_menu` | 9 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_master_browsers_menus` | 18 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `fontui_master_width_comparison_menu` | 4 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `issue208_app_reach_tools` | 12 | Character Map, Find Font Files and Reference Image Viewer no longer dispatch from Scriptmix. |
+| `issue241_fontui_windows` | 7 | TGlyph moved. Spacing Studio still has all seven TMetrics cases. |
+| `issue255_fly_consumers` | 31 | Automatic discovery dropped one import check for each moved file. |
+| `master_switcher` | 12 | Only the moved palette used the shortcut, layout and master selection tests. |
+| `names` | 19 | Glyph Browser and its four earlier routes moved together. |
+| `report_pair_menus` | 1 | The standalone SVG launcher moved. Geometry Audit retains its tab. |
+| `source_comparison_menu` | 2 | Only exercised Font UI Lab launchers or their compositions, now in Examples. |
+| `text_holder_menu` | 1 | The proof notepad launcher moved. |
+| `wp07_house_rules` | 4 | Glyph Browser and its four earlier routes moved together. |
+| `wp07_launchers` | 1 | Glyph Browser and its four earlier routes moved together. |
+| `wp08_credits` | 1 | The App viewer wrapper left this menu. |
+| `wp08_reference_image_menu` | 4 | The App viewer wrapper and its shell dispatch left this menu. |
+| `wp08_retirement_evidence` | 2 | The Event Log and Find Font Files proposal was superseded by both moves. |
+
+The docs test `test_pipeline_batch_recipes.py::BatchRecipeDocumentationTests::test_batch_recipe_when_rendered_then_output_filename_template_is_visible`
+only read the removed Batch UFO Recipe Workbench page.
+
+### Verification
+
+The prepared Python 3.11 suite went from 5,004 passed and four skipped
+to 4,732 passed and four skipped. Removing 275 runtime cases and adding
+three history cases accounts for the difference. The first run exposed
+ten failures while the shared painter fixture was absent. Restoring it
+fixed Anchors, Guides and the separate Masters interpolation preview.
+The complete rerun passed. The Python 3.13 strict build in scratch and
+61 documentation tests with 208 subtests passed. The checker passed
+with Python 3.11, with 86% statement coverage in its 14 tests. Ruff
+passed on changed Python files. No native, install or release checks ran.
+
+### References retained
+
+The historical pre-integration guide mentions Sidebearing Direction Marker
+and Master Switcher. Selection Layer Navigator and Metric Reports still
+mention them in their descriptions. Font Audit and Geometry Audit retain
+their Simon Cozens credits. Generated pages, search data and the frozen
+additional-tools, migration, menu-consolidations and menu-revisions records
+still contain old paths. Those files were left untouched.
+
+In fontlab-fontlabapp, `README.md:301` and `CHANGELOG.md:2373` mention
+Contours > TGlyph Window. `examples/text_holder.md:7` gives the old Text
+Holder command. The four older Names aliases remain in the glyph_browser
+modules, `tests/_wp07_routes.py`, `tests/_smx_components.py` and
+`tests/test_wp07_behaviour_names_cov.py`. The generated complete search
+index in fontlab-python-docs repeats these aliases. No matching paths
+were found in fontlab-glyport. Sibling repositories were read-only.
+
 ## Issue 280 T02 — 2026-12-23
 
 The menu has 197 scripts across 15 categories. The 118 implemented replacements

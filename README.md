@@ -4,22 +4,13 @@ this_file: README.md
 
 # FontLab practical scripts
 
-Inspect, proof and edit fonts with 197 tools in 15 categories in FontLab 9.
+Inspect, proof and edit fonts with 166 tools in 14 categories in FontLab 9.
 Browse [the menu](menu.toml) for a one-sentence description of each tool.
 
-UFO Roundtrip Inspector and Representation and Notification Explorer are in
-**Font UI Lab**. Both capture the current borrowed font once. The roundtrip
-inspector stages export/import in its own temporary directory and reports
-semantic differences without overwriting the source. The representation
-explorer displays selected glyph representations and observed notification/cache
-status. Native FontLab preservation, cleanup and installed-artifact checks remain
-pending; source tests do not establish native acceptance.
-
-Batch UFO Recipe Workbench is available through `fly.ap.fontui.batch_recipes.show(parent=None, python=None)`. Use the real affine recipe controls without opening a font or geometry preview, then explicitly select UFO sources, an output directory and Python 3.11+ with Fontport. Start writes new outputs; existing files and destinations inside any input UFO are refused. The actual panel shows per-file results, progress and failures. Cancel stops between files and retains completed outputs. Closing transfers an active run to supervision; terminal cleanup and independently reopened outputs are separate observations. Source review, ordinary artifacts and native qualification remain distinct.
-
-Detached Transform Preview is available through `fly.ap.fontui.detached_transform.show(font, parent=None)`. Run **Font UI Lab > Detached Transform Preview**. Choose an explicit layer and glyph, then Capture to compare the backend-stored snapshot with an affine result. Refresh reads the same captured font; borrowed caches and pending edits remain untouched. Settings Save creates only a chosen new JSON file, and Show script displays text without executing it. No font Apply/save/export is provided. This workflow is independently source-qualified. Combined-main review, matching ordinary installation and native behavior remain pending.
-
-Feature Source and Proof is available through `fly.ap.fontui.feature_proof.show(font, parent=None)`. It keeps the ordinary code view, refuses unsupported input before selection loss, and quarantines opaque document changes until explicit Revert. Accepted source Apply refreshes the independent Unicode/kerning sequence once; it does not compile or shape OpenType features. The window captures one borrowed font. External changes retain dirty drafts with a warning; explicit Apply can overwrite newer source. Refresh proof retries only the view. Original paragraph separators are inspect-only. Focused checks confirm exact UFO source preservation through the backend and editor for CR, CRLF, mixed endings and absent final newlines, including untouched siblings; duplicate feature tags are inspect-only. This workflow is source-qualified by complete App, Fontport and Scriptmix suites; ordinary artifacts, native history/reopen and full literal-U+2029 editing remain separate pending gates. Native PythonQt/FontLab, full literal paragraph-separator editing and broader clipboard routes remain unqualified.
+Looking for Font UI Lab or another demo? Find all 31 moved scripts in
+[FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). The [path table](CHANGELOG.md)
+lists the new names. Both image viewers now point to **Tools > Font Reference
+Image Viewer**. Search `covers` in the menu for earlier names.
 
 Current source includes Metrics, Names and Anchors editors; component writers;
 master navigation, backups and layer copying; contour editing, generators and
@@ -56,10 +47,8 @@ Glyport supplies Glyphs-specific compatibility and category metadata where used.
 
 The base App floor is `fontlab-fontlabapp>=1.2.0` for its domain module
 layout. TMetrics Window additionally requires a build providing
-`fontlabapp.fontui.tmetrics`; TGlyph Window requires `fontlabapp.fontui.tglyph`.
-Both windows need App's `fontport` extra and matching Fly and Fontport packages.
-No numeric release floor is verified for these two windows. Native workflow
-acceptance and promotion remain separate from these source requirements.
+`fontlabapp.fontui.tmetrics`, App's `fontport` extra and matching Fly and Fontport
+packages. Its minimum version and native workflow still need verification.
 The three original Node Duplicator actions call App's guarded
 `duplicate_selected_nodes` entry point, so they never fall back to the older
 rescued adapter.
@@ -82,12 +71,9 @@ After the owner provisions dependencies:
 Use a dedicated FontLab session and owned fonts for acceptance tests. Keep
 normal work and original fonts outside that session.
 
-## TMetrics and TGlyph demos
+## TMetrics Window
 
-Run **Metrics > TMetrics Window** or **Contours > TGlyph Window** with a
-matching App build providing `fly.ap.fontui.tmetrics.show_tmetrics` and
-`fly.ap.fontui.tglyph.show_tglyph`. The two existing menu scripts remain
-the demonstrations; their catalogue identities are unchanged.
+Open **Metrics > Spacing Studio > Strings** and choose the editable TMetrics window.
 
 TMetrics has a **Master / layer** selector for the outlines and spacing being
 shown and edited. Kerning preview and writes require the selected layer to be
@@ -97,17 +83,13 @@ is unavailable or uses a named-glyph slash stream, it stays local and the
 status explains why. Polling follows accessible external literal text without
 replacing an unsubmitted draft including before the first synchronization.
 
-TGlyph keeps its layer selector and move/add/delete/pen tools. Press **O** to
-toggle selected on/off-curve points; open-contour endpoints cannot become
-controls and each contour must retain an on-curve point.
-
-The menu entry points pass offline tests. Native bidirectional updates, actual
+Native bidirectional updates, actual
 PythonQt painting, Undo/Redo, save/reopen and window cleanup still require
 FontLab qualification; no installed-version floor is inferred.
 
 ## Examples
 
-- **Metrics > Scale Advances**: select glyphs in the Font window, choose current
+- **Metrics > Advance Widths > Scale**: select glyphs in the Font window, choose current
   or all masters, enter a percentage, inspect the preview and press Apply.
   The outline stays centred. Automatic layers and unsafe dependencies are kept
   or refused. A failure after a write asks for Edit > Undo.
@@ -119,13 +101,10 @@ FontLab qualification; no installed-version floor is inferred.
 - **Contours > Outline Doctor > Round Coordinates**: round nodes, component offsets and, by
   default, anchors. Untick Anchors to keep their coordinates. Duplicate-anchor
   layers and an anchor move to the origin are kept with a diagnosis.
-- **Names > Duplicate Unicodes**: scan the whole font, choose assignments to
+- **Names > Glyph Identity > Duplicate Unicodes**: scan the whole font, choose assignments to
   keep or remove, close Glyph editors and activate the Font window before Apply.
 - **Proof > Text Filter**: simplify text with persistent input/output and regex
   fields. Reset keeps input; New Tab uses the font captured when the tool opened.
-- **Utilities > Text Holder**: keep proof text in an editable persistent window;
-  Find and replacement operate on the selection or whole text. Save keeps the
-  panel open. See the [Text Holder guide](src_docs/md/guides/text-holder.md).
 
 Read-only tools can change selection, open tabs or show panels. Source getters
 also need native preservation checks. Writer history descriptions state the
@@ -140,7 +119,7 @@ The Duplicate Anchor Rings script moved to fontlab-python-plugmix (reporter `dup
 | `Scripts/`                                 | Practical menu entry points; typed Python 3.11, lazy Fly imports.                   |
 | `menu_layout.py`                           | Check menu rows, script paths, docstrings and headers.                              |
 | `tools/migrate_app_paths.py`               | Rewrite App paths from the sibling alias oracle; `--check` audits pending rewrites. |
-| `menu.toml`                                | One entry per current menu script.                                                 |
+| `menu.toml`                                | Active scripts and previous names and locations.                                                 |
 | `provenance/`                              | Historical records of original sources, moves, edits and consolidations.           |
 | `PORTING-BACKLOG.md`                       | Ported, duplicate and unavailable behaviour dispositions.                           |
 | `tests/`, `test.sh`                        | Offline menu, helper, behaviour and portability checks.                            |
@@ -172,9 +151,12 @@ a one-sentence summary for a type designer, and the dotted Fly module in `opens`
 (or `""` for a script with its own implementation). Start with `covers = []`.
 List an old path only after the replacement action has been verified.
 
-To move a tool, update its file, headers and row together. To remove it, delete
-the file and row. Preserve credits in NOTICE and repoint behaviour tests for
-merged actions. Run `python3 menu_layout.py` with Python 3.11 or later.
+When a tool leaves Scriptmix, replace its row with `[[moved]]` or `[[removed]]`.
+Keep `path` and `covers`, add a short `reason` and set `destination` to
+`fontlab-python-examples/Scripts/<Category>/<Tool>.py` for moves or the
+alternative workflow for removals. Check the actual destination before
+deleting the source. Keep credits for shared code in NOTICE.
+Run `python3.11 menu_layout.py` to validate the manifest and local files.
 A clean menu produces no output. Regenerate catalogue pages with `./build.sh`.
 
 ## Runtime tests
@@ -260,57 +242,3 @@ original bodies are not copied into public code or the site.
 The author's own Apache-2.0 FontLab samples may be adapted.
 Browser assets have separate terms in the documentation notices. Preserve all
 source identities and licence texts when distributing the collection.
-
-## Font UI Lab
-
-Three read-only tools combine glyph browsing with metrics, direct anchor/component
-details, or Unicode/glyph-order sequence occurrences. They use the current font
-without editing or closing it; no font opens an explicit empty view. Use matching
-App builds providing `fontui.glyph_metrics.show`, `fontui.anchor_components.show`
-and `fontui.unicode_order.show`, plus Fontport and Fly. The older global1.2.0
-source-layout floor does not attest these new APIs; the paired build is checked
-by actual imports. Native UI acceptance and independent review of the shared cleanup repair remain
-pending.
-
-## Tabular Width Audit
-
-The source candidate adds a borrowed-font chooser and exact selected-advance
-report through `fly.ap.fontui.tabular_audit.show(world, parent=None)`.
-The first selected browser row supplies the reference; every selected advance
-remains unrounded. Refresh discovers open fonts through the supplied FontWorld.
-Source tests, matching ordinary distributions and native qualification are
-separate gates. The implemented shared constructor recovery remains under independent review.
-
-## Kerning Proof Workbench
-
-Font UI Lab > Kerning Proof Workbench captures the current borrowed font once
-and opens the integrated editor and proof. Select a pair or type glyph/group
-names. Apply writes a value; Delete removes an explicit pair, exposing group
-fallback. Zero is distinct from absence. Reload rereads the same font, and
-closing the window leaves that font open. Switching active fonts does not
-retarget it; native edits use the captured font's current master.
-
-Use a matching App build providing `fly.ap.fontui.kerning_proof.show`. The
-older global dependency floor does not attest this API. Source and ordinary
-checks do not establish native history, Undo/Redo or saved-font behavior.
-
-## Kerning Group Explorer
-
-`fly.ap.fontui.kerning_groups.show(font, parent=None)` retains the existing
-groups and kerning editors over the exact borrowed font. Select a group and use
-it as the left or right key; the opposite key and value draft stay unchanged.
-Accepted group actions refresh the pair through the existing editor. Renaming
-or deleting a group does not rewrite stored kerning keys. The member preview
-and pair proof are distinct. The proof uses first members and their effective
-kerning, which can differ from the selected group row's value.
-
-The [menu](Scripts/Font%20UI%20Lab/Kerning%20Group%20Explorer.py) captures the current font once.
-Changing the active font does not retarget the window. Apply/Delete and group
-actions write only that captured font; closing does not save or close it. Native
-edits follow its current master. Source review, controlled full suites, matched
-A1 artifacts/ordinary installs and native history/save-reopen remain separate
-qualification gates; this addition asserts no release floor.
-
-Master Width Comparison captures the current registered FontLab font once when the menu or demo opens. Select an occurrence in the real glyph sequence to compare fractional master widths; missing layers remain explicit. The window reads stored backend state through its own borrowed view, preserving unfinished edits held by other wrappers. It never switches or closes the source font. Ordinary UFO fonts receive a visible refusal. Source checks do not establish native history, reopen or ordinary installed acceptance.
-
-Interpolation Preview combines designspace location controls with the existing read-only two-master outline preview. Run **Font UI Lab > Interpolation Preview**, enter a glyph name, choose two source masters and move the location controls along their segment. It reads the captured font without writing it; unsupported locations and incompatible outlines show a diagnostic. Native rendering, preservation and lifetime qualification remain pending.

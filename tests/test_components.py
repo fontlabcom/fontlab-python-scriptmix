@@ -2,14 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Complete component menus on owned Qt-shaped controls."""
 
-from conftest import app_module_name, app_source_path, register_app_module
-from pathlib import Path
-
-import pytest
-
 import importlib.util
 import sys
+from pathlib import Path
 from types import SimpleNamespace as NS
+
+import pytest
+from conftest import app_module_name, app_source_path, register_app_module
 from test_inspectors import Check, Combo
 from test_masters import Item, MasterWidget, masters  # noqa: F401
 from test_proof import Box, Signal
@@ -17,7 +16,6 @@ from test_proof import Box, Signal
 ROOT = Path(__file__).parents[1]
 TOOLS = [
     ("Compatibility", "Compatibility"),
-    ("Count Badges", "CountBadges"),
     ("Missing Bases", "MissingBases"),
     ("Report", "ComponentsReport"),
     ("Where Used", "WhereUsed"),
@@ -217,7 +215,7 @@ def test_full_no_font_constructor_and_owned_close(
 
 
 @pytest.mark.parametrize("title,klass", TOOLS)
-def test_complete_original_rows_cards_trees_and_controls(components, title, klass):
+def test_complete_original_rows_trees_and_controls(components, title, klass):
     package, _layers = components.font()
     dialog = getattr(components.module(title), klass)()
     assert dialog.last_error is None, dialog.last_error
@@ -234,18 +232,6 @@ def test_complete_original_rows_cards_trees_and_controls(components, title, klas
         assert components.state.selected == {2}
         dialog.scope.setCurrentIndex(1)
         assert len(dialog.rows) == 2
-    elif klass == "CountBadges":
-        assert dialog.counts == {
-            "H": {"Bold": [0, 1, False], "Light": [0, 1, False]},
-            "O": {"Bold": [2, 1, False], "Light": [2, 1, False]},
-            "n": {"Bold": [1, 1, False], "Light": [1, 1, False]},
-        }
-        assert [card[0] for card in dialog.grid.cards] == ["H", "O", "n"]
-        assert dialog.grid.error is None and "2 of 3" in dialog.status.text
-        dialog.grid.paintEvent(None)
-        assert dialog.grid.error is None, dialog.grid.error
-        assert any(name == "drawPath" for name, args in components.painter.calls)
-        assert components.painter.calls[-1][0] == "end"
     elif klass == "MissingBases":
         assert dialog.groups == {} and not dialog.select_button.enabled
 
@@ -292,8 +278,6 @@ def test_complete_original_rows_cards_trees_and_controls(components, title, klas
 def trigger(dialog, klass):
     if klass == "Compatibility":
         dialog.open_row(0)
-    elif klass == "CountBadges":
-        dialog.grid.paintEvent(None)
     elif klass == "MissingBases":
         dialog.select_affected()
     elif klass == "ComponentsReport":
@@ -337,12 +321,8 @@ def test_stale_actions_refuse_and_clear_all_results(components, title, klass, ch
     elif change == "counts":
         layers["O"]["Bold"].shapes[0].contours.append(NS())
     selected = set(components.state.selected)
-    if klass == "CountBadges":
+    with pytest.raises(ValueError):
         trigger(dialog, klass)
-        assert dialog.grid.error is not None
-    else:
-        with pytest.raises(ValueError):
-            trigger(dialog, klass)
     assert not dialog._snapshot_valid and dialog.package is None
     assert (
         not dialog.rows
@@ -403,29 +383,6 @@ def test_initial_read_failures_leave_all_controls_diagnosed_and_closable(
     assert dialog.deleted and not dialog._connections
 
 
-def test_count_fallback_geometry_drift_and_painter_failure_settles(components):
-    _package, _layers = components.font()
-    components.state.selected.clear()
-    module = components.module("Count Badges")
-    dialog = module.CountBadges()
-    assert [g.name for g in dialog.glyphs] == ["O"]
-    updates = []
-    dialog.grid.update = lambda: updates.append(1)
-
-    def fail(painter):
-        raise RuntimeError("paint failed")
-
-    dialog.grid.paint = fail
-    dialog.grid.paintEvent(None)
-    assert "paint failed" in dialog.grid.error and not dialog.grid.cards
-    assert components.painter.calls[-1][0] == "end"
-    for _ in range(5):
-        dialog.grid.paintEvent(None)
-    assert len(updates) == 1, "Repeated empty invalidations must not enqueue repaints"
-    dialog.close()
-    assert dialog.grid.before_draw is None and dialog.grid.on_error is None
-
-
 def test_membership_rechecked_after_final_source_read(components, monkeypatch):
     _package, _layers = components.font()
     dialog = components.module("Report").ComponentsReport()
@@ -450,8 +407,6 @@ def test_guarded_action_failure_is_diagnosed_and_close_disconnects(
     package.master = "Light"
     if klass == "Compatibility":
         dialog.only_bad.setChecked(True)
-    elif klass == "CountBadges":
-        dialog.grid.paintEvent(None)
     elif klass == "MissingBases":
         dialog.select_button.clicked.emit()
     elif klass == "ComponentsReport":
@@ -464,46 +419,6 @@ def test_guarded_action_failure_is_diagnosed_and_close_disconnects(
     assert dialog.deleted and all(
         slot not in signal.slots for signal, slot in connections
     )
-
-
-@pytest.mark.parametrize("stage", ["selection", "fallback"])
-def test_count_badges_selection_read_fault_still_has_close(
-    components, monkeypatch, stage
-):
-    _package, _layers = components.font()
-
-    def fail(*a):
-        raise RuntimeError(stage + " read failed")
-
-    if stage == "selection":
-        monkeypatch.setattr(components.modules["components"], "selected_names", fail)
-    else:
-        components.state.selected.clear()
-        monkeypatch.setattr(
-            components.modules["scripting"]._native("fontlab"), "CurrentGlyph", fail
-        )
-    dialog = components.module("Count Badges").CountBadges()
-    assert dialog.last_error and not dialog.grid.cards
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted
-
-
-def test_badges_missing_zero_auto_odd_and_geometry_refusal(components):
-    _package, layers = components.font()
-    layers["H"].pop("Light")
-    layers["H"]["Bold"].shapes.clear()
-    layers["n"]["Bold"].autoLayer = True
-    layers["n"]["Light"].shapes.pop()
-    dialog = components.module("Count Badges").CountBadges()
-    assert dialog.counts["H"] == {"Bold": [0, 0, False]}
-    assert dialog.counts["n"]["Bold"] == [1, 1, True]
-    assert dialog.grid.cards[2][3] == [
-        ("Bold", 1, 1, True, False),
-        ("Light", 0, 1, False, True),
-    ]
-    layers["O"]["Bold"].shapes[0].contours[0].nodes = list
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error is not None and not dialog.grid.cards
 
 
 def test_explicit_rescan_preserves_domain_and_clears_simulation_on_failure(components):
@@ -522,26 +437,6 @@ def test_explicit_rescan_preserves_domain_and_clears_simulation_on_failure(compo
     with pytest.raises(ValueError, match="Masters changed"):
         dialog.rescan(exists=predicate)
     assert not dialog.groups and dialog._exists is None
-
-
-def test_badge_empty_recovery_restores_exact_none_after_success(components):
-    components.font()
-    dialog = components.module("Count Badges").CountBadges()
-    original = dialog.grid.paint
-
-    def fail(painter):
-        raise RuntimeError("failed ink")
-
-    dialog.grid.paint = fail
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error == "RuntimeError('failed ink')"
-    dialog.grid.paint = original
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error is None and not dialog.grid.cards
-    dialog.refresh()
-    assert dialog._snapshot_valid and dialog.counts
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error is None
 
 
 def test_scan_rechecks_source_and_domain_after_last_native_reads(
@@ -568,7 +463,6 @@ def test_scan_rechecks_source_and_domain_after_last_native_reads(
     "title,klass,alias",
     [
         ("Compatibility", "Compatibility", "component_lists"),
-        ("Count Badges", "CountBadges", "counts"),
         ("Missing Bases", "MissingBases", "missing"),
         ("Report", "ComponentsReport", "report"),
         ("Where Used", "WhereUsed", "usage_index"),
@@ -603,109 +497,6 @@ def test_compatibility_empty_selection_stays_empty_with_current_glyph(components
     assert dialog.scope.items[1] == "Selected glyphs (0)"
     dialog.scope.setCurrentIndex(1)
     assert dialog.rows == [] and dialog.shown == []
-    badges = components.module("Count Badges").CountBadges()
-    assert [glyph.name for glyph in badges.glyphs] == ["O"], (
-        "Only badges retain the original fallback"
-    )
-
-
-@pytest.mark.parametrize("failure", ["inactive", "end_false", "end_raises"])
-def test_badge_painter_terminal_failures_are_contained_and_invalidate(
-    components, failure
-):
-    components.font()
-    dialog = components.module("Count Badges").CountBadges()
-    calls, updates = [], []
-    dialog.grid.update = lambda: updates.append("update")
-    components.painter.isActive = lambda: failure != "inactive"
-
-    def end():
-        calls.append("end")
-        if failure == "end_raises":
-            raise RuntimeError("end failed")
-        return failure != "end_false"
-
-    components.painter.end = end
-    original = dialog.grid.on_error
-
-    def reported(error):
-        assert calls[-1] == "end", (
-            "The native painter must end before diagnostic callbacks"
-        )
-        return original(error)
-
-    dialog.grid.on_error = reported
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error is not None and dialog.last_error
-    assert not dialog._snapshot_valid and not dialog.grid.cards
-    assert dialog.status.text.startswith("Error:")
-    assert len(calls) == 1 and len(updates) == 1
-    if failure == "inactive":
-        assert not any(name == "drawPath" for name, args in components.painter.calls)
-    for _ in range(6):
-        dialog.grid.paintEvent(None)
-    assert len(updates) == 1, "Persistent terminal failures must settle empty repaints"
-
-
-def test_badge_error_hook_failure_still_clears_paths_snapshot_and_releases_callbacks(
-    components,
-):
-    components.font()
-    dialog = components.module("Count Badges").CountBadges()
-    components.painter.isActive = lambda: False
-
-    def failed_hook(error):
-        raise RuntimeError("diagnostic failed")
-
-    dialog.grid.on_error = failed_hook
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error is not None and "diagnostic failed" in dialog.grid.error
-    assert not dialog._snapshot_valid and not dialog.grid.cards
-    dialog.close_button.clicked.emit()
-    assert (
-        dialog.deleted
-        and dialog.grid.on_error is None
-        and dialog.grid.before_draw is None
-    )
-    assert dialog.grid.failure_cleanup is None
-
-
-def test_badge_shared_painter_success_keeps_exact_none_and_original_paint_entry(
-    components,
-):
-    components.font()
-    dialog = components.module("Count Badges").CountBadges()
-    components.painter.isActive = lambda: True
-    events = []
-    original = dialog.grid.paint
-
-    def draw(painter):
-        events.append("paint")
-        return original(painter)
-
-    dialog.grid.paint = draw
-    components.painter.end = lambda: events.append("end") or True
-    dialog.grid.paintEvent(None)
-    assert events == ["paint", "end"]
-    assert dialog.grid.error is None and dialog._snapshot_valid and dialog.grid.cards
-
-
-def test_badge_secondary_cleanup_exception_stays_inside_native_paint_boundary(
-    components,
-):
-    components.font()
-    dialog = components.module("Count Badges").CountBadges()
-    components.painter.end = lambda: False
-
-    def fail_cleanup(error):
-        raise RuntimeError("cleanup failed")
-
-    dialog.grid.failure_cleanup = fail_cleanup
-    dialog.grid.paintEvent(None)
-    assert not dialog._snapshot_valid and not dialog.grid.cards
-    assert "cleanup failed" in dialog.grid.error
-    dialog.close_button.clicked.emit()
-    assert dialog.grid.failure_cleanup is None
 
 
 class FalseyNativeGlyph:
@@ -718,7 +509,7 @@ class FalseyNativeGlyph:
         return False
 
 
-def test_badges_falsey_current_A_keeps_actual_counts_without_selecting_it(components):
+def test_compatibility_falsey_current_A_keeps_empty_selection(components):
     package, _layers = components.font()
     base = package.findName("H")
     base.name = "A"
@@ -730,31 +521,7 @@ def test_badges_falsey_current_A_keeps_actual_counts_without_selecting_it(compon
         not bool(components.state.fallback)
         and components.state.fallback.isNull is False
     )
-    dialog = components.module("Count Badges").CountBadges()
-    assert dialog.last_error is None and dialog._snapshot_valid
-    assert [glyph.name for glyph in dialog.glyphs] == ["A"]
-    assert dialog.counts == {"A": {"Bold": [0, 1, False], "Light": [0, 1, False]}}
-    dialog.grid.paintEvent(None)
-    assert dialog.grid.error is None and [card[0] for card in dialog.grid.cards] == [
-        "A"
-    ]
-    assert components.state.selected == set(), (
-        "Fallback is inspection, not a Font-window selection change"
-    )
     compatibility = components.module("Compatibility").Compatibility()
     assert compatibility.selection == []
     compatibility.scope.setCurrentIndex(1)
     assert compatibility.rows == []
-
-
-def test_badges_none_current_stays_empty_and_real_selection_wins(components):
-    components.font()
-    components.state.selected.clear()
-    components.state.fallback = None
-    dialog = components.module("Count Badges").CountBadges()
-    assert dialog.last_error is None and dialog.glyphs == [] and dialog.counts == {}
-    components.state.selected.update({0, 2})
-    components.state.fallback = FalseyNativeGlyph()
-    selected = components.module("Count Badges").CountBadges()
-    assert [glyph.name for glyph in selected.glyphs] == ["H", "n"]
-    assert set(selected.counts) == {"H", "n"} and selected.last_error is None

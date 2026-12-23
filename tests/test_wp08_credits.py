@@ -27,7 +27,6 @@ EXPECTED = {
     ),
     "Reports/Open Contours App.py": ("Original workflow",),
     "Reports/Nodes Near Zones App.py": ("Original workflow",),
-    "Utilities/Reference Image Viewer App.py": ("Original workflow",),
 }
 
 

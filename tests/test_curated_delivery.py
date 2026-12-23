@@ -14,10 +14,7 @@ def test_active_menu_uses_title_case_categories_and_no_archive_dispatchers():
     for path in (ROOT / "Scripts").rglob("*.py"):
         relative = path.relative_to(ROOT).as_posix()
         assert len(Path(relative).parts) == 3, relative
-        assert (
-            path.parent.name == "Font UI Lab"
-            or path.parent.name == path.parent.name.title()
-        ), relative
+        assert path.parent.name == path.parent.name.title(), relative
         source = path.read_text()
         ast.parse(source, filename=relative, feature_version=(3, 11))
         assert "rescued_examples" not in source, relative

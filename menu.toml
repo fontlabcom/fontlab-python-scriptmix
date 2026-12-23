@@ -235,13 +235,6 @@ opens = ""
 covers = []
 
 [[tool]]
-path = "Components/Count Badges.py"
-title = "Count Badges"
-summary = "See each selected glyph with its component and contour counts for every master."
-opens = ""
-covers = []
-
-[[tool]]
 path = "Components/Decompose Named Components.py"
 title = "Decompose Named Components"
 summary = "Decompose a named component subtree across selected glyphs and masters."
@@ -451,14 +444,6 @@ covers = [
 ]
 
 [[tool]]
-path = "Contours/TGlyph Window.py"
-title = "TGlyph Window"
-summary = "View and edit one glyph of the current font on a layer you choose."
-opens = "fly.ap.fontui.tglyph"
-flm = false
-covers = []
-
-[[tool]]
 path = "Contours/Transform Studio.py"
 title = "Transform Studio"
 summary = "Preview and apply outline transformations such as slanting, rotation and reflection."
@@ -536,148 +521,6 @@ covers = [
     "Font Info/Calculate Vertical Metrics.py",
     "Font Info/Master Metrics Table.py",
 ]
-
-[[tool]]
-path = "Font UI Lab/Anchor and Component Inspector.py"
-title = "Anchor and Component Inspector"
-summary = "Browse anchors and component references with a linked glyph preview."
-opens = "fly.ap.fontui.anchor_components"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Batch UFO Recipe Workbench.py"
-title = "Batch UFO Recipe Workbench"
-summary = "Build an affine recipe and apply it to explicitly selected UFO directories."
-opens = "fly.ap.fontui.batch_recipes"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Designspace Source Comparison.py"
-title = "Designspace Source Comparison"
-summary = "Compare two stored source layers of the current font."
-opens = "fly.ap.fontui.source_comparison"
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Detached Transform Preview.py"
-title = "Detached Transform Preview"
-summary = "Preview a transformation on one glyph layer without changing the font."
-opens = "fly.ap.fontui.detached_transform"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Feature Source and Proof.py"
-title = "Feature Source and Proof"
-summary = "Edit stored feature source and refresh an independent glyph proof."
-opens = "fly.ap.fontui.feature_proof"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Font Info and Vertical Metrics.py"
-title = "Font Info and Vertical Metrics"
-summary = "Prepare changes to font information alongside a report on vertical metrics."
-opens = "fly.ap.fontui.font_info_metrics"
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Glyph Browser and Metrics.py"
-title = "Glyph Browser and Metrics"
-summary = "Browse glyphs with linked outlines, geometric sidebearings and selected advance comparisons."
-opens = "fly.ap.fontui.glyph_metrics"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Interpolation Preview.py"
-title = "Interpolation Preview"
-summary = "Inspect a read-only interpolation preview at a designspace location."
-opens = "fly.ap.fontui.interpolation_preview"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Kerning Group Explorer.py"
-title = "Kerning Group Explorer"
-summary = "Explore kerning groups and pairs with two linked previews."
-opens = "fly.ap.fontui.kerning_groups"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Kerning Proof Workbench.py"
-title = "Kerning Proof Workbench"
-summary = "Inspect explicit kerning and group fallback beside a linked glyph proof."
-opens = "fly.ap.fontui.kerning_proof"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Master Compatibility Browser.py"
-title = "Master Compatibility Browser"
-summary = "Check each glyph for compatibility across master layers."
-opens = "fly.ap.fontui.master_compatibility"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Master Width Comparison.py"
-title = "Master Width Comparison"
-summary = "Select a glyph in a text sample to compare its advance widths across masters."
-opens = "fly.ap.fontui.master_width_comparison"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Node Counts Across Masters.py"
-title = "Node Counts Across Masters"
-summary = "Compare glyph point counts across masters."
-opens = "fly.ap.fontui.node_counts_masters"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Open Fonts and Master Overview.py"
-title = "Open Fonts and Master Overview"
-summary = "Browse every currently open font and inspect its current master metrics."
-opens = "fly.ap.fontui.open_fonts_overview"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Representation and Notification Explorer.py"
-title = "Representation and Notification Explorer"
-summary = "Inspect how FontLab represents selected glyphs and see when it reports changes."
-opens = "fly.ap.fontui.representation_notifications"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Tabular Width Audit.py"
-title = "Tabular Width Audit"
-summary = "Choose an open font and compare selected glyph advances without changing them."
-opens = "fly.ap.fontui.tabular_audit"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/UFO Roundtrip Inspector.py"
-title = "UFO Roundtrip Inspector"
-summary = "Export a temporary UFO and inspect what changes when it is read back."
-opens = "fly.ap.fontui.ufo_roundtrip"
-flm = false
-covers = []
-
-[[tool]]
-path = "Font UI Lab/Unicode and Glyph Order Explorer.py"
-title = "Unicode and Glyph Order Explorer"
-summary = "Explore Unicode assignments and glyph order with a linked name sequence."
-opens = "fly.ap.fontui.unicode_order"
-flm = false
-covers = []
 
 [[tool]]
 path = "Guides/Clear Glyph Guides.py"
@@ -889,14 +732,6 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Masters/Master Switcher.py"
-title = "Master Switcher"
-summary = "Choose the font's current master from a compact modeless palette."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Masters/Master Text Comparison.py"
 title = "Master Text Comparison"
 summary = "Compare comma-separated text across all masters of the opening font."
@@ -1065,18 +900,6 @@ covers = [
 ]
 
 [[tool]]
-path = "Names/Glyph Browser.py"
-title = "Glyph Browser"
-summary = "Inspect character information, search glyph names and browse glyph metadata."
-opens = "fly.ap.studios.glyph_browser.app"
-covers = [
-    "Names/Character Info.py",
-    "Names/Glyph Finder.py",
-    "Names/Glyph Metadata Tree.py",
-    "Names/Glyph Name Completion.py",
-]
-
-[[tool]]
 path = "Names/Glyph Identity.py"
 title = "Glyph Identity"
 summary = "Rename glyphs, edit suffixes, derive Unicode values from names and find duplicate assignments."
@@ -1107,14 +930,6 @@ path = "Proof/Bracket Layers and Components.py"
 title = "Bracket Layers and Components"
 summary = "Open a proof of glyphs with bracket layers and the glyphs that use them as components, even indirectly."
 opens = "fly.ap.masters.layers.brackets.model"
-flm = false
-covers = []
-
-[[tool]]
-path = "Proof/Character Map.py"
-title = "Character Map"
-summary = "Pick characters from an installed reference font and see what your font covers."
-opens = "fly.ap.glyphs.character_map.model"
 flm = false
 covers = []
 
@@ -1371,14 +1186,6 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Reports/Categories to XML Lib Key.py"
-title = "Categories to XML Lib Key"
-summary = "Generate UFO category XML that labels each glyph as a base or a mark."
-opens = "fly.ap.features.categories.model"
-flm = false
-covers = []
-
-[[tool]]
 path = "Reports/Close But No Cigar.py"
 title = "Close But No Cigar"
 summary = "Report nearly correct angles, stem lengths and node positions in every selected glyph's first layer."
@@ -1402,26 +1209,10 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Reports/Dump to Svg Path Commands.py"
-title = "Dump to Svg Path Commands"
-summary = "Show SVG path commands for the first selected layer's outlines, excluding components."
-opens = "fly.ap.contours.svg_path.model"
-flm = false
-covers = []
-
-[[tool]]
 path = "Reports/Empty Glyphs.py"
 title = "Empty Glyphs"
 summary = "List glyphs that have no outlines and no components on some or all masters, and select them."
 opens = ""
-covers = []
-
-[[tool]]
-path = "Reports/Event Log.py"
-title = "Event Log"
-summary = "Follow font, window, glyph, layer and selection changes in the Output panel."
-opens = ""
-flm = false
 covers = []
 
 [[tool]]
@@ -1560,14 +1351,6 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Reports/Sidebearing Direction Marker.py"
-title = "Sidebearing Direction Marker"
-summary = "Mark each laid-out glyph's advance edge in the active FontLab Glyph window."
-opens = "fly.ap.core.scripting"
-flm = false
-covers = []
-
-[[tool]]
 path = "Reports/Smallcap Consistency.py"
 title = "Smallcap Consistency"
 summary = "Report missing smallcaps, orphan smallcaps and capital kerning-group differences."
@@ -1600,14 +1383,6 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Utilities/Find Font Files.py"
-title = "Find Font Files"
-summary = "Search the files of one folder for a piece of text, such as a glyph name."
-opens = "fly.ap.qt.find_files.model"
-flm = false
-covers = []
-
-[[tool]]
 path = "Utilities/Magic Remover.py"
 title = "Magic Remover"
 summary = "Remove corresponding selected items from compatible glyph layers."
@@ -1615,25 +1390,188 @@ opens = ""
 flm = false
 covers = []
 
-[[tool]]
+[[moved]]
+path = "Components/Count Badges.py"
+destination = "fontlab-python-examples/Scripts/Components/Count Badges.py"
+reason = "Component and contour count painting example."
+covers = []
+
+[[moved]]
+path = "Contours/TGlyph Window.py"
+destination = "fontlab-python-examples/Scripts/Contours/TGlyph Window.py"
+reason = "Glyph editing demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Anchor and Component Inspector.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Anchor and Component Inspector.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Batch UFO Recipe Workbench.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Batch UFO Recipe Workbench.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Designspace Source Comparison.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Designspace Source Comparison.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Detached Transform Preview.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Detached Transform Preview.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Feature Source and Proof.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Feature Source and Proof.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Font Info and Vertical Metrics.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Font Info and Vertical Metrics.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Glyph Browser and Metrics.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Glyph Browser and Metrics.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Interpolation Preview.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Interpolation Preview.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Kerning Group Explorer.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Kerning Group Explorer.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Kerning Proof Workbench.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Kerning Proof Workbench.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Master Compatibility Browser.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Master Compatibility Browser.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Master Width Comparison.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Master Width Comparison.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Node Counts Across Masters.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Node Counts Across Masters.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Open Fonts and Master Overview.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Open Fonts and Master Overview.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Representation and Notification Explorer.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Representation and Notification Explorer.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Tabular Width Audit.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Tabular Width Audit.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/UFO Roundtrip Inspector.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/UFO Roundtrip Inspector.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Font UI Lab/Unicode and Glyph Order Explorer.py"
+destination = "fontlab-python-examples/Scripts/Font UI Lab/Unicode and Glyph Order Explorer.py"
+reason = "Font UI Lab demonstration."
+covers = []
+
+[[moved]]
+path = "Masters/Master Switcher.py"
+destination = "fontlab-python-examples/Scripts/Masters/Master Switcher.py"
+reason = "Master navigation example."
+covers = []
+
+[[moved]]
+path = "Names/Glyph Browser.py"
+destination = "fontlab-python-examples/Scripts/Names/Glyph Browser.py"
+reason = "Glyph search and metadata demonstration."
+covers = ["Names/Character Info.py", "Names/Glyph Finder.py", "Names/Glyph Metadata Tree.py", "Names/Glyph Name Completion.py"]
+
+[[moved]]
+path = "Proof/Character Map.py"
+destination = "fontlab-python-examples/Scripts/Proof/Character Map.py"
+reason = "Reference font character grid example."
+covers = []
+
+[[moved]]
+path = "Reports/Categories to XML Lib Key.py"
+destination = "fontlab-python-examples/Scripts/Reports/Categories to XML Lib Key.py"
+reason = "UFO category export example. Font Audit retains Category XML."
+covers = []
+
+[[moved]]
+path = "Reports/Dump to Svg Path Commands.py"
+destination = "fontlab-python-examples/Scripts/Reports/Dump to Svg Path Commands.py"
+reason = "Outline export example. Geometry Audit retains SVG output."
+covers = []
+
+[[moved]]
+path = "Reports/Event Log.py"
+destination = "fontlab-python-examples/Scripts/Reports/Event Log.py"
+reason = "FontLab event monitoring example."
+covers = []
+
+[[moved]]
+path = "Reports/Sidebearing Direction Marker.py"
+destination = "fontlab-python-examples/Scripts/Reports/Sidebearing Direction Marker.py"
+reason = "Canvas drawing example."
+covers = []
+
+[[moved]]
+path = "Utilities/Find Font Files.py"
+destination = "fontlab-python-examples/Scripts/Tools/Find Font Source Files.py"
+reason = "Qt file search example."
+covers = []
+
+[[moved]]
 path = "Utilities/Reference Image Viewer App.py"
-title = "Reference Image Viewer App"
-summary = "View a reference image beside your font in the shared App shell."
-opens = "fly.ap.fontui.reference_images"
+destination = "fontlab-python-examples/Scripts/Tools/Font Reference Image Viewer.py"
+reason = "The standalone viewer provides the same image controls without the App shell."
 covers = []
 
-[[tool]]
+[[moved]]
 path = "Utilities/Reference Image Viewer.py"
-title = "Reference Image Viewer"
-summary = "View a reference image beside your font, with zoom and fit controls."
-opens = "fly.ap.qt.images.viewer.model"
-flm = false
+destination = "fontlab-python-examples/Scripts/Tools/Font Reference Image Viewer.py"
+reason = "Qt image viewer example."
 covers = []
 
-[[tool]]
+[[moved]]
 path = "Utilities/Text Holder.py"
-title = "Text Holder"
-summary = "Keep proof text in an editable, persistent floating scratchpad."
-opens = "fly.ap.proof.text_holder.model"
-flm = false
+destination = "fontlab-python-examples/Scripts/Utilities/Text Holder.py"
+reason = "Standalone text editing example."
 covers = []

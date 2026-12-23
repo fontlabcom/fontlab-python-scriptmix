@@ -1,7 +1,11 @@
 # this_file: tests/test_names.py
 """Verify complete Names tools, calculations and selection safety without FontLab."""
 
+import importlib.util
+import sys
 from pathlib import Path
+from types import SimpleNamespace as NS
+
 import pytest
 from _wp07_routes import behavior_path
 from conftest import (
@@ -10,21 +14,11 @@ from conftest import (
     app_source_path,
     register_app_module,
 )
-import importlib.util
-import sys
-from types import SimpleNamespace as NS
-
-
-import importlib.util
-import sys
-from types import SimpleNamespace as NS
 
 ROOT = Path(__file__).parents[1]
 TITLES = [
     "Case Pairs",
-    "Character Info",
     "Character Set Compare",
-    "Glyph Finder",
     "Select by Mark",
 ]
 
@@ -144,41 +138,6 @@ def test_case_counterparts_use_unicode_first_suffix_fallback_and_single_characte
     assert case.counterpart("sharp", codes, by_code) == (None, "no case")
     assert case.counterpart("one", codes, by_code)[0] is None
     assert case.counterpart("unknown", codes, by_code) == (None, "unencoded")
-
-
-def test_unicode_description_non_bmp_encodings_decomposition_and_case(load):
-    module, _, _, _ = load
-    info = module("Character Info")
-    assert info.describe(0x1F600)["UTF-16"] == "D83D DE00"
-    assert info.describe(0x1F600)["UTF-8"] == "F0 9F 98 80"
-    assert info.describe(0x1F600)["Escape"] == "\\U0001f600"
-    assert info.describe(0xE9)["Decomposition"] == "0065 0301"
-    assert info.describe(223)["Case pair"] == "S U+0053 S U+0053"
-    assert info.describe(0x378)["Unicode name"] == "(no name)"
-
-
-@pytest.mark.parametrize(
-    "query,expected",
-    [
-        ("U+00E9", ["eacute"]),
-        ("0x00E9", ["eacute"]),
-        ("uni00E9", ["eacute"]),
-        ("é", ["eacute"]),
-        ("*.ss0?", ["A.ss01"]),
-        ("?acute", ["eacute"]),
-        ("ACUTE", ["eacute"]),
-        ("", ["A", "eacute", "A.ss01"]),
-        ("missing", []),
-    ],
-)
-def test_finder_queries_match_actual_names_and_codes(load, query, expected):
-    module, _, _, _ = load
-    assert [
-        name
-        for name, _ in module("Glyph Finder").find(
-            [("A", [65]), ("eacute", [233]), ("A.ss01", [])], query
-        )[1]
-    ] == expected
 
 
 def test_charset_set_difference_and_presets_preserve_language_data(load):
@@ -328,37 +287,6 @@ def test_original_actions_pass_exact_names_keep_and_add(load):
     assert calls[-1] == (["b", "c"], {"add": True})
 
 
-def test_specimen_ends_painter_and_contains_failing_error_hook(load, monkeypatch):
-    module, _, _, _ = load
-    info = module("Character Info")
-    ended = []
-    monkeypatch.setattr(
-        info.QtGui,
-        "QPainter",
-        lambda widget: NS(end=lambda: ended.append(True)),
-        raising=False,
-    )
-    specimen = object.__new__(info.Specimen)
-
-    def fail(*args):
-        raise RuntimeError("paint failed")
-
-    specimen.draw = fail
-    specimen.on_error = fail
-    specimen.paintEvent(None)
-    assert ended == [True] and "paint failed" in specimen.paint_error
-
-
-def test_poll_always_refreshes_same_name_after_font_or_master_changes(load):
-    module, _, _, _ = load
-    info = module("Character Info")
-    dialog = object.__new__(info.CharacterInfo)
-    calls = []
-    dialog.refresh = lambda: calls.append(True)
-    dialog.poll()
-    assert calls == [True]
-
-
 def test_shared_close_stops_timer_disconnects_and_defers_delete(load, monkeypatch):
     _, _, _scripting, shared = load
     calls = []
@@ -381,9 +309,7 @@ def test_shared_close_stops_timer_disconnects_and_defers_delete(load, monkeypatc
     "title,cls,method,reader",
     [
         ("Case Pairs", "CasePairs", "reload", "font_glyphs"),
-        ("Character Info", "CharacterInfo", "refresh", "current_package"),
         ("Character Set Compare", "CharsetCompare", "refresh", "font_chars"),
-        ("Glyph Finder", "Finder", "refresh", "font_glyphs"),
         ("Select by Mark", "SelectByMark", "reload", "font_marks"),
     ],
 )
@@ -409,157 +335,36 @@ def test_actual_failed_refresh_invalidates_prior_selection(
     assert state.clears == 0
 
 
-def test_outline_path_contains_transformed_closed_and_open_parts(load, monkeypatch):
+def test_charset_extra_uses_actual_names(load):
     module, _, _, _ = load
-    info = module("Character Info")
-    paths = []
-
-    class Path:
-        def setFillRule(self, value):
-            pass
-
-        def addPath(self, value):
-            paths.append(value)
-
-    monkeypatch.setattr(info.QtGui, "QPainterPath", Path, raising=False)
-    monkeypatch.setattr(info.QtCore, "Qt", NS(WindingFill=1), raising=False)
-    closed = NS(isEmpty=lambda: False)
-    opened = NS(isEmpty=lambda: False)
-    shape = NS(
-        closedPath=closed,
-        openedPath=opened,
-        transform=NS(map=lambda part: ("transformed", part)),
-    )
-    info.layer_path(NS(shapes=[shape]))
-    assert paths == [("transformed", closed), ("transformed", opened)]
-
-
-def test_finder_rows_and_charset_extra_use_actual_names(load):
-    module, _, _, _ = load
-    finder = object.__new__(module("Glyph Finder").Finder)
-    finder.ensure_snapshot = lambda: None
-    finder.matches = [("A", [65]), ("eacute", [233]), ("a.alt", [])]
-    finder.table = NS(
-        item=lambda row, column: NS(text=lambda: finder.matches[row][0]),
-        selectionModel=lambda: NS(selectedRows=lambda: [NS(row=lambda: 2)]),
-    )
-    calls = []
-    finder.select_names = lambda names: calls.append(names) or names
-    finder.status = NS(setText=lambda text: None)
-    finder.select_matches()
-    finder.select_row(1)
-    assert calls == [["a.alt"], ["eacute"]]
     compare = object.__new__(module("Character Set Compare").CharsetCompare)
     compare.ensure_snapshot = lambda: None
     compare.available = {"A": "A", "é": "eacute"}
     compare.extra = ["é"]
-    compare.select_names = finder.select_names
-    compare.status = finder.status
+    calls = []
+    compare.select_names = lambda names: calls.append(names) or names
+    compare.status = NS(setText=lambda text: None)
     compare.select_extra()
     assert calls[-1] == ["eacute"]
 
 
 def test_copy_actions_use_validated_snapshot_and_actual_unicode(load, monkeypatch):
     module, _, _, _ = load
-    info = module("Character Info")
+    charset = module("Character Set Compare")
     copies = []
     monkeypatch.setattr(
-        info.QtGui,
+        charset.QtGui,
         "QApplication",
         NS(clipboard=lambda: NS(setText=copies.append)),
         raising=False,
     )
-    dialog = object.__new__(info.CharacterInfo)
-    validated = []
-    dialog.ensure_snapshot = lambda: validated.append(True)
-    dialog.specimen = NS(char="é")
-    dialog.status = NS(setText=lambda text: None)
-    dialog.copy()
-    charset = module("Character Set Compare")
     other = object.__new__(charset.CharsetCompare)
-    other.ensure_snapshot = dialog.ensure_snapshot
+    validated = []
+    other.ensure_snapshot = lambda: validated.append(True)
     other.missing = ["Ł", "Ż"]
-    other.status = dialog.status
+    other.status = NS(setText=lambda text: None)
     other.copy_missing()
-    assert copies == ["é", "ŁŻ"] and validated == [True, True]
-
-
-@pytest.mark.parametrize("bounds", [(0, -200, 600, 1500), (-900, -250, 2000, 750)])
-def test_specimen_draw_fits_tall_accents_and_side_overhang_inside_proof(
-    load, monkeypatch, bounds
-):
-    module, _, _, _ = load
-    info = module("Character Info")
-
-    class Style:
-        def __init__(self, *args):
-            pass
-
-        def setAlpha(self, value):
-            pass
-
-        def pointSizeF(self):
-            return 10
-
-        def setPointSizeF(self, value):
-            pass
-
-        def setPixelSize(self, value):
-            pass
-
-    for name in ("QColor", "QPen", "QBrush", "QFont"):
-        monkeypatch.setattr(info.QtGui, name, Style, raising=False)
-    monkeypatch.setattr(info.QtGui, "QPalette", NS(Text=1), raising=False)
-    monkeypatch.setattr(info.QtGui, "QPainter", NS(Antialiasing=1), raising=False)
-    monkeypatch.setattr(
-        info.QtCore, "Qt", NS(AlignLeft=1, AlignCenter=2), raising=False
-    )
-    monkeypatch.setattr(info.QtCore, "QRectF", lambda *args: args, raising=False)
-    monkeypatch.setattr(info.QtCore, "QPointF", lambda *args: args, raising=False)
-    specimen = object.__new__(info.Specimen)
-    specimen.width, specimen.height = 500, 150
-    specimen.palette = NS(color=lambda role: None)
-    specimen.advance, specimen.char, specimen.frame = 600, "W", (-250, 750)
-    left, low, right, high = bounds
-    rect = NS(
-        left=lambda: left, right=lambda: right, top=lambda: low, bottom=lambda: high
-    )
-    specimen.path = NS(boundingRect=lambda: rect)
-    transforms, lines, labels = {}, [], []
-
-    def noop(*args):
-        return None
-
-    painter = NS(
-        setRenderHint=noop,
-        setPen=noop,
-        drawRoundedRect=noop,
-        font=lambda: Style(),
-        setFont=noop,
-        drawText=lambda rect, alignment, text: labels.append(text),
-        drawLine=lambda start, end: lines.append((start, end)),
-        save=noop,
-        restore=noop,
-        fillPath=noop,
-        translate=lambda x, y: transforms.update(x=x, y=y),
-        scale=lambda x, y: transforms.update(sx=x, sy=y),
-    )
-    specimen.draw(painter)
-    xs = [transforms["x"] + x * transforms["sx"] for x in (left, right)]
-    ys = [transforms["y"] + y * transforms["sy"] for y in (low, high)]
-    assert min(xs) >= 8 - 1e-8 and max(xs) <= 236 + 1e-8, (
-        "Side overhang must stay inside padded left proof"
-    )
-    assert min(ys) >= 8 - 1e-8 and max(ys) <= 120 + 1e-8, (
-        "Full accent must fit above labels with padding"
-    )
-    assert transforms["sx"] == -transforms["sy"] > 0, (
-        "Keep outline aspect and font y direction"
-    )
-    assert 8 <= lines[0][0][1] <= 120, "Keep baseline inside proof frame"
-    assert labels == ["Font outline", "System font", "W"], (
-        "Keep both proof labels and system character"
-    )
+    assert copies == ["ŁŻ"] and validated == [True]
 
 
 def test_mark_selection_reader_has_no_current_glyph_fallback(load):
@@ -572,27 +377,13 @@ def test_mark_selection_reader_has_no_current_glyph_fallback(load):
 
 
 @pytest.mark.parametrize("native_property", [False, True])
-def test_wp07_sorted_finder_and_mark_rows_keep_displayed_identity(
+def test_wp07_sorted_mark_rows_keep_displayed_identity(
     load, native_property
 ):
     module, _, _, _ = load
-    finder = object.__new__(module("Glyph Finder").Finder)
-    finder.ensure_snapshot = lambda: None
-    finder.matches = [("A", [65]), ("B", [66])]
-
     def item_text(text):
         return NS(text=text if native_property else lambda: text)
 
-    finder.table = NS(
-        item=lambda row, column: item_text(["B", "A"][row]),
-        selectionModel=lambda: NS(selectedRows=lambda: [NS(row=lambda: 0)]),
-    )
-    selected = []
-    finder.select_names = lambda names: selected.append(names) or names
-    finder.status = NS(setText=lambda value: None)
-    finder.select_matches()
-    finder.select_row(1)
-    assert selected == [["B"], ["A"]]
     marks = module("Select by Mark")
     panel = object.__new__(marks.SelectByMark)
     panel.ensure_snapshot = lambda: None
@@ -603,7 +394,8 @@ def test_wp07_sorted_finder_and_mark_rows_keep_displayed_identity(
         )
     )
     panel.add = NS(isChecked=lambda: True)
-    panel.status = finder.status
+    selected = []
+    panel.status = NS(setText=lambda value: None)
     panel.select_names = lambda names, **kwargs: selected.append(names) or names
     panel.select_rows([0])
     assert selected[-1] == ["plain"]

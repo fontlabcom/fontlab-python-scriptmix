@@ -161,8 +161,6 @@ def resolve_app_sources(required_helpers=None):
         "_review_dialog",
         "_interpolation_view",
         "node_coordinates",
-        "master_switcher",
-        "_switcher_dialog",
         "guides",
         "_guides_sources",
         "_guides_dialog",
