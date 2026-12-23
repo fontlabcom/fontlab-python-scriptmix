@@ -422,6 +422,40 @@ def offscreen_panel(monkeypatch):
         sys.modules.update(saved)
 
 
+@pytest.fixture(autouse=True, scope="module")
+def keep_one_generation_of_app_modules():
+    """Give back the App modules as they were before this test file.
+
+    A file that imports App modules over stand-in Qt classes must not leave them
+    behind: later files would get widgets without real signals. The same fixture is
+    in the tests of fontlab-fontlabapp.
+    """
+    import sys
+    from types import ModuleType
+
+    before = {n: m for n, m in sys.modules.items() if n.startswith("fontlabapp")}
+    packages = [
+        m for m in before.values() if type(m) is ModuleType and "__path__" in vars(m)
+    ]
+    names = [(vars(package), vars(package).copy()) for package in packages]
+    yield
+    for name in [n for n in sys.modules if n.startswith(("fontlabapp", "fly."))]:
+        del sys.modules[name]
+    sys.modules.update(before)
+    for content, kept in names:
+        for name in [n for n in content if n not in kept]:
+            del content[name]
+        content.update(kept)
+    for module in before.values():
+        for name, item in list(vars(module).items()):
+            if (
+                isinstance(item, ModuleType)
+                and item.__name__ == f"{module.__name__}.{name}"
+                and sys.modules.get(item.__name__) is not item
+            ):
+                delattr(module, name)
+
+
 @pytest.fixture(autouse=True)
 def canonical_app_bindings():
     """Repair package child bindings left by isolated Fly/module test doubles."""
