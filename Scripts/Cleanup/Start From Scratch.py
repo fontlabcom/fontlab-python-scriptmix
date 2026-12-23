@@ -90,6 +90,11 @@ def sticker_kind() -> Any:
     raise ValueError("FontLab does not expose the ShapeSticker enum.")
 
 
+def is_sticker(shape: Any, kind: Any) -> bool:
+    """FontLab 9.2 gives ``shapeType`` as text, older versions as a number."""
+    return shape.shapeType == kind or str(shape.shapeType).strip() == "ShapeSticker"
+
+
 def fingerprint(package: Any, jobs: list[Job], options: set[str]) -> tuple:
     """Bind a Preview to the font, glyphs, layer content identities and options."""
     return (
@@ -219,7 +224,7 @@ def clean(
         item
         for _, layer in jobs
         for shape in layer.shapes
-        if sticker_type is not None and shape.shapeType == sticker_type
+        if sticker_type is not None and is_sticker(shape, sticker_type)
         for item in (shape, shape.shapeData)
     )
     retained = list({id(item): item for item in retained}.values())
@@ -243,7 +248,7 @@ def clean(
                     "shapes" in options
                     and (shape.isComponent or bool(shape.contours))
                     or "stickers" in options
-                    and shape.shapeType == sticker_type
+                    and is_sticker(shape, sticker_type)
                 ):
                     layer.removeShape(shape)
             if "metrics" in options:
@@ -284,7 +289,7 @@ def clean(
                 or "shapes" in options
                 and any(shape.isComponent or shape.contours for shape in layer.shapes)
                 or "stickers" in options
-                and any(shape.shapeType == sticker_type for shape in layer.shapes)
+                and any(is_sticker(shape, sticker_type) for shape in layer.shapes)
                 or "metrics" in options
                 and (
                     layer.advanceWidth != 600

@@ -1833,15 +1833,22 @@ def test_sticker_scope_preserves_other_shapes(
     assert len(w.notifications()) == 1
 
 
-def test_reset_stickers_option_preserves_images_and_contours(components: Any) -> None:
+@pytest.mark.parametrize("kinds", [[1, 4, 8], ["ShapeC", "ShapeSticker", "ShapeImage"]])
+def test_reset_stickers_option_preserves_images_and_contours(
+    components: Any, kinds: list[Any]
+) -> None:
+    """FontLab 9.2 gives the type as text, older versions as a number."""
     w = components
     glyph = add_glyph(w, "A")
-    for kind in [1, 4, 8]:
+    for kind in kinds:
         shape = Shape(w)
         shape.shapeType = kind
         glyph.layers[0].add(shape)
     load(PATHS[0])["clean"](w.package, [(glyph, glyph.layers[0])], {"stickers"})
-    assert [shape.shapeType for shape in glyph.layers[0].shapes] == [1, 8]
+    assert [shape.shapeType for shape in glyph.layers[0].shapes] == [
+        kinds[0],
+        kinds[2],
+    ]
 
 
 def test_reset_dialog_help_and_empty_selection(components: Any) -> None:
