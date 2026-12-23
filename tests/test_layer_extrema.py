@@ -2,9 +2,7 @@
 """Only first-party menu wrappers and reviewed helper code execute here."""
 
 import ast
-import hashlib
 import importlib.util
-import json
 import runpy
 import sys
 from pathlib import Path
@@ -50,22 +48,3 @@ def test_both_actual_helper_winners_keep_first_zero_and_nonmaster_layer(monkeypa
     )
     result = helper.choose(rows)
     assert result.layers == (("a", "Thin"), ("b", "Sketch"))
-
-
-def test_new_extrema_provenance_preserves_the_original_sample_denominator():
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    new = [
-        row
-        for row in rows
-        if row["kind"] == "practical-layer-extrema-workflow-candidate"
-    ]
-    assert len(new) == 2 and {row["license"] for row in new} == {"Apache-2.0"}
-    for row in new:
-        assert (
-            row["destination_sha256"]
-            == hashlib.sha256((ROOT / row["destination"]).read_bytes()).hexdigest()
-        )
-        assert (
-            row["native_acceptance"] == "pending"
-            and row["counted_in_130_sample_migration"] is False
-        )

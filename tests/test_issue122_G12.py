@@ -15,8 +15,7 @@ from typing import Any, ClassVar
 
 import pytest
 from _fgpackage_support import fg_package
-from conftest import app_names_used, check_real_app_names
-from menu_layout import _menu_bytes
+from conftest import app_names_used, check_real_app_names, menu_bytes
 
 ISOLATED = ("fly", "fontlabapp", "echopy")
 
@@ -970,7 +969,7 @@ def load(title: str) -> dict[str, Any]:
 @pytest.mark.parametrize("title", TITLES)
 def test_script_contract(title: str, world: Any) -> None:
     path = ROOT / "Scripts" / "Contours" / f"{title}.py"
-    text = _menu_bytes(ROOT, path.relative_to(ROOT).as_posix()).decode()
+    text = menu_bytes(ROOT, path.relative_to(ROOT).as_posix()).decode()
     tree = ast.parse(text, feature_version=(3, 11))
     doc = ast.get_docstring(tree)
     assert all(

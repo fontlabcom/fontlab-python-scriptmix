@@ -32,6 +32,6 @@ TrueType contours with off-curve controls and malformed non-line/non-cubic runs 
 
 ## Source and licence
 
-Adapted from Simon Cozens' [GlyphsScripts](https://github.com/simoncozens/GlyphsScripts), `Close But No Cigar.py` and `glyphmonkey.py`, under MIT. Both original hashes and the complete original copyright/permission notice are in `NOTICE` and `additional-tools.json`. The original scripts are not executed or redistributed. The sample migration denominator remains 130; this additional tool is not a native acceptance increment.
+Adapted from Simon Cozens' [GlyphsScripts](https://github.com/simoncozens/GlyphsScripts), `Close But No Cigar.py` and `glyphmonkey.py`, under MIT. Both original hashes and the complete original copyright/permission notice are in `NOTICE` and `provenance/additional-tools.json`. The original scripts are not executed or redistributed. The sample migration denominator remains 130; this additional tool is not a native acceptance increment.
 
 [Complete Simon Cozens MIT licence and copyright notice](licenses/simon-cozens-mit.txt).

@@ -13,8 +13,6 @@ from conftest import app_module_name, app_source_path, register_app_module
 from test_components import components  # noqa: F401
 from test_masters import masters  # noqa: F401
 
-from menu_layout import released_bytes
-
 ROOT = Path(__file__).parents[1]
 
 
@@ -225,25 +223,6 @@ def test_complete_guide_controls_apply_real_backend_and_second_apply_is_exact_no
         for rows in layers.values()
         for layer in rows.values()
     ]
-
-
-def test_all_prior61_rows_and_menu_bytes_remain_immutable():
-    import hashlib
-    import json
-
-    rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69
-    assert (
-        hashlib.sha256(
-            json.dumps(rows[:61], sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-        == "3b93696d8a5fd0d74e0e4afa9b6de930aa7032b21d702a794c31ae99911b1a66"
-    )
-    for row in rows[:61]:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        ), row["destination"]
 
 
 def test_grid_failed_error_hook_still_clears_native_paths_and_releases_painter(

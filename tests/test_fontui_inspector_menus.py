@@ -1,9 +1,7 @@
 # this_file: tests/test_fontui_inspector_menus.py
-"""Lazy capture-once inspector menus and additive catalogue provenance."""
+"""Lazy capture-once inspector menus."""
 
 import ast
-import hashlib
-import json
 from pathlib import Path
 import runpy
 import sys
@@ -52,7 +50,7 @@ def test_menu_when_dispatched_then_captures_once_and_returns_owner(
 
 
 @pytest.mark.parametrize("title,module", CASES)
-def test_menu_when_catalogued_then_exact_hash_and_lazy_fly_imports(title, module):
+def test_menu_when_imported_then_lazy_fly_imports(title, module):
     path = ROOT / "Scripts/Font UI Lab" / (title + ".py")
     tree = ast.parse(path.read_text(), feature_version=(3, 11))
     assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body)
@@ -62,13 +60,3 @@ def test_menu_when_catalogued_then_exact_hash_and_lazy_fly_imports(title, module
         "fly.fp.world",
         "fly.ap.fontui." + module,
     }
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    (row,) = [row for row in rows if row["key"] == "font_ui_lab_" + module]
-    assert row["destination"] == str(path.relative_to(ROOT))
-    assert row["destination_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    assert row["app_api"] == "fontlabapp.fontui." + module + ".show"
-    assert row["native_acceptance"] == "pending"
-    assert row["license"] == "Apache-2.0"
-    assert row["source_body_redistributed"] is False
-    assert row["counted_in_130_sample_migration"] is False
-    assert "source_url" not in row and "app_minimum" not in row

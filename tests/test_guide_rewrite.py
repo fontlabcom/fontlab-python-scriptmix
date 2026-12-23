@@ -12,8 +12,6 @@ from test_components import components  # noqa: F401
 from test_guides import guides  # noqa: F401
 from test_masters import masters  # noqa: F401
 
-from menu_layout import released_bytes
-
 TOOLS = [
     ("Clear Glyph Guides", "ClearGuides"),
     ("Copy Guides Between Masters", "CopyGuides"),
@@ -132,27 +130,6 @@ def test_list_editor_invalid_row_refuses_complete_write(rewrite, bad):
     dialog.apply_button.clicked.emit()
     assert not rewrite.state.history and not layers["H"]["Bold"].guidelines
     assert "row 1:" in dialog.last_error and not dialog._snapshot_valid
-
-
-def test_all64_released_rows_and_menus_remain_immutable():
-    import hashlib
-    import json
-    from pathlib import Path
-
-    root = Path(__file__).parents[1]
-    rows = json.loads((root / "migration.json").read_text())
-    assert len(rows) == 69
-    assert (
-        hashlib.sha256(
-            json.dumps(rows[:64], sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-        == "2685650af3e45013fd9c63a0718fc64c8b13c16f80f65b11cbd65c21893e5f1c"
-    )
-    for row in rows[:64]:
-        assert (
-            hashlib.sha256(released_bytes(root, row)).hexdigest()
-            == row["destination_sha256"]
-        )
 
 
 def test_clear_keeps_all_original_filters_and_native_hint_guides(rewrite):

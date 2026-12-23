@@ -3,23 +3,37 @@
 
 import hashlib
 import importlib.util
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
+from tests_docs.menu_fixture import add_report
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_catalogue_when_built_then_every_menu_has_exact_source_inclusion():
+@pytest.mark.parametrize("command", [["src_docs/build.py"], ["-m", "src_docs.build"]])
+def test_build_cli_shows_help(command):
+    help_text = subprocess.check_output(
+        [sys.executable, *command, "--help"], cwd=ROOT, text=True
+    )
+    assert "--serve" in help_text
+
+
+def test_catalogue_when_built_then_every_menu_has_exact_source_inclusion(tmp_path):
     spec = importlib.util.spec_from_file_location(
         "docs_build", ROOT / "src_docs/build.py"
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    module.catalogue(ROOT)
+    shutil.copytree(ROOT / "Scripts", tmp_path / "Scripts")
+    shutil.copy(ROOT / "menu.toml", tmp_path)
+    module.catalogue(tmp_path, revision="a" * 40)
     menus = sorted((ROOT / "Scripts").glob("*/*.py"))
-    pages = list((ROOT / "src_docs/md/scripts").glob("*/*.md"))
+    pages = list((tmp_path / "src_docs/md/scripts").glob("*/*.md"))
     pages = [p for p in pages if p.name != "index.md"]
     assert len(menus) == len(pages), "Every menu needs its own source page"
     for source in menus:
@@ -34,12 +48,13 @@ def test_catalogue_when_menu_is_removed_then_stale_page_is_removed(tmp_path):
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    scripts = tmp_path / "Scripts/Reports"
-    scripts.mkdir(parents=True)
-    source = scripts / "A report.py"
-    source.write_text('"""Read a font."""\n')
+    source = add_report(tmp_path, "A report.py", '"""Read a font."""\n')
     module.catalogue(tmp_path, revision="a" * 40)
     source.unlink()
+    with pytest.raises(ValueError, match="A report.py"):
+        module.catalogue(tmp_path, revision="a" * 40)
+    assert (tmp_path / "src_docs/md/scripts/reports/a-report.md").exists()
+    (tmp_path / "menu.toml").write_text("tool = []\n")
     module.catalogue(tmp_path, revision="a" * 40)
     assert not [
         p
@@ -54,10 +69,8 @@ def test_catalogue_when_filenames_collapse_to_one_slug_then_refuses(tmp_path):
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    folder = tmp_path / "Scripts/Reports"
-    folder.mkdir(parents=True)
-    (folder / "A B.py").write_text("pass\n")
-    (folder / "A-B.py").write_text("pass\n")
+    add_report(tmp_path, "A B.py", '"""Read a font."""\n')
+    add_report(tmp_path, "A-B.py", '"""Read a font."""\n')
     (tmp_path / "Scripts/ignored.txt").write_text("not a menu")
     (tmp_path / "Scripts/Empty").mkdir()
     with pytest.raises(ValueError, match="Duplicate documentation slug"):

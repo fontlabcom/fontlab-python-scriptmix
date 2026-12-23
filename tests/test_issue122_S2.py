@@ -19,7 +19,7 @@ from typing import ClassVar
 
 import pytest
 from _fgpackage_support import fg_package
-from conftest import app_names_used, app_namespace, check_real_app_names
+from conftest import app_names_used, app_namespace, check_real_app_names, menu_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "Scripts/Metrics"
@@ -1400,13 +1400,7 @@ def diagram_font():
 
 
 def test_diagram_file_when_read_then_read_only_house_text():
-    import json
-    from menu_layout import source_bytes
-
-    path = f"Scripts/Metrics/{DIAGRAM}.py"
-    rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(row["source"] for row in rows if row["source"]["path"] == path)
-    text = source_bytes(ROOT, source).decode()
+    text = menu_bytes(ROOT, f"Scripts/Metrics/{DIAGRAM}.py").decode()
     assert (METRICS / "Vertical Metrics.py").is_file()
     assert text.startswith(f"# this_file: Scripts/Metrics/{DIAGRAM}.py\n")
     assert "# SPDX-License-Identifier: Apache-2.0" in text.splitlines()[1]

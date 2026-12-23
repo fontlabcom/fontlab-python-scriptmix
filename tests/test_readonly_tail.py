@@ -1,13 +1,9 @@
 # this_file: tests/test_readonly_tail.py
 # SPDX-License-Identifier: Apache-2.0
-"""Complete remaining static read-only panels and immutable released57 menus."""
+"""Complete remaining static read-only panels."""
 
 from conftest import app_module_name, app_source_path, register_app_module
-from _migration_history import before_contours_rename
-from menu_layout import released_bytes
-import hashlib
 import importlib.util
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -17,7 +13,6 @@ from test_anchors import AnchorRect, anchors, components, masters  # noqa: F401
 from test_proof import Widget
 
 ROOT = Path(__file__).parents[1]
-RELEASED57_DIGEST = "96639ca3078fb00fd90919b87e2217679e30d723e86fac361f327af527bc46b9"
 TOOLS = [
     ("Cleanup/Select Unreferenced Glyphs", "Dialog"),
     ("Masters/Interpolation Preview", "Interpolation"),
@@ -294,21 +289,3 @@ def test_readonly_tail_blocked_slider_change_is_refused_before_cached_paint(revi
 )
 def test_readonly_tail_complete_menu_exists(path):
     assert (ROOT / "Scripts" / path).is_file(), f"Missing complete tool: {path}"
-
-
-def test_readonly_tail_prior57_manifest_and_every_menu_byte_remain_immutable():
-    rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69, "Retain all 59 released tools and the complete new mapping"
-    assert (
-        hashlib.sha256(
-            json.dumps(
-                before_contours_rename(rows[:57]), sort_keys=True, separators=(",", ":")
-            ).encode()
-        ).hexdigest()
-        == RELEASED57_DIGEST
-    )
-    for row in rows[:57]:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        ), row["destination"]

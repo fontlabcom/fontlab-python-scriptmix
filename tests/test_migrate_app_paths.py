@@ -42,3 +42,12 @@ def test_rewrite_when_short_ap_then_requires_fly_import():
         tool.rewrite("from fly import ap\nap.old", aliases)
         == "from fly import ap\nap.core.new"
     )
+
+
+def test_sources_include_live_menu_and_exclude_archive(tmp_path):
+    menu = tmp_path / "menu.toml"
+    menu.touch()
+    history = tmp_path / "provenance"
+    history.mkdir()
+    (history / "record.json").touch()
+    assert tool.sources(tmp_path) == [menu]

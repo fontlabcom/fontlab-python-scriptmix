@@ -20,7 +20,6 @@ layer). They do not prove native FontLab behaviour.
 import ast
 import importlib.util
 import itertools
-import json
 import re
 import sys
 from pathlib import Path
@@ -34,6 +33,7 @@ from conftest import (
     app_names_used,
     app_namespace,
     check_real_app_names,
+    menu_bytes,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,9 +95,7 @@ def path_of(title: str) -> Path:
 
 def source_text(title: str) -> str:
     """Static historical source oracles retain exact menu bytes after consolidation."""
-    from menu_layout import _menu_bytes
-
-    return _menu_bytes(ROOT, str(path_of(title).relative_to(ROOT))).decode()
+    return menu_bytes(ROOT, str(path_of(title).relative_to(ROOT))).decode()
 
 
 def load(title: str) -> ModuleType:
@@ -1237,15 +1235,6 @@ def test_panel_when_no_font_then_message_and_action_disabled(
     assert world.notifications() == []
     panel.close()
     assert world.closed == [module.KEY]
-
-
-def test_sources_when_hashed_then_match_rescue_index() -> None:
-    index = json.loads((ROOT / "rescue-index.json").read_text())
-    rows = {row["target"]: row for row in index["menus"]}
-    for title, stem in SOURCES.items():
-        row = rows[f"rescued/samples/{stem}"]
-        assert row["menu"] == f"Scripts/{FOLDER}/{title}.py", (row["menu"], title)
-        assert len(row["target_sha256"]) == 64
 
 
 # ---------------------------------------------------------------- Placeholder Glyphs

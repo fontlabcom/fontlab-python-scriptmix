@@ -34,14 +34,6 @@ SCRIPTS = {
     "Sync Sidebearings": "Masters",
     "Empty Layers": "Cleanup",
 }
-SOURCES = {
-    "Copy Outline To Mask": "masters_copy_to_mask.py",
-    "Copy Layer Between Masters": "masters_copy_layer.py",
-    "Restore Backup Layer": "masters_restore_backup.py",
-    "Layer Cleanup": "masters_layer_cleanup.py",
-    "Sync Sidebearings": "masters_sync_metrics.py",
-    "Empty Layers": "cleanup_empty_layers.py",
-}
 PANELS = [
     "Copy Outline To Mask",
     "Copy Layer Between Masters",
@@ -2063,20 +2055,6 @@ def test_main_when_called_then_panel_shown_under_key(world: World, title: str) -
     world.use([Glyph("x", {"Light": {}, "Bold": {}})])
     module.main()
     assert world.shown and world.shown[0][0] == module.KEY
-
-
-def test_sources_when_hashed_then_match_rescue_index() -> None:
-    import json
-
-    index = json.loads((ROOT / "rescue-index.json").read_text())
-    rows = {row["target"]: row["target_sha256"] for row in index["menus"]}
-    for title, stem in SOURCES.items():
-        target = f"rescued/samples/{stem}"
-        assert target in rows, target
-        menu = next(r["menu"] for r in index["menus"] if r["target"] == target)
-        assert menu == f"Scripts/{SCRIPTS[title]}/{title}.py", (menu, title)
-        assert len(rows[target]) == 64
-    assert "rescued/samples/masters_backup_layer.py" in rows
 
 
 def test_copy_checked_subset_when_selected_then_one_transaction(world: World) -> None:

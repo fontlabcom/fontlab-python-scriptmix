@@ -46,4 +46,6 @@ Use page tags and categories to connect related tasks. The navigation follows
 
 This section documents the source-only build helper for contributors.
 
-The generator reads source files and recorded hashes without importing menu scripts.
+Add or remove a script and its `[[tool]]` row in `menu.toml` together.
+Run `python3 menu_layout.py` with Python 3.11 or later. The generator checks
+the menu and computes hashes from source files without importing the scripts.

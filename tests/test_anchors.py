@@ -1,13 +1,9 @@
 # this_file: tests/test_anchors.py
 # SPDX-License-Identifier: Apache-2.0
-"""Complete three anchor panels, native-shaped state and immutable prior54."""
+"""Complete three anchor panels and native-shaped state."""
 
 from conftest import app_module_name, app_source_path, register_app_module
-from _migration_history import before_contours_rename
-from menu_layout import released_bytes
-import hashlib
 import importlib.util
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -29,7 +25,6 @@ TOOLS = [
     ("Compatibility Report", "AnchorCompatibility"),
     ("Mark Attachment Preview", "MarkPreview"),
 ]
-RELEASED54_DIGEST = "930fa7266be5d8e3a830355caf3e7296e3002dc3cec5267a824406e5c3acf07e"
 
 
 class AnchorCombo(Combo):
@@ -72,24 +67,6 @@ class AnchorRect(Rect):
 @pytest.mark.parametrize("title,klass", TOOLS)
 def test_complete_anchor_menu_exists(title, klass):
     assert (ROOT / "Scripts/Anchors" / (title + ".py")).is_file(), title
-
-
-def test_immutable_prior54_manifest_and_menu_hashes():
-    rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69
-    assert (
-        hashlib.sha256(
-            json.dumps(
-                before_contours_rename(rows[:54]), sort_keys=True, separators=(",", ":")
-            ).encode()
-        ).hexdigest()
-        == RELEASED54_DIGEST
-    )
-    for row in rows[:54]:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        ), row["destination"]
 
 
 def test_compatibility_columns_show_every_bound_master_after_late_binding(anchors):

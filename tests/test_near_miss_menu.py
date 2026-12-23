@@ -1,8 +1,6 @@
 # this_file: tests/test_near_miss_menu.py
-"""Complete lazy dispatch and pinned originals; never execute third-party code."""
+"""Complete lazy dispatch without executing third-party code."""
 
-import hashlib
-import json
 import runpy
 import sys
 from pathlib import Path
@@ -37,13 +35,3 @@ def test_menus_when_inspected_then_lazy_and_when_run_then_shared_show(
     calls.clear()
     runpy.run_path(str(path), run_name="__main__")
     assert calls == [key]
-    row = next(
-        r
-        for r in json.loads((ROOT / "additional-tools.json").read_text())
-        if r["key"] == key
-    )
-    assert row["destination_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    assert (
-        row["native_acceptance"] == "pending"
-        and row["counted_in_130_sample_migration"] is False
-    )

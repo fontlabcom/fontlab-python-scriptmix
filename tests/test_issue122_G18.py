@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 from _wp07_routes import behavior_path
-from conftest import app_names_used, check_real_app_names, resolve_app_sources
+from conftest import app_names_used, check_real_app_names, menu_bytes, resolve_app_sources
 import _wp03_proof as proof_contract
 
 proof_env = proof_contract.proof_env
@@ -126,6 +126,8 @@ def host(monkeypatch: Any) -> Any:
         monkeypatch,
         "fly.ap.core.scripting",
         current_package=lambda *args: package,
+        names_selected_names=lambda: [],
+        select_glyphs=lambda *a: None,
         layer_selection_api=lambda: sys.modules["fly.ap.masters.layers.selection"],
         kerning_tool_backends=lambda: NS(batch=sys.modules["fly.ap.kerning.batch"]),
         masters_api=lambda: sys.modules["fly.ap.masters.inspect.model"],
@@ -307,16 +309,7 @@ def test_panel_names_do_not_shadow_native_members() -> None:
     for name in PATHS:
         path = ROOT / "Scripts" / (name + ".py")
         if name.startswith("Kerning/"):
-            import json
-            from menu_layout import source_bytes
-
-            ledger = json.loads((ROOT / "menu-consolidations.json").read_text())
-            source = next(
-                row["source"]
-                for row in ledger["transitions"]
-                if row["source"]["path"] == "Scripts/" + name + ".py"
-            )
-            tree = ast.parse(source_bytes(ROOT, source))
+            tree = ast.parse(menu_bytes(ROOT, path.relative_to(ROOT).as_posix()))
         else:
             tree = ast.parse(behavior_path(path).read_text())
         for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):

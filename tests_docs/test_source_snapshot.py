@@ -8,6 +8,8 @@ from urllib.parse import quote
 
 import pytest
 
+from tests_docs.menu_fixture import add_report
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -22,10 +24,10 @@ def test_menu_source_when_filename_contains_punctuation_then_exact_safe_include(
     )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    source = tmp_path / "Scripts/Reports" / name
-    source.parent.mkdir(parents=True)
-    data = b'"""Owned report fixture."""\nprint("source is not executed")\n'
-    source.write_bytes(data)
+    source = add_report(
+        tmp_path, name, '"""Owned report fixture."""\nprint("source is not executed")\n'
+    )
+    data = source.read_bytes()
     module.catalogue(tmp_path, revision="a" * 40)
     pages = [
         p
@@ -87,19 +89,17 @@ def _git(repo, *args):
 
 
 def _repo_with_scripts(tmp_path):
-    scripts = tmp_path / "Scripts/Reports"
-    scripts.mkdir(parents=True)
-    (scripts / "Committed.py").write_bytes(b'"""Committed."""\n')
-    (scripts / "Dirty.py").write_bytes(b'"""Dirty."""\n')
+    add_report(tmp_path, "Committed.py", '"""Committed."""\n')
+    dirty = add_report(tmp_path, "Dirty.py", '"""Dirty."""\n')
     _git(tmp_path, "init", "-q")
-    _git(tmp_path, "add", "Scripts")
+    _git(tmp_path, "add", "Scripts", "menu.toml")
     _git(tmp_path, "commit", "-qm", "init")
     import subprocess
 
     head = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True
     ).strip()
-    return scripts, head
+    return dirty, head
 
 
 def test_catalogue_when_menu_is_committed_then_link_is_kept(tmp_path):
@@ -110,21 +110,21 @@ def test_catalogue_when_menu_is_committed_then_link_is_kept(tmp_path):
 
 
 def test_catalogue_when_menu_is_dirty_then_no_false_immutable_link(tmp_path):
-    scripts, head = _repo_with_scripts(tmp_path)
-    (scripts / "Dirty.py").write_bytes(b'"""Dirty edited."""\n')
+    dirty, head = _repo_with_scripts(tmp_path)
+    dirty.write_text(dirty.read_text().replace('"""Dirty."""', '"""Dirty edited."""'))
     _build_module().catalogue(tmp_path, revision=head)
     page = (tmp_path / "src_docs/md/scripts/reports/dirty.md").read_text()
     assert "/blob/" not in page
     assert "not committed at" in page and head[:12] in page
-    assert hashlib.sha256(b'"""Dirty edited."""\n').hexdigest() in page
+    assert hashlib.sha256(dirty.read_bytes()).hexdigest() in page
     assert (
         "/blob/" in (tmp_path / "src_docs/md/scripts/reports/committed.md").read_text()
     )
 
 
 def test_catalogue_when_menu_is_untracked_then_no_false_immutable_link(tmp_path):
-    scripts, head = _repo_with_scripts(tmp_path)
-    (scripts / "Fresh.py").write_bytes(b'"""Fresh."""\n')
+    _, head = _repo_with_scripts(tmp_path)
+    add_report(tmp_path, "Fresh.py", '"""Fresh."""\n')
     _build_module().catalogue(tmp_path, revision=head)
     page = (tmp_path / "src_docs/md/scripts/reports/fresh.md").read_text()
     assert "/blob/" not in page and "not committed at" in page

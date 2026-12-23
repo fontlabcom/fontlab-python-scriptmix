@@ -163,23 +163,11 @@ def stage_panel(studio, panel):
 
 
 def historical_text(path):
-    """Resolve immutable historical menu bytes solely for source assertions."""
-    import importlib.util
-    import json
+    """Read the menu source for static assertions."""
+    from conftest import menu_bytes
 
     root = path.parents[2]
-    spec = importlib.util.spec_from_file_location(
-        "wp03_menu_layout", root / "menu_layout.py"
-    )
-    resolver = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(resolver)
-    rows = json.loads((root / "menu-consolidations.json").read_text())["transitions"]
-    source = next(
-        row["source"]
-        for row in rows
-        if row["source"]["path"] == path.relative_to(root).as_posix()
-    )
-    return resolver.source_bytes(root, source).decode()
+    return menu_bytes(root, path.relative_to(root).as_posix()).decode()
 
 
 def spacing_writer(world, name, glyphs, selection=None):

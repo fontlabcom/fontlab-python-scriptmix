@@ -8,7 +8,6 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from menu_layout import released_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = (
@@ -51,55 +50,10 @@ def test_menu_import_is_lazy_and_main_returns_exact_owned_dialog(
     assert calls == ["type", "show"], "FontLab script execution must use the same owner"
 
 
-def test_prior68_migration_rows_and_payloads_are_unchanged():
-    import hashlib
-    import json
-
-    path = ROOT / "migration.json"
-    rows = json.loads(path.read_text())
-    assert len(rows) == 69
-    assert (
-        hashlib.sha256((json.dumps(rows[:68], indent=2) + "\n").encode()).hexdigest()
-        == "ef87bc7a69eef091a3061dfed5fee748631edca8576b6fdf0c2ebf9a99cff415"
-    )
-    for row in rows:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        )
-
-
-def test_additional_reporter_provenance_and_acceptance_cover_exact_new_menus():
+def test_foreground_reporters_explain_how_to_close():
     import ast
-    import hashlib
-    import json
 
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    rows = [row for row in rows if row["kind"] == "foreground-adaptation"]
-    assert len(rows) == 1 and {row["title"] for row in rows} == {v[0] for v in CASES}
-    for row in rows:
-        path = Path(row["destination"])
-        assert path.parts == ("Scripts", "Reports", row["title"] + ".py")
-        assert row["key"] == next(v[1] for v in CASES if v[0] == row["title"])
-        assert row["license"] == "Apache-2.0" and row["kind"] == "foreground-adaptation"
-        assert row["counted_in_130_sample_migration"] is False
-        assert row["native_acceptance"] == "passed", (
-            "Native pending reporters cannot be released"
-        )
-        assert row["native_evidence"] and all(
-            len(v) == 64 for v in row["native_evidence"].values()
-        )
-        assert row["upstream_repository"].startswith("https://github.com/")
-        assert all(
-            len(row[key]) == 64
-            for key in ("source_sha256", "license_sha256", "destination_sha256")
-        )
-        payload = (ROOT / path).read_bytes()
-        assert hashlib.sha256(payload).hexdigest() == row["destination_sha256"]
-        assert all(
-            c in "0123456789abcdef"
-            for key in ("source_sha256", "license_sha256", "destination_sha256")
-            for c in row[key]
-        )
-        ast.parse(payload, feature_version=(3, 11))
-        assert "foreground" in payload.decode().lower() and "Close" in payload.decode()
+    for title, _, _ in CASES:
+        source = (ROOT / "Scripts/Reports" / f"{title}.py").read_text()
+        ast.parse(source, feature_version=(3, 11))
+        assert "foreground" in source.lower() and "Close" in source

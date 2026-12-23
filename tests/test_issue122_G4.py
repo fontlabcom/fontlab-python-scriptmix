@@ -14,11 +14,9 @@ from types import SimpleNamespace as NS
 from typing import Any, ClassVar
 
 import pytest
-from menu_layout import released_bytes
-import json
 from _fgpackage_support import fg_package
 from _message_box_support import assert_owned_message, message_box_type
-from conftest import app_names_used, check_real_app_names
+from conftest import app_names_used, check_real_app_names, menu_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = ("Node Duplicator", "Smart Slant")
@@ -865,11 +863,7 @@ def test_menu_file_exists(title: str) -> None:
 
 
 def historical_text(title):
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row = next(
-        row for row in rows if row["destination"] == f"Scripts/Contours/{title}.py"
-    )
-    return released_bytes(ROOT, row).decode()
+    return menu_bytes(ROOT, f"Scripts/Contours/{title}.py").decode()
 
 
 def load(title: str) -> dict[str, Any]:

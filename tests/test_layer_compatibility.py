@@ -2,9 +2,7 @@
 """Run only first-party menu/core code; source originals remain read-only."""
 
 import ast
-import hashlib
 import importlib.util
-import json
 import runpy
 import sys
 from pathlib import Path
@@ -52,11 +50,3 @@ def test_actual_core_when_later_path_differs_after_anchors_then_full_report(
     )
     text = mod.render((mod.GlyphLayers("second", layers),))
     assert "anchors differ:" in text and "B has line" in text and "C has curve" in text
-
-
-def test_new_provenance_when_added_then_hash_license_and_original_denominator():
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row = next(v for v in rows if v["key"] == "layer_compatibility")
-    assert row["license"] == "Apache-2.0" and row["native_acceptance"] == "pending"
-    assert row["counted_in_130_sample_migration"] is False
-    assert row["destination_sha256"] == hashlib.sha256(MENU.read_bytes()).hexdigest()

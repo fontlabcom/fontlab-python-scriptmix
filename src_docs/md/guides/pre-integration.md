@@ -32,7 +32,7 @@ explicit; Glyphs background ordering and automatic tool suppression are absent.
 Native geometry, pixels, clipping, lifecycle and preservation checks pass.
 The complete prior68 regression passes after the measured guide-date correction.
 App v0.2.23 and Scriptmix v1.0.18 pass downloaded-tag native and asset verification.
-`additional-tools.json` records their independent provenance and evidence.
+`provenance/additional-tools.json` records their independent provenance and evidence.
 They do not increase the130sample migration denominator or its68accepted rows.
 
 ## Installation and Reports
@@ -41,7 +41,7 @@ Copy the contents of `Scripts` into your FontLab Scripts menu folder. Keep the c
 
 Open a font, then run Empty Glyphs, Open Contours or Font Overview from Reports. The dialogs are modeless: edit the font and Rescan/Refresh when needed. Empty Glyphs can hide intentional whitespace. Select chosen rows, or leave rows unselected to select all results. Selection refuses results after changing the current font; rescan first. Reports read all masters without changing geometry. Closing a report disconnects its signals. Re-running replaces its old window. Close also destroys the native dialog after its event finishes. All eight reports share this lifecycle code through `fly.ap.core.scripting`.
 
-Sources stay archived until full reconciliation; `migration.json` records exact Apache-2.0 provenance/hashes and WORK.md retains native acceptance receipts.
+Sources stay archived until full reconciliation; `provenance/migration.json` records exact Apache-2.0 provenance/hashes and WORK.md retains native acceptance receipts.
 
 A failed scan or table refresh invalidates selection until a complete rescan succeeds. Partial results are cleared; explicit selection calls also refuse them.
 

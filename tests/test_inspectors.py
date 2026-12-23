@@ -2,19 +2,21 @@
 # SPDX-License-Identifier: Apache-2.0
 """Complete original metrics and outline menu acceptance with native-shaped doubles."""
 
-from conftest import app_module_name, app_source_path, register_app_module
+from conftest import (
+    app_module_name,
+    app_source_path,
+    menu_bytes,
+    original_source,
+    register_app_module,
+)
 from pathlib import Path
-from _migration_history import preserved_source
-from menu_layout import _menu_bytes, current_rows, released_bytes
 
 import pytest
 import _wp03_inspectors as width_contract
 import _wp03_proof as proof_contract
 
 import ast
-import hashlib
 import importlib.util
-import json
 import sys
 from types import SimpleNamespace as NS
 
@@ -28,21 +30,6 @@ from test_proof import Box, Signal, Widget
 
 width_env = width_contract.width_env
 proof_env = proof_contract.proof_env
-
-import ast
-import hashlib
-import importlib.util
-import json
-import sys
-from types import SimpleNamespace as NS
-
-from test_masters import (
-    Item,
-    MasterWidget,
-    masters,  # noqa: F401
-)
-from test_proof import Box, Signal, Widget
-
 
 ROOT = Path(__file__).parents[1]
 TOOLS = [
@@ -440,37 +427,6 @@ def test_width_mixed_zero_missing_numeric_display_and_select_exactly_flagged(wid
     assert not panel.rows and panel.source is None
 
 
-# Immutable Scriptmix v1.0.6: all 45 rows serialized with sorted keys and
-# separators=(",", ":"). Verify this literal from the tag, never from current rows.
-RELEASED_V1_0_6_MANIFEST_SHA256 = (
-    "58d98d7622a78373b989e61a21e9c947ee1354a17b69b96c042091840df749e2"
-)
-
-
-def _assert_released45_invariant(rows: list[dict], root: Path) -> None:
-    """Verify immutable released provenance and menu bytes without requiring Git."""
-    assert len(rows) == 69, "Expected all 69 current candidate migration rows"
-    released = rows[:45]
-    digest = hashlib.sha256(
-        json.dumps(released, sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-    assert digest == RELEASED_V1_0_6_MANIFEST_SHA256, (
-        "The immutable v1.0.6 manifest rows changed"
-    )
-    for row in released:
-        assert (
-            hashlib.sha256(released_bytes(root, row)).hexdigest()
-            == row["destination_sha256"]
-        ), f"Changed released menu bytes: {row['destination']}"
-
-
-def test_previous45_manifest_rows_and_menu_bytes_stay_exact():
-    """Keep all prior release rows and menu bytes exact in checkouts or archives."""
-    _assert_released45_invariant(
-        json.loads((ROOT / "migration.json").read_text()), ROOT
-    )
-
-
 @pytest.mark.parametrize(
     "title,klass,view_name",
     [
@@ -767,23 +723,13 @@ def test_original_constants_helpers_classes_and_signal_interfaces(request):
     root = request.config.getoption("--original-source-root")
     if root is None:
         pytest.skip("Original source audit requires --original-source-root")
-    rows = current_rows(ROOT)
     for category, title, klass in TOOLS:
-        row = next(
-            r for r in rows if r["destination"] == f"Scripts/{category}/{title}.py"
-        )
-        before = ast.parse(preserved_source(root, row["source"]).read_text())
+        prefix = "outlines" if category == "Contours" else "metrics"
+        filename = f"{prefix}_{title.lower().replace(' ', '_')}.py"
+        original = "fontlab-python-examples/_old/part4/fontlab-samples/samples/" + filename
+        before = ast.parse(original_source(root, original).read_text())
         if klass in ("WidthTable", "SpacingPreview"):
-            from menu_layout import source_bytes
-
-            transition = next(
-                record
-                for record in json.loads(
-                    (ROOT / "menu-consolidations.json").read_text()
-                )["transitions"]
-                if record["source"]["path"] == row["destination"]
-            )
-            after = ast.parse(source_bytes(ROOT, transition["source"]))
+            after = ast.parse(menu_bytes(ROOT, f"Scripts/{category}/{title}.py"))
         else:
             after = ast.parse(inspector_path(category, title).read_text())
 
@@ -875,27 +821,6 @@ def test_final_master_domain_check_follows_all_snapshot_reads(
     dialog = getattr(inspectors.module(title), klass)()
     assert not dialog._snapshot_valid and dialog.package is None
     assert "Masters changed" in dialog.last_error
-
-
-@pytest.mark.parametrize("field", ["source_sha256", "destination_sha256"])
-def test_released45_fixed_manifest_rejects_changed_provenance(field):
-    """A changed prior row cannot redefine the released manifest baseline."""
-    rows = json.loads((ROOT / "migration.json").read_text())
-    rows[0][field] = "0" * 64
-    with pytest.raises(AssertionError, match="v1.0.6 manifest"):
-        _assert_released45_invariant(rows, ROOT)
-
-
-def test_released45_fixed_manifest_rejects_changed_menu_bytes(tmp_path):
-    """A correct manifest still rejects a changed released menu payload."""
-    rows = json.loads((ROOT / "migration.json").read_text())
-    for row in rows[:45]:
-        destination = tmp_path / row["destination"]
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(_menu_bytes(ROOT, row["destination"]))
-    (tmp_path / rows[0]["destination"]).write_bytes(b"# changed menu\n")
-    with pytest.raises(AssertionError, match="released menu bytes"):
-        _assert_released45_invariant(rows, tmp_path)
 
 
 def test_spacing_empty_string_paints_prompt_without_glyph_geometry(inspectors):

@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from types import ModuleType
 
-from menu_layout import _menu_bytes
+from conftest import menu_bytes
 
 MENU = Path(__file__).parents[1] / "Scripts/Contours/Angularizzle.py"
 
@@ -21,7 +21,7 @@ def test_angularizzle_menu_is_lazy_typed_and_dispatches_one_owned_panel(monkeypa
     helper.angularizzle_dialog_type = lambda: type("Panel", (), {"KEY": "angularizzle"})
     helper.show_script_dialog = lambda panel, key: calls.append((panel.KEY, key))
     monkeypatch.setitem(sys.modules, "fly.ap.core.scripting", helper)
-    source = _menu_bytes(
+    source = menu_bytes(
         MENU.parents[2], str(MENU.relative_to(MENU.parents[2]))
     ).decode()
     tree = ast.parse(source, feature_version=(3, 11))

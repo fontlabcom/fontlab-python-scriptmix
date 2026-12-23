@@ -3,8 +3,6 @@
 """The complete anchor-copy panel on owned Qt-shaped controls."""
 
 from conftest import app_module_name, app_source_path, register_app_module
-from _migration_history import before_contours_rename
-from menu_layout import released_bytes
 import importlib.util
 import sys
 from pathlib import Path
@@ -16,25 +14,6 @@ from test_guides import guides  # noqa: F401
 from test_masters import masters  # noqa: F401
 
 ROOT = Path(__file__).parents[1]
-
-
-def test_all67_released_rows_and_menus_remain_byte_exact():
-    import hashlib
-    import json
-
-    rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69
-    digest = hashlib.sha256(
-        json.dumps(
-            before_contours_rename(rows[:67]), sort_keys=True, separators=(",", ":")
-        ).encode()
-    ).hexdigest()
-    assert digest == "fd69198872e2ac99337e7c8a1794ceb41f6cba973b63e97181cb23f5393eda2a"
-    for row in rows[:67]:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        )
 
 
 @pytest.fixture

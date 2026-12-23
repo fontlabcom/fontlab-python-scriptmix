@@ -1,9 +1,9 @@
 # this_file: tests/_wp05_outline_routes.py
-"""Current callable App routes and independently verified historical menu bytes."""
+"""Current callable App routes and menu sources for static checks."""
 
 from pathlib import Path
 
-from menu_layout import _menu_bytes
+from conftest import menu_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = {
@@ -46,5 +46,5 @@ def route_path(title: str) -> Path:
 
 
 def source_text(title: str) -> str:
-    """Read exact prior current bytes via the existing hash-checked resolver."""
-    return _menu_bytes(ROOT, f"Scripts/Contours/{title}.py").decode()
+    """Read the menu source for static checks after a move into App."""
+    return menu_bytes(ROOT, f"Scripts/Contours/{title}.py").decode()

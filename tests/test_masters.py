@@ -17,8 +17,6 @@ from conftest import (
 from test_proof import Box, Color, Signal, Widget
 from test_proof import load as proof_load
 
-from menu_layout import released_bytes
-
 ROOT = Path(__file__).parents[1]
 TOOLS = [
     ("Overview", "Overview"),
@@ -426,35 +424,17 @@ def test_actual_original_chart_draws_lines_bars_and_contains_failures(
             assert masters.painter.calls[-1][0] == "end"
 
 
-def test_previous_menu_records_and_current_bytes_unchanged():
-    import hashlib
-    import json
-
-    now = json.loads((ROOT / "migration.json").read_text())
-    old = now[:41]
-    assert (
-        hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()
-        == "cf656208d280bd9f1a7e74de6eaf79b497a837d38306e8068351566d93f6f7a4"
-    )
-    for row in old:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        )
-
-
 def test_external_original_defaults_and_signals_when_requested_then_match(request):
     import ast
-    import json
 
     source_root = request.config.getoption("--original-source-root")
     if source_root is None:
         pytest.skip("Original source-byte audit requires --original-source-root")
-    now = json.loads((ROOT / "migration.json").read_text())
     for title, klass in TOOLS:
-        row = next(r for r in now if r["destination"] == f"Scripts/Masters/{title}.py")
-        before = ast.parse(original_source(source_root, row["source"]).read_text())
-        after = ast.parse((ROOT / row["destination"]).read_text())
+        filename = f"masters_{title.lower().replace(' ', '_')}.py"
+        original = "fontlab-python-examples/_old/part4/fontlab-samples/samples/" + filename
+        before = ast.parse(original_source(source_root, original).read_text())
+        after = ast.parse((ROOT / "Scripts/Masters" / f"{title}.py").read_text())
 
         def constants(tree):
             return {

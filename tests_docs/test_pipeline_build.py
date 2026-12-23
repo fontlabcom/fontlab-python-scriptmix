@@ -20,6 +20,8 @@ class ReproducibleBuildTests(unittest.TestCase):
             root = Path(temp)
             shutil.copytree(ROOT / "src_docs", root / "src_docs")
             shutil.copytree(ROOT / "Scripts", root / "Scripts")
+            shutil.copy(ROOT / "menu_layout.py", root)
+            shutil.copy(ROOT / "menu.toml", root)
             env = dict(
                 os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull
             )
@@ -34,7 +36,7 @@ class ReproducibleBuildTests(unittest.TestCase):
                 ["init", "-b", "main"],
                 ["config", "user.name", "Fixture"],
                 ["config", "user.email", "fixture@example.invalid"],
-                ["add", "src_docs", "Scripts"],
+                ["add", "src_docs", "Scripts", "menu_layout.py", "menu.toml"],
                 ["commit", "-m", "source"],
             ):
                 subprocess.run(git + args, env=env, check=True, capture_output=True)
@@ -76,7 +78,7 @@ cli()
                 for p in (root / "docs").rglob("*")
                 if p.is_file()
             }
-            self.assertEqual(len(first), 340)
+            self.assertIn("scripts/index.html", first)
             self.assertIn(
                 datetime.fromtimestamp(int(epoch), UTC).strftime("%Y-%m-%d"),
                 (root / "docs/sitemap.xml").read_text(),

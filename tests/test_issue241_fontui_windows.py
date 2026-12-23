@@ -4,10 +4,8 @@
 import builtins
 import hashlib
 import html
-import json
 import runpy
 import sys
-import subprocess
 from pathlib import Path
 from types import ModuleType
 
@@ -36,70 +34,23 @@ def active_entry(script):
     )
 
 
-def historical_bytes(script):
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "wp03_menu_layout", ROOT / "menu_layout.py"
-    )
-    resolver = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(resolver)
-    rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(row["source"] for row in rows if row["source"]["path"] == script)
-    return resolver.source_bytes(ROOT, source)
-
-
 @pytest.mark.parametrize("script", DEMOS)
 def test_requirements_when_published_then_name_the_required_app_module(script):
     module = "fontlabapp." + DEMOS[script][0]
-    page = (
-        str(Path(script).relative_to("Scripts").with_suffix(""))
-        .lower()
-        .replace(" ", "-")
-    )
-    for relative in (
-        script,
-        f"src_docs/md/scripts/{page}.md",
-        f"docs/scripts/{page}.html",
+    path = active_path(script)
+    page = path.relative_to(ROOT / "Scripts").with_suffix("").as_posix()
+    page = page.lower().replace(" ", "-")
+    for source in (
+        path,
+        ROOT / f"src_docs/md/scripts/{page}.md",
+        ROOT / f"docs/scripts/{page}.html",
     ):
-        if relative == script:
-            text = historical_bytes(script).decode()
-        elif "TMetrics Window" in script and relative.endswith((".md", ".html")):
-            # The active catalogue removes absorbed menus. Preserve the exact
-            # original documentation oracle at its recorded source commit.
-            transitions = json.loads((ROOT / "menu-consolidations.json").read_text())[
-                "transitions"
-            ]
-            source = next(
-                row["source"] for row in transitions if row["source"]["path"] == script
-            )
-            text = subprocess.check_output(
-                ["git", "show", source["commit"] + ":" + relative], cwd=ROOT
-            ).decode()
-        else:
-            text = (ROOT / relative).read_text()
-        text = html.unescape(text)
-        assert "App>=1.2.0" not in text, f"{relative}: no unproved numeric floor"
-        assert module in text, f"{relative}: name the App module this tool requires"
-        assert (
-            hashlib.sha256(historical_bytes(script)).hexdigest() in text
-            or relative == script
-        )
-    row = next(
-        r
-        for r in json.loads((ROOT / "additional-tools.json").read_text())
-        if r["destination"] == script
-    )
-    assert "app_minimum" not in row, (
-        "These module requirements have no verified release floor"
-    )
-    assert module in row["scope"]
-    assert (
-        module
-        in runpy.run_path(str(active_path(script)), run_name="inspection")[
-            "INSTALL_HINT"
-        ]
-    )
+        text = html.unescape(source.read_text())
+        assert "App>=1.2.0" not in text, f"{source}: no unproved numeric floor"
+        assert module in text, f"{source}: name the App module this tool requires"
+        if source != path:
+            assert hashlib.sha256(path.read_bytes()).hexdigest() in text
+    assert module in runpy.run_path(str(path), run_name="inspection")["INSTALL_HINT"]
     for relative in ("README.md", "src_docs/md/install.md", "docs/install.html"):
         assert module in (ROOT / relative).read_text(), (
             f"{relative}: retain the window exception"
@@ -175,27 +126,6 @@ def test_main_when_fontport_missing_then_prints_install_hint(
     monkeypatch.setattr(builtins, "__import__", fake)
     assert namespace["main"]() is None
     assert "needs fontlab-fontport" in capsys.readouterr().out
-
-
-@pytest.mark.parametrize("script", DEMOS)
-def test_row_when_indexed_then_matches_the_final_script_bytes(script):
-    rows = [
-        r
-        for r in json.loads((ROOT / "additional-tools.json").read_text())
-        if r["destination"] == script
-    ]
-    assert len(rows) == 1, f"{script}: exactly one additional-tools row"
-    row = rows[0]
-    assert (
-        row["destination_sha256"]
-        == hashlib.sha256(historical_bytes(script)).hexdigest()
-    )
-    assert row["kind"] == "independent-original-workflow-implementation"
-    assert row["native_acceptance"] == "pending" and row["license"] == "Apache-2.0"
-    assert (
-        row["counted_in_130_sample_migration"] is False
-        and row["source_body_redistributed"] is False
-    )
 
 
 @pytest.mark.parametrize("script", DEMOS)

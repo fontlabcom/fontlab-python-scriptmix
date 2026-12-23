@@ -11,6 +11,15 @@ Consumer integration, released archives and native execution remain separate che
 
 ## Unreleased
 
+- Issue 280 T02 replaces seven JSON ledgers with `menu.toml`. Check the 197
+  scripts, their headers and their 118 covered paths with `python3 menu_layout.py`
+  on Python 3.11+. Editing a script no longer requires a new digest.
+  The historical JSON files are unchanged under `provenance/`. NOTICE retains
+  the credits. The catalogue checks the live menu before replacing output.
+- Issue 254 isolates catalogue generation in the runtime tests. The prepared
+  suite passed 5,004 tests with four skips and left tracked pages untouched.
+  A separate strict rebuild passed all 62 documentation tests in scratch.
+
 - Documentation now uses fly-january 0.4.0 or later (remote theme assets).
 
 - Documentation builds require fly-january 0.3.0 or later. The hash lock selects 0.3.0.

@@ -14,7 +14,7 @@ Qualify the complete original tool denominator and owned native/history/lifetime
 
 ## Organization and checks
 
-`Scripts/` contains user actions; `tests/` checks source contracts/provenance; `docs/` and `src_docs/` hold documentation; `tests_docs/` checks its build. Frozen manifests identify original source pairs.
+`Scripts/` contains user actions; `tests/` checks source contracts/provenance; `docs/` and `src_docs/` hold documentation; `tests_docs/` checks its build. The seven JSON files under `provenance/` are historical records. Keep them unchanged and out of runtime, tests and builds.
 
 Use README prepared arm64 Python 3.11 runtime-cohort recipe, or set `SCRIPTMIX_APP_REQUIREMENT` to a reviewed App wheel/checkout before `sh test.sh`. Add matching peers with `SCRIPTMIX_EXTRA_REQUIREMENTS`. Run docs pipeline tests with the separate Python 3.13 hash lock; legacy docs checks additionally use pytest.
 
@@ -73,15 +73,17 @@ uv run --no-project --python cpython-3.11-macos-aarch64-none \
   Scripts tests tests_docs menu_layout.py src_docs/build.py
 ```
 
-Ruff 0.14.10 reports 36 existing findings in unchanged tests in this scope
-(measured 2026-11-13). These findings are inherited; the Issue 255 changed
-scripts/tests are clean. The separate
-26 findings (E402 17, E741 9) in eight frozen provenance-pinned Scripts remain
-suppressed by exact-path `[tool.ruff.lint.per-file-ignores]` in `pyproject.toml`,
-not fixed. Do not apply automatic fixes to historical scripts. Export an external
-`UV_CACHE_DIR` as in README.
+The current menu has 197 scripts in 15 categories. Add or remove a
+`Scripts/<Category>/<Tool>.py` file and its one `[[tool]]` row in `menu.toml`
+together. Use paths relative to `Scripts/`, including for verified replacements
+in `covers`. Preserve the module docstring, `this_file` and `FLM` headers.
+Only legacy files without an FLM header use `flm = false`. Follow README for
+`title`, `summary` and `opens`. Check with Python 3.11+ via `python3 menu_layout.py`.
+Keep behaviour tests and NOTICE credits when consolidating tools.
 
-`migration.json` is a frozen v0.2.0 record, not current pins.
+Ruff 0.14.10 reports 18 existing findings in tests (2026-12-23).
+Eight scripts have E402/E741 exceptions in `pyproject.toml`. Keep the paths
+in sync with moves and removals. Export an external `UV_CACHE_DIR` as in README.
 
 ## Host limits
 
@@ -143,7 +145,7 @@ installing into its user folder or publishing a site.
 
 ## Public site qualification
 
-Retain all 259 practical tools, the 350 classified source rows and the historical 68-of-130 native boundary. Source identity links and hashes must remain exact. Keep authored retained guides outside generated `docs/`. Follow README for the current exact-lock build. Independent source/privacy/legal review, actual main CI, immutable generated-output verification, settings readback and live browser checks remain required. The fly-january 0.4.0 or later (remote theme assets) build uses FontLab chrome and records 33 packages and 44 vendor assets before English-only omission; the complete transitive browser licence review remains open.
+Build the catalogue from the current menu. Keep the historical 350-script offline classification and 68-of-130 native boundary distinct from the current tool count. Source identity links and hashes must remain exact. Keep authored retained guides outside generated `docs/`. Follow README for the current exact-lock build. Independent source/privacy/legal review, actual main CI, immutable generated-output verification, settings readback and live browser checks remain required. The fly-january 0.4.0 or later (remote theme assets) build uses FontLab chrome and records 33 packages and 44 vendor assets before English-only omission; the complete transitive browser licence review remains open.
 
 ## Integration rounds
 

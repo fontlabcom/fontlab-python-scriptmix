@@ -488,15 +488,9 @@ def test_panel_uses_shared_shell_instead_of_repeating_safety_methods(title):
     import ast
 
     if title in (TITLES[1], TITLES[5]):
-        from menu_layout import source_bytes
-        import json
+        from conftest import menu_bytes
 
-        ledger = json.loads((ROOT / "menu-consolidations.json").read_text())
-        path = "Scripts/Font Info/" + title + ".py"
-        row = next(
-            row for row in ledger["transitions"] if row["source"]["path"] == path
-        )
-        source = source_bytes(ROOT, row["source"]).decode()
+        source = menu_bytes(ROOT, f"Scripts/Font Info/{title}.py").decode()
     else:
         source = behavior_path(ROOT / "Scripts/Font Info" / (title + ".py")).read_text()
     tree = ast.parse(source)

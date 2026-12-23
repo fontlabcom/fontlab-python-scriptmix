@@ -2,9 +2,7 @@
 """First-party menu and source-helper controls; reference bodies stay unread here."""
 
 import ast
-import hashlib
 import importlib.util
-import json
 import runpy
 import sys
 from pathlib import Path
@@ -43,15 +41,3 @@ def test_text_filter_calls_actual_reviewed_host_free_filter(monkeypatch):
     spec.loader.exec_module(helper)
     assert helper.filter_text("A1é🙂 Z", "A-Zé🙂 ") == "Aé🙂 Z"
     assert helper.filter_text("a1b2", "a-z") == "ab"
-
-
-def test_text_filter_provenance_is_separate_from_original_sample_denominator():
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    row = next(row for row in rows if row["key"] == "text_filter")
-    assert row["destination_sha256"] == hashlib.sha256(MENU.read_bytes()).hexdigest()
-    assert (
-        row["source_sha256"]
-        == "44e0ac6f376518937449bd92470683ffc45ed059e8ddeafb3d4c0518188c4d46"
-    )
-    assert row["native_acceptance"] == "pending" and row["license"] == "Apache-2.0"
-    assert row["counted_in_130_sample_migration"] is False

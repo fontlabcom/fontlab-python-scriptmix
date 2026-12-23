@@ -6,13 +6,12 @@ this_file: src_docs/md/backlog.md
 
 # Porting backlog
 
-The active menu contains 242 practical tools: 69 sample adaptations and 173
-additional tools. Source and native acceptance differ; new reviewed candidates
-retain their pending native status in `additional-tools.json` and their docstrings.
+The current menu is listed in `menu.toml`. This backlog tracks earlier ports
+and their native acceptance separately.
 
 These 61 archived launchers were removed from `Scripts`, not completed. Every
 original has a historical path/hash identity in the external archive described
-in NOTICE. `rescue-index.json` retains the
+in NOTICE. `provenance/rescue-index.json` retains the
 historical menu path, source path and SHA-256. The other 69 sample originals
 also retain their historical identities. The sample migration denominator stays 130; released
 acceptance remains 68/130, with the Italic Angle candidate and these 61 ports

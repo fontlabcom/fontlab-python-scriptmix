@@ -5,7 +5,6 @@
 import ast
 import importlib.util
 import inspect
-import json
 import math
 import sys
 from pathlib import Path
@@ -14,8 +13,7 @@ from typing import Any
 from unittest.mock import create_autospec, patch
 
 import pytest
-from conftest import app_module_name, app_names_used, check_real_app_names
-from menu_layout import _menu_bytes
+from conftest import app_module_name, app_names_used, check_real_app_names, menu_bytes
 
 ROOT = Path(__file__).parents[1]
 FILES = {
@@ -80,17 +78,7 @@ def load(key: str) -> Any:
 
 def historical_source(key: str) -> str:
     """Read exact source data for licence/metadata assertions; never execute archives."""
-    from menu_layout import source_bytes
-
-    if key == "sans":
-        return _menu_bytes(ROOT, str(FILES[key].relative_to(ROOT))).decode()
-    rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(
-        row["source"]
-        for row in rows
-        if row["source"]["path"] == str(FILES[key].relative_to(ROOT))
-    )
-    return source_bytes(ROOT, source).decode()
+    return menu_bytes(ROOT, FILES[key].relative_to(ROOT).as_posix()).decode()
 
 
 def test_installed_app_names(tmp_path: Path) -> None:

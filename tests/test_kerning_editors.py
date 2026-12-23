@@ -7,8 +7,6 @@ import sys
 from types import SimpleNamespace as NS
 from test_kerning import fixture_font
 from test_kerning import load as native_load
-from pathlib import Path
-import json
 
 import test_cov_b_kerning_values as migrated_values
 import test_cov_b_kerning_editors as migrated_editors
@@ -20,7 +18,7 @@ from types import SimpleNamespace as NS
 from test_kerning import fixture_font
 from test_kerning import load as native_load
 import pytest
-from menu_layout import source_bytes
+from _wp03_proof import identity
 
 pair_env = pair_support.pair_env
 
@@ -33,7 +31,6 @@ VALUE_PANELS = {
 }
 
 
-ROOT = Path(__file__).parents[1]
 TITLES = [
     "Copy Between Masters",
     "Pair Editor",
@@ -45,19 +42,7 @@ TITLES = [
 
 @pytest.mark.parametrize("title", TITLES)
 def test_requested_complete_editor_exists(title):
-    path = "Scripts/Kerning/" + title + ".py"
-    row = next(
-        row
-        for row in json.loads((ROOT / "menu-consolidations.json").read_text())[
-            "transitions"
-        ]
-        if row["source"]["path"] == path
-    )
-    assert source_bytes(ROOT, row["source"])
-    target = (
-        row["destination"]["path"] if row["acceptance"]["behavior_parity"] else path
-    )
-    assert (ROOT / target).is_file(), "Requested kerning editor is missing"
+    identity(title)
 
 
 load = native_load

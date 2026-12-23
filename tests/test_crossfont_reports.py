@@ -5,7 +5,6 @@ from pathlib import Path
 from types import ModuleType
 import runpy
 import sys
-import json
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,13 +24,3 @@ def test_complete_crossfont_menu_dispatch(monkeypatch, title, flag):
     calls.clear()
     runpy.run_path(str(ROOT / "Scripts/Reports" / f"{title}.py"), run_name="imported")
     assert calls == []
-    row = next(
-        r
-        for r in json.loads((ROOT / "additional-tools.json").read_text())
-        if r["title"] == title
-    )
-    assert (
-        row["source_license"] == "MIT"
-        and row["native_acceptance"] == "pending"
-        and not row["counted_in_130_sample_migration"]
-    )

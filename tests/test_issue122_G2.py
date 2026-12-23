@@ -20,9 +20,8 @@ from typing import Any, ClassVar
 import pytest
 from _figure_settings_support import settings_factory
 from _wp05_outline_routes import route_path
-from menu_layout import _menu_bytes
 from _message_box_support import assert_owned_message, message_box_type
-from conftest import app_names_used, check_real_app_names
+from conftest import app_names_used, check_real_app_names, menu_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
@@ -1144,7 +1143,7 @@ def prototype(w: Any, base: str = "a") -> Any:
 
 @pytest.mark.parametrize("relative", PATHS)
 def test_headers_public_words_and_annotations(relative: str) -> None:
-    source = _menu_bytes(ROOT, "Scripts/" + relative).decode()
+    source = menu_bytes(ROOT, "Scripts/" + relative).decode()
     tree = ast.parse(source, feature_version=(3, 11))
     assert f"this_file: Scripts/{relative}" in source
     doc = ast.get_docstring(tree)

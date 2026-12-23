@@ -3,8 +3,6 @@
 """Exercise additional menu routes through real App factories and lifecycle."""
 
 import importlib
-import json
-from menu_layout import source_bytes
 import importlib.util
 import runpy
 import sys
@@ -13,7 +11,7 @@ from types import ModuleType
 from types import SimpleNamespace as NS
 
 import pytest
-from conftest import app_source_path, resolve_app_sources
+from conftest import app_source_path, menu_bytes, resolve_app_sources
 from test_proof import Color, Signal, Widget
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,15 +32,9 @@ CASES = [
 @pytest.mark.parametrize("relative,factory,key", CASES)
 def test_menu_headers_and_one_category_depth(relative, factory, key):
     path = ROOT / "Scripts" / relative
-    ledger = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(
-        row["source"]
-        for row in ledger
-        if row["source"]["path"] == str(path.relative_to(ROOT))
-    )
-    lines = source_bytes(ROOT, source).decode().splitlines()
+    lines = menu_bytes(ROOT, f"Scripts/{relative}").decode().splitlines()
     category, title = Path(relative).parts
-    assert lines[0] == f"#FLM: {category} · {Path(title).stem}"
+    assert lines[0].replace("#FLM:", "# FLM:") == f"# FLM: {category} · {Path(title).stem}"
     assert f"# this_file: Scripts/{relative}" in lines[:5]
     assert len(path.relative_to(ROOT).parts) == 3
 

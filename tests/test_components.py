@@ -1,14 +1,11 @@
 # this_file: tests/test_components.py
 # SPDX-License-Identifier: Apache-2.0
-"""Complete component menus and immutable Git-free 49-tool baseline."""
+"""Complete component menus on owned Qt-shaped controls."""
 
 from conftest import app_module_name, app_source_path, register_app_module
-import hashlib
-import json
 from pathlib import Path
 
 import pytest
-from menu_layout import released_bytes
 
 import importlib.util
 import sys
@@ -25,86 +22,11 @@ TOOLS = [
     ("Report", "ComponentsReport"),
     ("Where Used", "WhereUsed"),
 ]
-RELEASED49_DIGEST = "5e5cc9b782a4ad26bd38ef7e803bdd3cd1d37e11a0c920d60738bc8a2840e111"
-RELEASED49_BYTES = {
-    "Scripts/Reports/Empty Glyphs.py": "24d24dc5af8d1e95870eb5134215f696a8fca90aa71e452c6cb2b04bed18c539",
-    "Scripts/Reports/Open Contours.py": "47f01b0930d1ad4464f09a717a5c8552d74415305fe7a07f98da2842065c6d29",
-    "Scripts/Reports/Font Overview.py": "913c65036087cbca7e8fdb2ad1f0939dba7544f8afb4d5396fe98ed29e51c388",
-    "Scripts/Reports/Live Glyph Info.py": "d950a1a7e3f38b38405c51fadc968acc0dcf571fd8eba5db9adb3cce354f3b10",
-    "Scripts/Reports/Glyph Table CSV.py": "633627b3f2d375b2e67abf6cea0b0ae355178be4771c8a6a2380a45dd5fa8a16",
-    "Scripts/Reports/Label Statistics.py": "160b4c80d899c42329bd4fb5264e9e2aec54400f8e1b7e230611ff1f40e8c2f9",
-    "Scripts/Reports/Nodes Near Zones.py": "e5a80cd4148f4e58f55e0a6d1515dd3311fdcf646dd0d69673f46498ecf1217c",
-    "Scripts/Reports/Unicode Coverage.py": "abadcdc25b285677df5922c92c1ba2b60a1463e327f124fe45d7a473a0a245ab",
-    "Scripts/Font Info/Glyph Order Preview and Export.py": "491df26b75a450f54e81c9ea49643c3509e5e1e70ab49ea072fc4702e7125966",
-    "Scripts/Font Info/Master Metrics Table.py": "4455e14f52b4db43cd372c2d5218af04e5f4afcf7c925f7f5a75de61402b8be1",
-    "Scripts/Font Info/Names and Credits.py": "22770ea8c13c0e5680a12f718a2d3d774139011938e33bd48a46808d3f3f2557",
-    "Scripts/Font Info/Unicode Ranges and Codepages.py": "e8fd9fab22d4aead8839c737d5a64fe0e8fd476aedc375728ee7e1de54b6cf14",
-    "Scripts/Font Info/Bump Font Version.py": "3f55b998e7650df88b8b470bdc756013fc94c2cb19447098e3088a2d2953b670",
-    "Scripts/Font Info/Calculate Vertical Metrics.py": "496f21b000f65b652e6547cb00a74db9d24d0a23f924e14f2e967612240f4126",
-    "Scripts/Features/Alternate Preview.py": "ffb72d9561f925a7e2fdedd7973c74d12b9786983a25e5c2c0eb966ea96e233d",
-    "Scripts/Features/Build Suffix Substitution.py": "13e7bb721cad475e3893fb905abd1abba8be38b6b159422390e31cbe5613f49f",
-    "Scripts/Features/Classes Browser.py": "c2ee6f461021b20a639a7d4ef64f7c22e6dc34230b4eafa2e56d11e068e60584",
-    "Scripts/Features/Feature Code Viewer.py": "96df801f97d645706cb714d34c1324800f36354c0b460c22a929868434ab9301",
-    "Scripts/Features/Ligature Finder.py": "556e965cf21995a1220af8ab94355c599439fa04492cf88809b865bfa3711657",
-    "Scripts/Features/Suffix Report.py": "388b4c2b68498b4ae23fec27affc6709adfe6cc6fa000251364a979b251e1128",
-    "Scripts/Names/Case Pairs.py": "ffdb7108bf39cb42219cf22e595b4a41c81f4813be14c5692635ce69cef8a226",
-    "Scripts/Names/Character Info.py": "71a8250426b55d0f184ce581128315b623ca6ab441cb3f82079eacedd52598ae",
-    "Scripts/Names/Character Set Compare.py": "a1c2b1426812516c1d731a38f315bd7cf9cf6414174ef70f4b0b3b7f5c10a1df",
-    "Scripts/Names/Glyph Finder.py": "0141062c32e45e4efb40810fee2b91030e73f3044bf00aae05bf48605cbcfce9",
-    "Scripts/Names/Select by Mark.py": "c13b40e3808df4dbcdfc1142b8d524cd59e499194aa66c3782cbaade1149daf0",
-    "Scripts/Kerning/Classes Browser.py": "d2fb6a60232ef806b20d25b55c1ceee1a56a91257a5edfb68b07bd16b57114d3",
-    "Scripts/Kerning/Compare Masters.py": "f0051ebeee2e17c7cdb3c1e794334fbcc3bae733c7169eb906d3667207dfb872",
-    "Scripts/Kerning/Pair List Browser.py": "925c5ac9178477b00f4c133d54982116ba63175959ae4a0e2ebcd95b1f9e3ae0",
-    "Scripts/Kerning/Missing Pairs.py": "eb9a0ee1b2763280639fc9e1810a2f92528a9b4fc58fb8c293ed21026d5d3680",
-    "Scripts/Kerning/Text Preview.py": "f2dc3bb04c60fbb5c21d7d097de570694ee5222fbaf99706beb53c16abd908e0",
-    "Scripts/Kerning/Copy Between Masters.py": "fb9bb91736945a3cf1fb968188bacbfdbe6ae49e0696872de126b69920c42861",
-    "Scripts/Kerning/Pair Editor.py": "2e31e1278e5de1606eea877ecbed5d6ee93e433440acd934f0de8cb762a66dfc",
-    "Scripts/Kerning/Scale Values.py": "6e0fd81379e5fe5a51da62cbb409dba08c7f8e0f7d972715b919e886d47ce7f6",
-    "Scripts/Kerning/Round Values.py": "9aa3ef344a8bc61bdf1542b4900154e9afc15c0da4ad8c188d784eb0cd68ef5e",
-    "Scripts/Kerning/Remove Small Pairs.py": "de4b6244375ea09af774a8bd4effeaf7f67be65c2b15ad05a328c23048f269cd",
-    "Scripts/Kerning/Exceptions Finder.py": "adfbdc13fe2f9e09f1a990c67c303a909bd313183d0922a45f82d1918ba7a5e6",
-    "Scripts/Kerning/Pairs From Text.py": "813044df6b23eff64ee02a3e7fda6d3501002c55770578e04684e42eae105495",
-    "Scripts/Proof/Glyph Grid.py": "8e4dee95447fd6d09f24796a5d2d890e5285d5fcefcf535e8456af8926ed30e5",
-    "Scripts/Proof/Text By Master.py": "9fec00539d5cfbcbab6efb91a129ddb7690d72a649898923c66ccb95e889d8cf",
-    "Scripts/Proof/Waterfall.py": "0174d79bfb4f89a952510f9ae567aff15c245cce4b824874a138dcf815eb154e",
-    "Scripts/Proof/Word Finder.py": "8f2004e41ad01387db42fd7ef4b234e22bc7ea9414719dc53560687c909634f8",
-    "Scripts/Masters/Overview.py": "4e0de2e71ab69e3983debe74ca1a3e117e2cd545b8f989660e8864ec24f57bad",
-    "Scripts/Masters/Width Chart.py": "7c0d431651958c581bccfee5774fc9eec7efd138f81019aa8e1f21ab7b86ff41",
-    "Scripts/Masters/Glyph Weight Chart.py": "065db5fbb8727be35506317f30d3c7c997928aa0ff3af1a89b4cf6ca7c29ca36",
-    "Scripts/Masters/Compatibility Check.py": "153b663e08561d54cf5d1de999553832a4ea15dab50c878157abcc73be3666b3",
-    "Scripts/Metrics/Spacing String Preview.py": "69965386fcaf31c39db85123ff29118d16e4aa4cd3237ba52dc5be4c98220894",
-    "Scripts/Metrics/Width Table.py": "c0f364ff9cfdc644f1f3b1741364b0946979d06034ba6d918c2f91f36b41d4e5",
-    "Scripts/Outlines/Contour Order View.py": "18bb4a44aa9a93fe31d96752495b96d98b215b4b4dbabbf28206337ecc98eecc",
-    "Scripts/Outlines/Node Statistics.py": "1de5f0156457f5f11cea026651af0c5053b76826cf290acb30171f9673626990",
-}
 
 
 @pytest.mark.parametrize("title,klass", TOOLS)
 def test_complete_component_menu_exists(title, klass):
     assert (ROOT / "Scripts/Components" / (title + ".py")).is_file()
-
-
-def assert_released49(root, rows):
-    assert len(rows) == 69, "All 69 candidate source/destination pairs are required"
-    digest = hashlib.sha256(
-        json.dumps(rows[:49], sort_keys=True, separators=(",", ":")).encode()
-    ).hexdigest()
-    assert digest == RELEASED49_DIGEST, "Released v1.0.8 manifest changed"
-    # A recorded menu revision is checked against the row's source hash too.
-    sources = {row["destination"]: row["source_sha256"] for row in rows}
-    for destination, expected in RELEASED49_BYTES.items():
-        row = {
-            "destination": destination,
-            "destination_sha256": expected,
-            "source_sha256": sources[destination],
-        }
-        assert hashlib.sha256(released_bytes(root, row)).hexdigest() == expected, (
-            destination
-        )
-
-
-def test_immutable_released49_manifest_and_every_menu_byte():
-    assert_released49(ROOT, json.loads((ROOT / "migration.json").read_text()))
 
 
 class ComponentWidget(MasterWidget):
@@ -517,31 +439,6 @@ def test_membership_rechecked_after_final_source_read(components, monkeypatch):
     with pytest.raises(ValueError, match="order changed"):
         dialog.copy_csv()
     assert not dialog.rows and not components.state.copied
-
-
-@pytest.mark.parametrize("field", ["source_sha256", "destination_sha256"])
-def test_released49_rejects_changed_provenance(field):
-    rows = json.loads((ROOT / "migration.json").read_text())
-    rows[48][field] = "0" * 64
-    with pytest.raises(AssertionError, match="manifest changed"):
-        assert_released49(ROOT, rows)
-
-
-def test_released49_rejects_changed_menu_bytes(tmp_path):
-    rows = json.loads((ROOT / "migration.json").read_text())
-    sources = {row["destination"]: row["source_sha256"] for row in rows}
-    for destination, expected in RELEASED49_BYTES.items():
-        target = tmp_path / destination
-        target.parent.mkdir(parents=True, exist_ok=True)
-        row = {
-            "destination": destination,
-            "destination_sha256": expected,
-            "source_sha256": sources[destination],
-        }
-        target.write_bytes(released_bytes(ROOT, row))
-    (tmp_path / rows[48]["destination"]).write_bytes(b"changed")
-    with pytest.raises(AssertionError):
-        assert_released49(tmp_path, rows)
 
 
 @pytest.mark.parametrize("title,klass", TOOLS)

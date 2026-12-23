@@ -8,10 +8,14 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from urllib.parse import quote
 
-ROOT = Path(__file__).resolve().parents[1]
+if __name__ == "__main__" and not __package__:  # Running python src_docs/build.py directly.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from menu_layout import ROOT, check
 
 
 def slug(text: str) -> str:
@@ -55,6 +59,8 @@ def catalogue(root: Path, *, revision: str | None = None) -> None:
         ).strip()
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("A complete source commit is required")
+    if problems := check(root):
+        raise ValueError("\n".join(problems))
     blobs = committed_blobs(root, revision)
     output = root / "src_docs/md/scripts"
     if output.exists():

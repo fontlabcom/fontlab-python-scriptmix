@@ -2,8 +2,6 @@
 """Each Issue 208 menu tool calls exactly one shared App entry point, lazily."""
 
 import ast
-import hashlib
-import json
 import runpy
 import sys
 from pathlib import Path
@@ -11,7 +9,6 @@ from types import ModuleType
 
 import pytest
 from _wp07_routes import behavior_path
-from menu_layout import released_bytes
 from conftest import app_names_used, app_source_path, resolve_app_sources
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,17 +30,6 @@ def active_path(script: str) -> Path:
     if script == "Scripts/Metrics/Sidebearing Offset Preview.py":
         return ROOT / "Scripts/Metrics/Spacing Studio.py"
     return ROOT / script
-
-
-def original_bytes(script: str) -> bytes:
-    """Keep immutable original provenance independent of current menu placement."""
-    if script != "Scripts/Metrics/Sidebearing Offset Preview.py":
-        return (ROOT / script).read_bytes()
-    from menu_layout import source_bytes
-
-    rows = json.loads((ROOT / "menu-consolidations.json").read_text())["transitions"]
-    source = next(row["source"] for row in rows if row["source"]["path"] == script)
-    return source_bytes(ROOT, source)
 
 
 def stub_show(monkeypatch, module: str, entry: str) -> tuple[list, object]:
@@ -110,29 +96,6 @@ def test_module_level_when_parsed_then_imports_only_the_standard_library(script)
         else:
             continue
         assert set(roots) <= sys.stdlib_module_names, f"{script}: lazy imports only"
-
-
-@pytest.mark.parametrize("script", ALL_TOOLS)
-def test_row_when_indexed_then_matches_the_final_script_bytes(script):
-    rows = [
-        r
-        for r in json.loads((ROOT / "additional-tools.json").read_text())
-        if r["destination"] == script
-    ]
-    assert len(rows) == 1, f"{script}: exactly one additional-tools row"
-    row = rows[0]
-    assert (
-        row["destination_sha256"]
-        == hashlib.sha256(
-            original_bytes(script)
-            if script == "Scripts/Metrics/Sidebearing Offset Preview.py"
-            else released_bytes(ROOT, row)
-        ).hexdigest()
-    )
-    assert row["kind"] == "independent-original-workflow-implementation"
-    assert row["native_acceptance"] == "pending" and row["app_minimum"] == "1.2.0"
-    assert row["counted_in_130_sample_migration"] is False
-    assert row["license"] == "Apache-2.0" and row["source_body_redistributed"] is False
 
 
 def top_level_names(path: Path) -> set[str]:

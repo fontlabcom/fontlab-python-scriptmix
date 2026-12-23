@@ -2,11 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Real panel slots with owned Qt-shaped timers and clipboard, without a host."""
 
-from _migration_history import before_contours_rename
-from menu_layout import released_bytes
-import hashlib
 import importlib.util
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -288,21 +284,3 @@ def test_cached_row_tampering_is_refused_before_copy(nodes):
         and not dialog.apply_button.enabled
         and not nodes.state.copied
     )
-
-
-def test_every_released59_mapping_and_menu_remains_byte_exact():
-    rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69
-    assert (
-        hashlib.sha256(
-            json.dumps(
-                before_contours_rename(rows[:59]), sort_keys=True, separators=(",", ":")
-            ).encode()
-        ).hexdigest()
-        == "8d9d4202f2c7ffbfa425072c945d7c7debeb8a84d064d7f3a06c4555f9efeab2"
-    )
-    for row in rows[:59]:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        ), row["destination"]

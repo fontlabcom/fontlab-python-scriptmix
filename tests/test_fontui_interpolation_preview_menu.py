@@ -2,8 +2,6 @@
 """Menu dispatch captures one real FontWorld view and preserves failures."""
 
 import ast
-import hashlib
-import json
 from pathlib import Path
 import runpy
 import sys
@@ -94,18 +92,7 @@ def test_menu_when_boundary_fails_then_exception_is_not_hidden(monkeypatch, fail
     assert calls == (["capture"] if failure == "capture" else ["capture", "show"])
 
 
-def test_menu_when_catalogued_then_exact_source_and_pending_native():
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    (row,) = [row for row in rows if row["key"] == "font_ui_lab_interpolation_preview"]
-    assert row["destination"] == str(ENTRY.relative_to(ROOT))
-    assert row["destination_sha256"] == hashlib.sha256(ENTRY.read_bytes()).hexdigest()
-    assert row["app_api"] == "fontlabapp.fontui.interpolation_preview.show"
-    assert row["native_acceptance"] == "pending"
-    assert not row["source_body_redistributed"]
-    assert not row["counted_in_130_sample_migration"]
-    assert row["license"] == "Apache-2.0"
-    assert "reviewed commit" in row["provenance_pending"]
-    assert "app_minimum" not in row and "source_url" not in row
+def test_menu_when_imported_then_lazy_fly_imports():
     tree = ast.parse(ENTRY.read_text(), feature_version=(3, 11))
     assert not any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body)
     imports = [node for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]

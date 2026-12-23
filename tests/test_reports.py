@@ -2,16 +2,13 @@
 """Exercise real migrated calculations and stale-state handling with owned data."""
 
 import ast
-import hashlib
 import importlib.util
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
-from conftest import app_namespace, original_source
-from menu_layout import active_menu_paths, current_rows, released_bytes
+from conftest import app_namespace
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -59,89 +56,16 @@ def load(monkeypatch):
     return module, native, state
 
 
-def test_manifest_when_distributed_then_hashes_and_menu_paths_match():
-    entries = current_rows(ROOT)
-    assert len(entries) == 69
-    destinations = [entry["destination"] for entry in entries]
-    assert len(set(destinations)) == 69
-    additional = json.loads((ROOT / "additional-tools.json").read_text())
-    extra_destinations = {entry["destination"] for entry in additional}
-    assert len(extra_destinations) == len(additional) == 219, (
-        f"expected 219 distinct additional destinations, got {len(extra_destinations)}/{len(additional)}"
-    )
-    for entry in additional:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, entry)).hexdigest()
-            == entry["destination_sha256"]
-        )
-        assert entry["counted_in_130_sample_migration"] is False
-    assert set(destinations).isdisjoint(extra_destinations)
-    archive = json.loads((ROOT / "rescue-index.json").read_text())["menus"]
-    archive_destinations = {row["menu"] for row in archive}
-    candidates = {
-        row["rescued_original_menu"]
-        for row in additional
-        if row.get("rescued_original_menu")
-    }
-    assert (
-        (set(destinations) | extra_destinations) & archive_destinations
-    ) == candidates
-    assert len(set(destinations) | extra_destinations) == 288
-    assert active_menu_paths(ROOT) == {
-        str(p.relative_to(ROOT)) for p in (ROOT / "Scripts").rglob("*.py")
-    }
-    transitions = json.loads((ROOT / "menu-consolidations.json").read_text())[
-        "transitions"
-    ]
-    for row in transitions:
-        if row["acceptance"]["state"] == "implemented" and row["destination"]:
-            target = row["destination"]
-            assert (
-                hashlib.sha256((ROOT / target["path"]).read_bytes()).hexdigest()
-                == target["sha256"]
-            )
-    for entry in entries:
-        payload = released_bytes(ROOT, entry)
-        path = Path(entry["destination"])
-        assert path.parts[0] == "Scripts" and len(path.parts) == 3
-        assert path.parts[1] in {
-            "Reports",
-            "Font Info",
-            "Features",
-            "Names",
-            "Kerning",
-            "Proof",
-            "Masters",
-            "Metrics",
-            "Outlines",
-            "Contours",
-            "Components",
-            "Anchors",
-            "Cleanup",
-            "Guides",
-        }
-        assert path.suffix == ".py"
-        assert len(entry["source_sha256"]) == 64
-        assert set(entry["source_sha256"]) <= set("0123456789abcdef")
-        assert entry["source"].startswith("fontlab-python-examples/_old/")
-        assert ".." not in Path(entry["source"]).parts
-        assert hashlib.sha256(payload).hexdigest() == entry["destination_sha256"]
-        source = payload.decode()
-        ast.parse(source, feature_version=(3, 11))
-        assert "from fly.ap.core.scripting import" in source
-        assert "exec(" not in source
-        assert entry["license"] == "Apache-2.0"
-
-
-def test_external_original_hashes_when_requested_then_match(request):
-    original_root = request.config.getoption("--original-source-root")
-    if original_root is None:
-        pytest.skip("Original source-byte audit requires --original-source-root")
-    for entry in current_rows(ROOT):
-        original = original_source(original_root, entry["source"])
-        assert (
-            hashlib.sha256(original.read_bytes()).hexdigest() == entry["source_sha256"]
-        ), entry["source"]
+def test_menu_scripts_parse_on_python_311_and_avoid_exec():
+    for path in (ROOT / "Scripts").glob("*/*.py"):
+        source = path.read_text()
+        tree = ast.parse(source, filename=str(path), feature_version=(3, 11))
+        assert "exec(" not in source, path
+        if any(
+            isinstance(n, ast.Name) and n.id == "show_script_dialog"
+            for n in ast.walk(tree)
+        ):
+            assert "from fly.ap.core.scripting import" in source, path
 
 
 def test_calculations_when_multiple_masters_then_real_report_results(load):

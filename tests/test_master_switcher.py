@@ -3,11 +3,7 @@
 """Real compact-panel construction and slots with owned Qt-shaped controls."""
 
 from conftest import app_module_name, app_source_path, register_app_module
-from _migration_history import before_contours_rename
-from menu_layout import released_bytes
-import hashlib
 import importlib.util
-import json
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -203,21 +199,3 @@ def test_opening_native_read_fault_keeps_diagnosed_closable_panel(
     assert dialog.close_button and all(not b.enabled for b in dialog.buttons.values())
     dialog.close_button.clicked.emit()
     assert dialog.deleted and not dialog._connections
-
-
-def test_all_released60_rows_and_menu_bytes_remain_immutable():
-    rows = json.loads((ROOT / "migration.json").read_text())
-    assert len(rows) == 69
-    assert (
-        hashlib.sha256(
-            json.dumps(
-                before_contours_rename(rows[:60]), sort_keys=True, separators=(",", ":")
-            ).encode()
-        ).hexdigest()
-        == "5802a1d55ccce6eebb1531794bd0aaa8f935e943314912be1ba1a8dbc23832df"
-    )
-    for row in rows[:60]:
-        assert (
-            hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-            == row["destination_sha256"]
-        ), row["destination"]

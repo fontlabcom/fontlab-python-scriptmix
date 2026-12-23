@@ -100,17 +100,13 @@ def tick(panel, pairs):
 
 
 def identity(title):
-    """Keep original hashes as data while testing the mapped active menu separately."""
-    import json
     from pathlib import Path
-    from menu_layout import source_bytes
+    from menu_layout import load_menu
 
     root = Path(__file__).parents[1]
-    path = f"Scripts/Kerning/{title}.py"
-    records = json.loads((root / "menu-consolidations.json").read_text())["transitions"]
-    record = next(row for row in records if row["source"]["path"] == path)
-    assert source_bytes(root, record["source"])
-    assert (root / record["destination"]["path"]).is_file()
+    path = f"Kerning/{title}.py"
+    target = next(tool["path"] for tool in load_menu(root) if path in tool["covers"])
+    assert (root / "Scripts" / target).is_file()
 
 
 def close_owner(env, title):

@@ -121,21 +121,13 @@ def values(panel):
 
 
 def identity(title):
-    import json
     from pathlib import Path
-    from menu_layout import source_bytes
+    from menu_layout import load_menu
 
     root = Path(__file__).parents[1]
-    path = f"Scripts/Metrics/{title}.py"
-    record = next(
-        row
-        for row in json.loads((root / "menu-consolidations.json").read_text())[
-            "transitions"
-        ]
-        if row["source"]["path"] == path
-    )
-    assert source_bytes(root, record["source"])
-    assert (root / record["destination"]["path"]).is_file()
+    path = f"Metrics/{title}.py"
+    target = next(tool["path"] for tool in load_menu(root) if path in tool["covers"])
+    assert (root / "Scripts" / target).is_file()
 
 
 def initial_failure(env, stage):

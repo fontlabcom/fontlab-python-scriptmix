@@ -1,36 +1,27 @@
 # this_file: tests/test_literal_node_actions.py
 """Distinct original actions execute the real App policy/native-shaped pipeline."""
 
-import hashlib
 import importlib
 import importlib.util
-import json
 from pathlib import Path
 
 import pytest
-from menu_layout import released_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = (
     (
         "Duplicate Nodes All Foreground Layers",
         "all",
-        "Paths/Node Duplicator (all masters).py",
-        "dff5c6f2d680956288f98c3492f0b617d8f92d1182bfea54d567256555b2bb77",
         1,
     ),
     (
         "Duplicate Nodes Current Layer",
         "current",
-        "Paths/Node Duplicator (current layer).py",
-        "f6b7bc79856f85611abc485a8df959486afdb76c50e400b5e82f19f2b794c2c7",
         1,
     ),
     (
         "Duplicate Nodes with Two Handles",
         "handles",
-        "Paths/Node Duplicator + 2 Handles (all masters).py",
-        "eccf4cef027becf7fca14f29de6fde68bea8e0aaeca513c08ba75b717556cddc",
         3,
     ),
 )
@@ -67,9 +58,9 @@ def boundary(monkeypatch):
     return prepare
 
 
-@pytest.mark.parametrize("title,mode,source,digest,count", CASES)
+@pytest.mark.parametrize("title,mode,count", CASES)
 def test_action_when_run_then_actual_profile_preserves_target_node_copy_data(
-    boundary, title, mode, source, digest, count
+    boundary, title, mode, count
 ):
     owned, native, qt, notifications, contour, selected = boundary(mode)
     original = contour.nodes()[0]
@@ -87,9 +78,9 @@ def test_action_when_run_then_actual_profile_preserves_target_node_copy_data(
     assert result["native_acceptance"] is False
 
 
-@pytest.mark.parametrize("title,mode,source,digest,count", CASES)
+@pytest.mark.parametrize("title,mode,count", CASES)
 def test_action_when_selection_is_empty_then_refuses_without_history(
-    boundary, title, mode, source, digest, count
+    boundary, title, mode, count
 ):
     owned, native, qt, notifications, contour, selected = boundary(mode)
     selected.occurrences = ()
@@ -98,36 +89,9 @@ def test_action_when_selection_is_empty_then_refuses_without_history(
     assert len(contour.nodes()) == 1 and not notifications
 
 
-def test_original_action_provenance_when_indexed_then_keeps_each_source_and_default_panel():
-    rows = json.loads((ROOT / "additional-tools.json").read_text())
-    indexed = {row["destination"]: row for row in rows}
-    for title, mode, source, digest, count in CASES:
-        destination = "Scripts/Contours/" + title + ".py"
-        assert destination in indexed
-        row = indexed[destination]
-        assert row["source_path"] == source and row["source_sha256"] == digest
-        assert row["source_body_redistributed"] is False
-        assert row["native_acceptance"] == "pending"
-        assert row["counted_in_130_sample_migration"] is False
-        assert (
-            row["destination_sha256"]
-            == hashlib.sha256(released_bytes(ROOT, row)).hexdigest()
-        )
-        assert row["execution_profile"] == mode
-    default = indexed["Scripts/Contours/Node Duplicator.py"]
-    assert (
-        default["destination_sha256"]
-        == "1bd5b65bd847d09160284b85597f51b77158e3a7d78707fb9b782b66518a3ad1"
-    )
-    assert (
-        hashlib.sha256(released_bytes(ROOT, default)).hexdigest()
-        == default["destination_sha256"]
-    )
-
-
-@pytest.mark.parametrize("title,mode,source,digest,count", CASES)
+@pytest.mark.parametrize("title,mode,count", CASES)
 def test_action_when_old_rescued_adapter_lacks_guarded_entrypoint_then_never_calls_it(
-    monkeypatch, title, mode, source, digest, count
+    monkeypatch, title, mode, count
 ):
     api = importlib.import_module("fontlabapp.contours.nodes.duplicator.native")
     monkeypatch.delattr(api, "duplicate_selected_nodes")
@@ -138,9 +102,9 @@ def test_action_when_old_rescued_adapter_lacks_guarded_entrypoint_then_never_cal
         load_menu(title).main()
 
 
-@pytest.mark.parametrize("title,mode,source,digest,count", CASES)
+@pytest.mark.parametrize("title,mode,count", CASES)
 def test_menu_file_when_executed_as_main_then_runs_actual_owned_operation(
-    boundary, title, mode, source, digest, count
+    boundary, title, mode, count
 ):
     owned, native, qt, notifications, contour, selected = boundary(mode)
     load_menu(title).main()

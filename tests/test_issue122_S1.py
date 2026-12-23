@@ -20,7 +20,7 @@ from types import ModuleType
 
 import pytest
 from _fgpackage_support import fg_package
-from conftest import app_names_used, app_namespace, check_real_app_names
+from conftest import app_names_used, app_namespace, check_real_app_names, menu_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "Scripts/Metrics"
@@ -630,22 +630,8 @@ def two_master_glyph(name="n", light=(100, 10, 90), bold=(120, 12, 108)):
 
 # ---------------------------------------------------------------- files
 @pytest.mark.parametrize("name", NAMES)
-def test_script_file_when_listed_then_has_house_header_and_py311_syntax(
-    name, monkeypatch
-):
-    path = METRICS / f"{name}.py"
-    monkeypatch.syspath_prepend(str(METRICS.parents[1]))
-    import json
-    from menu_layout import source_bytes
-
-    ledger = json.loads((METRICS.parents[1] / "menu-consolidations.json").read_text())
-    source = next(
-        row["source"]
-        for row in ledger["transitions"]
-        if row["source"]["path"] == path.relative_to(METRICS.parents[1]).as_posix()
-    )
-    text = source_bytes(METRICS.parents[1], source).decode()
-    assert text, f"missing historical source {path}"
+def test_script_file_when_listed_then_has_house_header_and_py311_syntax(name):
+    text = menu_bytes(ROOT, f"Scripts/Metrics/{name}.py").decode()
     assert text.startswith(f"# this_file: Scripts/Metrics/{name}.py\n"), (
         "this_file header"
     )

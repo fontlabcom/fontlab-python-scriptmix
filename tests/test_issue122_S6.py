@@ -13,9 +13,9 @@ from conftest import (
     app_module_name,
     app_names_used,
     check_real_app_names,
+    menu_bytes,
     resolve_app_sources,
 )
-from menu_layout import _menu_bytes
 import ast
 import itertools
 import math
@@ -1098,7 +1098,7 @@ def route_path(name: str) -> Path:
 
 
 def source_text(name: str) -> str:
-    return _menu_bytes(ROOT, f"Scripts/Contours/{name}.py").decode()
+    return menu_bytes(ROOT, f"Scripts/Contours/{name}.py").decode()
 
 
 def load(name: str) -> dict[str, Any]:

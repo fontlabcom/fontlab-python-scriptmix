@@ -14,8 +14,7 @@ from unittest.mock import create_autospec
 
 import pytest
 from _wp07_routes import behavior_path
-from conftest import app_names_used, check_real_app_names
-from menu_layout import _menu_bytes
+from conftest import app_names_used, check_real_app_names, menu_bytes
 
 ROOT = Path(__file__).parents[1]
 PATHS = [
@@ -78,7 +77,7 @@ def test_scripts_use_only_public_app_names() -> None:
 @pytest.mark.parametrize("index", range(2))
 def test_public_contract(index: Any) -> None:
     tree = ast.parse(
-        _menu_bytes(ROOT, str(PATHS[index].relative_to(ROOT))).decode(),
+        menu_bytes(ROOT, str(PATHS[index].relative_to(ROOT))).decode(),
         feature_version=(3, 11),
     )
     doc = ast.get_docstring(tree)
@@ -1296,7 +1295,7 @@ def test_explicit_fly_app_paths_have_no_private_names() -> None:
     """Also catch full fly.ap.module._member paths without import aliases."""
     for path in PATHS:
         for node in ast.walk(
-            ast.parse(_menu_bytes(ROOT, str(path.relative_to(ROOT))).decode())
+            ast.parse(menu_bytes(ROOT, str(path.relative_to(ROOT))).decode())
         ):
             if not isinstance(node, ast.Attribute):
                 continue
@@ -1319,7 +1318,7 @@ def test_current_medial_keeps_public_safety_contract(monkeypatch):
         / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py"
     )
     monkeypatch.setitem(
-        globals(), "_menu_bytes", lambda root, path: current.read_bytes()
+        globals(), "menu_bytes", lambda root, path: current.read_bytes()
     )
     test_public_contract(0)
     test_explicit_fly_app_paths_have_no_private_names()

@@ -35,8 +35,7 @@ source = "vcs"
 fallback_version = "0.1.0"
 
 [tool.ruff.lint.per-file-ignores]
-# Frozen provenance pins: these eight proposed sources must stay byte-identical to
-# menu-consolidations.json source_commit 8022be9c (see menu_layout.consolidation_rows).
+# Existing late imports and ambiguous names in these scripts.
 "Scripts/Anchors/Cloud View.py" = ["E741"]
 "Scripts/Components/Count Badges.py" = ["E741"]
 "Scripts/Kerning/Classes Browser.py" = ["E402", "E741"]

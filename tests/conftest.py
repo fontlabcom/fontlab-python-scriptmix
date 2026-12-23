@@ -2,6 +2,7 @@
 """Resolve helper sources without importing FontLab or Qt binaries."""
 
 import os
+import subprocess
 from importlib.metadata import distribution
 from pathlib import Path
 from types import SimpleNamespace
@@ -62,16 +63,9 @@ def register_app_module(patch, handle: str, module) -> None:
 
 def original_source(root: Path, relative: str) -> Path:
     """Resolve an opt-in byte audit; absent external sources skip only that audit."""
-    import json
-
     archive = os.environ.get("FONTLAB_PRESERVED_ROOT")
     if archive:
-        records = json.loads(
-            (Path(__file__).parents[1] / "rescue-index.json").read_text()
-        )
-        record = records["preserved_sources"].get(relative)
-        assert record is not None, f"No historical source record: {relative}"
-        current = Path(archive) / record["path"]
+        current = Path(archive) / "rescued" / "samples" / Path(relative).name
     else:
         current = root / relative
         if not current.is_file():
@@ -97,26 +91,22 @@ def pytest_addoption(parser):
         help="Opt in to original-byte comparisons; absent external source folders skip those audits",
     )
 
-    parser.addoption(
-        "--audit-rescued-sources",
-        action="store_true",
-        help="Opt in to hashing the external rescued archive (FONTLAB_PRESERVED_ROOT)",
-    )
 
+def menu_bytes(root: Path, destination: str) -> bytes:
+    """Read live scripts first. Older behavior tests also inspect pre-merge scripts."""
+    from menu_layout import load_menu
 
-@pytest.fixture(scope="session")
-def rescued_source_root(request):
-    """Only explicit source-byte audits need an externally restored archive."""
-    if not request.config.getoption("--audit-rescued-sources"):
-        pytest.skip("External source-byte audit requires --audit-rescued-sources")
-    root = Path(
-        os.environ.get("FONTLAB_PRESERVED_ROOT", str(Path(__file__).parents[1]))
+    path = root / destination
+    if path.is_file():
+        return path.read_bytes()
+    old = path.relative_to(root / "Scripts").as_posix()
+    if not any(old in tool["covers"] for tool in load_menu(root)):
+        raise FileNotFoundError(path)
+    return subprocess.check_output(
+        ["git", "show", f"8022be9c4fc59e87bfcb8ca21724be55ea79ebb5:{destination}"],
+        cwd=root,
+        timeout=30,
     )
-    if not (root / "rescued").is_dir():
-        pytest.skip(
-            "External rescued/ archive absent; restore it at FONTLAB_PRESERVED_ROOT for the opt-in byte audit"
-        )
-    return root
 
 
 def installed_app_root() -> Path:
@@ -218,15 +208,14 @@ def app_names_used(paths) -> dict[str, set[str]]:
     ``import fly.ap.x as alias`` followed by ``alias.name``.
     """
     import ast
-    from menu_layout import _menu_bytes
 
     found: dict[str, set[str]] = {}
     root = Path(__file__).resolve().parents[1]
     for path in paths:
         path = Path(path).resolve()
-        # Removed menus keep their historical import contract as verified data.
+        # Removed menus keep their historical import contract as source data.
         text = (
-            _menu_bytes(root, path.relative_to(root).as_posix()).decode()
+            menu_bytes(root, path.relative_to(root).as_posix()).decode()
             if path.is_relative_to(root / "Scripts")
             else path.read_text()
         )

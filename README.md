@@ -2,6 +2,11 @@
 this_file: README.md
 ---
 
+# FontLab practical scripts
+
+Inspect, proof and edit fonts with 197 tools in 15 categories in FontLab 9.
+Browse [the menu](menu.toml) for a one-sentence description of each tool.
+
 UFO Roundtrip Inspector and Representation and Notification Explorer are in
 **Font UI Lab**. Both capture the current borrowed font once. The roundtrip
 inspector stages export/import in its own temporary directory and reports
@@ -16,12 +21,6 @@ Detached Transform Preview is available through `fly.ap.fontui.detached_transfor
 
 Feature Source and Proof is available through `fly.ap.fontui.feature_proof.show(font, parent=None)`. It keeps the ordinary code view, refuses unsupported input before selection loss, and quarantines opaque document changes until explicit Revert. Accepted source Apply refreshes the independent Unicode/kerning sequence once; it does not compile or shape OpenType features. The window captures one borrowed font. External changes retain dirty drafts with a warning; explicit Apply can overwrite newer source. Refresh proof retries only the view. Original paragraph separators are inspect-only. Focused checks confirm exact UFO source preservation through the backend and editor for CR, CRLF, mixed endings and absent final newlines, including untouched siblings; duplicate feature tags are inspect-only. This workflow is source-qualified by complete App, Fontport and Scriptmix suites; ordinary artifacts, native history/reopen and full literal-U+2029 editing remain separate pending gates. Native PythonQt/FontLab, full literal paragraph-separator editing and broader clipboard routes remain unqualified.
 
-# FontLab practical scripts
-
-240 active tools for FontLab 9. The immutable inventory retains 69 sample
-adaptations and 210 additional identities: WP05 combines 49 outline menus into
-ten tools. Scripts inspect, proof and edit fonts through FontLab's native APIs,
-PythonQt and shared App helpers. The menu has 15 one-level categories.
 Current source includes Metrics, Names and Anchors editors; component writers;
 master navigation, backups and layer copying; contour editing, generators and
 hint tools; feature tools; kerning editors; proof texts; reports and drawing panels.
@@ -31,9 +30,7 @@ Nudge, Node Editor, Contour Selection, Outline Compatibility, Derived Glyphs,
 Shape Generators and Hint Tools. These require the matching App build containing
 the WP05 compositions and WP02 read-only preview/shell APIs; no released numeric
 minimum is asserted. Preview and accept the captured targets before Apply.
-Historical menu hashes and route identities remain in `menu-consolidations.json`;
-Git-less historical recovery and installed-menu cleanup require the separate
-archive/installer migration before distribution.
+Historical records are archived in [provenance](provenance/).
 New ports require native acceptance. Source tests do not establish correct
 FontLab Undo/Redo, saved font state or panel lifetime. Historical sample
 acceptance remains 68 of 130; the Italic Angle candidate and later ports retain
@@ -141,15 +138,12 @@ The Duplicate Anchor Rings script moved to fontlab-python-plugmix (reporter `dup
 | Path                                       | Purpose                                                                             |
 | ------------------------------------------ | ----------------------------------------------------------------------------------- |
 | `Scripts/`                                 | Practical menu entry points; typed Python 3.11, lazy Fly imports.                   |
-| `menu_layout.py`                           | Resolve current paths and verify historical release bytes.                          |
+| `menu_layout.py`                           | Check menu rows, script paths, docstrings and headers.                              |
 | `tools/migrate_app_paths.py`               | Rewrite App paths from the sibling alias oracle; `--check` audits pending rewrites. |
-| `migration.json`                           | Historical sample source/destination paths and hashes.                              |
-| `menu-moves.json`, `menu-revisions.json`   | Explicit path and comment overlays.                                                 |
-| `additional-tools.json`                    | Additional tool provenance, current hashes and status.                              |
-| `rescue-index.json`                        | Retired launcher identities and external source hashes.                             |
-| `original-provenance.json`                 | Additional upstream source and resource identities.                                 |
+| `menu.toml`                                | One entry per current menu script.                                                 |
+| `provenance/`                              | Historical records of original sources, moves, edits and consolidations.           |
 | `PORTING-BACKLOG.md`                       | Ported, duplicate and unavailable behaviour dispositions.                           |
-| `tests/`, `test.sh`                        | Offline menu, helper, provenance and portability checks.                            |
+| `tests/`, `test.sh`                        | Offline menu, helper, behaviour and portability checks.                            |
 | `tests_docs/`                              | Documentation source-inclusion and licence distribution tests.                      |
 | `src_docs/build.py`, `src_docs/mkdocs.yml` | Catalogue generation and strict site build.                                         |
 | `src_docs/md/`                             | Authored site pages and generated menu pages.                                       |
@@ -166,7 +160,22 @@ Feature source uses `fly.fp.feature_blocks`. Fontport holds fontParts/UFO
 integration; Glyport holds Glyphs.app compatibility. Scripts do not load other
 menu scripts as libraries. No `lessons` package is shipped here.
 
-`migration.json` is a frozen v0.2.0 record, not current pins.
+## Change the menu
+
+Add `Scripts/<Category>/<Tool>.py` and one `[[tool]]` row in [menu.toml](menu.toml).
+Use a module docstring and start the script with `# this_file: Scripts/<Category>/<Tool>.py`
+and `# FLM: <Category> · <Tool>`. Existing scripts that predate the FLM header
+have `flm = false` in their rows.
+
+Use paths relative to `Scripts/` for both `path` and `covers`. Use the menu title,
+a one-sentence summary for a type designer, and the dotted Fly module in `opens`
+(or `""` for a script with its own implementation). Start with `covers = []`.
+List an old path only after the replacement action has been verified.
+
+To move a tool, update its file, headers and row together. To remove it, delete
+the file and row. Preserve credits in NOTICE and repoint behaviour tests for
+merged actions. Run `python3 menu_layout.py` with Python 3.11 or later.
+A clean menu produces no output. Regenerate catalogue pages with `./build.sh`.
 
 ## Runtime tests
 
@@ -192,8 +201,7 @@ VIRTUAL_ENV="$SCRIPTMIX_TEST_VENV" uv run --active --no-project \
   python -B -m pytest -q -p no:cacheprovider tests
 ```
 
-The full suite regenerates menu documentation in place. Run it when those
-outputs may be refreshed. To provision an isolated dependency set instead,
+The catalogue test generates pages in a temporary directory. To provision an isolated dependency set,
 `test.sh` accepts explicit App and Fontport wheels or checkouts:
 
 ```sh
@@ -208,12 +216,10 @@ package versions. Use a freshly built matching wheel or an approved prepared env
 validating changed dependencies. Cached builds with the same development
 version can be stale. These tests do not modify the live FontLab installation.
 
-Lint checks existing source without rewriting it.
-Ruff 0.14.10 reports 36 existing findings in unchanged tests across this scope
-(measured 2026-11-13). These findings are inherited; the Issue 255 changed
-scripts/tests are clean. Eight frozen
-provenance-pinned Scripts retain their separate 26 E402/E741 suppressions through
-exact-path `per-file-ignores` in `pyproject.toml`; their bytes stay unchanged:
+Ruff 0.14.10 reports 18 existing findings in tests (2026-12-23).
+Lint checks existing source without rewriting it. Eight scripts have explicit
+E402/E741 exceptions in `pyproject.toml`. Update the matching entry if you
+move, fix or remove one of those scripts.
 
 ```sh
 uv run --no-project --python cpython-3.11-macos-aarch64-none \
@@ -223,21 +229,13 @@ uv run --no-project --python cpython-3.11-macos-aarch64-none \
 
 ## External original-source audits
 
-Default tests verify recorded paths/hashes and current files without original
-source bytes. Historical `rescued/...` paths identify an external archive:
-`fontlab-python-scriptmix-rescued.tar.gz`, SHA-256
-`ffa611cfec3f2550400989abff51cea1a391d714a91ea4863ca0610711dd4b32`.
-
-Restore it outside the repository. Set `FONTLAB_PRESERVED_ROOT` to the directory
-containing `rescued/`. To the prepared runtime pytest command, or to `test.sh`,
-append `--audit-rescued-sources --original-source-root /path/to/workspace`.
-The workspace path contains `fontlab-python-examples`; it enables the Masters,
-Proof, Reports and Inspectors original-source comparisons.
-
-An absent source root skips the corresponding optional byte audit. A present
-archive with a missing file or mismatched hash fails. The full archive audit
-collects all missing/mismatched entries before failing. Current-file checks
-remain mandatory. Audits read archived bytes; they do not execute originals.
+The optional behaviour comparisons read sample source files without executing
+them. Append `--original-source-root /path/to/workspace` to pytest. For an
+external restore of `fontlab-python-scriptmix-rescued.tar.gz` (SHA-256
+`ffa611cfec3f2550400989abff51cea1a391d714a91ea4863ca0610711dd4b32`),
+set `FONTLAB_PRESERVED_ROOT` to the directory containing `rescued/samples/`.
+Some tests inspect retired menu scripts from Git history and require the
+pre-consolidation commit `8022be9c`.
 
 ## Documentation tests and build
 
@@ -259,8 +257,7 @@ Legacy pytest documentation checks additionally require pytest in a separate tes
 First-party code uses [Apache-2.0](LICENSE). [NOTICE](NOTICE) retains upstream
 credits, full notices and tool-specific terms. Third-party and Glyphs-corpus
 original bodies are not copied into public code or the site.
-The author's own Apache-2.0 FontLab samples may be adapted;
-`source_body_redistributed` records such use.
+The author's own Apache-2.0 FontLab samples may be adapted.
 Browser assets have separate terms in the documentation notices. Preserve all
 source identities and licence texts when distributing the collection.
 
@@ -273,7 +270,7 @@ App builds providing `fontui.glyph_metrics.show`, `fontui.anchor_components.show
 and `fontui.unicode_order.show`, plus Fontport and Fly. The older global1.2.0
 source-layout floor does not attest these new APIs; the paired build is checked
 by actual imports. Native UI acceptance and independent review of the shared cleanup repair remain
-pending. All259 older payloads and190 original additional-tool rows stay exact.
+pending.
 
 ## Tabular Width Audit
 

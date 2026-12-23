@@ -1,0 +1,1639 @@
+# this_file: menu.toml
+
+[[tool]]
+path = "Anchors/Add Anchors From File.py"
+title = "Add Anchors From File"
+summary = "Import named anchor coordinates from a UTF-8 CSV file."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Auto Cursive Attachment Add Anchors.py"
+title = "Auto Cursive Attachment Add Anchors"
+summary = "Fit missing entry and exit anchors to a saved cursive sample."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Auto Cursive Attachment Get Sample.py"
+title = "Auto Cursive Attachment Get Sample"
+summary = "Save a reusable cursive attachment sample from the current FontLab layer."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Center Horizontally.py"
+title = "Center Horizontally"
+summary = "Put named anchors on the horizontal centre of the advance or of the ink box."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Cloud View.py"
+title = "Cloud View"
+summary = "Overlay the selected glyphs faintly and show every anchor of one name as a cloud of dots, per master."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Compatibility Report.py"
+title = "Compatibility Report"
+summary = "Compare anchor names across masters to find anchors that cannot interpolate."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Copy Anchors Between Fonts.py"
+title = "Copy Anchors Between Fonts"
+summary = "Copy anchors between fonts and choose how to handle matching names."
+opens = "fly.ap.anchors.crossfont.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Anchors/Copy Anchors From Glyph.py"
+title = "Copy Anchors From Glyph"
+summary = "Copy a source glyph's anchors to selected glyphs, master by master."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Anchors/Copy Myanmar Anchors.py"
+title = "Copy Myanmar Anchors"
+summary = "Copy Myanmar bowl anchors by Unicode value across named masters."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Delete By Name.py"
+title = "Delete By Name"
+summary = "Delete anchors by name from the selected glyphs."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Derive Anchors From Components.py"
+title = "Derive Anchors From Components"
+summary = "Recover missing base anchors from positioned mark components."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Duplicate Anchor Rings.py"
+title = "Duplicate Anchor Rings"
+summary = "Draw a ring in the Glyph window around anchors that sit on top of each other."
+opens = "fly.ap.core.scripting"
+flm = false
+covers = []
+
+[[tool]]
+path = "Anchors/Duplicates Finder.py"
+title = "Duplicates Finder"
+summary = "Find and remove duplicate anchors across the whole font or opening selection."
+opens = "fly.ap.anchors.duplicates.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Anchors/Mark Attachment Preview.py"
+title = "Mark Attachment Preview"
+summary = "Preview a mark attached to a base glyph by matching anchors (top + _top), side by side for every master."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Mirror Across Masters.py"
+title = "Mirror Across Masters"
+summary = "Copy the anchors of one master into the other masters of the same glyphs."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Optical Center.py"
+title = "Optical Center"
+summary = "Estimate the optical centre of selected layers and align their top anchors."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Place From Bounds.py"
+title = "Place From Bounds"
+summary = "Add or move top and bottom anchors from the outline bounds."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Remove Extraneous Mark Anchors.py"
+title = "Remove Extraneous Mark Anchors"
+summary = "Remove opposite-side anchors from selected marks on all masters."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Rename Bulk.py"
+title = "Rename Bulk"
+summary = "Find and replace anchor names across glyphs and masters."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Round To Grid.py"
+title = "Round To Grid"
+summary = "Round anchor positions to a grid step."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Anchors/Snap To Metrics.py"
+title = "Snap To Metrics"
+summary = "Move named anchors vertically onto a font metric, plus an offset."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Cleanup/Clear All Layer Backgrounds.py"
+title = "Clear All Layer Backgrounds"
+summary = "Inspect every glyph and clear backgrounds from all foreground layers."
+opens = "fly.ap.masters.background.clear.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Cleanup/Clear Master Backgrounds.py"
+title = "Clear Master Backgrounds"
+summary = "Inspect every glyph and clear backgrounds from master layers only."
+opens = "fly.ap.masters.background.clear.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Cleanup/Delete Stickers.py"
+title = "Delete Stickers"
+summary = "Remove FontLab stickers from all layers or master layers."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Cleanup/Empty Layers.py"
+title = "Empty Layers"
+summary = "Delete the empty extra layers of the selected glyphs."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Cleanup/Select Unreferenced Glyphs.py"
+title = "Select Unreferenced Glyphs"
+summary = "List unencoded glyphs that nothing references, and select them in the Font window for review."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Cleanup/Start From Scratch.py"
+title = "Start From Scratch"
+summary = "Clear chosen glyph data to prepare a fresh design."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Components/Align By Anchor.py"
+title = "Align By Anchor"
+summary = "Align mark components on their base component by anchors."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Build From Recipes.py"
+title = "Build From Recipes"
+summary = "Build composite glyphs from one-line recipes with FontLab's own builder."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Compatibility.py"
+title = "Compatibility"
+summary = "Compare component names and order across masters to spot interpolation problems."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Component Graph.py"
+title = "Component Graph"
+summary = "Draw which glyphs use which other glyphs as components, as a movable graph."
+opens = "fly.ap.components.graph.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Components/Copy Offsets Between Masters.py"
+title = "Copy Offsets Between Masters"
+summary = "Copy component offsets from one master to other masters of the selected glyphs."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Count Badges.py"
+title = "Count Badges"
+summary = "See each selected glyph with its component and contour counts for every master."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Decompose Named Components.py"
+title = "Decompose Named Components"
+summary = "Decompose a named component subtree across selected glyphs and masters."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Decompose Serif Components.py"
+title = "Decompose Serif Components"
+summary = "Decompose only components whose base name starts with Serif."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Components/Decompose.py"
+title = "Decompose"
+summary = "Decompose the components of the selected glyphs into plain outlines."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Dump Component Recipes.py"
+title = "Dump Component Recipes"
+summary = "Show component recipes for the selected glyphs in their original component order."
+opens = "fly.ap.core.scripting"
+flm = false
+covers = []
+
+[[tool]]
+path = "Components/Make Lower Unicase.py"
+title = "Make Lower Unicase"
+summary = "Make uppercase cells show lowercase components on every master."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Components/Missing Bases.py"
+title = "Missing Bases"
+summary = "Find components that point to glyphs which do not exist, or to a base glyph without that master."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Nested Finder.py"
+title = "Nested Finder"
+summary = "Find nested components and unnest them by one level."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Replace Reference.py"
+title = "Replace Reference"
+summary = "Replace the base glyph of matching components, and keep their placement."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Report.py"
+title = "Report"
+summary = "List base and mark names, offsets and automatic layer settings for every composite layer."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Set Component Locations.py"
+title = "Set Component Locations"
+summary = "Set or reset component source locations across selected glyphs and masters."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Set Default Figures.py"
+title = "Set Default Figures"
+summary = "Choose which set of figures to use as components in the default digit glyphs."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Components/Unlock Lock.py"
+title = "Unlock Lock"
+summary = "Inspect, lock or unlock components in the selected glyphs."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Components/Where Used.py"
+title = "Where Used"
+summary = "Find every glyph that uses a given glyph as a component, on any master."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Contours/Align and Nudge.py"
+title = "Align and Nudge"
+summary = "Align, distribute and nudge selected nodes with a live preview."
+opens = "fly.ap.fontui"
+covers = [
+    "Contours/Align And Distribute.py",
+    "Contours/Interpolated Nudge.py",
+    "Contours/Overlap Nodes.py",
+    "Contours/Superaligner.py",
+]
+
+[[tool]]
+path = "Contours/Contour Selection.py"
+title = "Contour Selection"
+summary = "Preview and select whole contours, parts of contours or small contours."
+opens = "fly.ap.fontui.contour_selection"
+covers = [
+    "Contours/Select Contours.py",
+    "Contours/Select Partial Contours.py",
+    "Contours/Select Small Contours.py",
+]
+
+[[tool]]
+path = "Contours/Curve Editor.py"
+title = "Curve Editor"
+summary = "Convert lines to curves, straighten curves, retract handles or simplify outlines."
+opens = "fly.ap.fontui.outline_editing"
+covers = [
+    "Contours/Curve All Straights.py",
+    "Contours/Retract Handles.py",
+    "Contours/Simplify Selected Nodes.py",
+    "Contours/Straighten All Curves.py",
+    "Contours/Straighten Short Curves.py",
+]
+
+[[tool]]
+path = "Contours/Derived Glyphs.py"
+title = "Derived Glyphs"
+summary = "Create small caps, tabular figures and other variants or add shadows and outline effects."
+opens = "fly.ap.studios.derived_glyphs.outline"
+covers = [
+    "Contours/Outline Effect.py",
+    "Contours/Placeholder Glyphs.py",
+    "Contours/Shadow Copy.py",
+    "Contours/Small Caps From Capitals.py",
+    "Contours/Superior & Inferior Figures.py",
+    "Contours/Tabular Figure Copies.py",
+]
+
+[[tool]]
+path = "Contours/Hint Tools.py"
+title = "Hint Tools"
+summary = "Preview and apply PostScript hint changes to the chosen glyph layers."
+opens = "fly.ap.studios.hint_tools"
+covers = [
+    "Contours/Autohint Selected Layers.py",
+    "Contours/Remove PostScript Hints.py",
+]
+
+[[tool]]
+path = "Contours/Node Editor.py"
+title = "Node Editor"
+summary = "Duplicate selected nodes or inspect their coordinates."
+opens = "fly.ap.studios.node_editor"
+covers = [
+    "Contours/Duplicate Nodes All Foreground Layers.py",
+    "Contours/Duplicate Nodes Current Layer.py",
+    "Contours/Duplicate Nodes with Two Handles.py",
+    "Contours/Node Coordinates Panel.py",
+    "Contours/Node Duplicator.py",
+]
+
+[[tool]]
+path = "Contours/Outline Compatibility.py"
+title = "Outline Compatibility"
+summary = "Compare contour order and node counts and convert matching straight segments to curves."
+opens = "fly.ap.fontui"
+covers = [
+    "Contours/Contour Order View.py",
+    "Contours/Make Compatible.py",
+    "Contours/Node Statistics.py",
+]
+
+[[tool]]
+path = "Contours/Outline Doctor.py"
+title = "Outline Doctor"
+summary = "Add extremes, correct contour direction, remove overlaps and fix other outline problems."
+opens = "fly.ap.fontui.outline_editing"
+covers = [
+    "Contours/Add Extremes.py",
+    "Contours/Correct Contour Direction.py",
+    "Contours/Delete Close Points.py",
+    "Contours/Delete Duplicate Contours.py",
+    "Contours/Delete Small Contours.py",
+    "Contours/Fix Zero Handles.py",
+    "Contours/Optimize Start Points.py",
+    "Contours/Remove Overlap.py",
+    "Contours/Round Coordinates.py",
+]
+
+[[tool]]
+path = "Contours/Shape Generators.py"
+title = "Shape Generators"
+summary = "Generate ribbon strips, perforated outlines, angular shapes and other special effects."
+opens = "fly.ap.studios.shape_generators.app"
+covers = [
+    "Contours/Angularizzle.py",
+    "Contours/Comb.py",
+    "Contours/Myanmar Medial Ra Maker.py",
+    "Contours/Sandblast.py",
+    "Contours/Sansomatic.py",
+]
+
+[[tool]]
+path = "Contours/TGlyph Window.py"
+title = "TGlyph Window"
+summary = "View and edit one glyph of the current font on a layer you choose."
+opens = "fly.ap.fontui.tglyph"
+flm = false
+covers = []
+
+[[tool]]
+path = "Contours/Transform Studio.py"
+title = "Transform Studio"
+summary = "Preview and apply outline transformations such as slanting, rotation and reflection."
+opens = "fly.ap.fontui"
+covers = [
+    "Contours/Raise Ascender.py",
+    "Contours/Reflect Horizontally.py",
+    "Contours/Reflect Vertically.py",
+    "Contours/Rotate Selection.py",
+    "Contours/Slant.py",
+    "Contours/Smart Slant.py",
+    "Contours/Transform.py",
+]
+
+[[tool]]
+path = "Features/Feature Authoring.py"
+title = "Feature Authoring"
+summary = "Build suffix substitutions, browse classes, inspect feature code and generate random alternates."
+opens = "fly.ap.studios.feature_authoring.app"
+covers = [
+    "Features/Build Suffix Substitution.py",
+    "Features/Classes Browser.py",
+    "Features/Feature Code Viewer.py",
+    "Features/Generate Random Alternates Feature.py",
+]
+
+[[tool]]
+path = "Features/Feature Explorer.py"
+title = "Feature Explorer"
+summary = "Compare alternate glyphs, find ligature names and inspect suffix families."
+opens = "fly.ap.studios.feature_explorer.app"
+covers = [
+    "Features/Alternate Preview.py",
+    "Features/Ligature Finder.py",
+    "Features/Suffix Report.py",
+]
+
+[[tool]]
+path = "Features/Nastaliq Connections.py"
+title = "Nastaliq Connections"
+summary = "Inspect pairs of joining glyphs and edit their connections."
+opens = "fly.ap.studios.nastaliq_connections.app"
+covers = [
+    "Features/Nastaliq Connection Editor.py",
+]
+
+[[tool]]
+path = "Font Info/Encoding and Order.py"
+title = "Encoding and Order"
+summary = "Inspect and export glyph order, paste a new order and review Unicode ranges and codepages."
+opens = "fly.ap.studios.encoding_order.app"
+covers = [
+    "Font Info/Glyph Order Preview and Export.py",
+    "Font Info/Paste Glyph Order Encoding.py",
+    "Font Info/Unicode Ranges and Codepages.py",
+]
+
+[[tool]]
+path = "Font Info/Font Identity.py"
+title = "Font Identity"
+summary = "Inspect names and credits, change the font version or create a trial font."
+opens = "fly.ap.studios.font_identity.app"
+covers = [
+    "Font Info/Bump Font Version.py",
+    "Font Info/Names and Credits.py",
+    "Font Info/Trial Font Maker.py",
+]
+
+[[tool]]
+path = "Font Info/Font Metrics.py"
+title = "Font Metrics"
+summary = "Compare metrics across masters and calculate vertical metrics from the font."
+opens = "fly.ap.studios.vertical_metrics.app"
+covers = [
+    "Font Info/Calculate Vertical Metrics.py",
+    "Font Info/Master Metrics Table.py",
+]
+
+[[tool]]
+path = "Font UI Lab/Anchor and Component Inspector.py"
+title = "Anchor and Component Inspector"
+summary = "Browse anchors and component references with a linked glyph preview."
+opens = "fly.ap.fontui.anchor_components"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Batch UFO Recipe Workbench.py"
+title = "Batch UFO Recipe Workbench"
+summary = "Build an affine recipe and apply it to explicitly selected UFO directories."
+opens = "fly.ap.fontui.batch_recipes"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Designspace Source Comparison.py"
+title = "Designspace Source Comparison"
+summary = "Compare two stored source layers of the current font."
+opens = "fly.ap.fontui.source_comparison"
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Detached Transform Preview.py"
+title = "Detached Transform Preview"
+summary = "Preview a transformation on one glyph layer without changing the font."
+opens = "fly.ap.fontui.detached_transform"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Feature Source and Proof.py"
+title = "Feature Source and Proof"
+summary = "Edit stored feature source and refresh an independent glyph proof."
+opens = "fly.ap.fontui.feature_proof"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Font Info and Vertical Metrics.py"
+title = "Font Info and Vertical Metrics"
+summary = "Prepare changes to font information alongside a report on vertical metrics."
+opens = "fly.ap.fontui.font_info_metrics"
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Glyph Browser and Metrics.py"
+title = "Glyph Browser and Metrics"
+summary = "Browse glyphs with linked outlines, geometric sidebearings and selected advance comparisons."
+opens = "fly.ap.fontui.glyph_metrics"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Interpolation Preview.py"
+title = "Interpolation Preview"
+summary = "Inspect a read-only interpolation preview at a designspace location."
+opens = "fly.ap.fontui.interpolation_preview"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Kerning Group Explorer.py"
+title = "Kerning Group Explorer"
+summary = "Explore kerning groups and pairs with two linked previews."
+opens = "fly.ap.fontui.kerning_groups"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Kerning Proof Workbench.py"
+title = "Kerning Proof Workbench"
+summary = "Inspect explicit kerning and group fallback beside a linked glyph proof."
+opens = "fly.ap.fontui.kerning_proof"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Master Compatibility Browser.py"
+title = "Master Compatibility Browser"
+summary = "Check each glyph for compatibility across master layers."
+opens = "fly.ap.fontui.master_compatibility"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Master Width Comparison.py"
+title = "Master Width Comparison"
+summary = "Select a glyph in a text sample to compare its advance widths across masters."
+opens = "fly.ap.fontui.master_width_comparison"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Node Counts Across Masters.py"
+title = "Node Counts Across Masters"
+summary = "Compare glyph point counts across masters."
+opens = "fly.ap.fontui.node_counts_masters"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Open Fonts and Master Overview.py"
+title = "Open Fonts and Master Overview"
+summary = "Browse every currently open font and inspect its current master metrics."
+opens = "fly.ap.fontui.open_fonts_overview"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Representation and Notification Explorer.py"
+title = "Representation and Notification Explorer"
+summary = "Inspect how FontLab represents selected glyphs and see when it reports changes."
+opens = "fly.ap.fontui.representation_notifications"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Tabular Width Audit.py"
+title = "Tabular Width Audit"
+summary = "Choose an open font and compare selected glyph advances without changing them."
+opens = "fly.ap.fontui.tabular_audit"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/UFO Roundtrip Inspector.py"
+title = "UFO Roundtrip Inspector"
+summary = "Export a temporary UFO and inspect what changes when it is read back."
+opens = "fly.ap.fontui.ufo_roundtrip"
+flm = false
+covers = []
+
+[[tool]]
+path = "Font UI Lab/Unicode and Glyph Order Explorer.py"
+title = "Unicode and Glyph Order Explorer"
+summary = "Explore Unicode assignments and glyph order with a linked name sequence."
+opens = "fly.ap.fontui.unicode_order"
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Clear Glyph Guides.py"
+title = "Clear Glyph Guides"
+summary = "Remove matching glyph guides while preserving hints and retained guides."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Copy Guides Between Masters.py"
+title = "Copy Guides Between Masters"
+summary = "Merge or replace glyph guides on explicitly selected target masters."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Font Guides Panel.py"
+title = "Font Guides Panel"
+summary = "List font-guide names and add named horizontal or vertical glyph guides."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Grid Generator.py"
+title = "Grid Generator"
+summary = "Preview and add named horizontal, vertical or combined glyph-guide grids."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Guide List Editor.py"
+title = "Guide List Editor"
+summary = "Edit glyph-guide coordinates, angles and names of the first selected glyph."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Metric Reference Lines.py"
+title = "Metric Reference Lines"
+summary = "Add named glyph guides at the selected metric levels of each master."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Perpendicular Guides.py"
+title = "Perpendicular Guides"
+summary = "Add a perpendicular guide through selected nodes and centre guides on components."
+opens = "fly.ap.guides.perpendicular.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Guides/Suggest Zones From Overshoots.py"
+title = "Suggest Zones From Overshoots"
+summary = "Suggest alignment zones from the overshoots of H, O, x and o, then apply them."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Kerning/Kerning Batch.py"
+title = "Kerning Batch"
+summary = "Copy kerning between masters, round or scale values, set limits or remove small pairs."
+opens = "fly.ap.studios.kerning_batch"
+covers = [
+    "Kerning/Copy Between Masters.py",
+    "Kerning/Kerning Cutoff.py",
+    "Kerning/Remove Small Pairs.py",
+    "Kerning/Round Values.py",
+    "Kerning/Scale Values.py",
+]
+
+[[tool]]
+path = "Kerning/Kerning Browser.py"
+title = "Kerning Browser"
+summary = "Browse kerning pairs, classes, exceptions and missing pairs."
+opens = "fly.ap.studios.kerning_browser"
+covers = [
+    "Kerning/Classes Browser.py",
+    "Kerning/Compare Masters.py",
+    "Kerning/Exceptions Finder.py",
+    "Kerning/Kerning Energy Report.py",
+    "Kerning/Missing Pairs.py",
+    "Kerning/Pair List Browser.py",
+    "Kerning/Persistence Audit.py",
+    "Kerning/Same Kerning Groups.py",
+]
+
+[[tool]]
+path = "Kerning/Kerning Proof.py"
+title = "Kerning Proof"
+summary = "Collect kerning pairs from text, preview the result and check symmetry."
+opens = "fly.ap.studios.kerning_proof"
+covers = [
+    "Kerning/Pairs From Text.py",
+    "Kerning/Symmetry.py",
+    "Kerning/Text Preview.py",
+]
+
+[[tool]]
+path = "Kerning/Kerning Studio.py"
+title = "Kerning Studio"
+summary = "Preview and edit kerning pairs across masters."
+opens = "fly.ap.studios.kerning_studio"
+covers = [
+    "Kerning/Delete Kerning Pair From All Masters.py",
+    "Kerning/Kern To Max.py",
+    "Kerning/Pair Editor.py",
+    "Kerning/Steal Kerning From Next Pair.py",
+    "Kerning/Unbundle Punctuation Kerning.py",
+]
+
+[[tool]]
+path = "Masters/Common Glyphs.py"
+title = "Common Glyphs"
+summary = "Report exact glyph names common to every open font, including unencoded glyphs."
+opens = "fly.ap.glyphs.common.controller"
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Compatibility Check.py"
+title = "Compatibility Check"
+summary = "Compare contours, nodes, anchors and components across masters for interpolation problems."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Masters/Copy Layer Between Masters.py"
+title = "Copy Layer Between Masters"
+summary = "Copy the outline, anchors and advance width from one master to others."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Copy Outline To Mask.py"
+title = "Copy Outline To Mask"
+summary = "Copy the outline of each selected glyph into the mask of its master layer."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Deliver Glyphs.py"
+title = "Deliver Glyphs"
+summary = "Deliver selected outline glyphs to the font you activate next."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Display Next Layer.py"
+title = "Display Next Layer"
+summary = "Show the next layer of each selected glyph in the Glyph window."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Display Previous Layer.py"
+title = "Display Previous Layer"
+summary = "Show the previous layer of each selected glyph in the Glyph window."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Duplicate Current Layer.py"
+title = "Duplicate Current Layer"
+summary = "Back up the current master layer or all master layers of selected glyphs."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Glyph Weight Chart.py"
+title = "Glyph Weight Chart"
+summary = "Compare the ink area of selected glyphs across masters in a bar chart."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Masters/Interpolation Preview.py"
+title = "Interpolation Preview"
+summary = "Preview a glyph between two masters with a slider, from the masters' own nodes."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Masters/Italic Angle.py"
+title = "Italic Angle"
+summary = "Preview each master's italic angle and apply the changes in one undoable step."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Layer Cleanup.py"
+title = "Layer Cleanup"
+summary = "List the extra layers of the selected glyphs and delete the ticked ones."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Master Switcher.py"
+title = "Master Switcher"
+summary = "Choose the font's current master from a compact modeless palette."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Master Text Comparison.py"
+title = "Master Text Comparison"
+summary = "Compare comma-separated text across all masters of the opening font."
+opens = "fly.ap.masters.text.controller"
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Master Twins.py"
+title = "Master Twins"
+summary = "Copy selected kinds of master-layer content across the current font."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Overview.py"
+title = "Overview"
+summary = "Compare axis locations, vertical metrics and italic angles for all masters in one table."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Masters/Reorder Shapes.py"
+title = "Reorder Shapes"
+summary = "Apply a reference shape order across matching layers of selected glyphs."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Restore Backup Layer.py"
+title = "Restore Backup Layer"
+summary = "Restore a backup layer into the master layer it belongs to."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Select Different Colour.py"
+title = "Select Different Colour"
+summary = "Add to the Font window selection all glyphs of a different mark colour."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Selection Layer Navigator.py"
+title = "Selection Layer Navigator"
+summary = "Compare selected glyph slots by layer name or by one design axis."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Selection To All Backgrounds.py"
+title = "Selection To All Backgrounds"
+summary = "Copy the selected contours into the background of every glyph."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Set Intermediate Layer.py"
+title = "Set Intermediate Layer"
+summary = "Add interpolated intermediate layers to selected glyphs at specified axis coordinates."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Show All Layers.py"
+title = "Show All Layers"
+summary = "Open every foreground layer of the selected glyph occurrences in a proof."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Sync Sidebearings.py"
+title = "Sync Sidebearings"
+summary = "Copy sidebearings from a reference master to the other masters."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Transform Background.py"
+title = "Transform Background"
+summary = "Scale or shift the background of the selected glyph layers."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Use Layer As Master.py"
+title = "Use Layer As Master"
+summary = "Make a backup or alternate layer the master layer of its glyph."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Masters/Width Chart.py"
+title = "Width Chart"
+summary = "Compare advance widths of selected glyphs across masters in a line chart."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Metrics/Advance Widths.py"
+title = "Advance Widths"
+summary = "Compare, round or scale advance widths and check tabular figures and marks."
+opens = "fly.ap.studios.advance_widths"
+covers = [
+    "Metrics/Check Tabular Widths.py",
+    "Metrics/Round Advances.py",
+    "Metrics/Scale Advances.py",
+    "Metrics/Tabular Width.py",
+    "Metrics/Width Table.py",
+]
+
+[[tool]]
+path = "Metrics/Spacing Studio.py"
+title = "Spacing Studio"
+summary = "Adjust sidebearings, copy reference spacing and check italic spacing with a live preview."
+opens = "fly.ap.studios.spacing_studio"
+covers = [
+    "Metrics/Centre In Advance.py",
+    "Metrics/Copy Metrics From Reference.py",
+    "Metrics/Equalize Sidebearings.py",
+    "Metrics/Italic Sidebearings.py",
+    "Metrics/Sidebearing Offset Preview.py",
+    "Metrics/Sidebearings Tuner.py",
+    "Metrics/Spacing String Preview.py",
+    "Metrics/TMetrics Window.py",
+]
+
+[[tool]]
+path = "Metrics/Vertical Metrics.py"
+title = "Vertical Metrics"
+summary = "Edit alignment zones and view a diagram of the selected master's vertical metrics."
+opens = "fly.ap.studios.vertical_metrics.app"
+covers = [
+    "Metrics/Alignment Zones.py",
+    "Metrics/Vertical Metrics Diagram.py",
+]
+
+[[tool]]
+path = "Metrics/Zero-Width Marks.py"
+title = "Zero-Width Marks"
+summary = "Set the advance width of combining marks to zero."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Names/Character Consistency.py"
+title = "Character Consistency"
+summary = "Inspect case pairs, compare character sets between fonts and review style links."
+opens = "fly.ap.studios.character_consistency.app"
+covers = [
+    "Names/Case Pairs.py",
+    "Names/Character Set Compare.py",
+    "Names/Style Linker.py",
+]
+
+[[tool]]
+path = "Names/Glyph Browser.py"
+title = "Glyph Browser"
+summary = "Inspect character information, search glyph names and browse glyph metadata."
+opens = "fly.ap.studios.glyph_browser.app"
+covers = [
+    "Names/Character Info.py",
+    "Names/Glyph Finder.py",
+    "Names/Glyph Metadata Tree.py",
+    "Names/Glyph Name Completion.py",
+]
+
+[[tool]]
+path = "Names/Glyph Identity.py"
+title = "Glyph Identity"
+summary = "Rename glyphs, edit suffixes, derive Unicode values from names and find duplicate assignments."
+opens = "fly.ap.studios.glyph_identity.app"
+covers = [
+    "Names/Batch Rename.py",
+    "Names/Duplicate Unicodes.py",
+    "Names/Suffix Tool.py",
+    "Names/Unicode From Names.py",
+]
+
+[[tool]]
+path = "Names/Glyph Labels.py"
+title = "Glyph Labels"
+summary = "Edit glyph notes and tags, assign mark colours and select glyphs by mark."
+opens = "fly.ap.studios.glyph_labels.app"
+covers = [
+    "Names/Batch Glyph Notes.py",
+    "Names/Glyph Notes.py",
+    "Names/Glyph Tags.py",
+    "Names/Mark Color Palette.py",
+    "Names/Select Different Mark Colours.py",
+    "Names/Select by Mark.py",
+]
+
+[[tool]]
+path = "Proof/Bracket Layers and Components.py"
+title = "Bracket Layers and Components"
+summary = "Open a proof of glyphs with bracket layers and the glyphs that use them as components, even indirectly."
+opens = "fly.ap.masters.layers.brackets.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Character Map.py"
+title = "Character Map"
+summary = "Pick characters from an installed reference font and see what your font covers."
+opens = "fly.ap.glyphs.character_map.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Context Proof.py"
+title = "Context Proof"
+summary = "Preview and open eight exact glyph context proofs in one tabbed tool."
+opens = "fly.ap.studios.proof_studio.practical"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyph Grid.py"
+title = "Glyph Grid"
+summary = "Show the selected glyphs on every master side by side, drawn from their outlines."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Between Lining Figures.py"
+title = "Glyphs Between Lining Figures"
+summary = "Open a new native Glyph tab with glyphs between lining figures."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Between Lowercase.py"
+title = "Glyphs Between Lowercase"
+summary = "Open a new Glyph tab with selected glyphs between lowercase letters."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Between Oldstyle Figures.py"
+title = "Glyphs Between Oldstyle Figures"
+summary = "Open a new native Glyph tab with glyphs between oldstyle figures."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Between Uppercase.py"
+title = "Glyphs Between Uppercase"
+summary = "Open a new Glyph tab with selected glyphs between uppercase letters."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Surrounded by H.py"
+title = "Glyphs Surrounded by H"
+summary = "Open a new Glyph tab with selected glyphs surrounded by H."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Surrounded by HHOHH.py"
+title = "Glyphs Surrounded by HHOHH"
+summary = "Open a new Glyph tab with selected glyphs surrounded by HHOHH."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Surrounded by I.py"
+title = "Glyphs Surrounded by I"
+summary = "Open a new Glyph tab with selected glyphs surrounded by I."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Glyphs Surrounded by Nnonn.py"
+title = "Glyphs Surrounded by Nnonn"
+summary = "Open a new native Glyph tab with glyphs surrounded by nnonn."
+opens = "fly.ap.proof.context"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Highest & Lowest Glyphs.py"
+title = "Highest & Lowest Glyphs"
+summary = "Open the exact highest and lowest foreground layers in a fresh FontLab tab."
+opens = "fly.ap.proof.extrema.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Hoefler Lowercase.py"
+title = "Hoefler Lowercase"
+summary = "Open the complete Hoefler Lowercase kerning proof in a new Glyph tab."
+opens = "fly.ap.kerning.proofs"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Hoefler Uppercase.py"
+title = "Hoefler Uppercase"
+summary = "Open the complete Hoefler Uppercase kerning proof in a new Glyph tab."
+opens = "fly.ap.kerning.proofs"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/KernKing.py"
+title = "KernKing"
+summary = "Open the complete KernKing kerning proof in two new Glyph tabs."
+opens = "fly.ap.kerning.proofs"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/KernSym.py"
+title = "KernSym"
+summary = "Open the complete KernSym kerning proof in a new Glyph tab."
+opens = "fly.ap.kerning.proofs"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Lowercase Nontext.py"
+title = "Random Lowercase Nontext"
+summary = "Open a Glyph tab with random strings of lowercase letters."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Lowercase Words.py"
+title = "Random Lowercase Words"
+summary = "Open a new FontLab Glyph tab with random lowercase words."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Numbers.py"
+title = "Random Numbers"
+summary = "Open a new FontLab Glyph tab with random numbers."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Title Nontext.py"
+title = "Random Title Nontext"
+summary = "Open a Glyph tab with random letter strings in title case."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Title Words.py"
+title = "Random Title Words"
+summary = "Open a Glyph tab with random words in title case."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Uppercase Nontext.py"
+title = "Random Uppercase Nontext"
+summary = "Open a Glyph tab with random strings of uppercase letters."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Random Uppercase Words.py"
+title = "Random Uppercase Words"
+summary = "Open a new FontLab Glyph tab with random uppercase words."
+opens = "fly.ap.proof.random"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Real English Text.py"
+title = "Real English Text"
+summary = "Open a new Glyph tab with five randomly chosen English prose passages."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Real Spanish Text.py"
+title = "Real Spanish Text"
+summary = "Open a new Glyph tab with five randomly chosen Spanish prose passages."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Show All Layers.py"
+title = "Show All Layers"
+summary = "Open every foreground layer of each selected glyph occurrence in a new proof."
+opens = "fly.ap.masters.layers.show_all.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Tallest and Shortest.py"
+title = "Tallest and Shortest"
+summary = "Open the exact highest and lowest current-master layers in a fresh FontLab tab."
+opens = "fly.ap.proof.extrema.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Text By Master.py"
+title = "Text By Master"
+summary = "Render the same text once per master, stacked, to compare weight and width at a glance."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Proof/Text Filter.py"
+title = "Text Filter"
+summary = "Filter proof text in a modeless FontLab Text Simplifier panel."
+opens = "fly.ap.proof.text_filter.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Proof/Waterfall.py"
+title = "Waterfall"
+summary = "Render a line of text in a cascade of sizes, drawn straight from the glyph outlines."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Proof/Word Finder.py"
+title = "Word Finder"
+summary = "Find words your font can display that use the letters you are working on."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Reports/Bracket Layers and Components.py"
+title = "Bracket Layers and Components"
+summary = "List glyphs with bracket layers and all glyphs that use them as components, even indirectly."
+opens = "fly.ap.masters.layers.brackets.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Case Coverage.py"
+title = "Case Coverage"
+summary = "Find missing uppercase and lowercase counterparts and export-policy conflicts."
+opens = "fly.ap.glyphs.case_coverage.controller"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Categories to XML Lib Key.py"
+title = "Categories to XML Lib Key"
+summary = "Generate UFO category XML that labels each glyph as a base or a mark."
+opens = "fly.ap.features.categories.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Close But No Cigar.py"
+title = "Close But No Cigar"
+summary = "Report nearly correct angles, stem lengths and node positions in every selected glyph's first layer."
+opens = "fly.ap.contours.near_miss.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Compare Open Font Revisions.py"
+title = "Compare Open Font Revisions"
+summary = "Compare named glyph fields in two explicitly chosen open font revisions."
+opens = "fly.ap.core.scripting"
+covers = []
+
+[[tool]]
+path = "Reports/Dangerous Offcurves.py"
+title = "Dangerous Offcurves"
+summary = "Find off-curve points that lie dangerously close to an outline in any foreground layer."
+opens = "fly.ap.contours.dangerous_offcurves.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Dump to Svg Path Commands.py"
+title = "Dump to Svg Path Commands"
+summary = "Show SVG path commands for the first selected layer's outlines, excluding components."
+opens = "fly.ap.contours.svg_path.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Empty Glyphs.py"
+title = "Empty Glyphs"
+summary = "List glyphs that have no outlines and no components on some or all masters, and select them."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Reports/Event Log.py"
+title = "Event Log"
+summary = "Follow font, window, glyph, layer and selection changes in the Output panel."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Font Audit.py"
+title = "Font Audit"
+summary = "Review the font's glyphs, encoding, categories and uppercase and lowercase pairs."
+opens = "fly.ap.studios.font_audit.practical"
+covers = []
+
+[[tool]]
+path = "Reports/Font Overview.py"
+title = "Font Overview"
+summary = "See the current font's glyphs, encoding, masters, kerning and composites at a glance."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Reports/Font Revision Comparison.py"
+title = "Font Revision Comparison"
+summary = "Compare composites and glyph sets across open fonts in one window."
+opens = "fly.ap.fontui.font_revision_comparison"
+covers = []
+
+[[tool]]
+path = "Reports/Geometry Audit.py"
+title = "Geometry Audit"
+summary = "Check near misses and risky off-curve points, inspect SVG path commands and count nodes."
+opens = "fly.ap.fontui.geometry_audit"
+covers = []
+
+[[tool]]
+path = "Reports/Glyph Table CSV.py"
+title = "Glyph Table CSV"
+summary = "Sort and export a CSV table of glyph names, Unicode values, widths, contours and components."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Label Statistics.py"
+title = "Label Statistics"
+summary = "Count glyphs by mark colour and name suffix and click a row to select them."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Live Glyph Info.py"
+title = "Live Glyph Info"
+summary = "Follow the current glyph's widths, sidebearings, bounds and counts across masters as you edit."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Master Node Compatibility Report.py"
+title = "Master Node Compatibility Report"
+summary = "Compare paths and node counts against the first master and locate the first mismatched node."
+opens = "fly.ap.masters.node_report.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Master Structure Audit.py"
+title = "Master Structure Audit"
+summary = "Check node compatibility and see why glyphs fail to interpolate across masters."
+opens = "fly.ap.fontui.master_structure_audit"
+covers = []
+
+[[tool]]
+path = "Reports/Metric Reports.py"
+title = "Metric Reports"
+summary = "Report vertical metrics of every master in every open font in one window."
+opens = "fly.ap.fontui.metric_reports"
+covers = []
+
+[[tool]]
+path = "Reports/Nodes Near Zones App.py"
+title = "Nodes Near Zones App"
+summary = "Find nodes just off a vertical zone and select the affected glyphs."
+opens = "fly.ap.fontui.nodes_near_zones"
+covers = []
+
+[[tool]]
+path = "Reports/Nodes Near Zones.py"
+title = "Nodes Near Zones"
+summary = "Find on-curve nodes that sit within a few units of a vertical metric but not on it."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Open Contours App.py"
+title = "Open Contours App"
+summary = "List open contours across all masters and select the affected glyphs."
+opens = "fly.ap.fontui.open_contours"
+covers = []
+
+[[tool]]
+path = "Reports/Open Contours.py"
+title = "Open Contours"
+summary = "Find open contours on every master and select the glyphs that have them."
+opens = ""
+covers = []
+
+[[tool]]
+path = "Reports/Point Counter (Master Layers).py"
+title = "Point Counter (Master Layers)"
+summary = "Count paths and nodes in each selected glyph's master layers, excluding components."
+opens = "fly.ap.masters.point_counts.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Point Counter.py"
+title = "Point Counter"
+summary = "Count contour nodes in all foreground layers of selected glyphs, excluding components."
+opens = "fly.ap.core.scripting"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Report Composite Differences.py"
+title = "Report Composite Differences"
+summary = "Compare components in the current font with those in the first other open font."
+opens = "fly.ap.proof.crossfont.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Report Glyph Set Differences.py"
+title = "Report Glyph Set Differences"
+summary = "Find glyphs missing from or added to other open fonts compared with the current font."
+opens = "fly.ap.proof.crossfont.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Sidebearing Direction Marker.py"
+title = "Sidebearing Direction Marker"
+summary = "Mark each laid-out glyph's advance edge in the active FontLab Glyph window."
+opens = "fly.ap.core.scripting"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Smallcap Consistency.py"
+title = "Smallcap Consistency"
+summary = "Report missing smallcaps, orphan smallcaps and capital kerning-group differences."
+opens = "fly.ap.proof.reports.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Unicode Coverage.py"
+title = "Unicode Coverage"
+summary = "See how many characters the current font covers in each Unicode block."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Vertical Metrics Reporter.py"
+title = "Vertical Metrics Reporter"
+summary = "Compare eight stored vertical metrics across every open font and master."
+opens = "fly.ap.core.scripting"
+flm = false
+covers = []
+
+[[tool]]
+path = "Reports/Why You Not Compatible.py"
+title = "Why You Not Compatible"
+summary = "Compare contours, nodes, anchors and components between selected glyph layers."
+opens = "fly.ap.masters.layers.compatibility.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Utilities/Find Font Files.py"
+title = "Find Font Files"
+summary = "Search the files of one folder for a piece of text, such as a glyph name."
+opens = "fly.ap.qt.find_files.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Utilities/Magic Remover.py"
+title = "Magic Remover"
+summary = "Remove corresponding selected items from compatible glyph layers."
+opens = ""
+flm = false
+covers = []
+
+[[tool]]
+path = "Utilities/Reference Image Viewer App.py"
+title = "Reference Image Viewer App"
+summary = "View a reference image beside your font in the shared App shell."
+opens = "fly.ap.fontui.reference_images"
+covers = []
+
+[[tool]]
+path = "Utilities/Reference Image Viewer.py"
+title = "Reference Image Viewer"
+summary = "View a reference image beside your font, with zoom and fit controls."
+opens = "fly.ap.qt.images.viewer.model"
+flm = false
+covers = []
+
+[[tool]]
+path = "Utilities/Text Holder.py"
+title = "Text Holder"
+summary = "Keep proof text in an editable, persistent floating scratchpad."
+opens = "fly.ap.proof.text_holder.model"
+flm = false
+covers = []

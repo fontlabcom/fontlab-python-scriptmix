@@ -2,8 +2,8 @@
 # this_file: tools/migrate_app_paths.py
 """Rewrite App dotted references from the sibling issue-205 alias oracle.
 
-Run before updating script hash pins and exact menu-revision edits. --check
-reports pending rewrites without writing. Canonical paths are left unchanged,
+Update scripts and their menu module names together. --check reports pending
+rewrites without writing. Canonical paths are left unchanged,
 including children of the six packages that also have legacy module names.
 """
 
@@ -55,7 +55,7 @@ def rewrite(text: str, aliases: dict[str, str]) -> str:
 
 def sources(root: Path) -> list[Path]:
     """Limit writes to requested sources, never historical manifest fields."""
-    paths = [root / name for name in ("AGENTS.md", "README.md", "menu_layout.py")]
+    paths = [root / name for name in ("AGENTS.md", "README.md", "menu_layout.py", "menu.toml")]
     for folder in ("Scripts", "tests", "src_docs", "tests_docs", "docs"):
         paths.extend(
             path
