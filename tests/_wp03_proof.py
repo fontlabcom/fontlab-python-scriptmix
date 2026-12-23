@@ -20,9 +20,11 @@ def proof_env(monkeypatch, real_app):
         flWorkspace=NS(
             instance=lambda: NS(currentPackage=env.package, activeFontPanel=None)
         ),
+        # An empty notification only stops the autosave (fl#8771); it is no history step.
         flItems=NS(
-            notifyChangesApplied=lambda name, objects: env.notified.append(
-                (name, objects)
+            notifyChangesApplied=lambda name, objects: (
+                (name, list(objects)) == ("Read kerning", [])
+                or env.notified.append((name, objects))
             )
         ),
     )

@@ -227,7 +227,7 @@ def master_font():
         master="Bold",
         axes=[NS(shortName="Weight", tag="wght", name="Weight")],
         findName=glyphs.get,
-        fgPackage=fg_package(glyphs),
+        fgPackage=fg_package(glyphs, lambda: package.glyphs),
         location=lambda m: {"Weight": 0 if m == "Light" else 1},
     )
     for glyph_id, glyph in enumerate(glyphs.values()):

@@ -31,13 +31,11 @@ def preview(doctor):  # noqa: F811
 
 
 def show_blend(tab):
-    from PythonQt import QtGui
-
-    next(
-        b
-        for b in tab.widget.findChildren(QtGui.QPushButton)
-        if b.text() == "Show blend"
-    ).click()
+    """Click Show blend in the action bar, where the Fly window puts it."""
+    button, shell = tab.show_button, tab.studio.shell
+    assert button.text() == "Show Blend" and not button.isHidden()
+    assert shell.action_bar.indexOf(button) >= 0
+    button.click()
 
 
 def test_preview_when_no_font_then_controls_status_and_close(preview, studio_host):  # noqa: F811
@@ -45,7 +43,7 @@ def test_preview_when_no_font_then_controls_status_and_close(preview, studio_hos
     preview.studio.reload()
     show_blend(preview)
     assert "font" in preview.studio.status.lower()
-    assert not preview.records and not preview.view.mix
+    assert preview._result is None and not preview.view.mix
     assert preview.slider and preview.first and preview.second
     shell = preview.studio.shell
     assert shell.connections
@@ -55,7 +53,9 @@ def test_preview_when_no_font_then_controls_status_and_close(preview, studio_hos
 
 def test_preview_when_bound_then_control_values_and_visible_blend(preview):
     show_blend(preview)
-    assert [row[0] for row in preview.records] == ["H", "O", "n"], preview.studio.status
+    # The preview has no table: the glyph list holds the names, the blend shows one.
+    assert preview.names() == ["H", "O", "n"], preview.studio.status
+    assert preview.current == "H" and preview._result is not None
     for combo in (preview.first, preview.second):
         assert [combo.itemText(i) for i in range(combo.count())] == ["Bold", "Light"]
     assert preview.second.currentText() == "Light"
@@ -69,6 +69,10 @@ def test_preview_when_bound_then_control_values_and_visible_blend(preview):
     ]
     preview.slider.setValue(25)
     assert preview.percent.text() == "25 %" and preview.view.mix[0][1][0] == 17.5
+    for name in ("O", "n", "H"):
+        preview.row_chosen(name)
+        assert preview.current == name, preview.studio.status
+        assert preview.view.mix, preview.studio.status
 
 
 @pytest.mark.parametrize("change", ["font", "closed", "master", "glyph", "geometry"])
@@ -94,7 +98,7 @@ def test_preview_when_source_changes_then_no_stale_blend(preview, doctor, change
     assert preview.studio.status and not doctor.selected
     assert not (
         preview.current
-        or preview.records
+        or preview._result
         or preview.view.a
         or preview.view.b
         or preview.view.mix
@@ -148,7 +152,7 @@ def test_preview_when_source_read_fails_then_diagnosed_empty_and_closable(
     monkeypatch.setattr(preview.studio, "native_glyph", broken)
     show_blend(preview)
     assert "owned review source read failure" in preview.studio.status
-    assert not preview.records and not preview.view.mix
+    assert preview._result is None and not preview.view.mix
     shell = preview.studio.shell
     assert shell.connections
     shell.widget.close()
@@ -175,7 +179,7 @@ def test_preview_when_paint_fails_then_end_painter_and_release_cached_geometry(
     painter.drawPath.side_effect = RuntimeError("owned interpolation paint failure")
     view.paintEvent(None)
     assert "owned interpolation paint failure" in view.paint_error
-    assert not (preview.current or preview.records or view.a or view.b or view.mix)
+    assert not (preview.current or preview._result or view.a or view.b or view.mix)
     assert painter.end.call_count == 2
 
 
@@ -183,7 +187,7 @@ def test_preview_when_results_corrupted_then_slider_cannot_replace_cache(preview
     show_blend(preview)
     preview.view.mix[0][1] = (999, 999, True)
     preview.slider.setValue(25)
-    assert not preview.current and not preview.records and not preview.view.mix
+    assert not preview.current and preview._result is None and not preview.view.mix
     assert "results changed" in preview.studio.status.lower()
 
 

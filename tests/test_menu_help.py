@@ -33,7 +33,8 @@ def test_menu_dialog_has_f1_help(path, offscreen_panel, monkeypatch):
         from fly.ap.core import scripting
 
         package = SimpleNamespace(
-            id=1, master="Regular", masters=["Regular"], glyphs=[], isNull=False
+            id=1, master="Regular", masters=["Regular"], glyphs=[], isNull=False,
+            fgPackage=SimpleNamespace(glyphs=[]),
         )
         monkeypatch.setattr(scripting, "current_package", lambda *args: package)
         monkeypatch.setattr(scripting, "names_selected_names", list)

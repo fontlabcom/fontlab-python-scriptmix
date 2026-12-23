@@ -454,6 +454,7 @@ def fake_qt():
     )
     gui.QPainter = Painter
     gui.QWidget = QWidgetFake
+    gui.QTabWidget = QWidgetFake  # base class of the FlyWidget page stack
     gui.QPen = lambda *a: ("pen", a)
     core.QPointF = lambda x, y: (x, y)
     core.QRectF = lambda *a: ("rect", a)

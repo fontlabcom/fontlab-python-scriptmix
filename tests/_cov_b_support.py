@@ -923,7 +923,9 @@ class Env:
         class Items:
             @staticmethod
             def notifyChangesApplied(name: str, items: list) -> None:
-                env.notified.append((name, tuple(map(str, items))))
+                # An empty notification only stops the autosave (fl#8771); it is no history step.
+                if (name, list(items)) != ("Read kerning", []):
+                    env.notified.append((name, tuple(map(str, items))))
 
         fontlab = NS(
             flWorkspace=NS(

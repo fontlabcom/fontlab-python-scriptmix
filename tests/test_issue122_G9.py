@@ -253,6 +253,7 @@ class Widget:
             "toggled",
             "clicked",
             "finished",
+            "destroyed",
             "itemChanged",
         }
     )
@@ -516,6 +517,7 @@ def fake_qt() -> ModuleType:
     gui, core = ModuleType("QtGui"), ModuleType("QtCore")
     gui.QDialog, gui.QLabel, gui.QComboBox, gui.QCheckBox = Dialog, Label, Combo, Check
     gui.QWidget = gui.QSpinBox = gui.QDoubleSpinBox = Widget
+    gui.QTabWidget = Widget  # base class of the FlyWidget page stack
     gui.QPushButton, gui.QTableWidget, gui.QTableWidgetItem = Button, Table, Item
     gui.QVBoxLayout = gui.QHBoxLayout = gui.QGridLayout = Widget
     gui.QBrush = lambda color: color
@@ -1497,8 +1499,31 @@ def test_main_routes_to_shared_owned_registry(
     package.instances = [instance("Regular", "Family"), instance("Bold")]
     monkeypatch.setattr(fakes.FakeColor, "HexArgb", 1, raising=False)
     menu = load(title)
+    if title == "Style Linker":
+        # It is now a tab of Character Consistency; main() opens that window there.
+        studio = importlib.import_module("fontlabapp.studios.character_consistency.app")
+        window, opened = object(), []
+        monkeypatch.setattr(studio, "show", lambda **kw: opened.append(kw) or window)
+        assert menu.main() is window and opened == [{"tab": menu.TITLE}]
+        return
     assert menu.main() is world.shown[-1][1]
     assert world.shown[-1][0] == menu.KEY
+
+
+def test_style_linker_main_opens_character_consistency_on_its_tab(
+    offscreen_panel: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The real window over real Qt, with no font open."""
+    from fly.ap import fontui
+    from fly.ap.glyphs.identity_tools.character_consistency import style_linker
+
+    monkeypatch.setattr(fontui, "current_font", lambda: None)
+    shell = style_linker.main()
+    try:
+        assert shell.title == "Character Consistency"
+        assert shell.tabs.tabText(shell.tabs.currentIndex()) == "Style links"  # short title
+    finally:
+        shell.close()
 
 
 def test_master_panel_copy_and_font_switch_refusal(

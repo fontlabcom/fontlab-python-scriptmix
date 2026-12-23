@@ -122,6 +122,7 @@ class Widget:
             "toggled",
             "clicked",
             "finished",
+            "destroyed",
             "itemChanged",
             "textChanged",
             "editingFinished",
@@ -372,6 +373,7 @@ def fake_qt() -> ModuleType:
     gui.QDialog, gui.QLabel, gui.QComboBox, gui.QCheckBox = Dialog, Label, Combo, Check
     gui.QLineEdit = Label
     gui.QWidget = gui.QScrollArea = Widget
+    gui.QTabWidget = Widget  # base class of the FlyWidget page stack
     gui.QSpinBox = gui.QDoubleSpinBox = Widget
     gui.QPushButton, gui.QTableWidget, gui.QTableWidgetItem = Button, Table, Item
     gui.QVBoxLayout = gui.QHBoxLayout = gui.QGridLayout = Widget
@@ -749,6 +751,7 @@ def world(monkeypatch: pytest.MonkeyPatch, real_app: Any) -> World:
 
 def layer_tool(world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Run App panels over our host doubles and the real AppShell history."""
+    from _fly_qt import install_fly_page
     from fontlabapp.fontui.appshell import AppShell
     from fontlabapp.studios._kerning import Tool
 
@@ -762,6 +765,7 @@ def layer_tool(world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
         def set_rows(self, rows: list) -> None:
             self.rows = list(rows)
 
+    install_fly_page(monkeypatch)
     monkeypatch.setattr(importlib.import_module("fontlabapp.fontui"), "glyph_table", Grid)
     status = Label()
     shell = NS(

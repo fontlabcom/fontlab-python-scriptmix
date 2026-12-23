@@ -255,7 +255,9 @@ def host(real_app: Any, monkeypatch: Any) -> Any:
             return self
 
         def notifyChangesApplied(self, *args: Any) -> None:
-            notifications.append(args)
+            # An empty notification only stops the autosave (fl#8771); it is no history step.
+            if args != ("Read kerning", []):
+                notifications.append(args)
 
     native = NS(flItems=Items(), flGlyph=NS(updatedFgGlyphs=list), flShape=Shape)
     qt = NS(

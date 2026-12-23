@@ -305,7 +305,12 @@ def reorder_host(host: Any, monkeypatch: Any, real_app: Any) -> Any:
     notifications = []
     native = NS(
         flGlyph=NS(updatedFgGlyphs=list),
-        flItems=lambda: NS(notifyChangesApplied=lambda *a: notifications.append(a)),
+        # An empty notification only stops the autosave (fl#8771); it is no history step.
+        flItems=lambda: NS(
+            notifyChangesApplied=lambda *a: (
+                a == ("Read kerning", []) or notifications.append(a)
+            )
+        ),
     )
     qt = NS(QtCore=NS(QDateTime=NS(currentDateTimeUtc=lambda: "STAMP")))
     modules = real_app(
@@ -947,7 +952,14 @@ def test_delete_real_kerning_writer_preserves_exception(
         kerningContainer=lambda: kerning,
         checkInitHistoryState=lambda index: initialized.append(index),
     )
-    native = NS(flItems=NS(notifyChangesApplied=lambda *a: calls.append(a)))
+    # An empty notification only stops the autosave (fl#8771); it is no history step.
+    native = NS(
+        flItems=NS(
+            notifyChangesApplied=lambda *a: (
+                a == ("Read kerning", []) or calls.append(a)
+            )
+        )
+    )
     real_app(
         qt=sys.modules["PythonQt"],
         fontlab=native,

@@ -298,6 +298,7 @@ def fake_qt():
     gui, core = ModuleType("QtGui"), ModuleType("QtCore")
     gui.QDialog = Dialog
     gui.QWidget = Widget
+    gui.QTabWidget = Widget  # base class of the FlyWidget page stack
     gui.QLabel = Label
     gui.QSpinBox = Spin
     gui.QDoubleSpinBox = Spin

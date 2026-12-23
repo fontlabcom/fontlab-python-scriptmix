@@ -6,6 +6,7 @@ from types import SimpleNamespace as NS
 
 
 def _shell(world, glyphs, selection):
+    from _fly_qt import install_fly_page
     from test_issue122_S1 import Label, Package, Signal, Widget
 
     import fontlabapp.fontui as fontui
@@ -32,6 +33,7 @@ def _shell(world, glyphs, selection):
         [glyph.name for glyph in glyphs or []] if selection is None else selection
     )
     world.font_names = [glyph.name for glyph in glyphs or []]
+    install_fly_page(world.mp)
     world.mp.setattr(fontui, "glyph_table", Grid)
 
     def no_layer_selection():
@@ -45,6 +47,7 @@ def _shell(world, glyphs, selection):
         status=status,
         set_status=status.setText,
         embed=lambda grid: grid.widget,
+        on_applied=None,  # only a palette window sets it
     )
 
     def history(*args, **kwargs):
@@ -160,6 +163,8 @@ def stage_panel(studio, panel):
         Button(),
     )
     shell._update_actions = lambda: AppShell._update_actions(shell)
+    shell._mark_primary = lambda primary: AppShell._mark_primary(shell, primary)
+    shell.widget = NS(findChildren=lambda kind: [])  # set_primary looks for blue buttons
     AppShell.set_actions(
         shell,
         panel.widget,

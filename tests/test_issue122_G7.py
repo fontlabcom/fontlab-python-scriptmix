@@ -303,6 +303,7 @@ def world(monkeypatch: Any, real_app: Any) -> Any:
     qt.QtGui = NS(
         QMessageBox=message_box_type(warning=lambda *args: calls.append(args)),
         QDialog=QtWidget,
+        QTabWidget=QtWidget,  # base class of the FlyWidget page stack
         QVBoxLayout=QtWidget,
         QHBoxLayout=QtWidget,
         QGridLayout=QtWidget,
@@ -458,7 +459,7 @@ def facts(world: Any, records: tuple = ()) -> Any:
 
 @pytest.mark.parametrize("index", [0, 1])
 def test_panels_when_loaded_then_no_native_members_are_shadowed(
-    world: Any, index: int
+    world: Any, monkeypatch: Any, index: int
 ) -> None:
     module = world.load(index)
     panel = module.MagicPanel if index == 0 else module.IntermediatePanel
@@ -466,6 +467,7 @@ def test_panels_when_loaded_then_no_native_members_are_shadowed(
         "Panel shadows a native Qt member"
     )
     if index == 0:
+        monkeypatch.setattr(module.panels, "show", lambda kind, key: (kind, key))
         assert module.main() == (panel, module.KEY)
     with pytest.raises(AssertionError, match="Native member collision"):
         PanelBase().layout = None
@@ -477,14 +479,12 @@ def test_main_when_opening_fails_then_warning_is_shown(
 ) -> None:
     module = world.load(0)
 
-    def fail(dialog_type: Any, key: str) -> None:
+    def fail(kind: type, key: str) -> None:
         raise error_type("fixture refusal")
 
-    expected = next(
-        real for name, real, _ in world.signatures if name == "show_script_dialog"
-    )
+    expected = inspect.signature(module.panels.show)
     assert signature_shape(inspect.signature(fail)) == signature_shape(expected)
-    monkeypatch.setattr(world.app["scripting"], "show_script_dialog", fail)
+    monkeypatch.setattr(module.panels, "show", fail)
     assert module.main() is None
     assert world.calls[-1][-1] == "fixture refusal"
     assert_owned_message(sys.modules["PythonQt"].QtGui.QMessageBox)

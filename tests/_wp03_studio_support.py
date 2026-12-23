@@ -18,17 +18,29 @@ def studio_host(monkeypatch):
     spec.loader.exec_module(module)
     fixture = module.studio_qt.__wrapped__(monkeypatch)
     qt = next(fixture)
+    # A studio module left by an earlier test would keep that test's FlyPage.
+    for name in sorted(sys.modules, reverse=True):  # children before parents
+        if name.startswith("fontlabapp.studios."):
+            parent, _, child = name.rpartition(".")
+            if child in vars(sys.modules.get(parent, NS())):
+                monkeypatch.delattr(sys.modules[parent], child)
+            monkeypatch.delitem(sys.modules, name)
     from fontlabapp.core import scripting
     import fontlabapp.kerning.batch as batch
 
     state = NS(package=None, notified=[], updates=0, qt=qt)
+
+    def notified(*args):
+        # An empty notification only stops the autosave (fl#8771); it is no history step.
+        if args != ("Read kerning", []):
+            state.notified.append(args)
 
     def update():
         state.updates += 1
 
     native = NS(
         flWorkspace=NS(instance=lambda: NS(currentPackage=state.package)),
-        flItems=NS(notifyChangesApplied=lambda *args: state.notified.append(args)),
+        flItems=NS(notifyChangesApplied=notified),
         fl=NS(font=None),
         UpdateAll=update,
     )
