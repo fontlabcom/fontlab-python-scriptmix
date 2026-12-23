@@ -773,7 +773,17 @@ def layer_tool(world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
         status=status,
         set_status=status.setText,
         embed=lambda grid: Widget(),
+        tabs=NS(currentChanged=Signal(), currentWidget=None),
+        connect=lambda signal, slot: signal.connect(slot),
+        _actions={},
     )
+
+    def set_actions(page: Any, **actions: Any) -> None:
+        """One panel is one tab here, and that tab is open."""
+        shell._actions[page] = actions
+        shell.tabs.currentWidget = page
+
+    shell.set_actions = set_actions
 
     def history(*args: Any, **kwargs: Any) -> Any:
         world.commit = AppShell.history(shell, *args, **kwargs)
