@@ -134,11 +134,8 @@ def test_suffix_report_when_no_font_then_empty_report_and_disabled_copy(host):
     assert dialog.rows == [] and not dialog.apply_button.isEnabled(), (
         "suffix report when no font then empty report and disabled copy: expected dialog.rows == [] and (not dialog.apply_button.isEnabled())"
     )
-    assert dialog.status.text == "Suffixes: 0 · Usable pairs: 0", (
-        "suffix report when no font then empty report and disabled copy: unexpected result"
-    )
-    assert dialog.subtitle.text == "Open a font, then reopen this tool.", (
-        "suffix report when no font then empty report and disabled copy: expected dialog.subtitle.text == 'Open a font, then reopen this tool.'"
+    assert dialog.status.text == "Open a font first.", (
+        "suffix report when no font then empty report and disabled copy: expected 'Open a font first.'"
     )
 
 
@@ -156,24 +153,20 @@ def test_suffix_report_when_font_switched_then_apply_refused(host):
     )
 
 
-def test_suffix_report_when_main_runs_then_window_registered_and_replaced(host):
+def test_suffix_report_when_main_runs_then_studio_opens_at_its_tab(host):
     tool = host.load("Features/Suffix Report.py", modules=FEATURE_MODULES)
     open_font(host, ["a", "a.sc"])
-    first = tool.main()
-    assert host.windows()[tool.KEY] is first and first.shown, (
-        "suffix report when main runs then window registered and replaced: expected host.windows()[tool.KEY] is first and first.shown"
-    )
-    second = tool.main()
-    assert second is not first and host.windows()[tool.KEY] is second, (
-        "A closed window is replaced, not duplicated"
-    )
+    opened = host.studio("feature_explorer")
+    assert tool.main() == tool.main() == "studio"
+    assert opened == [{"tab": "Suffix Report"}] * 2, "Each run opens the studio at this tab"
 
 
 def test_suffix_report_when_run_as_script_then_window_opens(host):
     tool = host.load("Features/Suffix Report.py", modules=FEATURE_MODULES)
     open_font(host, ["a", "a.sc"])
+    opened = host.studio("feature_explorer")
     tool.main()
-    assert "features_suffix_report" in host.windows(), "The main guard opens the tool"
+    assert opened == [{"tab": "Suffix Report"}], "The script opens its tab of the studio"
 
 
 # ---- Ligature Finder -----------------------------------------------------------
@@ -250,18 +243,16 @@ def test_ligature_finder_when_apply_without_snippet_then_no_copy(host):
 def test_ligature_finder_when_main_runs_as_script_then_window_opens(host):
     tool = host.load("Features/Ligature Finder.py", modules=FEATURE_MODULES)
     open_font(host, ["f", "i", "f_i"])
+    opened = host.studio("feature_explorer")
     tool.main()
-    assert "features_ligature_finder" in host.windows(), (
-        "ligature finder when main runs as script then window opens: expected 'features_ligature_finder' in host.windows()"
-    )
+    assert opened == [{"tab": "Ligature Finder"}], "The script opens its tab of the studio"
 
 
 def test_ligature_finder_when_main_called_then_dialog_returned(host):
     tool = host.load("Features/Ligature Finder.py", modules=FEATURE_MODULES)
     open_font(host, ["f", "i", "f_i"])
-    assert tool.main() is host.windows()[tool.KEY], (
-        "ligature finder when main called then dialog returned: expected tool.main() is host.windows()[tool.KEY]"
-    )
+    host.studio("feature_explorer")
+    assert tool.main() == "studio", "main returns the window that it opened"
 
 
 # ---- Classes Browser -----------------------------------------------------------
@@ -357,7 +348,7 @@ def test_classes_browser_when_filter_matches_member_then_only_that_class(host):
 def test_classes_browser_when_no_font_then_no_classes(host):
     tool = host.load("Features/Classes Browser.py", modules=FEATURE_MODULES)
     dialog = tool.Dialog(None)
-    assert dialog.all_rows == [] and dialog.status.text == "Feature classes: 0 of 0", (
+    assert dialog.all_rows == [] and dialog.status.text == "Open a font first.", (
         "classes browser when no font then no classes: unexpected result"
     )
 
@@ -365,10 +356,9 @@ def test_classes_browser_when_no_font_then_no_classes(host):
 def test_classes_browser_when_main_runs_as_script_then_window_opens(host):
     tool = host.load("Features/Classes Browser.py", modules=FEATURE_MODULES)
     class_font(host)
+    opened = host.studio("feature_authoring")
     tool.main()
-    assert "features_classes_browser" in host.windows(), (
-        "classes browser when main runs as script then window opens: expected 'features_classes_browser' in host.windows()"
-    )
+    assert opened == [{"tab": "Classes Browser"}], "The script opens its tab of the studio"
 
 
 def test_classes_browser_run_when_groups_have_no_records_then_empty_rows(host):
@@ -494,8 +484,8 @@ def test_code_viewer_when_no_font_then_only_empty_prefix(host, blocks):
     assert dialog.sources == [("Prefix / languagesystems", "")], (
         "code viewer when no font then only empty prefix: expected dialog.sources == [('Prefix / languagesystems', '')]"
     )
-    assert dialog.status.text == "Features: 0 · Matches: 0", (
-        "code viewer when no font then only empty prefix: expected dialog.status.text == 'Features: 0 · Matches: 0'"
+    assert dialog.status.text == "Open a font first.", (
+        "code viewer when no font then only empty prefix: expected 'Open a font first.'"
     )
 
 
@@ -518,10 +508,9 @@ def test_code_viewer_when_run_as_script_then_window_opens(host, blocks):
         fp_blocks=blocks.module,
     )
     open_font(host, ["a"])
+    opened = host.studio("feature_authoring")
     tool.main()
-    assert "features_code_viewer" in host.windows(), (
-        "code viewer when run as script then window opens: expected 'features_code_viewer' in host.windows()"
-    )
+    assert opened == [{"tab": "Feature Code Viewer"}], "The script opens its tab of the studio"
 
 
 # ---- Build Suffix Substitution -------------------------------------------------
@@ -734,10 +723,9 @@ def test_build_when_run_as_script_then_window_opens(host, blocks):
         fp_blocks=blocks.module,
     )
     open_font(host, ["a", "a.sc"], features=NS())
+    opened = host.studio("feature_authoring")
     tool.main()
-    assert "features_build_substitution" in host.windows(), (
-        "build when run as script then window opens: expected 'features_build_substitution' in host.windows()"
-    )
+    assert opened == [{"tab": "Build Suffix Substitution"}], "The script opens its tab of the studio"
 
 
 # ---- Alternate Preview ---------------------------------------------------------
@@ -993,10 +981,9 @@ def test_alternate_preview_paint_event_when_ok_then_painter_ended_and_layer_fill
 def test_alternate_preview_when_run_as_script_then_window_opens(host):
     tool = host.load("Features/Alternate Preview.py", modules=FEATURE_MODULES)
     open_font(host, ["a"])
+    opened = host.studio("feature_explorer")
     tool.main()
-    assert "features_alternate_preview" in host.windows(), (
-        "alternate preview when run as script then window opens: expected 'features_alternate_preview' in host.windows()"
-    )
+    assert opened == [{"tab": "Alternate Preview"}], "The script opens its tab of the studio"
 
 
 def test_build_when_existing_feature_has_free_source_then_statements_inserted_before_closing(

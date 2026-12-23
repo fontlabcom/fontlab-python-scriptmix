@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Font-bound export workflows with real binary and installed-App checks."""
 
+from _page_double import install_page
 from _wp07_routes import assert_house_header, behavior_path, expected_this_file
 import ast
 import builtins
 import importlib.util
 import inspect
 from collections.abc import Callable, Iterable
+import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 from typing import Any
@@ -408,6 +410,7 @@ def panels(monkeypatch: pytest.MonkeyPatch, real_app: Any) -> Any:
     import fly
 
     monkeypatch.setattr(fly, "qt", qt)
+    install_page(monkeypatch, Widget, Widget, Widget)
     return NS(
         package=package,
         app=app,
@@ -479,10 +482,15 @@ def test_every_app_fake_has_the_installed_signature(panels: Any) -> None:
         selected(limit=0)
 
 
-def test_main_and_absent_font_or_selection(panels: Any) -> None:
+def test_main_and_absent_font_or_selection(
+    panels: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
     tool = load(0)
-    assert tool.main().package_id == 10
-    assert panels.state.shown == [tool.KEY]
+    app = NS(show=lambda *, tab: f"studio at {tab}")
+    monkeypatch.setitem(sys.modules, "fontlabapp.studios.font_identity.app", app)
+    assert tool.main() == f"studio at {tool.TITLE}"
+    panel = tool.panel_type()()
+    assert panel.package_id == 10 and panel.page.shown == ["A"]
     panels.state.active = None
     panel = tool.panel_type()()
     assert not panel.apply_button.enabled and "Open a font" in panel.subtitle.text

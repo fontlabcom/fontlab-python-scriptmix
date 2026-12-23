@@ -394,8 +394,10 @@ def slot_of(dialog, signal):
 
 
 def open_panel(mods, name, env):
-    mods[name].main()
-    return env[-1][0]
+    """Build the panel as its studio tab does."""
+    dialog = mods[name]._dialog_type()(None)
+    env.append((dialog, dialog.key))
+    return dialog
 
 
 # ----------------------------------------------------------------- source rules
@@ -1472,6 +1474,26 @@ def test_main_when_run_then_panel_built_lazily_under_rescued_key(
     assert dialog.facts is not None and dialog.facts.package_id == 7
 
 
+@pytest.mark.parametrize(
+    ("name", "studio"),
+    [
+        ("Glyph Tags", "glyph_labels"),
+        ("Mark Color Palette", "glyph_labels"),
+        ("Suffix Tool", "glyph_identity"),
+        ("Batch Rename", "glyph_identity"),
+        ("Batch Glyph Notes", "glyph_labels"),
+        ("Glyph Notes", "glyph_labels"),
+        ("Unicode From Names", "glyph_identity"),
+    ],
+)
+def test_main_when_run_then_opens_the_studio_at_its_own_tab(
+    mods, monkeypatch, name, studio
+):
+    module = f"fontlabapp.studios.{studio}.app"
+    monkeypatch.setitem(sys.modules, module, NS(show=lambda *, tab: f"window {tab}"))
+    assert mods[name].main() == f"window {name}"
+
+
 @pytest.mark.parametrize("name", SCRIPTS)
 def test_panel_when_no_font_then_opens_with_diagnosis_and_no_edit(
     mods, world, env, name
@@ -1706,7 +1728,10 @@ def test_panel_when_reload_fails_then_result_table_is_cleared(
     dialog = open_panel(mods, name, env)
     world.has_font = False
     slot_of(dialog, dialog.reload_button.clicked)()
-    getattr(getattr(dialog, attr), method).assert_called_with(*args)
+    if name == "Mark Color Palette":  # the page fills the list of selected glyphs
+        dialog.page.show_names.assert_called_with(dialog.list, [])
+    else:
+        getattr(getattr(dialog, attr), method).assert_called_with(*args)
     assert dialog.facts is None
 
 

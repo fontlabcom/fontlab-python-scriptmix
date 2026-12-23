@@ -136,6 +136,8 @@ QT_METHODS = frozenset(
         "stop",
         "deleteLater",
         "addPath",
+        "currentItem",
+        "item",
     }
 )
 
@@ -166,6 +168,13 @@ class Widget(metaclass=_Meta):
             )
         self.__dict__[name] = value
         return value
+
+    def layout(self) -> Any:
+        """One recorded layout per widget; a ``DialogPage`` fills it."""
+        return self.__dict__.setdefault("_layout", MagicMock(name="layout"))
+
+    def sizeHint(self) -> NS:
+        return NS(width=lambda: 100)
 
     @property
     def palette(self) -> Palette:
@@ -374,6 +383,9 @@ class ListWidget(Widget):
     def addItem(self, item: Any) -> None:
         self.entries.append(item.text())
 
+    def addItems(self, texts: list[str]) -> None:
+        self.entries.extend(texts)
+
     def clear(self) -> None:
         self.entries.clear()
 
@@ -574,6 +586,10 @@ class Host:
             MainWindow=lambda: self.main_window,
         )
         self.mp.setattr(sys, "_fontlab_samples", {}, raising=False)
+        for leaf in ("lifecycle", "fly_page", "dialog_page"):
+            # Import these over the doubles and drop them after the test.
+            self.mp.setitem(sys.modules, "fontlabapp.fontui." + leaf, None)
+            del sys.modules["fontlabapp.fontui." + leaf]
 
     def load(
         self,
@@ -646,6 +662,13 @@ class Host:
         if expected_id is not None and self.package.id != expected_id:
             return None
         return self.package
+
+    def studio(self, name: str) -> list[dict[str, Any]]:
+        """Replace the studio ``name``; the list records the arguments of ``show``."""
+        calls: list[dict[str, Any]] = []
+        module = NS(show=lambda **options: calls.append(options) or "studio")
+        self.mp.setitem(sys.modules, f"fontlabapp.studios.{name}.app", module)
+        return calls
 
     def windows(self) -> dict[str, Any]:
         """Return the owned-window registry that ``show_script_dialog`` fills."""

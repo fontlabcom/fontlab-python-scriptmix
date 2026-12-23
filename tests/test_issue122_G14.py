@@ -712,6 +712,9 @@ class Widget(HelpWidget):
     def addLayout(self, *args: Any) -> Any:
         pass
 
+    def addStretch(self, *args: Any) -> Any:
+        pass
+
     def set_panels(self, panels: Any) -> Any:
         self.panels = panels
 
@@ -746,6 +749,8 @@ def connection_panel(monkeypatch: Any) -> Any:
             self.font_data = NS(glyphs=[NS(name=name) for name in glyphs])
             self.apply_button, self.status = Widget(), Widget()
             self.close_button, self.table = Widget("Close"), Widget()
+            self.reload_button = Widget("Refresh")
+            self.page = NS(inputs=Widget(), extras=Widget())
             self.setup()
             self.refresh()
 
@@ -861,16 +866,22 @@ def test_panel_deleted_glyph_refuses_with_reload_guidance(
 ) -> None:
     panel, _, state, glyphs = connection_panel
     del glyphs[panel.left_pick.currentText]
-    with pytest.raises(ValueError, match="Reload"):
+    with pytest.raises(ValueError, match="Refresh"):
         panel.preview_pair()
     assert not panel._preview_valid and not state.writes
 
 
-@pytest.mark.parametrize("index", range(2))
-def test_main_dispatches_through_owned_registry(index: int, monkeypatch: Any) -> None:
+def test_editor_main_opens_its_studio(monkeypatch: Any) -> None:
+    monkeypatch.setitem(
+        sys.modules, "fontlabapp.studios.nastaliq_connections.app", NS(show=lambda: "s")
+    )
+    assert load(1).main() == "s"
+
+
+def test_main_dispatches_through_owned_registry(monkeypatch: Any) -> None:
     import fly.ap.core.scripting as scripting  # noqa: PLR0402 - avoid native parent fallback
 
-    module = load(index)
+    module = load(0)
     sentinel = object()
     monkeypatch.setattr(module, "panel_type", lambda: sentinel)
     patch_api(monkeypatch, scripting, "show_script_dialog", lambda cls, key: (cls, key))

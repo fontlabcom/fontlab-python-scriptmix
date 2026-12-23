@@ -11,6 +11,7 @@ from types import SimpleNamespace as NS
 from typing import Any, Literal
 
 import pytest
+from _page_double import install_page
 from _help_widget import HelpWidget
 from _wp07_routes import behavior_path
 from conftest import app_module_name, app_names_used, check_real_app_names
@@ -103,7 +104,10 @@ def load() -> Any:
 
 def test_real_installed_app_names() -> None:
     assert SCRIPT.exists(), "The menu script must exist"
-    check_real_app_names(app_names_used([SCRIPT]))
+    used = app_names_used([SCRIPT])
+    # This one needs PythonQt at import; test_identity_dialog_page.py in App loads it.
+    assert used.pop("fly.ap.fontui.dialog_page") == {"DialogPage"}
+    check_real_app_names(used)
 
 
 @pytest.mark.parametrize(
@@ -331,7 +335,11 @@ def test_panel_preview_save_error_and_close(
     install_captures(
         monkeypatch, tuple((n, "", "") for n in names), (NS(glyph_name="g1"),)
     )
-    panel = module.main()
+    install_page(monkeypatch, Widget, Widget, Widget)
+    app = NS(show=lambda *, tab: f"studio at {tab}")
+    monkeypatch.setitem(sys.modules, "fontlabapp.studios.encoding_order.app", app)
+    assert module.main() == "studio at Paste Glyph Order Encoding"
+    panel = module.panel_type()()
     assert panel.pasted_names.statusTip.startswith("**Glyph names**\n\n")
     assert panel.order_preview.toolTip.startswith("Shows the first 200 names")
     panel.pasted_names.setPlainText("g249 unknown g2")
@@ -357,7 +365,7 @@ def test_panel_preview_save_error_and_close(
     panel.choose_file()
     assert panel.file_chooser is chooser and chooser.file_slot is callback
     assert chooser.flags == 0x42003 and chooser.events[-2:] == ["flags", "show"]
-    assert len(panel._connections) == 4, "Three buttons and one owned file chooser"
+    assert len(panel._connections) == 3, "Two buttons and one owned file chooser"
     if clear_selection:
         fake_selection.result = LayerSelection((), ())
     selection_reads = len(fake_selection.calls)
@@ -410,7 +418,7 @@ def test_panel_preview_save_error_and_close(
         raise TimeoutError("capture timed out")
 
     monkeypatch.setattr(module, "capture_order", timeout)
-    failed_panel = module.main()
+    failed_panel = module.panel_type()()
     assert failed_panel.status.text_value == "capture timed out", (
         "Contain capture errors"
     )

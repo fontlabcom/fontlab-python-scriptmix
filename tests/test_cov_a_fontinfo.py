@@ -231,8 +231,8 @@ def test_bump_dialog_when_no_font_then_nothing_to_apply(host):
     assert not dialog.apply_button.isEnabled(), (
         "bump dialog when no font then nothing to apply: expected not dialog.apply_button.isEnabled()"
     )
-    assert dialog.subtitle.text == "Open a font, then reopen this tool.", (
-        "bump dialog when no font then nothing to apply: expected dialog.subtitle.text == 'Open a font, then reopen this tool.'"
+    assert dialog.status.text == "Open a font first.", (
+        "bump dialog when no font then nothing to apply: expected 'Open a font first.'"
     )
 
 
@@ -278,13 +278,12 @@ def test_bump_version_plan_when_dated_then_note_line_uses_day_and_name(host):
 def test_bump_main_when_run_as_script_then_window_opens(host):
     bump_tool(host, [])
     open_package(host, **BUMP)
+    opened = host.studio("font_identity")
     runpy.run_path(
         str(behavior_path(ROOT / "Scripts/Font Info/Bump Font Version.py")),
         run_name="__main__",
     )
-    assert "fontinfo_version_bumper" in host.windows(), (
-        "bump main when run as script then window opens: expected 'fontinfo_version_bumper' in host.windows()"
-    )
+    assert opened == [{"tab": "Bump Font Version"}], "The script opens its tab of the studio"
 
 
 # ---- Names and Credits -----------------------------------------------------------
@@ -347,9 +346,7 @@ def test_names_dialog_when_opened_then_fields_prefilled_and_nothing_changed(host
         "names dialog when opened then fields prefilled and nothing changed: expected dialog.table.rowCount == 0 and (not dialog.apply_button.isEnabled())"
     )
     assert dialog.status.text == "Edit a field to see it in the list."
-    assert dialog.subtitle.text == (
-        "Style applies to the current master. The other fields apply to the whole font."
-    )
+    assert "this master only" in tool.FIELD_HELP["styleName"]
 
 
 def test_names_dialog_when_field_edited_then_changed_row_and_apply_enabled(host):
@@ -419,13 +416,12 @@ def test_names_dialog_when_no_font_then_empty_form(host):
 def test_names_main_when_run_as_script_then_window_opens(host):
     names_tool(host, [])
     open_package(host, **NAMES)
+    opened = host.studio("font_identity")
     runpy.run_path(
         str(behavior_path(ROOT / "Scripts/Font Info/Names and Credits.py")),
         run_name="__main__",
     )
-    assert "fontinfo_names_editor" in host.windows(), (
-        "names main when run as script then window opens: expected 'fontinfo_names_editor' in host.windows()"
-    )
+    assert opened == [{"tab": "Names and Credits"}], "The script opens its tab of the studio"
 
 
 # ---- Master Metrics Table --------------------------------------------------------
@@ -1162,12 +1158,11 @@ def test_order_dialog_when_closed_without_chooser_then_no_children(host):
 def test_order_main_when_run_as_script_then_window_opens(host):
     order_tool(host)
     order_font(host)
+    opened = host.studio("encoding_order")
     runpy.run_path(
         str(behavior_path(ROOT / "Scripts" / ORDER_PATH)), run_name="__main__"
     )
-    assert "fontinfo_glyph_order_tool" in host.windows(), (
-        "order main when run as script then window opens: expected 'fontinfo_glyph_order_tool' in host.windows()"
-    )
+    assert opened == [{"tab": "Glyph Order Preview and Export"}], "The script opens its tab of the studio"
 
 
 def test_calculator_when_controls_change_then_preview_and_selected_groups_apply(host):

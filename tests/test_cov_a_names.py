@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import runpy
+import sys
 from types import SimpleNamespace as NS
 from typing import Any
 
@@ -137,13 +138,9 @@ def test_case_pairs_dialog_when_selection_then_rows_and_select_counterparts(host
         "case pairs dialog when selection then rows and select counterparts: unexpected result"
     )
     assert (
-        dialog.subtitle.text
+        dialog.status.text
         == "2 of 4 selected glyphs have a case counterpart in this font."
-    ), (
-        "case pairs dialog when selection then rows and select counterparts: unexpected result"
-    )
-    assert (
-        dialog.status.text == "2 counterparts" and dialog.select_button.isEnabled()
+        and dialog.select_button.isEnabled()
     ), (
         "case pairs dialog when selection then rows and select counterparts: unexpected result"
     )
@@ -177,8 +174,8 @@ def test_case_pairs_dialog_when_single_counterpart_then_singular_status(host):
     state = state_for(host, CASE_GLYPHS, ["a"])
     tool = load(host, "Case Pairs.py", state)
     dialog = tool.CasePairs(None)
-    assert dialog.status.text == "1 counterpart", (
-        "case pairs dialog when single counterpart then singular status: expected dialog.status.text == '1 counterpart'"
+    assert dialog.status.text.startswith("1 of 1 selected glyphs"), (
+        "case pairs dialog when single counterpart then singular status: expected '1 of 1 selected glyphs'"
     )
 
 
@@ -187,7 +184,7 @@ def test_case_pairs_dialog_when_no_selection_then_hint_and_select_disabled(host)
     tool = load(host, "Case Pairs.py", state)
     dialog = tool.CasePairs(None)
     assert (
-        dialog.subtitle.text == "Select glyphs in the Font window, then click Refresh."
+        dialog.status.text == "Select glyphs in the Font window, then click Refresh."
     ), (
         "case pairs dialog when no selection then hint and select disabled: unexpected result"
     )
@@ -213,7 +210,7 @@ def test_case_pairs_dialog_when_no_font_then_open_font_message(host):
     tool = load(host, "Case Pairs.py", state)
     dialog = tool.CasePairs(None)
     assert (
-        dialog.subtitle.text == "Open a font first."
+        dialog.status.text == "Open a font first."
         and not dialog.select_button.isEnabled()
     ), "case pairs dialog when no font then open font message: unexpected result"
     with pytest.raises(ValueError, match="Results are stale"):
@@ -252,12 +249,13 @@ def test_case_pairs_close_button_when_clicked_then_dialog_closes(host):
 def test_case_pairs_main_when_run_as_script_then_window_opens(host):
     state = state_for(host, CASE_GLYPHS, ["a"])
     load(host, "Case Pairs.py", state)
+    opened = []
+    app = NS(show=lambda **kw: opened.append(kw))
+    host.mp.setitem(sys.modules, "fontlabapp.studios.character_consistency.app", app)
     runpy.run_path(
         str(behavior_path(ROOT / "Scripts/Names/Case Pairs.py")), run_name="__main__"
     )
-    assert "names_case_pairs" in host.windows(), (
-        "case pairs main when run as script then window opens: expected 'names_case_pairs' in host.windows()"
-    )
+    assert opened == [{"tab": "Case Pairs"}], "The script opens its tab of the studio"
 
 
 # ---- Select by Mark --------------------------------------------------------------
@@ -377,10 +375,10 @@ def test_select_by_mark_dialog_when_opened_then_group_rows_and_status(host):
     assert dialog.table.row_texts(3)[0] == "Unmarked", (
         "select by mark dialog when opened then group rows and status: expected dialog.table.row_texts(3)[0] == 'Unmarked'"
     )
-    assert dialog.subtitle.text.startswith("9 of 11 glyphs have marks."), (
-        "select by mark dialog when opened then group rows and status: expected dialog.subtitle.text.startswith('9 of 11 glyphs have marks.')"
-    )
-    assert dialog.status.text == "4 mark values" and dialog.select_button.isEnabled(), (
+    assert (
+        dialog.status.text == "4 mark values · 9 of 11 glyphs have marks"
+        and dialog.select_button.isEnabled()
+    ), (
         "select by mark dialog when opened then group rows and status: unexpected result"
     )
 
@@ -442,7 +440,7 @@ def test_select_by_mark_dialog_when_reload_then_new_marks_listed(host):
     dialog.reload_button.clicked.emit()
     assert [g[0] for g in dialog.groups] == [
         300
-    ] and dialog.status.text == "1 mark value", (
+    ] and dialog.status.text.startswith("1 mark value · "), (
         "select by mark dialog when reload then new marks listed: unexpected result"
     )
 
@@ -454,7 +452,7 @@ def test_select_by_mark_dialog_when_no_font_then_open_font_message(host):
     tool = load(host, "Select by Mark.py", state)
     dialog = tool.SelectByMark(None)
     assert (
-        dialog.subtitle.text == "Open a font first."
+        dialog.status.text == "Open a font first."
         and not dialog.select_button.isEnabled()
     ), "select by mark dialog when no font then open font message: unexpected result"
     with pytest.raises(ValueError, match="Results are stale"):
@@ -474,13 +472,14 @@ def test_select_by_mark_close_button_when_clicked_then_closes(host):
 def test_select_by_mark_main_when_run_as_script_then_window_opens(host):
     state = marked_font(host, MARKS)
     load(host, "Select by Mark.py", state)
+    opened = []
+    app = NS(show=lambda **kw: opened.append(kw))
+    host.mp.setitem(sys.modules, "fontlabapp.studios.glyph_labels.app", app)
     runpy.run_path(
         str(behavior_path(ROOT / "Scripts/Names/Select by Mark.py")),
         run_name="__main__",
     )
-    assert "names_select_by_mark" in host.windows(), (
-        "select by mark main when run as script then window opens: expected 'names_select_by_mark' in host.windows()"
-    )
+    assert opened == [{"tab": "Select by Mark"}], "The script opens its tab of the studio"
 
 
 # ---- Character Set Compare -------------------------------------------------------
@@ -547,7 +546,8 @@ def test_charset_dialog_when_text_pasted_then_missing_extra_and_coverage(host):
     tool = load(host, "Character Set Compare.py", state)
     dialog = tool.CharsetCompare(None)
     assert (
-        dialog.status.text == "Coverage 0/0" and not dialog.copy_button.isEnabled()
+        dialog.status.text == "Coverage 0/0 · 6 characters in the font"
+        and not dialog.copy_button.isEnabled()
     ), (
         "charset dialog when text pasted then missing extra and coverage: unexpected result"
     )
@@ -565,10 +565,7 @@ def test_charset_dialog_when_text_pasted_then_missing_extra_and_coverage(host):
     assert dialog.extra_label.text == "Only in the font (3)", (
         "charset dialog when text pasted then missing extra and coverage: expected dialog.extra_label.text == 'Only in the font (3)'"
     )
-    assert dialog.status.text == "Coverage 2/4 · 50%", (
-        "charset dialog when text pasted then missing extra and coverage: expected dialog.status.text == 'Coverage 2/4 · 50%'"
-    )
-    assert dialog.subtitle.text == "The font encodes 6 characters. The text uses 4.", (
+    assert dialog.status.text == "Coverage 2/4 · 50% · 6 characters in the font", (
         "charset dialog when text pasted then missing extra and coverage: unexpected result"
     )
     assert dialog.copy_button.isEnabled() and dialog.select_button.isEnabled(), (
@@ -645,8 +642,8 @@ def test_charset_dialog_when_no_font_then_open_font_message(host):
     host.font = None
     tool = load(host, "Character Set Compare.py", state)
     dialog = tool.CharsetCompare(None)
-    assert dialog.subtitle.text == "Open a font with encoded glyphs first.", (
-        "charset dialog when no font then open font message: expected dialog.subtitle.text == 'Open a font with encoded glyphs first.'"
+    assert dialog.status.text == "Open a font with encoded glyphs first.", (
+        "charset dialog when no font then open font message: expected dialog.status.text == 'Open a font with encoded glyphs first.'"
     )
     with pytest.raises(ValueError, match="Results are stale"):
         dialog.copy_missing()
@@ -667,10 +664,11 @@ def test_charset_close_button_when_clicked_then_closes(host):
 def test_charset_main_when_run_as_script_then_window_opens(host):
     state = charset_font(host, CHARSET)
     load(host, "Character Set Compare.py", state)
+    opened = []
+    app = NS(show=lambda **kw: opened.append(kw))
+    host.mp.setitem(sys.modules, "fontlabapp.studios.character_consistency.app", app)
     runpy.run_path(
         str(behavior_path(ROOT / "Scripts/Names/Character Set Compare.py")),
         run_name="__main__",
     )
-    assert "names_charset_compare" in host.windows(), (
-        "charset main when run as script then window opens: expected 'names_charset_compare' in host.windows()"
-    )
+    assert opened == [{"tab": "Character Set Compare"}], "The script opens its tab of the studio"
