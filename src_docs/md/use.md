@@ -30,10 +30,8 @@ In **Contours → Transform Studio → Rotate & reflect**, one click on a 1°, 1
 or 45° button previews and applies the rotation. To inspect the result first,
 enter an angle in the field instead. Use **Edit → Undo** to reverse a turn.
 
-**Keep the foreground active in Align and Nudge.** On the Align and Overlap
-tabs, if you switch to an embedded background after previewing, **Apply**
-can still move foreground nodes. Return to the foreground and reload the
-selection before continuing.
+**Preview again after switching to the background.** The outline tools refuse a
+preview that was made on the foreground, and change nothing.
 
 ## Canvas reporters
 

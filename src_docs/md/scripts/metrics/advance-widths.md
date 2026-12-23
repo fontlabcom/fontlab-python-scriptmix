@@ -20,4 +20,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `1f51d2845d502c881020e007a1e60c5fb81205a2e0baf19f06db9224dcdac86b`
 
-[Python source at `01f2a4385682`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/01f2a43856821082fe448f610c1558aeafec3196/Scripts/Metrics/Advance%20Widths.py)
+[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Metrics/Advance%20Widths.py)

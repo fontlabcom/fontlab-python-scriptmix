@@ -22,4 +22,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `3e411ff7ae1f4a67fc2c869cedfd3a91a9f01ebf76578d729b4ab3f278a31ec5`
 
-[Python source at `01f2a4385682`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/01f2a43856821082fe448f610c1558aeafec3196/Scripts/Reports/Font%20Revision%20Comparison.py)
+[Python source at `b85349d1152a`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b85349d1152a93a6e1da342803be73e7e4bfe139/Scripts/Reports/Font%20Revision%20Comparison.py)

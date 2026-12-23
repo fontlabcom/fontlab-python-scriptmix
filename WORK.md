@@ -34,6 +34,8 @@ verification. The fault probes below ran separately from the suite.
 
 ### App faults reproduced offline
 
+Both are fixed in App `4c0d9cc` (2026-12-23).
+
 **Align and Nudge can write to the foreground after switching to an
 embedded background.** Both probes ran the App routes with the G15/G16
 native doubles. Preview the foreground of A/Light, then return a

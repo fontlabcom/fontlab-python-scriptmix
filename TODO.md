@@ -2,7 +2,6 @@
 this_file: TODO.md
 ---
 
-- [ ] Recheck the [T39 App faults](WORK.md#app-faults-reproduced-offline) after App updates. Align and Overlap must refuse a switch to an embedded background without writing. Unicase should say “1 glyph” for one pair.
 - [ ] Verify immediate Proof > Show All Layers rows, active and repeated slots and F1 balloons in the installed menu.
 - [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
 - [ ] Regenerate the catalogue after the merged launchers are committed and verify the immutable links for changed sources.

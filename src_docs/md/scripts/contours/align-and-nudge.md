@@ -10,8 +10,8 @@ Line up, distribute or move nodes with their handles.
 
 Select on-curve nodes in the Glyph window. In Nudge, enter the distances and
 check the smooth joins in the preview. Overlap moves a corner onto a tip
-without joining the paths. Keep the foreground active through Apply. Switching
-to a background can still change the foreground. Undo reverses the last batch.
+without joining the paths. If you switch between foreground and background
+after the preview, preview again. Undo reverses the last batch.
 
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.
@@ -22,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `33c602cd494afd06e51b2604d1c0f93a7a5fc88d977ae09b2ab6f76ed882795b`
+SHA256: `e6be8c1aebf2b34bdb1a9244ef0e0fbcea7b82e083abf253ccb683a42ce37a1b`
 
-This source is not committed at `01f2a4385682`; no immutable link is offered.
+This source is not committed at `b85349d1152a`; no immutable link is offered.
