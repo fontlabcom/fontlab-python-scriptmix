@@ -208,7 +208,7 @@ def plan_for(
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import ap
-    from fly.ap.masters.background.mask import find
+    from fly.ap.masters.background.mask import find, write_refusal
     from fly.ap.masters.background.model import skip_note
 
     if layer.isMaskLayer or layer.isService:
@@ -245,16 +245,13 @@ def plan_for(
         other = package.findName(record.name)
         target = None if other is None or other.isNull else other.findLayer(master)
         mask = find(target) if _valid(target) else None
-        if not _valid(target):
-            reason = "missing master layer"
-        elif target.isLocked or (mask is not None and mask.isLocked):
-            reason = "locked"
-        elif target.autoLayer or (mask is not None and mask.autoLayer):
-            reason = "automatic"
-        elif any(x.autoLayer for x in other.layers):
-            reason = "automatic layer in glyph"
-        else:
-            reason = history.refusal(facts, str(other.name), "geometry")
+        reason = write_refusal(target, mask) if _valid(target) else "missing master layer"
+        if not reason:
+            reason = (
+                "automatic layer in glyph"
+                if any(x.autoLayer for x in other.layers)
+                else history.refusal(facts, str(other.name), "geometry")
+            )
         if reason:
             skipped.append(f"{record.name} ({master}) — {reason}")
             continue

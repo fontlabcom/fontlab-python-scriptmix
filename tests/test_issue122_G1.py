@@ -2102,3 +2102,18 @@ def test_replace_all_protected_names_layers_and_reasons(world: World) -> None:
     ):
         module.make_plan()
     assert not world.notifier.calls
+
+
+@pytest.mark.parametrize("flag,reason", [("isLocked", "locked"), ("autoLayer", "automatic")])
+def test_shared_mask_with_unselected_bold_is_skipped(world: World, flag: str, reason: str) -> None:
+    glyph = font_world(world)["s"]
+    bold = glyph.layer("Bold")
+    bold.masks[True] = glyph.layer("mask.Regular")
+    setattr(bold, flag, True)
+    plan = load("Selection To All Backgrounds").make_plan()
+    assert f"s (Regular) — shares its background with {reason} layer Bold" in plan.skipped
+    assert [g.name for g, _ in plan.targets] == ["b", "c"]
+    transform = load("Transform Background")
+    with pytest.raises(ValueError, match=f"shares its background with {reason} layer Bold"):
+        transform.transform_backgrounds("Shift", transform.shift_matrix(5))
+    assert not world.notifier.calls

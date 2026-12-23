@@ -94,7 +94,7 @@ def transform_backgrounds(
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import qt
-    from fly.ap.masters.background.mask import find, owner
+    from fly.ap.masters.background.mask import find, owner, write_refusal
     from fly.ap.masters.layers.selection import capture
     from fly.ap.core.scripting import current_package
 
@@ -111,15 +111,8 @@ def transform_backgrounds(
                 f"Layer '{item.layer_name}' of '{item.glyph_name}' is not a body layer."
             )
         mask = find(layer)
-        if (
-            layer.isLocked
-            or layer.autoLayer
-            or (mask is not None and (mask.isLocked or mask.autoLayer))
-        ):
-            raise ValueError(
-                f"Layer '{item.layer_name}' of '{item.glyph_name}' or its background "
-                "is locked or automatic."
-            )
+        if reason := write_refusal(layer, mask):
+            raise ValueError(f"{item.glyph_name} ({item.layer_name}) — {reason}")
         if mask is None:
             continue
         masks.setdefault(int(mask.id), mask)
