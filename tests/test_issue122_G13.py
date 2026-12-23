@@ -438,14 +438,10 @@ def punctuation_panel(module: Any) -> Any:
     panel = object.__new__(module.PunctuationPanel)
     panel.names, panel.found = [], []
     panel.punctuation_only = NS(isChecked=lambda: True)
-    panel.scope = NS(currentIndex=lambda: 1)
-    panel.subtitle = NS(setText=lambda text: None)
+    panel.chosen_masters = lambda: list(panel.tool.masters)
     panel.edits = {}
     panel.grid = NS(set_rows=lambda rows: setattr(panel, "visible_rows", rows))
     panel.count = NS(setText=lambda text: setattr(panel, "count_text", text))
-    panel.apply_button = NS(
-        setEnabled=lambda enabled: setattr(panel, "apply_enabled", enabled)
-    )
     return panel
 
 
@@ -947,7 +943,7 @@ def test_numeric_problem_blocks_package_write_even_on_unchosen_master(
     )
     assert tool.row_edits(rows) == {} and not panel.apply()
     assert writes.call_count == 0 and not host.notifications
-    assert panel.apply_enabled is False
+    assert panel.ready() is False
 
 
 def test_stale_class_master_is_named_and_other_master_writes(

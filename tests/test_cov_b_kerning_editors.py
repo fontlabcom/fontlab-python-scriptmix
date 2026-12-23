@@ -5,6 +5,7 @@ import runpy
 import sys
 
 import pytest
+from _wp03_studio_support import bar_button
 from _wp03_studio_support import studio_host as _studio_host
 from PySide6.QtCore import Qt
 import _wp03_proof as proof_contract
@@ -40,19 +41,13 @@ def no_font(monkeypatch, real_app, app_sources):
     return Env(monkeypatch, real_app, None)
 
 
-def check_texts(table):
+def check_texts(dialog):
+    """The shown counts of each target."""
+    table = dialog.grid.proxy
     return [
-        [table.text(row, column) for column in range(table.view.columnCount())]
-        for row in range(table.view.rowCount())
+        [str(table.index(row, column).data()) for column in range(table.columnCount())]
+        for row in range(table.rowCount())
     ]
-
-
-def check_item(table, source_row, column):
-    return next(
-        table.view.item(row, column)
-        for row in range(table.view.rowCount())
-        if table.view.item(row, 0).data(Qt.UserRole) == source_row
-    )
 
 
 def replace_font(state):
@@ -67,24 +62,20 @@ def test_copy_dialog_when_opened_then_lists_other_masters_unticked(studio_host):
     three.package.master = "Bold"
     dialog = three.open().panels["CopyPanel"]
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
-    assert [dialog.source.itemText(i) for i in range(dialog.source.count())] == [
+    assert dialog.source.all_names() == [
         "Regular",
         "Bold",
         "Light",
     ], "source offers all masters"
-    assert dialog.source.currentIndex() == 1, "the current master is the default source"
-    assert check_texts(dialog.targets) == [
+    assert dialog.source.current() == "Bold", "the current master is the default source"
+    assert check_texts(dialog) == [
         ["Regular", "8", "", "", ""],
         ["Light", "4", "", "", ""],
     ], "the source master is never its own target"
-    assert (
-        dialog.subtitle.text()
-        == "Bold has 4 pairs. Tick the masters that receive them."
-    ), (
-        "expected: dialog.subtitle.text() == 'Bold has 4 pairs. Tick the masters that re..."
-    )
+    assert dialog.targets.all_names() == ["Regular", "Light"]
+    assert dialog.targets.names() == [], "no target is ticked at first"
     assert dialog.count.text() == "Tick at least one target master", dialog.count.text()
-    assert not dialog.apply_button.isEnabled(), "nothing ticked means nothing to copy"
+    assert not bar_button(dialog).isEnabled(), "nothing ticked means nothing to copy"
 
 
 def test_copy_dialog_when_target_ticked_then_preview_counts_added_changed_removed(
@@ -94,27 +85,27 @@ def test_copy_dialog_when_target_ticked_then_preview_counts_added_changed_remove
     three.package = make_package(("Regular", "Bold", "Light"))
     three.package.master = "Bold"
     dialog = three.open().panels["CopyPanel"]
-    check_item(dialog.targets, 0, 0).setCheckState(CHECKED)
+    dialog.targets.view.item(0).setCheckState(CHECKED)
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
-    assert check_texts(dialog.targets)[0] == ["Regular", "8", "0", "4", "4"], (
+    assert check_texts(dialog)[0] == ["Regular", "8", "0", "4", "4"], (
         "Bold's four pairs overwrite four Regular values and delete four others"
     )
     assert dialog.chosen_targets() == ["Regular"], (
         "expected: dialog.chosen_targets() == ['Regular']"
     )
     assert dialog.count.text() == "8 pair edits in 1 master", dialog.count.text()
-    assert dialog.apply_button.isEnabled(), "expected: dialog.apply_button.isEnabled()"
+    assert bar_button(dialog).isEnabled(), "expected: bar_button(dialog).isEnabled()"
     dialog.mode.setCurrentIndex(1)
     assert dialog.mode_key() == "missing", "expected: dialog.mode_key() == 'missing'"
-    assert check_texts(dialog.targets)[0] == ["Regular", "8", "0", "0", "0"], (
+    assert check_texts(dialog)[0] == ["Regular", "8", "0", "0", "0"], (
         "add-missing leaves existing pairs alone"
     )
     assert dialog.count.text() == "0 pair edits in 1 master", (
         "expected: dialog.count.text() == '0 pair edits in 1 master'"
     )
-    assert not dialog.apply_button.isEnabled(), "zero edits must not enable Apply"
+    assert not bar_button(dialog).isEnabled(), "zero edits must not enable Apply"
     dialog.mode.setCurrentIndex(2)
-    assert check_texts(dialog.targets)[0] == ["Regular", "8", "0", "4", "0"], (
+    assert check_texts(dialog)[0] == ["Regular", "8", "0", "4", "0"], (
         "matching mode overwrites but never deletes"
     )
 
@@ -127,7 +118,7 @@ def test_copy_dialog_when_applied_then_target_receives_scaled_source_pairs(studi
     dialog.set_targets(["Regular", "Light"])
     dialog.percent.setValue(50)
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert three.package.pairs("Regular") == {
         ("@L_A", "@R_V"): -45,
@@ -153,13 +144,11 @@ def test_copy_dialog_when_source_changes_then_rows_rebuild_and_ticks_survive(
     three.package.master = "Bold"
     dialog = three.open().panels["CopyPanel"]
     dialog.set_targets(["Light"])
-    assert check_item(dialog.targets, 1, 0).checkState() == CHECKED, (
-        "expected: check_item(dialog.targets,1, 0).checkState() == CHECKED"
-    )
-    dialog.source.setCurrentIndex(0)
+    assert dialog.targets.names() == ["Light"]
+    dialog.source.set_current("Regular")
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
-    assert [row[0] for row in check_texts(dialog.targets)] == ["Bold", "Light"], (
-        "expected: [row[0] for row in check_texts(dialog.targets)] == ['Bold', 'Light']"
+    assert [row[0] for row in check_texts(dialog)] == ["Bold", "Light"], (
+        "expected: [row[0] for row in check_texts(dialog)] == ['Bold', 'Light']"
     )
     assert dialog.chosen_targets() == ["Light"], (
         "a tick on Light survives a source change"
@@ -167,8 +156,8 @@ def test_copy_dialog_when_source_changes_then_rows_rebuild_and_ticks_survive(
     assert dialog.source_master() == "Regular", (
         "expected: dialog.source_master() == 'Regular'"
     )
-    check_item(dialog.targets, 0, 1).setText("ignored")
-    assert dialog.chosen_targets() == ["Light"], "only the name column toggles a master"
+    dialog.targets.set_current("Bold")
+    assert dialog.chosen_targets() == ["Light"], "a click on a name ticks nothing"
 
 
 def test_copy_dialog_when_target_unticked_then_status_asks_for_a_target(studio_host):
@@ -176,8 +165,8 @@ def test_copy_dialog_when_target_unticked_then_status_asks_for_a_target(studio_h
     three.package = make_package(("Regular", "Bold", "Light"))
     three.package.master = "Bold"
     dialog = three.open().panels["CopyPanel"]
-    check_item(dialog.targets, 0, 0).setCheckState(CHECKED)
-    check_item(dialog.targets, 0, 0).setCheckState(UNCHECKED)
+    dialog.targets.view.item(0).setCheckState(CHECKED)
+    dialog.targets.view.item(0).setCheckState(UNCHECKED)
     assert dialog.count.text() == "Tick at least one target master", dialog.count.text()
     assert dialog.checked["Regular"] is False, (
         "expected: dialog.checked['Regular'] is False"
@@ -191,7 +180,7 @@ def test_copy_dialog_when_font_replaced_then_click_is_refused(studio_host):
     dialog = three.open().panels["CopyPanel"]
     dialog.set_targets(["Regular"])
     replace_font(three)
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert "no longer current" in dialog.tool.status, dialog.tool.status
     assert three.notified == [], "a stale dialog must not write"
 
@@ -200,10 +189,10 @@ def test_copy_dialog_when_no_font_then_open_font_first(studio_host):
     no_font = studio_host
     dialog = no_font.open().panels["CopyPanel"]
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
-    assert dialog.subtitle.text() == "Open a font first.", dialog.subtitle.text()
+    assert dialog.count.text() == "Open a font first.", dialog.count.text()
     assert dialog.source_master() == "", "no masters means no source"
-    assert check_texts(dialog.targets) == [], (
-        "expected: check_texts(dialog.targets) == []"
+    assert check_texts(dialog) == [], (
+        "expected: check_texts(dialog) == []"
     )
 
 
@@ -240,10 +229,10 @@ def test_copy_apply_refuses_complete_stale_snapshot(studio_host, change):
         package.kerning("Bold").groups["L_A"] = (["T"], "KernLeft")
     else:
         package.masters.reverse()
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert "stale" in dialog.tool.status or "current" in dialog.tool.status
     assert dialog.edits == {} and dialog.snapshot is None
-    assert not dialog.apply_button.isEnabled() and studio_host.notified == []
+    assert not bar_button(dialog).isEnabled() and studio_host.notified == []
 
 
 # ---------------------------------------------------------------- Exceptions Finder

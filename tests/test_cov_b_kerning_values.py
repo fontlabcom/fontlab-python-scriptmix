@@ -7,6 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
+from _wp03_studio_support import bar_button
 from _cov_b_support import Package, make_package
 from _wp03_studio_support import rows as displayed_rows, studio_host as _studio_host
 
@@ -39,24 +40,20 @@ def test_round_dialog_when_opened_then_preview_lists_the_pair_that_moves(env):
     dialog = env.open("RoundPanel")
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert env.state.notified == [], "Opening and preview must not create history"
-    assert [dialog.scope.itemText(i) for i in range(dialog.scope.count())] == [
-        "Current master (Bold)",
-        "All masters (2)",
-    ], "scope combo must name the current master and the master count"
+    assert dialog.master_input.all_names() == ["Regular", "Bold"]
+    assert dialog.master_input.names() == ["Bold"], "only the current master is ticked"
     assert displayed_rows(dialog) == [["T  o", "Bold", "-3", "-5"]], (
         "only -3 is off the step of five on the current master"
     )
     assert dialog.count.text() == "1 pairs change (Bold 1)", dialog.count.text()
-    assert dialog.apply_button.isEnabled(), "Apply must be enabled when a pair changes"
-    assert "nearest multiple of 5 units." in dialog.subtitle.text(), (
-        dialog.subtitle.text()
-    )
+    assert bar_button(dialog).isEnabled(), "Apply must be enabled when a pair changes"
+    assert dialog.value() == 5 and dialog.parameter.suffix() == " units"
 
 
 def test_round_dialog_when_step_and_scope_change_then_zero_pairs_are_deleted(env):
     dialog = env.open("RoundPanel")
     dialog.parameter.setValue(10)
-    dialog.scope.setCurrentIndex(1)
+    dialog.master_input.all_box.setChecked(True)
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert env.state.notified == [], "Changing controls must not create history"
     rows = displayed_rows(dialog)
@@ -71,18 +68,16 @@ def test_round_dialog_when_step_and_scope_change_then_zero_pairs_are_deleted(env
     assert ["Aacute  V", "Regular", "0", "removed"] not in displayed_rows(dialog), (
         "keeping zeros must stop the explicit zero from being deleted"
     )
-    assert dialog.tool.scope(dialog.scope.currentIndex() == 1) == ["Regular", "Bold"], (
-        "expected: dialog.tool.scope(dialog.scope.currentIndex() == 1) == ['Regular', 'Bold']"
-    )
+    assert dialog.chosen_masters() == ["Regular", "Bold"]
 
 
 def test_round_dialog_when_apply_clicked_then_all_masters_are_rewritten(env):
     dialog = env.open("RoundPanel")
     dialog.parameter.setValue(10)
-    dialog.scope.setCurrentIndex(1)
+    dialog.master_input.all_box.setChecked(True)
     planned = {master: len(edits) for master, edits in dialog.edits.items()}
     assert planned == {"Regular": 4, "Bold": 1}
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert env.package.pairs("Regular") == {
         ("@L_A", "@R_V"): -80,
@@ -109,7 +104,7 @@ def test_round_dialog_when_nothing_changes_then_apply_stays_disabled(env):
         kerning.stored = {k: round(v / 5) * 5 for k, v in kerning.stored.items() if v}
     dialog = env.open("RoundPanel")
     assert dialog.count.text() == "Nothing to change", dialog.count.text()
-    assert not dialog.apply_button.isEnabled(), "nothing to write means no Apply"
+    assert not bar_button(dialog).isEnabled(), "nothing to write means no Apply"
     dialog.apply()
     assert dialog.tool.status == "Kerning Batch: Nothing to apply; use Refresh.", (
         dialog.count.text()
@@ -130,14 +125,14 @@ def test_scale_dialog_when_percent_changes_then_preview_uses_halves_away_from_ze
         ["T  V", "Bold", "10", "5"],
         ["T  o", "Bold", "-3", "-2"],
     ], "-1.5 rounds away from zero to -2"
-    assert "multiplied by 50 %" in dialog.subtitle.text(), dialog.subtitle.text()
+    assert dialog.count.text() == "4 pairs change (Bold 4)", dialog.count.text()
     assert env.state.notified == [], "Scaling preview must not create history"
 
 
 def test_scale_dialog_when_apply_clicked_then_values_are_written(env):
     dialog = env.open("ScalePanel")
     dialog.parameter.setValue(50)
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert env.package.pairs("Bold") == {
         ("@L_A", "@R_V"): -45,
@@ -176,7 +171,7 @@ def test_scale_dialog_when_result_exceeds_native_range_then_apply_refuses(env):
     assert dialog.apply() is False
     assert "save/reopen range" in dialog.tool.status
     assert env.package.pairs("Bold")[("@L_A", "@R_V")] == -90, "nothing may be written"
-    assert not dialog.apply_button.isEnabled(), "a refused batch disables Apply"
+    assert not bar_button(dialog).isEnabled(), "a refused batch disables Apply"
     assert env.state.notified == [], "a refused batch must not create history"
 
 
@@ -186,27 +181,25 @@ def test_remove_small_dialog_when_opened_then_lists_pairs_below_threshold(env):
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert displayed_rows(dialog) == [["T  o", "Bold", "-3"]], displayed_rows(dialog)
     assert dialog.count.text() == "1 to remove (Bold 1)", dialog.count.text()
-    assert dialog.subtitle.text().startswith("4 pairs in 1 master."), (
-        dialog.subtitle.text()
-    )
+    assert dialog.chosen_masters() == ["Bold"]
     dialog.threshold.setValue(1)
     assert displayed_rows(dialog) == [], "nothing is below one unit on Bold"
     assert dialog.count.text() == "No pairs below the threshold", dialog.count.text()
-    assert not dialog.apply_button.isEnabled(), (
-        "expected: not dialog.apply_button.isEnabled()"
+    assert not bar_button(dialog).isEnabled(), (
+        "expected: not bar_button(dialog).isEnabled()"
     )
 
 
 def test_remove_small_dialog_when_all_masters_applied_then_pairs_are_deleted(env):
     dialog = env.open("RemoveSmallPanel")
-    dialog.scope.setCurrentIndex(1)
+    dialog.master_input.all_box.setChecked(True)
     assert displayed_rows(dialog) == [
         ["Aacute  V", "Regular", "0"],
         ["T  o", "Regular", "3"],
         ["V  A", "Regular", "-4"],
         ["T  o", "Bold", "-3"],
     ], "pairs are ordered by magnitude, then by name, per master"
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert set(env.package.pairs("Regular")) == {
         ("@L_A", "@R_V"),
@@ -232,9 +225,9 @@ def test_remove_small_dialog_when_font_changes_before_apply_then_click_is_contai
         ["Regular"], {"Regular": make_package().kerning("Regular")}, {}
     )
     env.package.id = 8
-    dialog.apply_button.click()
+    bar_button(dialog).click()
     assert "no longer current" in dialog.tool.status, dialog.tool.status
-    assert not dialog.apply_button.isEnabled(), "a stale dialog must not offer Apply"
+    assert not bar_button(dialog).isEnabled(), "a stale dialog must not offer Apply"
     assert env.state.notified == [], "a stale click must not write"
 
 
@@ -258,9 +251,9 @@ def test_remove_small_dialog_when_pair_is_fractional_then_apply_refuses_without_
 def test_value_editors_when_no_font_then_open_font_first(studio_host, panel):
     app = studio_host.open()
     dialog = app.panels[panel]
-    assert dialog.subtitle.text() == "Open a font first."
+    assert dialog.count.text() == "Open a font first."
     assert displayed_rows(dialog) == [], "No font means no rows"
-    assert not dialog.apply_button.isEnabled(), "No font means no Apply"
+    assert not bar_button(dialog).isEnabled(), "No font means no Apply"
     assert app.tool.status == "Open a font first."
 
 
@@ -330,6 +323,6 @@ def test_each_real_apply_refuses_stale_before_body_and_clears_staged(
     assert dialog.apply() is False
     assert "stale" in dialog.tool.status or "current" in dialog.tool.status
     assert not dialog.edits and dialog.snapshot is None
-    assert not dialog.apply_button.isEnabled()
+    assert not bar_button(dialog).isEnabled()
     assert displayed_rows(dialog) == [], "Stale previews must clear their old rows"
     assert env.state.notified == [], "Preflight refusals must not open history"

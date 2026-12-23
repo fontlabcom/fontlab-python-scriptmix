@@ -64,3 +64,17 @@ def studio_host(monkeypatch):
 def rows(panel):
     """Actual model rows, in source-plan order before the user changes sorting."""
     return [[row.glyph_name, *map(str, row.values)] for row in panel.grid.rows]
+
+
+def bar_button(panel):
+    """Open ``panel`` in its Kerning Batch window as a user does; return the Apply button of the bar."""
+    shell = panel.tool.shell
+    for index in range(shell.tabs.count()):
+        page = shell.tabs.widget(index)._owner_ref()
+        owners = getattr(page, "owners", [page])
+        if any(owner is panel.page for owner in owners):
+            shell.tabs.setCurrentIndex(index)
+            if len(owners) > 1:
+                page.selectors[0].setCurrentIndex(owners.index(panel.page))
+    assert panel.active() and shell.apply_button.text() == panel.ACTION
+    return shell.apply_button
