@@ -8,10 +8,14 @@ categories: ["Masters"]
 
 Back up, restore, copy and clean up glyph layers.
 
-Use Backups before a redraw. In Copy, choose Twins to transfer just
-contours, components, anchors or metrics. Intermediate adds layers at chosen
-axis coordinates. Check the target before applying. Undo reverses a layer
-edit. In Deliver, each new glyph also has its own Undo step.
+Before redrawing, choose Backups > Back up. Pick displayed layers, the current
+master or all masters. Check the suffix and skipped layers. Existing backups
+stay intact and Undo removes the new copies together.
+
+In Copy, choose Twins to transfer just contours, components, anchors or
+metrics. Intermediate adds layers at chosen axis coordinates. Check the
+target before applying. Undo reverses a layer edit. In Deliver, each new
+glyph also has its own Undo step.
 
 Run **Masters > Layer Manager** from FontLab's Scripts menu.
 
@@ -19,6 +23,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `9d07b784d8e824892f88503d6a833ba4cfabb9a4fed26aff85c384037b596de5`
+SHA256: `0e22ac03546dbdafe86c22b41a510fdf758cfd0353894061acfcb4ecbc9dd9cf`
 
-This source is not committed at `98521eb8e9b7`; no immutable link is offered.
+This source is not committed at `6bfcbe5b7da4`; no immutable link is offered.

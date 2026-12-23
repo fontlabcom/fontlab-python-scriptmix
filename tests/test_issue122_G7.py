@@ -858,7 +858,7 @@ def test_intermediate_panel_when_values_are_set_then_survey_and_write(
     spin.valueChanged.emit(spin.value)
     assert panel.grid.rows == [("a", None, (":wt=612.25", "add interpolated layer"))]
     panel.apply_button.press()
-    assert panel.status.text == "Added 1 intermediate layer(s)"
+    assert panel.status.text == "Added 1 intermediate layer"
     assert world.glyphs[0].findLayer(":wt=612.25") is not None
     assert len(world.calls) == 1
 

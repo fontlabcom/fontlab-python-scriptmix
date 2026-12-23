@@ -23,4 +23,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `3c0426194d970f900c5521aad589963285467c3811674664baf01c88d27ca912`
 
-This source is not committed at `98521eb8e9b7`; no immutable link is offered.
+[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Contours/Contour%20Selection.py)

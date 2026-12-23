@@ -2,10 +2,10 @@
 this_file: TODO.md
 ---
 
-- [ ] Verify immediate Proof > Show All Layers rows, active and repeated slots and F1 balloons in the installed menu. Before retiring Duplicate Current Layer, verify that Layer Manager can edit the suffix without scanning the font on every keystroke.
+- [ ] Verify immediate Proof > Show All Layers rows, active and repeated slots and F1 balloons in the installed menu.
 - [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
 - [ ] Regenerate the catalogue after the merged launchers are committed and verify the immutable links for changed sources.
-- [ ] Compare the installed menu with the 48 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
+- [ ] Compare the installed menu with the 47 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
 - [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
 - [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
 - [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the installed Advance Widths → Marks action, placement, Undo and saved reopen.
@@ -39,7 +39,7 @@ this_file: TODO.md
 - [ ] Qualify Names editors, including Duplicate Unicodes, with Font-window guards, Unicode order, notes, marks, tags, stale previews and complete saved history. Check original constructors, defaults and lifecycle.
 - [ ] Qualify Anchors writers, duplicate removal and two-font copying: exact collision rules, raw survivor state, origin refusals, dependencies and both fonts' history/reopen.
 - [ ] Qualify Components writers and glyph builders: retained removed objects, lock fields, decomposition, reference placement, per-layer builder history and full saved state.
-- [ ] Qualify Background Tools → Selection to all glyphs and Duplicate Current Layer natively; both need a Glyph-window selection (owner-run). Copy Layer Between Masters, Restore Backup Layer and Layer Cleanup passed live (CHANGELOG 2026-11-11, A2 report 17).
+- [ ] Qualify Background Tools → Selection to all glyphs and Layer Manager → Backups → Back up natively; both need a Glyph-window selection (owner-run). Copy Layer Between Masters, Restore Backup Layer and Layer Cleanup passed live (CHANGELOG 2026-11-11, A2 report 17).
 - [ ] Qualify Contours editors and generators: per-shape direction, open/reversed duplicates, partial selection, analytic area, hints, node flags, one outline history step and separate glyph-creation steps.
 - [ ] Qualify the remaining feature writes and typed Kerning editors (Copy Kerning Between Masters passed live, A2 report 17): sequential group aliases, explicit zero, master filters, replace confirmation and full-font history/reopen. Kerning Cutoff and Symmetry passed live (A2 report 18 W3), as did Build Suffix Substitution (report 19); feature Undo had one unreproduced no-op on a single font session (F19-1, App TODO).
 - [ ] Qualify context, random, extrema, bracket, group and kerning-text proofs: exact named symbols, current master, empty/repeated input, ordered new tabs and complete preservation.
@@ -66,7 +66,6 @@ this_file: TODO.md
 - [ ] Anchor rounding: live on Lato A, all masters, native anchors round to integers on every `applyTransform` (+0.4 and +0.2 steps swallowed, y +0.6 rounds up). A +0.6/-0.6 round trip does not drift (A2 report 16). `READ_BACK_TOLERANCE` is 0.5 and the Metrics panel passes only integer dx. Remaining: add a test pinning that fractional dx is never passed to `shift_and_set`.
 - [ ] Consolidate selected-editor-layer capture, font validation, scope mapping, selected-contour checks and coordinate/transform planning in App.
 - [ ] Consolidate repeated component-construction logic in App without loading sibling scripts.
-- [ ] Consolidate duplicate backup-job planning in plan()/plan_rows(); retain the shared App exact-case prefix rule and casefolded master-name exclusion. Next check: dedup is blocked by the AST-parity pins on `backup_master`, `backup_name`, `backups_of` and `backup_names` (App `tests/_layer_manager_originals.py`, `test_studio_layer_manager.py::test_originals_when_ported_then_pure_functions_match_the_script_ast`); re-baselining them is an owner decision.
 - [ ] Review deferred App lifecycle details: overlay detach after timer-stop errors, owned-menu lookup, menu failure while inside a slot, duplicated master/history traversal, warning output and notice wording.
 - [ ] Audit older public source comments and notices for stale status or unmeasured Undo claims; retain source identity and licence bytes.
 - [ ] Keep Examples destination hashes current after Scriptmix changes; repeat the cross-repository pin check at final delivery.

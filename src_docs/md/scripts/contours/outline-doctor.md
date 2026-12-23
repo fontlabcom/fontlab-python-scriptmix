@@ -24,4 +24,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `5892f9642687e60b595ffa6bbe26be46ab350df155ad70338e69cdb74a5da400`
 
-This source is not committed at `98521eb8e9b7`; no immutable link is offered.
+[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Contours/Outline%20Doctor.py)

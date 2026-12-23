@@ -10,11 +10,11 @@ Prioritize practical menu tools. Keep user actions in Scriptmix, reusable helper
 - Qualify the WP03 spacing, kerning and metrics tools and ten WP05 outline tools in installed FontLab. Repeat F41-1 on Nodes Near Zones, Open Contours and Font Audit. Check the Marks tab of Advance Widths with real combining marks and confirm placement and Undo.
 - Advance WP08 destinations S27–S36, S56–S58 and S60–S64 from their recorded state. Review destination actions and original callable contracts. Verify both the Brackets report and its proof action in Component Audit on installed fonts. The indexed candidates still need matched-cohort, installed and native checks.
 - Review later destinations and tabs before removing old menus. WP11 needs a hash-verified recoverable archive for Git-less installs. Keep the frozen mappings, licences and original behavioural tests. Preserve immutable source links and resolve Font Audit's exact mekkablue source and attribution.
-- Consolidate repeated selected-layer capture, scope, contour/coordinate/transform planning and component construction in App. Cover the four NodeEditor and three SelectionEditor scaffolds, five contour-span helpers and three glyph catalogues. Keep each tool's controls and transforms. Review backup-job duplication against the original AST parity pins before changing them. Qualify backup and restore, component masks, seven fact-reusing panels and outstanding App lifecycle failures.
+- Consolidate repeated selected-layer capture, scope, contour/coordinate/transform planning and component construction in App. Cover the four NodeEditor and three SelectionEditor scaffolds, five contour-span helpers and three glyph catalogues. Keep each tool's controls and transforms. Qualify backup and restore, component masks, seven fact-reusing panels and outstanding App lifecycle failures.
 
 ## Menu verification
 
-Check the installed menu against the 48 active scripts in 14 categories.
+Check the installed menu against the 47 active scripts in 14 categories.
 Verify the [move table](CHANGELOG.md) against the released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts)
 package. Track Font UI Lab’s remaining installation, lifecycle and native
 checks with its Examples launchers and App providers. The move gives no

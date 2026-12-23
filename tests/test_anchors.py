@@ -10,10 +10,9 @@ from conftest import app_module_name, app_source_path, register_app_module
 from test_components import (  # noqa: F401
     ComponentItem,
     ComponentWidget,
-    Rect,
     components,
 )
-from test_inspectors import Combo
+from test_inspectors import Combo, master_view_geometry
 from test_issue122_S5 import anchor_world  # noqa: F401
 from test_masters import doctor, masters, studio_host  # noqa: F401
 from test_proof import Signal
@@ -53,11 +52,6 @@ class AnchorItem(ComponentItem):
         return self.children[index]
 
 
-class AnchorRect(Rect):
-    def __init__(self, *values):
-        super().__init__(*(values or (0, 0, 0, 0)))
-
-
 def test_compatibility_shows_every_master_and_preserves_captured_scope(doctor):  # noqa: F811
     tab = doctor.tab
     tab.check_box.setCurrentIndex(1)
@@ -90,11 +84,7 @@ def anchors(components, monkeypatch, app_sources):  # noqa: F811 - imported pyte
     qt.QtCore.Qt.AlignHCenter = 4
     qt.QtCore.Qt.AlignTop = 32
     qt.QtCore.QLineF = lambda *args: args
-    qt.QtCore.QRectF = AnchorRect
-    qt.QtGui.QTransform = lambda *args: NS(map=lambda value: value)
-    qt.QtGui.QFontMetrics = lambda font: NS(
-        width=lambda text: len(text) * 6, height=lambda: 12
-    )
+    master_view_geometry(qt, monkeypatch)
     for name in ["anchors", "_anchors_views", "_anchors_dialog"]:
         spec = importlib.util.spec_from_file_location(
             app_module_name(name), app_source_path(app_sources, name)

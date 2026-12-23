@@ -24,4 +24,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `e1faf0f1f95c41592dacce3491a4d5a014de30785758b1fc010f893d9a8dfa0a`
 
-This source is not committed at `98521eb8e9b7`; no immutable link is offered.
+[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Masters/Display%20Next%20Layer.py)

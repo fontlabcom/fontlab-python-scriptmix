@@ -56,6 +56,8 @@ def test_font_guides_complete_scope_name_position_and_plan_controls(guides):  # 
 def test_font_guides_stale_selection_refuses_before_any_writer(guides, monkeypatch):  # noqa: F811
     tab = create_tab(guides, "Named guide")
     tab.guide_name.setText("Owned guide")
+    assert not guides.shell.apply_button.isEnabled()
+    tab.guide_name.editingFinished.emit()
     assert guides.shell.apply_button.isEnabled()
     calls = []
     monkeypatch.setattr(guides.api, "add_guides", lambda *a: calls.append(a))

@@ -55,7 +55,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Background Tools](masters/background-tools.md)
 - [Display Next Layer](masters/display-next-layer.md)
 - [Display Previous Layer](masters/display-previous-layer.md)
-- [Duplicate Current Layer](masters/duplicate-current-layer.md)
 - [Interpolation Doctor](masters/interpolation-doctor.md)
 - [Layer Manager](masters/layer-manager.md)
 - [Reorder Shapes](masters/reorder-shapes.md)

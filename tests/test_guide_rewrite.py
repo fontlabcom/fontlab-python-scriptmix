@@ -137,6 +137,8 @@ def test_clear_keeps_all_original_filters_and_native_hint_guides(rewrite):
         "Angled",
     ]
     tab.name.setText("c1")
+    assert not shell.apply_button.isEnabled()
+    tab.name.editingFinished.emit()
     assert tab.table.rowCount() == 1
     shell.apply_button.click()
     assert "Removed 1 guide." in shell.status.text()

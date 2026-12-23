@@ -88,17 +88,20 @@ def test_classes_dialog_when_class_chosen_then_pairs_show_values_per_master(
 def test_classes_dialog_when_filtered_then_name_or_exact_member_matches(browser_env):
     dialog = browser_env.open("Classes Browser")
     dialog.filter.setText("aacute")
+    dialog.filter.editingFinished.emit()
     assert browser_contract.items(dialog.list) == [], "member names are case-sensitive"
     assert dialog.tool.status == "0 of 3 classes", dialog.tool.status
     assert dialog.title.text() == "No class" and not dialog.select_button.isEnabled(), (
         "expected: dialog.title.text() == 'No class' and (not dialog.select_button.isEnabled())"
     )
     dialog.filter.setText("Aacute")
+    dialog.filter.editingFinished.emit()
     assert browser_contract.items(dialog.list) == ["@L_A   left · 2"], (
         browser_contract.items(dialog.list)
     )
     assert dialog.selected == "L_A", "the first match is shown automatically"
     dialog.filter.setText("r_")
+    dialog.filter.editingFinished.emit()
     assert browser_contract.items(dialog.list) == ["@R_V   right · 1"], (
         "class names match in any case"
     )
@@ -358,6 +361,7 @@ def test_missing_dialog_when_classes_cover_pairs_then_nothing_is_listed(browser_
     dialog = browser_env.open("Missing Pairs")
     dialog.left_text.setText("@L_A")
     dialog.right_text.setText("V")
+    dialog.right_text.editingFinished.emit()
     browser_contract.clean(dialog)
     assert dialog.lefts == ["A", "Aacute"] and dialog.rights == ["V"], (
         "expected: dialog.lefts == ['A', 'Aacute'] and dialog.rights == ['V']"
@@ -376,8 +380,10 @@ def test_missing_dialog_when_zero_pair_exists_then_it_still_covers(browser_env):
     dialog.master.setCurrentIndex(0)
     dialog.left_text.setText("Aacute")
     dialog.right_text.setText("V")
+    dialog.right_text.editingFinished.emit()
     assert dialog.missing == [], "an explicit zero is coverage, not absence"
     dialog.right_text.setText("A")
+    dialog.right_text.editingFinished.emit()
     assert dialog.missing == [("Aacute", "A")], (
         "expected: dialog.missing == [('Aacute', 'A')]"
     )
@@ -389,6 +395,7 @@ def test_missing_dialog_when_zero_pair_exists_then_it_still_covers(browser_env):
 def test_missing_dialog_when_text_has_no_glyphs_then_no_combinations(browser_env):
     dialog = browser_env.open("Missing Pairs")
     dialog.left_text.setText("???")
+    dialog.left_text.editingFinished.emit()
     assert (
         dialog.lefts == [] and dialog.tool.status == "0 of 0 combinations unkerned"
     ), (
@@ -400,10 +407,12 @@ def test_missing_dialog_when_copied_then_pairs_reach_the_clipboard(browser_env):
     dialog = browser_env.open("Missing Pairs")
     dialog.left_text.setText("T")
     dialog.right_text.setText("o V")
+    dialog.right_text.editingFinished.emit()
     assert dialog.missing == [] and not dialog.copy_button.isEnabled(), (
         "T o and T V are both kerned on Bold, so there is nothing to copy"
     )
     dialog.left_text.setText("V")
+    dialog.left_text.editingFinished.emit()
     dialog.copy_button.clicked.emit()
     assert browser_env.clipboard.text() == "V o\nV V", browser_env.clipboard.text()
     assert dialog.tool.status == "Copied 2 pairs to the clipboard", (

@@ -24,4 +24,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `2ee40177a208ac58b00e3a3d99d44cab554647bb1bd68a28cfced51eafa4d579`
 
-This source is not committed at `98521eb8e9b7`; no immutable link is offered.
+[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Contours/Shape%20Generators.py)

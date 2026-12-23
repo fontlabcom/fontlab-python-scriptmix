@@ -234,13 +234,16 @@ def native_world(monkeypatch):
 @pytest.fixture(name="world")
 def anchor_world(monkeypatch, studio_host):  # noqa: F811
     w = native_world(monkeypatch)
-    _kerning = importlib.import_module("fontlabapp.studios._kerning")
     from fontlabapp.studios.anchor_studio import session
+    from fontlabapp.studios.anchor_transfer import app as transfer_app
     from fontlabapp.studios.anchor_transfer import transfer
+    from fontlabapp.studios.mark_attachment import app as attachment_app
 
     monkeypatch.setattr(transfer, "catalog_names", lambda: list(w.glyphs))
     monkeypatch.setattr(transfer, "font_rows", lambda: ())
-    monkeypatch.setattr(_kerning, "names_selected_names", lambda: list(w.selected))
+    # Each window can retain its original Tool class across App module reloads.
+    for tool in {transfer_app.Tool, attachment_app._kerning_app.Tool}:
+        monkeypatch.setattr(tool, "selected_names", lambda self: list(w.selected))
     monkeypatch.setattr(session, "_selection", lambda: list(w.selected))
     monkeypatch.setattr(session, "_font_names", lambda: list(w.glyphs))
 
@@ -755,7 +758,7 @@ def test_deletion_removes_every_named_pin_in_one_step(world):
     assert world.points("a") == {"bottom": (2, 2)} and not world.points("b")
     assert world.notifications()[0][2] == ["a/Light", "b/Light", "a", "b"]
     assert len(world.notifications()) == 1 and tab.census_list.count() == 1
-    assert "Changed 3 anchors on 2 layers" in world.shell.status.text()
+    assert "Deleted 3 anchors on 2 layers." in world.shell.status.text()
     assert not tab.studio.plan(tab.studio.delete_planner(["nope"]))[0].changes
 
 

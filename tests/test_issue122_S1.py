@@ -964,7 +964,7 @@ def test_round_advances_when_applied_then_rsb_absorbs_and_one_undo(world):
     assert world.commit_result.pending_updates == ()
     assert world.commit_result.mismatches == ()
     assert len(changed) == 2 and len(world.history[0][1]) == 3
-    assert "Changed 2 layers in 1 glyph" in panel.tool.status
+    assert "Rounded advances on 2 layers in 1 glyph." in panel.tool.status
     assert "2 layers skipped (auto)" in panel.tool.status, panel.tool.status
 
 
@@ -1216,7 +1216,7 @@ def test_panel_when_override_ticked_then_applies_and_keeps_warning(world):
     panel.apply_button.press()
     assert base.findLayer("Light").advanceWidth == 100
     assert len(world.history) == 1
-    assert "Changed 1 layer in 1 glyph" in panel.tool.status
+    assert "Rounded advances on 1 layer in 1 glyph." in panel.tool.status
     assert "FontLab rebuilds auto glyphs ntilde" in panel.tool.status, panel.tool.status
 
 

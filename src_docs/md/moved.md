@@ -4,7 +4,7 @@ this_file: src_docs/md/moved.md
 
 # Where did my script go?
 
-Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. The table applies to App builds with the merged tools.
+Find the old script by name. Open the tool from FontLab’s Scripts menu, then choose the tab and action shown. Use FontLab App 1.2.44 or later.
 
 | Old script | Tool | Tab | Button or action |
 | --- | --- | --- | --- |
@@ -46,6 +46,7 @@ Find the old script by name. Open the tool from FontLab’s Scripts menu, then c
 | Derive Anchors From Components | Anchors → Anchor Transfer | Components | Derive |
 | Dump Component Recipes | Components → Component Studio | Build | Show selection |
 | Duplicate Anchor Rings | Anchors → Anchor Studio | Overlays | Open live rings |
+| Duplicate Current Layer | Masters → Layer Manager | Backups | Back up → choose source layers and suffix → Back up |
 | Duplicates Finder | Anchors → Anchor Studio | Clean-up | Open duplicate finder |
 | Empty Glyphs | Reports → Font Audit | Empty | Choose whether to hide spaces and controls → Select in Font window |
 | Empty Layers | Masters → Layer Manager | Clean-up | Empty layers → Use selection → Delete Empty Layers |

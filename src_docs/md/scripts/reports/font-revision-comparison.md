@@ -22,4 +22,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `3e411ff7ae1f4a67fc2c869cedfd3a91a9f01ebf76578d729b4ab3f278a31ec5`
 
-This source is not committed at `98521eb8e9b7`; no immutable link is offered.
+[Python source at `6bfcbe5b7da4`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/6bfcbe5b7da45b765851d0febc0213c7034424b4/Scripts/Reports/Font%20Revision%20Comparison.py)

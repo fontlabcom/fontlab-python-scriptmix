@@ -15,7 +15,6 @@ TOOLS = [
     "Contours/Outline Effect",
     "Contours/Autohint Selected Layers",
     "Contours/Remove PostScript Hints",
-    "Masters/Duplicate Current Layer",
     "Contours/Tabular Figure Copies",
 ]
 
@@ -69,17 +68,7 @@ def test_controls_when_changed_then_planning_reuses_captured_facts(tool: str) ->
         seen.append(args)
         return []
 
-    def refusal(facts: Any, *args: Any) -> str:
-        assert facts is captured, "Backup preview must reuse captured facts"
-        seen.append(args)
-        return ""
-
-    ns = {
-        "survey": survey,
-        "history": NS(scan_auto_facts=scan, refusal=refusal),
-        "backup_name": lambda *args: "Regular backup draft",
-        "backups_of": lambda *args: [],
-    }
+    ns = {"survey": survey, "history": NS(scan_auto_facts=scan)}
     module = ast.Module(
         body=[
             ast.ImportFrom(
@@ -90,20 +79,11 @@ def test_controls_when_changed_then_planning_reuses_captured_facts(tool: str) ->
         type_ignores=[],
     )
     exec(compile(ast.fix_missing_locations(module), str(source), "exec"), ns)  # noqa: S102 - execute the tracked production AST hook against owned facts
-    layer = NS(
-        name="Regular",
-        isNull=False,
-        autoLayer=False,
-        isMaskLayer=False,
-        isService=False,
-    )
-    glyph = NS(isNull=False, layers=[layer], findLayer=lambda master: layer)
-    package = NS(masters=["Regular"], findName=lambda name: glyph)
+    package = object()
     control = NS(value=0)
     panel = NS(
         facts=captured,
         names=["A"],
-        suffix=NS(text="draft"),
         axis_controls={"wt": control},
         consented=lambda: bool(control.value),
         directions=lambda: (True, bool(control.value)),

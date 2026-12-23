@@ -13,6 +13,24 @@ def copying(world):
     return world.panel("FromGlyphPanel")
 
 
+def enter_source(panel, name):
+    panel.source.setText(name)
+    assert not panel.apply_button.isEnabled()
+    panel.source.editingFinished.emit()
+
+
+def test_copy_reports_only_anchors_that_changed(world):
+    source = [("top", 200, 700), ("bottom", 210, 0)]
+    world.glyph("n", anchors={"Light": source}, select=False)
+    world.glyph("H", anchors={"Light": [source[0]]})
+    world.glyph("O")
+    panel = world.panel("FromGlyphPanel")
+    enter_source(panel, "n")
+    assert panel.apply()
+    assert panel.tool.status == "Copied 3 anchors on 2 layers"
+    assert world.points("H") == world.points("O") == world.points("n")
+
+
 def test_no_font_keeps_copy_disabled_close_connected_and_completer_empty(world):
     world.no_font = True
     panel = world.panel("FromGlyphPanel")
@@ -35,7 +53,7 @@ def test_full_controls_and_fontwide_completer_preserve_original_defaults(copying
     assert d.scale.isChecked() and d.masters() == ["Light"]
     d.scope.setCurrentIndex(1)
     assert d.masters() == ["Light", "Bold"]
-    d.source.setText("unknown")
+    enter_source(d, "unknown")
     assert not d.apply_button.isEnabled() and "No glyph" in d.subtitle.text()
 
 
@@ -54,7 +72,7 @@ def test_changed_source_refuses_copy_and_releases_cached_data(
     copying, world, field, value
 ):
     d = copying
-    d.source.setText("n")
+    enter_source(d, "n")
     assert d.grid.rows and d.apply_button.isEnabled()
     layer = world.layer("n")
     if field == "width":
@@ -74,7 +92,7 @@ def test_silent_option_change_refuses_the_copy_before_any_native_write(
     copying, world, option
 ):
     d = copying
-    d.source.setText("n")
+    enter_source(d, "n")
     assert d.apply_button.isEnabled()
     control = getattr(d, option)
     blocked = control.blockSignals(True)
@@ -95,6 +113,6 @@ def test_origin_move_stays_visible_in_preview_but_refuses_copy(world):
     world.glyph("H", advance=0, anchors={"Light": [("top", 17, 0)]})
     world.glyph("n", anchors={"Light": [("top", 17, 0)]})
     d = world.panel("FromGlyphPanel")
-    d.source.setText("n")
+    enter_source(d, "n")
     assert d.grid.rows and "0, 0" in d.count.text()
     assert not d.apply_button.isEnabled() and not world.events

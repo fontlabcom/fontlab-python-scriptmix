@@ -10,13 +10,14 @@ notified list, no auto layer). They do not prove native FontLab behaviour.
 """
 
 import dataclasses
-import importlib.util
+import importlib
 import itertools
 import sys
 from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace as NS
 from typing import Any, ClassVar
+from unittest.mock import Mock
 
 import pytest
 from _embedded_masks import embed
@@ -24,6 +25,7 @@ from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = {
+    "Duplicate Current Layer": "_duplicate",
     "Copy Layer Between Masters": "copy_masters",
     "Restore Backup Layer": "_restore",
     "Layer Cleanup": "cleanup",
@@ -41,22 +43,7 @@ def load(title: str) -> ModuleType:
     """Use the App tab implementation for each consolidated script."""
     if title == "Copy Outline To Mask":
         return importlib.import_module("fontlabapp.masters.background.outline")
-    if title in LAYERS:
-        return importlib.import_module(
-            "fontlabapp.studios.layer_manager." + LAYERS[title]
-        )
-    spec = importlib.util.spec_from_file_location(
-        "s8_" + title.replace(" ", "_"), ROOT / "Scripts/Masters" / f"{title}.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    previous, sys.dont_write_bytecode = sys.dont_write_bytecode, True
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.dont_write_bytecode = previous
-        sys.modules.pop(spec.name, None)
-    return module
+    return importlib.import_module("fontlabapp.studios.layer_manager." + LAYERS[title])
 
 
 def clone_shape(module: ModuleType, source: Any) -> Any:
@@ -842,7 +829,8 @@ def test_import_when_loaded_then_nothing_opens_and_no_write(
 
 def test_back_up_master_layers_when_checked_then_not_ported_as_duplicate() -> None:
     assert not (ROOT / "Scripts/Masters/Back Up Master Layers.py").exists()
-    assert (ROOT / "Scripts/Masters/Duplicate Current Layer.py").exists()
+    assert not (ROOT / "Scripts/Masters/Duplicate Current Layer.py").exists()
+    assert (ROOT / "Scripts/Masters/Layer Manager.py").exists()
 
 
 # ---------------------------------------------------------------- shared clone repair
@@ -2233,24 +2221,73 @@ def test_copy_checked_subset_when_selected_then_one_transaction(world: World) ->
     assert len(world.notifications()) == 1
 
 
-def test_backup_panel_when_opened_then_scope_suffix_inventory_and_refused_rows(
-    world: World,
-) -> None:
+@pytest.fixture
+def backup_panel(world: World, monkeypatch: pytest.MonkeyPatch) -> Any:
+    from test_issue122_S1 import Timer
+
     module = load("Duplicate Current Layer")
     glyph = Glyph("a", {"Light": {}, "Bold": {}, "Light old": {}})
     refused = Glyph("b", {"Light": {"auto": True}, "Bold": {}})
-    world.use([glyph, refused])
-    panel = module.main()
-    assert panel.scope.items == ["Current master", "All masters"]
-    assert panel.suffix.editingFinished.slots
-    assert not panel.suffix.textChanged.slots, (
-        "Typing must not trigger whole-font scans"
+    package = world.use([glyph, refused])
+    monkeypatch.setattr(sys.modules["PythonQt"].QtCore, "QTimer", Timer, raising=False)
+    world.tool.shell.widget = Widget()
+    world.tool.shell.connect = lambda signal, slot: signal.connect(slot)
+    monkeypatch.setattr(
+        module.selection_api,
+        "document_context",
+        lambda deadline: (package.id, package.master, "font"),
     )
+    return tab(world, module.DuplicatePanel)
+
+
+def test_backup_suffix_when_typing_then_reuse_facts_until_apply(
+    world: World, backup_panel: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    panel = backup_panel
+    facts = panel.facts
+    history = world.app["history"]
+    scan = Mock(wraps=history.scan_auto_facts)
+    monkeypatch.setattr(history, "scan_auto_facts", scan)
+    panel.scope_choice.pick(2)
+    plan = Mock(wraps=panel.plan)
+    monkeypatch.setattr(panel, "plan", plan)
+    for length in range(1, 7):
+        suffix = "before"[:length]
+        panel.suffix.setText(suffix)
+        panel.suffix.textChanged.emit(suffix)
+        assert not panel.apply_button.isEnabled() and panel.shown is None
+    plan.assert_not_called()
+    assert panel.timer.interval == 250
+    panel.timer.fire()
+    plan.assert_called_once_with()
+    scan.assert_not_called()
+    assert panel.facts is facts and panel.apply_button.isEnabled()
+    assert panel.grid.rows[0][-1][1] == "Light backup before"
+    world.package.findName("a").findLayer("Light").autoLayer = True
+    panel.apply_button.press()
+    scan.assert_called_once_with(world.package)
+    assert "layers changed" in panel.status.text
+    assert not world.notifications() and not LOG
+
+
+def test_backup_panel_when_opened_then_scope_suffix_inventory_and_refused_rows(
+    world: World, backup_panel: Any
+) -> None:
+    panel = backup_panel
+    glyph, refused = world.package.glyphs.values()
+    assert panel.scope_choice.items == [
+        "Displayed layers",
+        "All masters",
+        "Current master",
+    ]
     panel.suffix.setText("before")
-    panel.scope.setCurrentIndex(1)
-    panel.refresh()
-    assert any(row[-1] == "Existing backup" for row in panel.table.all_texts())
-    assert any("auto" in row[-1] for row in panel.table.all_texts())
+    panel.suffix.textChanged.emit("before")
+    panel.suffix.editingFinished.emit()
+    assert not panel.timer.isActive()
+    assert panel.grid.rows[0][-1][1] == "Light backup before"
+    panel.scope_choice.pick(1)
+    assert any(row[-1][-1] == "Existing backup" for row in panel.grid.rows)
+    assert any("auto" in row[-1][-1] for row in panel.grid.rows)
     active = glyph.active
 
     def clone(layer: Layer) -> Layer:
@@ -2267,7 +2304,8 @@ def test_backup_panel_when_opened_then_scope_suffix_inventory_and_refused_rows(
     glyph.bindDependencies = lambda: None
     active.setActive = lambda: setattr(glyph, "active", active)
     panel.apply()
-    assert panel.last_result == {"pending_updates": (), "pending_note": "", "layers": 2}
+    assert panel.status.text == "Created 2 backup layers"
+    assert world.commit.pending_updates == ()
     assert len(world.notifications()) == 1
     assert [obj.name for obj in world.notifications()[0][1]] == [
         "Light backup before",
@@ -2275,16 +2313,11 @@ def test_backup_panel_when_opened_then_scope_suffix_inventory_and_refused_rows(
         "a",
     ]
     assert glyph.active is active and len(refused.layers) == 2
-    assert (
-        len([row for row in panel.table.all_texts() if row[-1] == "Existing backup"])
-        == 3
-    )
+    assert sum(row[-1][-1] == "Existing backup" for row in panel.grid.rows) == 3
     panel.suffix.setText("@ unsafe")
     panel.refresh()
     assert not panel.apply_button.isEnabled()
     assert "must not contain" in panel.subtitle.text
-    panel.close()
-    assert world.closed[-1] == module.KEY
 
 
 def test_copy_checked_subset_when_empty_then_no_write(world: World) -> None:

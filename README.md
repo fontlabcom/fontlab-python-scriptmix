@@ -4,11 +4,11 @@ this_file: README.md
 
 # FontLab practical scripts
 
-Use these 48 tools in FontLab 9 to draw and space letters, check interpolation and proof a family. Choose a tool below for its controls and Undo behaviour. Hold F1 over a control in FontLab for help.
+Use these 47 tools in FontLab 9 to draw and space letters, check interpolation and proof a family. Choose a tool below for its controls and Undo behaviour. Hold F1 over a control in FontLab for help.
 
 [Find a former script](src_docs/md/moved.md) · [Browse the catalogue](src_docs/md/scripts/index.md) · [Install](#requirements-and-installation)
 
-The 14 categories below use App `b7c590c`. All 31 demonstrations moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). See [menu.toml](menu.toml) for old paths and search aliases.
+The tools span 14 categories. All 31 demonstrations moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). See [menu.toml](menu.toml) for old paths and search aliases.
 
 ## Metrics
 
@@ -29,7 +29,6 @@ The 14 categories below use App `b7c590c`. All 31 demonstrations moved to [FontL
 - **[Layer Manager](<Scripts/Masters/Layer Manager.py>)** — Back up, restore, copy and clean up glyph layers.
 - **[Background Tools](<Scripts/Masters/Background Tools.py>)** — Copy outlines to backgrounds or scale and shift existing backgrounds.
 - **[Selection Layer Navigator](<Scripts/Masters/Selection Layer Navigator.py>)** — Compare matching layers by name or step along a design axis.
-- **[Duplicate Current Layer](<Scripts/Masters/Duplicate Current Layer.py>)** — Save a spare drawing of the current master or all masters before editing.
 - **[Display Next Layer](<Scripts/Masters/Display Next Layer.py>)** — Step forward through each selected glyph’s layers within its master.
 - **[Display Previous Layer](<Scripts/Masters/Display Previous Layer.py>)** — Step back through each selected glyph’s layers within its master.
 - **[Use Layer As Master](<Scripts/Masters/Use Layer As Master.py>)** — Promote a displayed backup or alternate to replace its master drawing.
@@ -72,6 +71,8 @@ The 14 categories below use App `b7c590c`. All 31 demonstrations moved to [FontL
 - **[Live Glyph Info](<Scripts/Reports/Live Glyph Info.py>)** — Watch widths, sidebearings and bounds across masters as you draw.
 - **[Font Revision Comparison](<Scripts/Reports/Font Revision Comparison.py>)** — Compare glyph sets and composite construction in open fonts.
 
+For a JSON checklist of contour problems, see FontLab Python Examples → Tools → [Path Problem Report](https://github.com/fontlabcom/fontlab-python-examples/blob/main/Scripts/Tools/Path%20Problem%20Report.py).
+
 ## Names
 
 - **[Glyph Identity](<Scripts/Names/Glyph Identity.py>)** — Rename glyphs, change suffixes and resolve duplicate Unicode values.
@@ -104,7 +105,7 @@ The 14 categories below use App `b7c590c`. All 31 demonstrations moved to [FontL
 
 Open `install.vfpy` in FontLab 9 and restart FontLab. The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) and registers `com.fontlab.python-scriptmix`. For manual upgrades, move old Scriptmix files out of the Scripts folder first. Preserve your own scripts. See [installation](src_docs/md/install.md).
 
-Use matching Fly, App, Fontport and Glyport packages with embedded Python 3.11 arm64. App 1.2.44 provides mask and layer selection support. The merged studios require the newer features at the pin above. Trial copies needs public `fontTools`. Editable installation into FontLab is owner-managed.
+Use FontLab App 1.2.44 or later with matching Fly, Fontport and Glyport packages and embedded Python 3.11 arm64. Trial copies require `fontTools`. Editable installation into FontLab is owner-managed.
 
 **Metrics > Spacing Studio > Strings** needs `fontlabapp.fontui.tmetrics` and App’s Fontport extra. Kerning requires the current master. Press Return to send literal text to a matching Glyph window. Named-glyph slash text stays local. Native two-way updates still need verification.
 

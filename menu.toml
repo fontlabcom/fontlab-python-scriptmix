@@ -356,14 +356,6 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Masters/Duplicate Current Layer.py"
-title = "Duplicate Current Layer"
-summary = "Save a spare drawing of the current master or all masters before editing."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Masters/Interpolation Doctor.py"
 title = "Interpolation Doctor"
 summary = "Find incompatible masters and preview the blend before making repairs."
@@ -389,6 +381,7 @@ covers = [
     "Cleanup/Empty Layers.py",
     "Masters/Copy Layer Between Masters.py",
     "Masters/Deliver Glyphs.py",
+    "Masters/Duplicate Current Layer.py",
     "Masters/Layer Cleanup.py",
     "Masters/Master Twins.py",
     "Masters/Restore Backup Layer.py",
@@ -600,6 +593,7 @@ covers = [
     "Reports/Report Glyph Set Differences.py",
 ]
 
+# For a JSON checklist, see FontLab Python Examples → Tools → Path Problem Report.
 [[tool]]
 path = "Reports/Geometry Audit.py"
 title = "Geometry Audit"

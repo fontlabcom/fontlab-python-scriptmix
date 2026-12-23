@@ -2,6 +2,19 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14rm5 — Layer backups
+
+- Moved Duplicate Current Layer to Masters → Layer Manager → Backups →
+  Back up. Editing the suffix reuses the captured selection and safety
+  checks. The tool checks the live layers again before making copies.
+  The menu now has 47 commands in 14 categories.
+- Updated the [lookup](src_docs/md/moved.md), installation guidance and
+  catalogue. Path Problem Report is listed under Tools in FontLab Python
+  Examples. The [menu review](WORK.md#issue-280-t14rm5--2026-12-23)
+  identifies overlapping commands and their remaining differences.
+- Migrated backup tests to the App panel and writer. Updated tests for
+  delayed previews, painter measurements and action-specific status text.
+
 ## 2026-12-23 — Issue 280 T14rm4 — 48 menu commands
 
 - Moved 17 anchor, component, guide and background actions into the

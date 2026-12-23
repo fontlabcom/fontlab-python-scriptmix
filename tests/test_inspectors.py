@@ -24,6 +24,7 @@ from types import SimpleNamespace as NS
 from test_masters import (
     Item,
     MasterWidget,
+    Point,
     masters,  # noqa: F401
 )
 from test_proof import Box, Signal, Widget
@@ -573,12 +574,15 @@ class GeometryBox(Box):
     def height(self):
         return self.values[3]
 
+    def center(self):
+        return Point(self.x() + self.width() / 2, self.y() + self.height() / 2)
+
     def translated(self, x, y):
         return GeometryBox(self.x() + x, self.y() + y, self.width(), self.height())
 
     def united(self, other):
         if not self.width() and not self.height():
-            return other
+            return GeometryBox(*other.values)
         left, top = min(self.left(), other.left()), min(self.top(), other.top())
         return GeometryBox(
             left,
@@ -635,13 +639,26 @@ class Transform:
         return self.v[5]
 
     def map(self, value):
-        from test_masters import Point
-
         if isinstance(value, GeometryPath):
             return value
         return Point(
             value.x() * self.m11() + self.dx(), value.y() * self.m22() + self.dy()
         )
+
+
+def master_view_geometry(qt, monkeypatch):
+    """Provide the shared master painter with widget bounds and label measurements."""
+    monkeypatch.setattr(
+        MasterWidget, "rect", property(lambda w: GeometryBox(0, 0, w.width, w.height))
+    )
+    qt.QtCore.QRectF = GeometryBox
+    qt.QtCore.Qt.ElideMiddle = 2
+    qt.QtGui.QTransform = Transform
+    qt.QtGui.QFontMetrics = lambda font: NS(
+        height=lambda: 12,
+        boundingRect=lambda text: GeometryBox(0, 0, 6 * len(text), 12),
+        elidedText=lambda text, mode, width: text[: width // 6],
+    )
 
 
 @pytest.mark.parametrize(
@@ -655,9 +672,8 @@ def test_complete_original_painters_draw_geometry_labels_boxes_numbers_and_arrow
     inspectors, monkeypatch, title, klass, view_name
 ):
     inspectors.font()
-    inspectors.qt.QtCore.QRectF = GeometryBox
+    master_view_geometry(inspectors.qt, monkeypatch)
     inspectors.qt.QtGui.QPainterPath = GeometryPath
-    inspectors.qt.QtGui.QTransform = Transform
     inspectors.qt.QtGui.QPolygonF = list
     inspectors.qt.QtGui.QPainter.Antialiasing = 1
     inspectors.painter.font = lambda: NS(

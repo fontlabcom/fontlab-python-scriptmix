@@ -14,7 +14,6 @@ from test_issue122_S8 import world  # noqa: F401 - App tab fixture for usefixtur
 
 ROOT = Path(__file__).parents[1]
 TOOLS = [
-    "Masters/Duplicate Current Layer",
     "Masters/Layer Manager",
     "Contours/Round Coordinates",
     "Masters/Display Next Layer",
@@ -23,7 +22,7 @@ TOOLS = [
 
 
 def load(title: str) -> ModuleType:
-    if title in {"Restore Backup Layer", "Layer Cleanup"}:
+    if title in {"Duplicate Current Layer", "Restore Backup Layer", "Layer Cleanup"}:
         return load_layer(title)
     relative = (
         title
@@ -49,6 +48,7 @@ def load(title: str) -> ModuleType:
         ("Regular", ""),
     ],
 )
+@pytest.mark.usefixtures("world")
 def test_new_backup_name_when_reserved_or_empty_then_refused(
     base: str, suffix: str
 ) -> None:
@@ -57,6 +57,7 @@ def test_new_backup_name_when_reserved_or_empty_then_refused(
         module.backup_name(base, [], suffix, [base])
 
 
+@pytest.mark.usefixtures("world")
 def test_backup_name_when_plain_suffix_taken_then_case_insensitive_numbering() -> None:
     module = load("Duplicate Current Layer")
     assert (
@@ -117,6 +118,7 @@ def test_new_backup_when_master_names_overlap_then_resolves_to_own_master(
         (["Light", "Light backup"], "read as master"),
     ],
 )
+@pytest.mark.usefixtures("world")
 def test_new_backup_when_candidate_is_master_or_wrong_prefix_then_refused(
     masters: list[str], message: str
 ) -> None:
@@ -206,6 +208,7 @@ def test_backup_prefix_when_case_varies_then_retains_exact_master_spelling(
     ), "Resolve exact-case prefixes; exclude master names casefolded"
 
 
+@pytest.mark.usefixtures("world")
 def test_backup_name_when_masters_differ_only_by_case_then_stays_with_its_base() -> (
     None
 ):

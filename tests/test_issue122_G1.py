@@ -2,17 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 """Masters tools, host-free with owned fakes.
 
-The tests load each script from disk and check exact names, matrices and
+The tests run scripts and App tabs to check exact names, matrices and
 notification shapes. Font, selection and Qt access are small fakes; the shared
 App helpers (history, masters, edit guards) are the real installed App modules
 loaded over those fakes. Qt value types and an offscreen dialog exercise the
 background transform. None of these tests prove native behaviour.
 """
 
-from conftest import app_names_used, app_namespace, check_real_app_names
 import ast
 import importlib.util
-import inspect
 import sys
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -22,13 +20,13 @@ from types import SimpleNamespace as NS
 from typing import Any
 
 import pytest
+from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).parents[1]
 FOLDER = ROOT / "Scripts" / "Masters"
 SCRIPTS = [
     "Display Next Layer",
     "Display Previous Layer",
-    "Duplicate Current Layer",
     "Use Layer As Master",
 ]
 STAMP = "14:05:09, 21/10/26"
@@ -321,6 +319,9 @@ class World:
         )
         self.broadcast = importlib.import_module("fontlabapp.masters.background.broadcast")
         monkeypatch.setattr(self.broadcast.selection, "capture", capture)
+        monkeypatch.setattr(
+            self.broadcast.selection, "document_context", lambda deadline: self.context
+        )
         self.transform = importlib.import_module("fontlabapp.masters.background.transform")
         monkeypatch.setattr(self.transform.layers, "_capture", capture_with_resolver)
         app_namespace(ap, scripting=self.app["scripting"])
@@ -447,7 +448,6 @@ def test_associated_master_when_name_given_then_follows_fontlab_rule(
     [
         "Display Next Layer",
         "Display Previous Layer",
-        "Duplicate Current Layer",
         "Use Layer As Master",
     ],
 )
@@ -574,8 +574,38 @@ def fixed_clock(module: ModuleType) -> None:
     module.datetime = NS(now=lambda: NS(astimezone=lambda: moment))
 
 
-def test_backup_name_when_taken_then_counts_up_without_case() -> None:
-    module = load("Duplicate Current Layer")
+def backup_panel(world: World, *, all_masters: bool = False, suffix: str = STAMP) -> Any:
+    """Bind the App's Back up mode and real history to the fake Glyph window."""
+    from fontlabapp.fontui.appshell import AppShell
+    from fontlabapp.studios.layer_manager._duplicate import DuplicatePanel
+
+    glyphs = {slot.glyph_name: slot.glyph for slot in world.occurrences}
+    world.package.findName = glyphs.get
+    shell = AppShell.__new__(AppShell)
+    shell.package = lambda: world.package
+    shell.status = FakeWidget()
+    shell.set_status = shell.status.setText
+    panel = DuplicatePanel.__new__(DuplicatePanel)
+    panel.tool = NS(shell=shell)
+    panel.package_id = None
+    panel.scope_choice = NS(currentIndex=int(all_masters))
+    panel.suffix = NS(text=suffix)
+    panel.bind()
+    panel.items = panel.plan()
+    panel.shown = panel.key(panel.items)
+    return panel
+
+
+def back_up(world: World) -> str | None:
+    panel = backup_panel(world)
+    return panel.write(panel.checked())
+
+
+def test_backup_name_when_taken_then_counts_up_without_case(world: World) -> None:
+    from fontlabapp.studios.layer_manager import _duplicate as module
+
+    now = datetime(2026, 10, 21, 14, 5, 9, tzinfo=UTC)
+    assert module.masters_api.default_suffix(now) == STAMP
     assert (
         module.backup_name("Regular", [], STAMP, ["Regular"])
         == f"Regular backup {STAMP}"
@@ -590,39 +620,33 @@ def test_backup_name_when_taken_then_counts_up_without_case() -> None:
 def test_run_when_duplicating_then_clone_named_added_and_one_notification(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = Glyph("a", ["Regular", "Regular@ old"])
     world.occupy(glyph, "Regular@ old")
-    messages = module.run()
+    message = back_up(world)
     new = glyph.layers[-1]
     assert new.name == f"Regular backup {STAMP}"
-    assert messages == [f"a: new layer 'Regular backup {STAMP}'"]
+    assert message == "Created 1 backup layer"
     assert glyph.layers[1].clones == 1 and glyph.bound == 1
-    assert world.notifier.calls == [("Duplicate Current Layer", [new, glyph])]
+    assert world.notifier.calls == [("Layer Manager: back up a", [new, glyph])]
     assert glyph.history == [0] and glyph.lastModified == "UTC-STAMP"
 
 
 def test_run_when_same_layer_selected_twice_then_one_copy_and_two_glyphs_two_copies(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     a, b = Glyph("a", ["Regular"]), Glyph("b", ["Regular"])
     for glyph in (a, b, a):
         world.occupy(glyph, "Regular")
-    module.run()
+    back_up(world)
     assert [len(a.layers), len(b.layers)] == [2, 2]
     ((_title, objects),) = world.notifier.calls
     assert objects == [a.layers[1], b.layers[1], a, b]
 
 
 def test_run_when_stamp_already_used_then_suffix(world: World) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = Glyph("a", ["Regular", f"Regular backup {STAMP}"])
     world.occupy(glyph, "Regular")
-    module.run()
+    back_up(world)
     assert glyph.layers[-1].name == f"Regular backup {STAMP} (2)"
 
 
@@ -630,48 +654,53 @@ def test_run_when_stamp_already_used_then_suffix(world: World) -> None:
 def test_run_when_layer_not_plain_body_then_refused_without_change(
     world: World, flag: str
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = Glyph("a", ["Regular"], Regular={flag: True})
     world.occupy(glyph, "Regular")
     with pytest.raises(ValueError, match="mask, service or automatic"):
-        module.run()
+        back_up(world)
     assert len(glyph.layers) == 1 and world.notifier.calls == []
 
 
 def test_run_when_add_fails_then_notification_still_sent_and_undo_hint(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = Glyph("a", ["Regular"])
     glyph.addLayer = lambda layer: (_ for _ in ()).throw(RuntimeError("full"))
     world.occupy(glyph, "Regular")
-    with pytest.raises(
-        world.app["history"].PartialWriteError,
-        match="did not finish: full.*Edit > Undo",
-    ):
-        module.run()
+    panel = backup_panel(world)
+    assert panel.write(panel.checked()) is None
+    status = panel.tool.shell.status.texts[-1]
+    assert "did not finish: full" in status and "Edit > Undo" in status
     assert len(world.notifier.calls) == 1
 
 
-def test_run_when_pending_updates_or_no_selection_then_value_error(
-    world: World, capsys
-) -> None:
-    module = load("Duplicate Current Layer")
+def test_backup_when_no_selection_then_refused(world: World) -> None:
     with pytest.raises(ValueError, match="Select a glyph"):
-        module.run()
+        back_up(world)
+
+
+def test_backup_when_updates_pending_then_keeps_queue_and_discloses_dates(
+    world: World, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    from fontlabapp.studios.layer_manager import _duplicate
+
+    duplicate = _duplicate.duplicate
+    result = {}
+
+    def record(*args: Any) -> dict:
+        result.update(duplicate(*args))
+        return result
+
+    monkeypatch.setattr(_duplicate, "duplicate", record)
     glyph = Glyph("a", ["Regular"])
     world.occupy(glyph, "Regular")
     world.pending = (3,)
-    module.run()
+    message = back_up(world)
+    assert "modification dates of 1 other glyph" in message
     assert len(glyph.layers) == 2 and world.pending == (3,) and world.notifier.calls
-    output = capsys.readouterr().out
-    assert (
-        "(3,)" in output
-        and "Queued glyph ids:" in output
-        and "modification dates of 1 other glyph" in output
-    )
+    assert result["pending_updates"] == (3,)
+    world.app["edit_guards"].disclose(result)
+    assert "Queued glyph ids: (3,)" in capsys.readouterr().out
 
 
 # ---------------------------------------------------------------- use layer as master
@@ -1624,10 +1653,8 @@ DUPLICATE_FIELDS = [
 def test_run_when_duplicating_then_clone_loss_is_repaired(
     world: World, field: str, read: Any, expected: Any
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = rich_source(world)
-    module.run()
+    back_up(world)
     assert read(glyph.layers[-1].shapes[0]) == expected, f"copy lost the {field}"
     assert read(glyph.layer("Regular").shapes[0]) == expected  # source untouched
 
@@ -1635,14 +1662,13 @@ def test_run_when_duplicating_then_clone_loss_is_repaired(
 def test_run_when_clone_changes_shape_count_then_refused_before_adding(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = rich_source(world)
     glyph.layer("Regular").clone = lambda: NS(
         shapes=[], name="Regular", isNull=False, isValid=True
     )
-    with pytest.raises(RuntimeError, match="shape count"):
-        module.run()
+    panel = backup_panel(world)
+    assert panel.write(panel.checked()) is None
+    assert "shape count" in panel.tool.shell.status.texts[-1]
     assert len(glyph.layers) == 1
 
 
@@ -1753,14 +1779,16 @@ def auto_world(world: World, name: str = "a") -> Glyph:
     return glyph
 
 
-@pytest.mark.parametrize("title", ["Duplicate Current Layer", "Use Layer As Master"])
 def test_layer_scripts_when_glyph_is_base_of_auto_layer_then_refused_untouched(
-    world: World, title: str
+    world: World
 ) -> None:
-    module = load(title)
+    module = load("Use Layer As Master")
     fixed_clock(module)
     glyph = auto_world(world)
     names = [x.name for x in glyph.layers]
+    panel = backup_panel(world)
+    assert panel.items[0][3] == "base of auto aacute"
+    assert not panel.ready_items(panel.items)
     with pytest.raises(ValueError, match="a: base of auto aacute"):
         module.run()
     assert (
@@ -1770,11 +1798,10 @@ def test_layer_scripts_when_glyph_is_base_of_auto_layer_then_refused_untouched(
     )
 
 
-@pytest.mark.parametrize("title", ["Duplicate Current Layer", "Use Layer As Master"])
 def test_layer_scripts_when_base_reaches_auto_through_manual_composite_then_refused(
-    world: World, title: str
+    world: World
 ) -> None:
-    module = load(title)
+    module = load("Use Layer As Master")
     fixed_clock(module)
     glyph = auto_world(world)
     # a -> manual composite "ab" -> automatic "abacute"
@@ -1783,6 +1810,9 @@ def test_layer_scripts_when_base_reaches_auto_through_manual_composite_then_refu
         ("abacute", True, ("ab",)),
         ("a", False, ()),
     )
+    panel = backup_panel(world)
+    assert panel.items[0][3] == "base of auto abacute"
+    assert not panel.ready_items(panel.items)
     with pytest.raises(ValueError, match="a: base of auto abacute"):
         module.run()
     assert world.notifier.calls == [] and glyph.history == []
@@ -1791,13 +1821,12 @@ def test_layer_scripts_when_base_reaches_auto_through_manual_composite_then_refu
 def test_duplicate_when_glyph_owns_auto_layer_then_refused_before_history(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
-    fixed_clock(module)
     glyph = Glyph("aacute", ["Regular", "Bold"], Bold={"auto": True})
     world.records = (("aacute", False, ()), ("aacute", True, ("a", "acute")))
     world.occupy(glyph, "Regular")
-    with pytest.raises(ValueError, match="aacute: has auto layers"):
-        module.run()
+    panel = backup_panel(world)
+    assert panel.items[0][3] == "has auto layers"
+    assert not panel.ready_items(panel.items)
     assert len(glyph.layers) == 2 and world.notifier.calls == [] and glyph.history == []
 
 
@@ -1888,19 +1917,12 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
         "fly.ap.masters.layers.selection",
         "fly.ap.qt.safe",
         "fly.ap.core.scripting",
-        "fly.ap.contours.selection.panel.model",
-        "fly.ap.contours.copy",
         "fly.ap.core.edit_guards",
-        "fly.ap.ui",
     }
-    assert {"commit", "scan_auto_facts", "refusal"} <= names[
-        "fly.ap.core.history.glyphs"
-    ]
+    assert names["fly.ap.core.history.glyphs"] == {"commit", "scan_auto_facts"}
     assert names["fly.ap.masters.inspect.model"] == {
         "associated_master",
         "backup_master",
-        "backup_layer_name",
-        "default_suffix",
     }
     assert (
         "capture" in names["fly.ap.masters.layers.selection"]
@@ -1991,19 +2013,18 @@ def test_docstring_when_public_then_no_native_acceptance_sentence(title: str) ->
 def test_all_master_backup_when_suffix_given_then_inventory_and_active_preserved(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
     glyph = Glyph("a", ["Regular", "Bold", "Regular old"])
     world.occupy(glyph, "Regular")
     world.package.masters = ["Regular", "Bold"]
     active = glyph.active
-    jobs = module.plan(all_masters=True, suffix="before")
-    assert [name for _, _, name in jobs] == [
+    panel = backup_panel(world, all_masters=True, suffix="before")
+    assert [name for _, _, name, note in panel.items if not note] == [
         "Regular backup before",
         "Bold backup before",
     ]
-    module.duplicate(jobs)
+    assert panel.write(panel.checked()) == "Created 2 backup layers"
     assert glyph.active is active
-    assert module.backups_of(glyph, world.package.masters) == [
+    assert [name for _, _, name, note in panel.plan() if note == "Existing backup"] == [
         "Regular old",
         "Regular backup before",
         "Bold backup before",
@@ -2015,7 +2036,6 @@ def test_all_master_backup_when_suffix_given_then_inventory_and_active_preserved
 def test_backup_when_native_add_changes_active_then_shown_layer_restored(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
     glyph = Glyph("a", ["Regular", "Bold"])
     world.occupy(glyph, "Regular")
 
@@ -2025,7 +2045,8 @@ def test_backup_when_native_add_changes_active_then_shown_layer_restored(
         glyph.active = layer
 
     glyph.addLayer = add
-    module.duplicate(module.plan(all_masters=True, suffix="before"))
+    panel = backup_panel(world, all_masters=True, suffix="before")
+    assert panel.write(panel.checked()) == "Created 2 backup layers"
     assert glyph.active.name == "Regular"
     assert len(world.notifier.calls) == 1
 
@@ -2033,7 +2054,6 @@ def test_backup_when_native_add_changes_active_then_shown_layer_restored(
 def test_backup_when_added_layer_disappears_at_read_back_then_reported(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
     glyph = Glyph("a", ["Regular"])
     world.occupy(glyph, "Regular")
     original = world.notifier.notifyChangesApplied
@@ -2044,36 +2064,8 @@ def test_backup_when_added_layer_disappears_at_read_back_then_reported(
 
     world.notifier.notifyChangesApplied = notify
     with pytest.raises(RuntimeError, match="did not store"):
-        module.run()
+        back_up(world)
     assert len(world.notifier.calls) == 1
-
-
-@pytest.mark.parametrize(
-    "error",
-    [RuntimeError("boom"), ValueError("bad font"), TimeoutError("capture expired")],
-)
-def test_duplicate_main_when_panel_startup_fails_then_printed_not_raised(
-    world: World,
-    monkeypatch: Any,
-    capsys: Any,
-    app_sources: Path,
-    error: Exception,
-) -> None:
-    module = load("Duplicate Current Layer")
-    spec = importlib.util.spec_from_file_location(
-        "c5_installed_scripting", app_sources / "core/scripting.py"
-    )
-    real = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(real)
-
-    def refuse(dialog_type: Callable[[Any], Any], key: str) -> Any:
-        raise error
-
-    assert inspect.signature(refuse) == inspect.signature(real.show_script_dialog)
-    monkeypatch.setattr(world.app["scripting"], "show_script_dialog", refuse)
-    monkeypatch.setattr(module, "panel_type", lambda: object)
-    assert module.main() is None
-    assert f"Duplicate Current Layer: {error}" in capsys.readouterr().out
 
 
 def test_background_component_when_replaced_then_history_is_retained(
@@ -2116,7 +2108,6 @@ def test_background_component_when_replaced_then_history_is_retained(
 def test_backup_when_clone_drops_view_and_contour_names_then_shared_repair_keeps_them(
     world: World,
 ) -> None:
-    module = load("Duplicate Current Layer")
     glyph = Glyph("a", ["Regular"])
     shape = Shape([Contour((True, False), states=(0x123, 0x100))])
     shape.contours[0].name = "named-contour"
@@ -2124,8 +2115,9 @@ def test_backup_when_clone_drops_view_and_contour_names_then_shared_repair_keeps
     shape.active = shape.selected = True
     glyph.layer("Regular").shapes = [shape]
     world.occupy(glyph, "Regular")
-    created = module.duplicate(module.plan(suffix="trial"))
-    copy = created[0].shapes[0]
+    panel = backup_panel(world, suffix="trial")
+    assert panel.write(panel.checked()) == "Created 1 backup layer"
+    copy = glyph.layers[-1].shapes[0]
     assert copy.contours[0].name == "named-contour", "Repair contour names on backups"
     assert copy.active and copy.selected, "Keep the source shape view state"
     assert [n.nodeState for n in copy.contours[0].nodes()] == [0x123, 0x100]

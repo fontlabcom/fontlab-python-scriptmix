@@ -2,6 +2,104 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14rm5 — 2026-12-23
+
+**47 commands in 14 categories, down from 48.** The only removal is
+Duplicate Current Layer. Select glyphs and choose **Masters → Layer Manager
+→ Backups → Back up**. Choose Displayed layers, Current master or All
+masters, check the suffix and preview, then click Back up. The table
+shows existing backups and protected rows. Eligible copies share one Undo
+step and the displayed layers stay active.
+
+| Category | Before | After |
+| --- | ---: | ---: |
+| Anchors | 3 | 3 |
+| Cleanup | 1 | 1 |
+| Components | 2 | 2 |
+| Contours | 10 | 10 |
+| Features | 2 | 2 |
+| Font Info | 2 | 2 |
+| Guides | 1 | 1 |
+| Kerning | 3 | 3 |
+| Masters | 9 | 8 |
+| Metrics | 3 | 3 |
+| Names | 3 | 3 |
+| Proof | 4 | 4 |
+| Reports | 4 | 4 |
+| Utilities | 1 | 1 |
+
+### Backup and test migration
+
+Compared Scriptmix `6bfcbe5b`, T28c and the starting App `issue280`
+revision `098bdfb05f56de67b7d72cc26ccde424e3e1a47d`. Tests imported
+the package and fixtures exported from that revision. Ten targeted App
+checks passed, including `test_studio_layer_manager.py::test_suffix_burst_reuses_facts_and_checks_again_before_backup`.
+Six keystrokes caused no whole-font scan. One preview followed the pause.
+Changing the layer to automatic before Back up triggered a fresh scan
+and stopped the write before history opened.
+
+- G1, C5 and S8 now exercise the App tab, naming rules and writer. They
+  retain displayed-slot deduplication, master scopes, collisions, inventory,
+  clone repair, protected layers, active-layer restoration, notifications,
+  partial failures and readback. The panel warns about pending date
+  changes. The test checks the queued IDs on the writer result and exercises
+  console formatting separately. The former standalone Python entry point
+  printed the IDs itself.
+- The backup case in `test_panel_fact_reuse.py` moved to the S8 typing
+  regression. Removed checks tied to the retired file, standalone dialog
+  close and startup error printing. Layer Manager owns the window.
+- Updated action and count assertions while retaining Undo labels and
+  warnings. Anchor Transfer now has a positive copy test with three changes
+  across two layers and one unchanged anchor. Guide, anchor and kerning
+  tests finish the text edit before reading the preview. Painter fixtures
+  support the shared master view's geometry and text measurements.
+- The [lookup](src_docs/md/moved.md) has 129 sorted entries. The old
+  path belongs to Layer Manager in `covers`. NOTICE retains Pedro Arilla's
+  credit, the author's `masters_backup_layer.py` reference and Apache-2.0
+  terms. The source and both documentation copies match byte for byte.
+  Path Problem Report is the JSON checklist in FontLab Python Examples
+  under Tools. The Scriptmix report for open contours, near misses and
+  handles remains Geometry Audit.
+
+### Review of the 47 remaining commands
+
+No two complete launchers are interchangeable. These are the strongest
+overlaps from a type designer's perspective. No further commands were removed.
+
+| Commands | Recommendation |
+| --- | --- |
+| Outline Compatibility and Interpolation Doctor | Both count nodes and convert conflicting lines to curves. Fold Outline Compatibility into the Doctor once it offers the numbered contour order, starts, directions and sortable statistics. This is the strongest candidate for one fewer menu entry. |
+| Geometry Audit and Interpolation Doctor | Both report point counts for master and foreground layers. Keep one set of count reports in the Doctor with a link from Geometry Audit. Keep the gap, handle and SVG checks. |
+| Use Layer As Master and Layer Manager | Both promote a layer. Keep the shortcut until the tab can promote a different displayed layer in each selected slot and move the matching masks. |
+| Display Next Layer, Display Previous Layer and Selection Layer Navigator | Keep both shortcut directions. They cycle each slot independently. The navigator coordinates by name or axis. |
+| Font Audit, Character Consistency and Encoding and Order | Distinguish whole-font Unicode blocks and missing case partners, pasted text and selected case pairs, and codepage coverage. Each answers a different question. |
+| Show All Layers and Glyph Grid | Keep both. The proof preserves repeated occurrences and extra drawings. The grid aligns masters at one scale. |
+
+Most users outside Qalmi-based Nastaliq work could do without **Nastaliq
+Connections** in the main menu. Consider offering it with specialist tools.
+It writes real contextual rules. **Highest & Lowest Glyphs** could move
+into Proof Studio if one action still opens the exact extreme layers.
+No remaining launcher is just a demonstration.
+
+### Offline verification
+
+- The final single-process suite passed 4,198 tests with four skips.
+  Three audits need original source files and Spacing Preview has no
+  selection read to check. The single-process run caught stale selection
+  bindings after module reloads. The anchor fixture now supplies the
+  selection to both windows' actual Tool classes. The separate coverage
+  run measured 96% across launchers, 100% for Layer Manager and at least
+  85% for every launcher.
+- The menu check, repository docs build, 43 pipeline tests, 18 legacy
+  docs tests and whitespace check passed. Verified 47 source snapshots,
+  page hashes, index links and the retired page's absence. The changed
+  Layer Manager page correctly omits an immutable source link until
+  committed. No new Ruff findings in the changed Python files.
+- The checkout refused the Git index lock. Used a temporary index for
+  `git rm`, leaving all changes unstaged. No FontLab session, native
+  Undo or installation check. The documented minimum is FontLab App
+  1.2.44 or later. Testing used the frozen branch revision above.
+
 ## Issue 280 T14rm4 — 2026-12-23
 
 **48 commands in 14 categories, down from 66.** Checked Scriptmix

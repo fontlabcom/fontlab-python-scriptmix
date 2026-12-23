@@ -8,11 +8,11 @@ categories:
 
 # FontLab Scriptmix
 
-Use these 48 tools in FontLab 9 to draw and space letters, check interpolation and proof a family. Choose a tool below for its controls and Undo behaviour. Hold F1 over a control in FontLab for help.
+Use these 47 tools in FontLab 9 to draw and space letters, check interpolation and proof a family. Choose a tool below for its controls and Undo behaviour. Hold F1 over a control in FontLab for help.
 
 [Install Scriptmix](install.md) · [Find an old command](moved.md) · [Work with scripts](use.md) · [Clear backgrounds](background-cleaning.md)
 
-The [catalogue](scripts/index.md) includes source hashes. The menu and lookup use App `b7c590c`. See [Building the docs](contribute.md) for the site workflow.
+The [catalogue](scripts/index.md) includes source hashes. These tools require FontLab App 1.2.44 or later. See [Building the docs](contribute.md) for the site workflow.
 
 ## Metrics
 
@@ -33,7 +33,6 @@ The [catalogue](scripts/index.md) includes source hashes. The menu and lookup us
 - **[Layer Manager](scripts/masters/layer-manager.md)** — Back up, restore, copy and clean up glyph layers.
 - **[Background Tools](scripts/masters/background-tools.md)** — Copy outlines to backgrounds or scale and shift existing backgrounds.
 - **[Selection Layer Navigator](scripts/masters/selection-layer-navigator.md)** — Compare matching layers by name or step along a design axis.
-- **[Duplicate Current Layer](scripts/masters/duplicate-current-layer.md)** — Save a spare drawing of the current master or all masters before editing.
 - **[Display Next Layer](scripts/masters/display-next-layer.md)** — Step forward through each selected glyph’s layers within its master.
 - **[Display Previous Layer](scripts/masters/display-previous-layer.md)** — Step back through each selected glyph’s layers within its master.
 - **[Use Layer As Master](scripts/masters/use-layer-as-master.md)** — Promote a displayed backup or alternate to replace its master drawing.
@@ -76,6 +75,8 @@ The [catalogue](scripts/index.md) includes source hashes. The menu and lookup us
 - **[Live Glyph Info](scripts/reports/live-glyph-info.md)** — Watch widths, sidebearings and bounds across masters as you draw.
 - **[Font Revision Comparison](scripts/reports/font-revision-comparison.md)** — Compare glyph sets and composite construction in open fonts.
 
+For a JSON checklist of contour problems, see FontLab Python Examples → Tools → [Path Problem Report](https://github.com/fontlabcom/fontlab-python-examples/blob/main/Scripts/Tools/Path%20Problem%20Report.py).
+
 ## Names
 
 - **[Glyph Identity](scripts/names/glyph-identity.md)** — Rename glyphs, change suffixes and resolve duplicate Unicode values.
@@ -106,7 +107,7 @@ The [catalogue](scripts/index.md) includes source hashes. The menu and lookup us
 
 ## Catalogue and acceptance scope
 
-The catalogue lists 48 tools in 14 categories. The 31 demonstrations, including
+The catalogue lists 47 tools in 14 categories. The 31 demonstrations, including
 the entire Font UI Lab category, moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts).
 Look up an old path in the `[[moved]]` entries of [menu.toml](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/main/menu.toml).
 Under **Tools** in Examples, look for **Find Font Source Files** and **Font Reference Image Viewer**.

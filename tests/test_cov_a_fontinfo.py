@@ -724,7 +724,7 @@ def test_metrics_dialog_when_value_edited_then_plan_ready_and_apply_writes(host)
     ), f"metrics dialog apply: one changed field written, got {dialog.last_result}"
     assert (
         dialog.tool.shell.status.text()
-        == "Vertical Metrics: set metrics of Regular. Changed 1 metric field"
+        == "Changed 1 metric field"
     ), f"metrics dialog apply: singular status, got {dialog.tool.shell.status.text()!r}"
     assert not dialog.tool.shell.apply_button.isEnabled(), (
         "After apply the table equals the font"
@@ -755,7 +755,7 @@ def test_metrics_dialog_when_refresh_fails_after_write_then_success_still_shown(
         and dialog.last_result["changed"] == 1
     ), f"metrics dialog: the write is recorded, got {dialog.last_result}"
     assert dialog.tool.shell.status.text() == (
-        "Vertical Metrics: set metrics of Regular. Changed 1 metric field · Refresh failed: The original font is no longer current; reopen this tool."
+        "Changed 1 metric field · Refresh failed: The original font is no longer current; reopen this tool."
     ), (
         f"metrics dialog: both the write and the failed preview are shown, got {dialog.tool.shell.status.text()!r}"
     )
@@ -772,7 +772,7 @@ def test_metrics_dialog_when_glyph_ids_queued_then_status_discloses_note(host):
     )
     assert (
         dialog.tool.shell.status.text()
-        == "Vertical Metrics: set metrics of Bold. Changed 1 metric field · Dates may change (8537)."
+        == "Changed 1 metric field · Dates may change (8537)."
     ), (
         f"metrics dialog: the date note reaches the status, got {dialog.tool.shell.status.text()!r}"
     )
@@ -1228,7 +1228,7 @@ def test_calculator_when_controls_change_then_preview_and_selected_groups_apply(
     )
     assert (
         dialog.tool.shell.status.text()
-        == "Vertical Metrics: calculate metrics of Regular, Bold. Applied 10 metric fields"
+        == "Applied 10 metric fields"
     )
 
 
