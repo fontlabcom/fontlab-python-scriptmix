@@ -23,4 +23,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `2d4c872efdb4ffb1377047d6ecb7c86065b9812650b0fb75308c81ddcd486030`
 
-[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Contours/Hint%20Tools.py)
+[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Contours/Hint%20Tools.py)

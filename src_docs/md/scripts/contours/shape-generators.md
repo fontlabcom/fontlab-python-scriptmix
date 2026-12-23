@@ -24,4 +24,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `2ee40177a208ac58b00e3a3d99d44cab554647bb1bd68a28cfced51eafa4d579`
 
-[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Contours/Shape%20Generators.py)
+[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Contours/Shape%20Generators.py)

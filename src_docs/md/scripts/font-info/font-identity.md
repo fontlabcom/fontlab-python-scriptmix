@@ -21,4 +21,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `761262b8c48bbeb86d457c40765dd9a744c19783b3cab1ff43156eb757f367eb`
 
-[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Font%20Info/Font%20Identity.py)
+[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Font%20Info/Font%20Identity.py)

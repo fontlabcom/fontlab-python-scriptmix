@@ -21,4 +21,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `95404606512be7357a7a4685c967f84229c96d7ed8203c52570b0f9892d0d4e7`
 
-[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Components/Component%20Studio.py)
+[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Components/Component%20Studio.py)

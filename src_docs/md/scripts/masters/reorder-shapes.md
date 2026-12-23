@@ -25,4 +25,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `d746d8702d7625e0f35c388eec25e0c6610cfc0443bd4fffdb5cc73e80f255e0`
 
-[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Masters/Reorder%20Shapes.py)
+[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Masters/Reorder%20Shapes.py)

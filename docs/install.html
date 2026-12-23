@@ -3606,7 +3606,11 @@ scripts of an earlier installation that are no longer in the pack. It keeps
 your own scripts and any file you changed.</p>
 <p>If you also use <a href="https://github.com/fontlabcom/fontlab-python-examples">FontLab Python Examples</a>, update Scriptmix first and Examples second. Some
 scripts moved from Scriptmix to Examples. In the wrong order the Examples
-installer stops and asks you to update Scriptmix.</p>
+installer stops and changes none of these scripts. A new Instamix then asks
+you to update Scriptmix. The installer keeps an Instamix you already have if it
+is version 1.0.13 or later. An older one shows the message "refusing to
+overwrite install conflicts" and tells you to move the files. Do not move them:
+update Scriptmix, then run the Examples installer again.</p>
 <p>On macOS the Scripts menu links to the files in the folder you downloaded or
 cloned. Keep that folder where it is. After you pull changes or replace the
 files, open <code>install.vfpy</code> again. Until then, new scripts are missing from the

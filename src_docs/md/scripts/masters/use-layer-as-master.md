@@ -11,8 +11,9 @@ Promote a displayed backup or alternate to replace its master drawing.
 Show the layer you want in each selected Glyph window slot, then run the
 command. The old master becomes a dated backup. Backgrounds move with their
 drawings. Check interpolation afterwards. Undo reverses the swaps together.
-Old backups with @ in the name are renamed first, in a separate Undo step,
-because FontLab cuts layer names at @ on Undo.
+Old backups with @ in the name are renamed first, in a separate step. In that
+case undo only one step: FontLab cuts layer names at @ when it undoes the
+rename. Unlock old backups with @ first.
 
 Setup: App>=1.2.44 via Fly.
 
@@ -26,6 +27,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `2b1cdb8ab7888c3485afe5b3971412d9ea79d8aa37512e1774fdc575e7ec513c`
+SHA256: `977b3ae9a25bd88e7621fc25b0204f39f830b61df543f28fd79e80251705302d`
 
-[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Masters/Use%20Layer%20As%20Master.py)
+[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Masters/Use%20Layer%20As%20Master.py)
