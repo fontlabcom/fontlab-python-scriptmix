@@ -6,15 +6,13 @@ categories: ["Contours"]
 
 # Transform Studio
 
-Transform Studio: slant glyphs while controlling their spacing.
-What: Transform outlines, raise ascenders or rotate and reflect selected
-nodes and components around their shared centre in each layer.
-How: Smart slant can adjust the advance width to keep both sidebearings.
-Or keep the width and centre the new drawing on the old ink centre.
-The italic angle in Font Info stays put. Positive angles lean right.
-Use: Select glyphs, choose Smart slant and set the angle and spacing.
-Click Preview Changes and check each master before Apply Changes.
-Undo a slant in one step. On Ascenders, undo each layer selection separately.
+Slant, rotate or reflect drawings and adjust ascenders.
+
+Use Smart slant to control width and sidebearings without changing the
+italic angle in Font Info. Preview each master before applying. Undo
+reverses a slant in one step. On Ascenders, undo each layer selection
+separately.
+
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.
 
@@ -24,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `46b981791dadf4c19543472afeb566b8ef0d696aae75cac1aef25e200885fb09`
+SHA256: `a1429803bc745130843bc95f3eb76dd675111011c5e3cdd7688ca3a04c298154`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Contours/Transform%20Studio.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

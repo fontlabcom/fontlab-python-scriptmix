@@ -6,17 +6,18 @@ categories: ["Cleanup"]
 
 # Start From Scratch
 
-Start From Scratch: clear parts of a glyph without deleting the glyph.
-What: Clear outlines, backgrounds, images, stickers, anchors or layer guides.
-You can also remove colour marks, kerning class memberships or entire
-non-master layers, or clear metric expressions and set widths to 600 units.
-How: Choose glyphs, masters and layers. Tick only what you want to clear.
-Marks affect whole glyphs. Kerning classes change in every master.
-Use: Press Preview, check the counts, then confirm what to clear.
-For a table of whole backgrounds, choose Whole font and All masters,
-tick only Backgrounds and choose Master layers or All foreground layers.
-The latter includes unassociated layers. Preview lists protected skips.
-Edit > Undo reverses this cleanup in one step. Setup: App>=1.2.44 via Fly.
+Clear selected parts of glyphs before redrawing them.
+
+Choose glyphs, masters and layers. Tick what to remove, then Preview.
+Colour marks affect whole glyphs. Kerning classes change in every master.
+Clearing metric expressions also sets widths to 600 units.
+For sticker counts and protected layers, choose All masters and tick only
+Stickers. Choose All layers including backgrounds to include unassociated layers.
+Clear stickers removes them from the selection. Whole font asks first.
+For a background table, choose Whole font, All masters and Backgrounds only.
+Edit > Undo reverses the cleanup in one step.
+Setup: App>=1.2.44 for masks. Sticker previews need the newer sticker tools.
+
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
 Repository: https://github.com/pedroarilla/glyphs-scripts . No source code
@@ -28,6 +29,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `f634500cbf22bc21c8995cb98b5bfd967863b616af345b0b5271fdc24709efa4`
+SHA256: `02a905753b547dc9af7a42a5736562a6058d2190f7c5d864f1f5e985407b53cb`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Cleanup/Start%20From%20Scratch.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

@@ -1,21 +1,20 @@
 # this_file: tests/test_issue122_G5.py
 # SPDX-License-Identifier: Apache-2.0
-"""Named component decomposition on owned fakes and real installed App helpers."""
+"""Exercise the Component Studio tabs, shared writers and offscreen Qt controls."""
 
 import ast
-import importlib.util
 import inspect
 import sys
-from pathlib import Path
-from types import ModuleType
 from types import SimpleNamespace as NS
 from typing import Any
 
 import pytest
-from conftest import app_names_used, check_real_app_names
+from _wp03_studio_support import studio_host  # noqa: F401
+from conftest import app_names_used, check_real_app_names, resolve_app_sources
 
-SCRIPT = Path(__file__).parents[1] / "Scripts/Components/Decompose Named Components.py"
-LOCATIONS = SCRIPT.with_name("Set Component Locations.py")
+STUDIO = resolve_app_sources() / "studios/component_studio"
+SCRIPT = STUDIO / "decompose.py"
+LOCATIONS = STUDIO / "locations.py"
 
 
 def replace_app(monkeypatch: Any, module: Any, name: str, fake: Any) -> None:
@@ -120,148 +119,27 @@ class Glyph(Item):
         return self.layers[0] if self.layers else None
 
 
-class Widget:
-    """Controls reject instance fields that shadow QWidget members."""
-
-    forbidden = frozenset(
-        {"render", "size", "layout", "update", "font", "move", "statusBar"}
-    )
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        assert name not in self.forbidden, name
-        object.__setattr__(self, name, value)
-
-    def __init__(self, *args: Any) -> None:
-        self.text = args[0] if args else ""
-        self.textChanged = NS()
-
-    def setPlaceholderText(self, value: str) -> None:
-        self.placeholder = value
-
-    def setText(self, value: str) -> None:
-        self.text = value
-
-    def setEnabled(self, value: bool) -> None:
-        self.enabled = value
-
-
-class Control(Widget):
-    """Small property-based Qt controls for the location panel's own form."""
-
-    def __init__(self, *args: Any) -> None:
-        super().__init__(*args)
-        self.currentIndex = 0
-        self.value = 0.0
-        self.currentIndexChanged, self.valueChanged = NS(), NS()
-        self.itemChanged = NS()
-        self.entries: list[str] = []
-        self.cells: dict[tuple[int, int], Any] = {}
-
-    def addItems(self, items: list[str]) -> None:
-        self.entries.extend(items)
-
-    def setCurrentIndex(self, value: int) -> None:
-        self.currentIndex = value
-
-    def setValue(self, value: float) -> None:
-        self.value = value
-
-    def setRange(self, minimum: float, maximum: float) -> None:
-        self.bounds = (minimum, maximum)
-
-    def setDecimals(self, count: int) -> None:
-        self.decimals = count
-
-    def setHorizontalHeaderLabels(self, labels: list[str]) -> None:
-        self.columns = labels
-
-    def setVerticalHeaderLabels(self, labels: list[str]) -> None:
-        self.labels = labels
-
-    def setMinimumHeight(self, value: int) -> None:
-        self.minimum = value
-
-    def setMaximumHeight(self, value: int) -> None:
-        self.maximum = value
-
-    def setCellWidget(self, row: int, column: int, widget: Any) -> None:
-        self.cells[row, column] = widget
-
-    def setRowCount(self, count: int) -> None:
-        self.cells = {}
-
-    def setItem(self, row: int, column: int, item: Any) -> None:
-        self.cells[row, column] = item
-
-    def item(self, row: int, column: int) -> Any:
-        return self.cells[row, column]
-
-    def blockSignals(self, flag: bool) -> bool:
-        return False
-
-
-class TableItem:
-    def __init__(self, text: str) -> None:
-        self.value = text
-
-    def text(self) -> str:
-        return self.value
-
-    def setText(self, text: str) -> None:
-        self.value = text
-
-
 @pytest.fixture
-def env(monkeypatch: Any, real_app: Any) -> Any:
+def env(monkeypatch: Any, studio_host: Any, real_app: Any) -> Any:  # noqa: F811
     notifications: list[Any] = []
     native = NS(
         flGlyph=NS(updatedFgGlyphs=lambda: ()),
         flItems=lambda: NS(notifyChangesApplied=lambda *a: notifications.append(a)),
         flNode=NS(NodeKind={"SmoothMask": 0x30}),
     )
-    qt = NS(
-        QtCore=NS(QDateTime=NS(currentDateTimeUtc=lambda: "stamp")),
-        QtGui=NS(
-            QLineEdit=Widget,
-            QLabel=Widget,
-            QComboBox=Control,
-            QDoubleSpinBox=Control,
-            QTableWidget=Control,
-            QTableWidgetItem=TableItem,
-        ),
-    )
     modules = real_app(
-        qt=qt,
+        qt=sys.modules["PythonQt"],
         fontlab=native,
-        modules=("history", "component_writer", "component_panel", "edit_guards"),
+        modules=("history", "component_writer", "edit_guards"),
     )
+    from fontlabapp.studios.component_studio import decompose, locations
 
-    class Base(Widget):
-        pass
-
-    def panel_type() -> type:
-        return Base
-
-    replace_app(monkeypatch, modules["component_panel"], "panel_type", panel_type)
-    fly = ModuleType("fly")
-    fly.__path__ = []
-    fly.ap = sys.modules["fontlabapp"]
-    fly.qt = qt
-    monkeypatch.setitem(sys.modules, "fly", fly)
-    monkeypatch.setitem(sys.modules, "fly.ap", fly.ap)
-    spec = importlib.util.spec_from_file_location("g5_owned", SCRIPT)
-    script = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(script)
-    location_script = None
-    if LOCATIONS.exists():
-        spec = importlib.util.spec_from_file_location("g5_locations", LOCATIONS)
-        location_script = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(location_script)
     return NS(
-        script=script,
-        locations=location_script,
+        script=decompose,
+        locations=locations,
         modules=modules,
         notifications=notifications,
+        owned=studio_host.qt.owned,
     )
 
 
@@ -350,7 +228,7 @@ def test_recursive_detached_copies_exact_offsets_and_one_notification(env: Any) 
     assert title == "Named" and deep is True
     assert notified == [root, root.shapeData, root.shapeData.builder, layer, glyph]
     assert glyph.history == layer.history == [0]
-    assert glyph.lastModified == "stamp"
+    assert glyph.lastModified.isValid()
 
 
 def test_depth_guard(env: Any) -> None:
@@ -364,21 +242,16 @@ def test_depth_guard(env: Any) -> None:
     "value", ["", " ", "a\x00b", "a\u00a0b", "a\u2028b", "a\u2029b"]
 )
 def test_invalid_name(env: Any, value: str) -> None:
-    panel = env.script.NamedDecomposition()
-    panel.source_edit = Widget(value)
+    panel = panel_for(env)
+    panel.source_edit.setText(value)
     with pytest.raises(ValueError):
-        panel.planner()
+        panel.source_name()
 
 
 def test_panel_controls_and_all_masters_default(env: Any) -> None:
-    panel = env.script.NamedDecomposition()
-    added: list[Any] = []
-    panel.form = NS(addWidget=lambda *a: added.append(a))
-    panel.watch = lambda *a: None
-    box = NS(setCurrentIndex=lambda n: added.append(n), currentIndexChanged=NS())
-    panel.scope_box = lambda: box
-    panel.build_controls()
-    assert 1 in added
+    panel = panel_for(env)
+    assert panel.scope.currentIndex() == 1
+    assert panel.source_edit.isEnabled()
     assert panel.editor().unlock is True
 
 
@@ -394,8 +267,8 @@ def test_panel_native_member_collisions() -> None:
         tree = ast.parse(path.read_text())
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef) and node.name in {
-                "NamedDecomposition",
-                "LocationPanel",
+                "DecomposePanel",
+                "LocationsPanel",
             }:
                 names = {n.name for n in node.body if isinstance(n, ast.FunctionDef)}
                 names.update(
@@ -403,29 +276,58 @@ def test_panel_native_member_collisions() -> None:
                     for n in ast.walk(node)
                     if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
                 )
-                assert not names & Widget.forbidden
+                assert not names & {
+                    "render",
+                    "size",
+                    "layout",
+                    "update",
+                    "font",
+                    "move",
+                    "statusBar",
+                }
 
 
-def panel_for(env: Any) -> Any:
-    """Create only owned controls; native shared panel layout is not exercised."""
-    panel = env.script.NamedDecomposition()
-    panel.source_edit = Widget("part")
-    panel.subtitle, panel.status, panel.apply_button = Widget(), Widget(), Widget()
-    panel.intro = lambda: "Selected hosts"
-    panel.chosen_masters = lambda: ["Regular"]
-    panel.facts = env.modules["history"].auto_facts(())
-    panel.fill = lambda plan: setattr(panel, "preview", plan)
-    panel.summary = lambda plan: str(plan.edits)
-    panel.glyphs = []
-    panel.package = None
+def panel_for(env: Any, *, locations: bool = False) -> Any:
+    """Use the App's shared shell and real component controls."""
+    from fontlabapp import fontui
+    from fontlabapp.studios._kerning import Tool
+
+    shell = fontui.app_shell(
+        "Component Studio", "tglyph", package=lambda: panel.package
+    )
+    env.owned.append(shell)
+    tool = Tool(shell, "Component Studio")
+    panel = (
+        env.locations.LocationsPanel(tool)
+        if locations
+        else env.script.DecomposePanel(tool)
+    )
+    tool.current = "Regular"
+    tool.masters = ["Regular", "Bold"]
+    panel.current_master = tool.current
+    panel.relabel()
+    if not locations:
+        panel.kind.setCurrentText("Named component")
+        panel.source_edit.setText("part")
     return panel
+
+
+def bind(panel: Any, package: Any, glyphs: list[Glyph]) -> None:
+    """Re-resolve the same selection when the studio refreshes after a write."""
+    package.id, package.master, package.masters = 7, "Regular", panel.tool.masters
+    sources = package.findName
+    hosts = {glyph.name: glyph for glyph in glyphs}
+    package.findName = lambda name: hosts.get(name) or sources(name)
+    panel.package = package
+    panel.tool.selected_names = lambda: list(hosts)
+    panel.tool.reload()
 
 
 def test_no_font_disables_apply(env: Any) -> None:
     panel = panel_for(env)
-    panel.refresh()
-    assert panel.apply_button.enabled is False
-    assert not panel.preview.work
+    panel.replan()
+    assert panel.apply_button.isEnabled() is False
+    assert not panel.plan.work
 
 
 @pytest.mark.parametrize(
@@ -441,7 +343,7 @@ def test_apply_refusal_reports_error_without_history(
 
     panel.live_glyphs = fail
     panel.apply()
-    assert panel.status.text == str(error)
+    assert str(error) in panel.tool.status
     assert env.notifications == []
 
 
@@ -454,28 +356,26 @@ def test_apply_mixed_selection_only_notifies_eligible_layer(
     base = Glyph("part", [Layer("Regular", [Shape(x=5)])])
     package = NS(findName=lambda name: base)
     panel = panel_for(env)
-    panel.package, panel.glyphs = package, [bad, good]
-    panel.live_glyphs = lambda: (package, panel.glyphs)
     facts = env.modules["history"].auto_facts((("bad", True, ()),))
 
     def scan_auto_facts(package: Any) -> Any:
         return facts
 
     replace_app(monkeypatch, env.modules["history"], "scan_auto_facts", scan_auto_facts)
-    panel.apply()
+    bind(panel, package, [bad, good])
+    assert panel.apply(), panel.tool.status
     assert panel.last_result == {
         "pending_note": "",
         "edits": 1,
         "layers": 1,
-        "pending_updates": (),
+        "mismatches": [],
+        "linked": {},
     }
     assert good.layers[0].shapes[0].x == 25
     assert len(env.notifications) == 1
     assert env.notifications[0][1][-2:] == [good.layers[0], good]
     assert bad.history == bad.layers[0].history == []
-    assert any(
-        "bad" in label and "kept" in row.new for label, row in panel.preview.rows
-    )
+    assert any("bad" in label and "kept" in row.new for label, row in panel.plan.rows)
 
 
 def test_no_match_creates_no_history(env: Any) -> None:
@@ -502,22 +402,20 @@ def test_readback_error_keeps_app_text_without_undo_hint(
     glyph = Glyph("host", [Layer("Regular", [root])])
     base = Glyph("part", [Layer("Regular", [Shape()])])
     package = NS(findName=lambda name: base)
-    panel.live_glyphs = lambda: (package, [glyph])
 
     def scan_auto_facts(package: Any) -> Any:
         return panel.facts
 
     replace_app(monkeypatch, env.modules["history"], "scan_auto_facts", scan_auto_facts)
 
-    def fail(
-        work: Any, title: str, facts: Any, edit: Any, *, allow_bases: bool = False
-    ) -> Any:
+    def fail(*args: Any, **kwargs: Any) -> None:
         raise RuntimeError("FontLab did not store a change.")
 
-    replace_app(monkeypatch, env.modules["component_writer"], "apply_work", fail)
+    bind(panel, package, [glyph])
+    monkeypatch.setattr(panel.tool.shell, "history", fail)
     panel.apply()
-    assert panel.status.text == "FontLab did not store a change."
-    assert env.modules["history"].UNDO_HINT not in panel.status.text
+    assert "FontLab did not store a change." in panel.tool.status
+    assert env.modules["history"].UNDO_HINT not in panel.tool.status
 
 
 def test_write_failure_after_removal_has_one_notification_and_undo_hint(
@@ -542,34 +440,6 @@ def test_write_failure_after_removal_has_one_notification_and_undo_hint(
             env.script.NamedEditor(True),
         )
     assert len(env.notifications) == 1
-
-
-@pytest.mark.parametrize(
-    "error", [ValueError("font"), RuntimeError("host"), TimeoutError("scan")]
-)
-def test_main_reports_host_failures(
-    env: Any, monkeypatch: Any, capsys: Any, error: Exception
-) -> None:
-    def fail(dialog_type: Any, key: str) -> Any:
-        raise error
-
-    replace_app(monkeypatch, env.modules["scripting"], "show_script_dialog", fail)
-    assert env.script.main() is None
-    assert str(error) in capsys.readouterr().out
-
-
-def test_main_uses_shared_dialog_lifecycle(env: Any, monkeypatch: Any) -> None:
-    calls: list[Any] = []
-
-    def show_script_dialog(dialog_type: Any, key: str) -> Any:
-        calls.append((dialog_type, key))
-        return "panel"
-
-    replace_app(
-        monkeypatch, env.modules["scripting"], "show_script_dialog", show_script_dialog
-    )
-    assert env.script.main() == "panel"
-    assert calls == [(env.script.NamedDecomposition, "components_decompose_named")]
 
 
 def test_empty_detached_nested_part_is_kept_before_history(
@@ -622,7 +492,7 @@ def test_unlock_setting_is_used(env: Any) -> None:
     assert parts[0].contentLocked is False
 
 
-def test_prewrite_prepare_failure_has_no_undo_hint_and_refreshes(
+def test_prewrite_prepare_failure_has_no_undo_hint_and_keeps_preview(
     env: Any, monkeypatch: Any
 ) -> None:
     panel = panel_for(env)
@@ -630,9 +500,6 @@ def test_prewrite_prepare_failure_has_no_undo_hint_and_refreshes(
     glyph = Glyph("host", [Layer("Regular", [root])])
     base = Glyph("part", [Layer("Regular", [Shape()])])
     package = NS(findName=lambda name: base)
-    panel.live_glyphs = lambda: (package, [glyph])
-    refreshed: list[bool] = []
-    panel.refresh = lambda: refreshed.append(True)
 
     def scan_auto_facts(package: Any) -> Any:
         return panel.facts
@@ -642,11 +509,18 @@ def test_prewrite_prepare_failure_has_no_undo_hint_and_refreshes(
             raise RuntimeError("FontLab could not refresh component part.")
 
     replace_app(monkeypatch, env.modules["history"], "scan_auto_facts", scan_auto_facts)
+    bind(panel, package, [glyph])
     panel.editor = lambda: PrepareFailure(True)
-    panel.apply()
-    assert refreshed == [True]
-    assert "could not refresh" in panel.status.text and "Undo" not in panel.status.text
+    assert not panel.apply()
+    assert panel.plan.edits == 1 and panel.apply_button.isEnabled()
+    assert "could not refresh" in panel.tool.status and "Undo" not in panel.tool.status
     assert not env.notifications and glyph.history == glyph.layers[0].history == []
+    # Apply rechecks the preview even after the failed preparation.
+    glyph.layers[0].shapes.clear()
+    assert not panel.apply() and "Press Refresh" in panel.tool.status
+    assert not env.notifications
+    panel.tool.reload()
+    assert not panel.plan.work and not panel.can_apply()
 
 
 def axes_package() -> Any:
@@ -845,8 +719,6 @@ def test_partial_write_error_reaches_status_and_refreshes_preview(
     base = Glyph("part", [Layer("Regular", [Shape()])])
     package = NS(findName=lambda name: base)
     panel = panel_for(env)
-    panel.package, panel.glyphs = package, [glyph]
-    panel.live_glyphs = lambda: (package, [glyph])
 
     def scan_auto_facts(package: Any) -> Any:
         return panel.facts
@@ -856,44 +728,34 @@ def test_partial_write_error_reaches_status_and_refreshes_preview(
     def insertShape(index: int, shape: Any) -> Any:
         raise RuntimeError("native insert failure")
 
+    bind(panel, package, [glyph])
     glyph.layers[0].insertShape = insertShape
     panel.apply()
-    assert env.modules["history"].UNDO_HINT in panel.status.text
+    assert env.modules["history"].UNDO_HINT in panel.tool.status
     assert len(env.notifications) == 1
-    assert not panel.preview.work and not panel.apply_button.enabled
+    assert not panel.plan.work and not panel.apply_button.isEnabled()
 
 
 def location_panel(env: Any) -> Any:
-    panel = env.locations.LocationPanel()
+    panel = panel_for(env, locations=True)
     panel.package = axes_package()
-    panel.masters = panel.package.masters
-    panel.form = NS(addWidget=lambda *args: None)
-    panel.watch = lambda *args: None
-    panel.scope_box = Control
-    panel.build_controls()
-    panel.facts = env.modules["history"].auto_facts(())
-    panel.subtitle, panel.status, panel.apply_button = Widget(), Widget(), Widget()
-    panel.glyphs = []
-    panel.intro = lambda: "Selected glyphs"
-    panel.fill = lambda plan: setattr(panel, "preview", plan)
-    panel.summary = lambda plan: str(plan.edits)
-    panel.chosen_masters = lambda: panel.masters
+    panel.on_reload()
     return panel
 
 
 def test_location_panel_builds_bounded_axis_table_and_reset_controls(env: Any) -> None:
     panel = location_panel(env)
-    glyph = Glyph("host", [Layer(m, [Shape("part")]) for m in panel.masters])
+    glyph = Glyph("host", [Layer(m, [Shape("part")]) for m in panel.tool.masters])
     panel.current_plan(panel.package, [glyph], panel.facts)
-    assert panel.master_scope.currentIndex == 1
+    assert panel.scope.currentIndex() == 1
     assert len(panel.axis_controls) == 4
-    assert panel.axis_table.maximum == 200
+    assert panel.axis_table.maximumHeight() == 200
     assert [
         panel.axis_controls[(key, "wt")].text() for key in panel.coordinate_rows
     ] == ["400.0", "800.0"]
-    panel.mode_box.currentIndex = 1
+    panel.mode_box.setCurrentIndex(1)
     panel.current_plan(panel.package, [glyph], panel.facts)
-    assert not panel.axis_table.enabled
+    assert not panel.axis_table.isEnabled()
 
 
 def test_location_panel_revalidates_axes_and_ranges(env: Any) -> None:
@@ -909,33 +771,32 @@ def test_location_panel_applies_previewed_batch_and_refreshes(
     panel = location_panel(env)
     root = Shape("part")
     glyph = Glyph("host", [Layer("Regular", [root])])
-    panel.glyphs = [glyph]
     panel.chosen_masters = lambda: ["Regular"]
-    panel.target_box.currentIndex = 1
-    panel.live_glyphs = lambda: (panel.package, [glyph])
+    panel.target_box.setCurrentIndex(1)
 
     def scan_auto_facts(package: Any) -> Any:
         return panel.facts
 
     replace_app(monkeypatch, env.modules["history"], "scan_auto_facts", scan_auto_facts)
-    panel.refresh()
-    assert panel.preview.edits == 0 and not panel.apply_button.enabled
+    bind(panel, panel.package, [glyph])
+    assert panel.plan.edits == 0 and not panel.apply_button.isEnabled()
     panel.apply()
     assert env.notifications == []
     key = panel.coordinate_rows[0]
     panel.axis_controls[key, "wt"].setText("650")
-    panel.refresh()
-    assert panel.preview.edits == 1 and panel.apply_button.enabled
+    panel.replan()
+    assert panel.plan.edits == 1 and panel.apply_button.isEnabled()
     panel.apply()
     assert root.shapeData.componentLayer == "#wt=650,wd=100"
     assert panel.last_result == {
         "pending_note": "",
         "edits": 1,
         "layers": 1,
-        "pending_updates": (),
+        "mismatches": [],
+        "linked": {},
     }
     assert len(env.notifications) == 1
-    assert not panel.preview.work and not panel.apply_button.enabled
+    assert not panel.plan.work and not panel.apply_button.isEnabled()
 
 
 def test_location_readback_detects_lost_value(env: Any) -> None:
@@ -973,20 +834,6 @@ def test_location_selection_empty_is_noop(env: Any) -> None:
     assert not plan.work and not plan.rows
 
 
-def test_location_main_uses_shared_lifecycle(env: Any, monkeypatch: Any) -> None:
-    calls: list[Any] = []
-
-    def show_script_dialog(dialog_type: Any, key: str) -> Any:
-        calls.append((dialog_type, key))
-        return "panel"
-
-    replace_app(
-        monkeypatch, env.modules["scripting"], "show_script_dialog", show_script_dialog
-    )
-    assert env.locations.main() == "panel"
-    assert calls == [(env.locations.LocationPanel, "components_set_locations")]
-
-
 @pytest.mark.parametrize(
     "error", [ValueError("font"), RuntimeError("host"), TimeoutError("scan")]
 )
@@ -1000,7 +847,7 @@ def test_location_apply_failure_refreshes_and_preserves_text(
 
     panel.live_glyphs = fail
     panel.apply()
-    assert panel.status.text == str(error) and not panel.preview.work
+    assert str(error) in panel.tool.status and not panel.plan.work
 
 
 def test_set_preserves_node_suffix_but_reset_uses_host_name(env: Any) -> None:
@@ -1057,21 +904,19 @@ def test_location_rows_use_existing_component_values_and_only_edited_occurrence(
     first.shapeData.componentLayer = "#wt=550.125,wd=110@top"
     second.shapeData.componentLayer = "#wt=700,wd=90"
     glyph = Glyph("host", [Layer("Regular", [first, second])])
-    panel.glyphs = [glyph]
     panel.chosen_masters = lambda: ["Regular"]
-    panel.live_glyphs = lambda: (panel.package, [glyph])
 
     def scan_auto_facts(package: Any) -> Any:
         return panel.facts
 
     replace_app(monkeypatch, env.modules["history"], "scan_auto_facts", scan_auto_facts)
-    panel.refresh()
-    assert not panel.preview.work
+    bind(panel, panel.package, [glyph])
+    assert not panel.plan.work
     key = panel.coordinate_rows[0]
     assert panel.axis_controls[key, "wt"].text() == "550.125"
     panel.axis_controls[key, "wd"].setText("120")
-    panel.refresh()
-    assert panel.preview.edits == 1
+    panel.replan()
+    assert panel.plan.edits == 1
     panel.apply()
     assert first.shapeData.componentLayer == "#wt=550.125,wd=120@top"
     assert second.shapeData.componentLayer == "#wt=700,wd=90"
@@ -1080,10 +925,11 @@ def test_location_rows_use_existing_component_values_and_only_edited_occurrence(
 
 def test_selected_scope_guidance_and_stale_masters_are_actionable(env: Any) -> None:
     panel = location_panel(env)
-    assert panel.target_box.currentIndex == 1
-    panel.target_box.currentIndex = 0
-    panel.refresh()
-    assert "Glyph window" in panel.status.text
+    assert panel.target_box.currentIndex() == 1
+    panel.glyphs = [Glyph("A", [Layer("Regular", [Shape("part")])])]
+    panel.target_box.setCurrentIndex(0)
+    panel.replan()
+    assert "Glyph window" in panel.count.text()
     panel.package.masters = ["Different"]
     with pytest.raises(ValueError, match="close this panel and run it again"):
         panel.current_plan(panel.package, [], panel.facts)

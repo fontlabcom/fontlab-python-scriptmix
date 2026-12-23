@@ -6,15 +6,12 @@ categories: ["Contours"]
 
 # Shape Generators
 
-Shape Generators: cut ribbons into strips or punch holes in outlines.
-What: Comb needs ribbons with straight ends. Sandblast cuts holes.
-Angularizzle replaces curves with straight segments and marks the layers.
-How: Sansomatic draws geometric capitals in supported empty layers and
-sets their widths. Medial ra builds Myanmar variants in every master.
-Use: For Comb, set the strip count and fill percentage. Click
-Preview Changes and check each glyph and master before applying.
-One Undo reverses the last Comb pass. For Medial ra, undo the outlines
-first, then use Undo once for each new glyph you want to remove.
+Cut ribbons into strips, punch holes or turn curves into angular outlines.
+
+Choose Comb for straight-ended ribbons, Sandblast for holes or Angularizzle
+for straight segments. Preview before changing outlines. Undo reverses a
+Comb pass. For Medial ra, undo the outlines first, then each new glyph.
+
 Credits: NaN Angularizzle and independent rewrites after Simon Cozens, MIT;
 App integration Apache-2.0. Full notices and sources:
 https://github.com/fontlabcom/fontlab-python-scriptmix
@@ -25,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `907dfeb06ce867287b4aa060ffc6f78efa59147b90dea50a3c79c08c332f7b62`
+SHA256: `2ee40177a208ac58b00e3a3d99d44cab554647bb1bd68a28cfced51eafa4d579`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Contours/Shape%20Generators.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

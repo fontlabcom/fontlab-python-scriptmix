@@ -1,16 +1,10 @@
 # this_file: Scripts/Reports/Live Glyph Info.py
 # SPDX-License-Identifier: Apache-2.0
-"""Live Glyph Info: compare a glyph across masters as you draw.
-What: See the width, left and right sidebearings and bounds in font units.
-Each row also lists the component names and counts the contours, nodes
-and anchors in one master. A dash replaces a missing sidebearing.
-How: The panel follows the first glyph selected in the Font window.
-With no selection it follows the glyph you are editing. It checks twice
-a second and highlights differences in contour and node counts and in
-component lists. The glyph name appears beside its Unicode values.
-Use: Run Reports > Live Glyph Info. Select a glyph and compare the rows.
-Tick Pause to keep the figures on screen while you try a different shape
-or spacing. Clear Pause to see the new values. The report makes no edits.
+"""Watch widths, sidebearings and bounds across masters as you draw.
+
+Select a glyph or start editing it. Compare the highlighted differences in
+contours, nodes and components. Pause holds the values while you try a
+change. The report leaves the font unchanged.
 """
 
 from typing import Any

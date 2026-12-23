@@ -6,17 +6,12 @@ categories: ["Components"]
 
 # Component Studio
 
-Component Studio: composites built from recipes and precise component edits.
-What: Build glyphs from parts, replace a base or turn components into
-outlines. You can also copy offsets between masters, set component
-locations and unlock components. The preview shows the glyph you pick.
-How: Each task lists the changes before you apply them. In Build, use
-Show selection to see how the selected composites are put together.
-Use: To change an accent throughout a set of letters, select the
-composites, choose Replace and specify the old and new bases. Check
-the list and preview before applying. Edit > Undo reverses the batch
-of replacements. Building can take more than one Undo step because
-FontLab builds the layers after any missing master layers are added.
+Build composites, replace bases and edit or decompose components.
+
+Check recipes in Build. Use Position for offsets and source locations, Locks
+for component locks, or Decompose to turn components into outlines. Check
+the full count before applying large batches. Undo reverses a replacement
+batch. Building missing layers can take additional Undo steps.
 
 Run **Components > Component Studio** from FontLab's Scripts menu.
 
@@ -24,6 +19,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `6345b2e84f1db7eb24827fc4b0a628a99d0df29852b505ca4ac5313939f5bd3f`
+SHA256: `95404606512be7357a7a4685c967f84229c96d7ed8203c52570b0f9892d0d4e7`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Components/Component%20Studio.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

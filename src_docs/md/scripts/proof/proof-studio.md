@@ -6,19 +6,11 @@ categories: ["Proof"]
 
 # Proof Studio
 
-Proof Studio: proof text tailored to the letters you are drawing.
-What: Surround a glyph with control letters, make kerning strings,
-find words or try passages in English and Spanish. Compare the same
-text in different masters or see it at several sizes in a waterfall.
-In Text, generate random words, nontext or numbers, or filter pasted
-text. In By master, compare custom text or a preset across masters.
-How: Each generator makes a sample from its own settings. The preview
-shows the text in the current font. You can open the result in FontLab
-for a closer look without changing outlines, spacing or kerning.
-Use: Select the letters you want to check. For a spacing pass, try
-each one between straight letters, then between round ones. Compare
-the white space on either side. Switch to words to see the letters
-in context and open the sample in a Glyph tab to keep it handy.
+Make spacing strings, find words and compare text across masters.
+
+Try a new letter between straight and round neighbours in Patterns, then see
+it in context in Word finder. By master compares the same text across the
+family. Close the proof tab when done. The font stays unchanged.
 
 Run **Proof > Proof Studio** from FontLab's Scripts menu.
 
@@ -26,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `257082e19189698eda67ed8a0b589aebeada61f5f687826533f9b68ec984400d`
+SHA256: `368546237fbb7b80269b4c98ba1a6cd85f291b11eca5a076b6ddf900d59e8bbc`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Proof/Proof%20Studio.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

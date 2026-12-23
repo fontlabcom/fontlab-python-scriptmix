@@ -1,18 +1,13 @@
 # this_file: Scripts/Proof/Highest & Lowest Glyphs.py
 # SPDX-License-Identifier: Apache-2.0
-"""Highest & Lowest Glyphs: see which layers reach furthest above and below.
+"""Find the drawings that extend furthest above and below the baseline.
 
-What: A new Glyph tab shows the two layers side by side. The report lists
-their glyph and layer names and the top and bottom positions in font units.
-Tick Current master only to restrict the search, then click Run.
-How: By default the tool checks all masters and auxiliary layers, including empty
-layers, and skips backgrounds. The first match in font order wins a tie.
-If one layer reaches both extremes, it appears twice in the tab.
-Use: Open a font and choose Proof > Highest & Lowest Glyphs. No selection
-is needed. Double-click a row to open its layer. Click Run Again after
-editing to compare the results in another tab. The font stays unchanged.
+Check for clipping before export. Choose Current master only or check all
+foreground layers, then click Run. Ties use the first glyph in font order.
+The new tab shows both extremes, even if they coincide. The font stays
+unchanged.
+
 Modified from slobzheninov--Glyphs-Scripts/Testing/Highest & Lowest Glyphs.py; see NOTICE/additional-tools.json.
-The port fixes zero being mistaken for an unset extrema value.
 """
 
 from typing import Any

@@ -1,329 +1,19 @@
 # this_file: tests/test_issue122_S5.py
 # SPDX-License-Identifier: Apache-2.0
-"""Test Anchor Studio and Anchor Transfer offscreen, plus the standalone Rename Bulk dialog."""
+"""Test Anchor Studio, Anchor Transfer and Mark Attachment offscreen."""
 
-import ast
 import importlib
 import math
-import runpy
 import sys
-from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace as NS
-from typing import Any, ClassVar
+from typing import Any
 
 import pytest
 from _fgpackage_support import fg_package
 from _wp03_studio_support import studio_host  # noqa: F401
 
-ROOT = Path(__file__).parents[1]
-FOLDER = ROOT / "Scripts/Anchors"
-ISOLATED = ("fly", "fontlabapp")
-NAMES = ["Rename Bulk"]
-HEADER_STEMS = {"Rename Bulk": "anchors_rename_bulk"}
 
-
-# ---------------------------------------------------------------- Qt fakes
-class Signal:
-    def __init__(self) -> None:
-        self.slots: list[Any] = []
-
-    def connect(self, slot: Any) -> None:
-        self.slots.append(slot)
-
-    def disconnect(self, slot: Any) -> None:
-        self.slots.remove(slot)
-
-    def emit(self, *args: Any) -> None:
-        for slot in list(self.slots):
-            slot(*args)
-
-
-SIGNALS = {
-    "clicked",
-    "textChanged",
-    "toggled",
-    "valueChanged",
-    "currentIndexChanged",
-    "itemChanged",
-    "timeout",
-}
-
-
-class Widget:
-    _window_flags = 0
-
-    def windowFlags(self) -> int:
-        return self._window_flags
-
-    def setWindowFlags(self, flags: int) -> None:
-        self._window_flags = flags
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        self.enabled = True
-        self.text = ""
-
-    def __getattr__(self, name: str) -> Any:
-        if name in SIGNALS:
-            signal = Signal()
-            setattr(self, name, signal)
-            return signal
-        if name.startswith(
-            ("set", "add", "insert", "block", "show", "raise", "resize")
-        ):
-            return lambda *args, **kwargs: None
-        raise AttributeError(name)
-
-    def setEnabled(self, flag: bool) -> None:
-        self.enabled = flag
-
-    def setText(self, text: str) -> None:
-        self.text = text
-
-    def verticalHeader(self) -> "Widget":
-        return Widget()
-
-    def horizontalHeader(self) -> "Widget":
-        return Widget()
-
-
-class Font:
-    def pointSizeF(self) -> float:
-        return 10.0
-
-    def __getattr__(self, name: str) -> Any:
-        return lambda *args: None
-
-
-class Color:
-    HexArgb = 1
-
-    def __init__(self, value: Any = 0) -> None:
-        self.value = value.value if isinstance(value, Color) else value
-
-    def lightness(self) -> int:
-        return 128 if not isinstance(self.value, int) else self.value
-
-    def name(self, fmt: Any = None) -> str:
-        return "#808080"
-
-    def setAlpha(self, value: int) -> None:
-        pass
-
-
-class Palette:
-    Active, Inactive, Base, Text, WindowText, Link = range(6)
-
-    def color(self, *args: Any) -> Color:
-        return Color(100)
-
-    def setColor(self, *args: Any) -> None:
-        pass
-
-
-class Label(Widget):
-    def __init__(self, text: str = "", *args: Any) -> None:
-        super().__init__()
-        self.text = text
-        self.font = Font()
-
-
-class LineEdit(Widget):
-    def __init__(self, text: str = "") -> None:
-        super().__init__()
-        self.text = text
-
-    def setText(self, text: str) -> None:
-        self.text = text
-        self.textChanged.emit(text)
-
-
-class CheckBox(Widget):
-    def __init__(self, text: str = "") -> None:
-        super().__init__()
-        self.checked = False
-
-    def setChecked(self, flag: bool) -> None:
-        self.checked = flag
-        self.toggled.emit(flag)
-
-    def isChecked(self) -> bool:
-        return self.checked
-
-
-class Combo(Widget):
-    def __init__(self) -> None:
-        super().__init__()
-        self.items: list[str] = []
-        self.currentIndex = -1
-
-    @property
-    def currentText(self) -> str:
-        return self.items[self.currentIndex] if self.items else ""
-
-    def addItem(self, text: str) -> None:
-        self.items.append(text)
-        self.currentIndex = max(self.currentIndex, 0)
-
-    def addItems(self, texts: list[str]) -> None:
-        for text in texts:
-            self.addItem(text)
-
-    def clear(self) -> None:
-        self.items, self.currentIndex = [], -1
-
-    def setItemText(self, index: int, text: str) -> None:
-        self.items[index] = text
-
-    def setCurrentIndex(self, index: int) -> None:
-        self.currentIndex = index
-        self.currentIndexChanged.emit(index)
-
-
-class Button(Widget):
-    def __init__(self, text: str = "") -> None:
-        super().__init__()
-        self.label = text
-
-
-class Item:
-    def __init__(self, text: str = "") -> None:
-        self._text, self._data, self._state = text, None, 0
-        self.foreground = None
-        self.toolTip = ""
-
-    def setText(self, text: str) -> None:
-        self._text = text
-
-    def setToolTip(self, text: str) -> None:
-        self.toolTip = text
-
-    def setTextAlignment(self, flags: int) -> None:
-        self.alignment = flags
-
-    def setForeground(self, brush: Any) -> None:
-        self.foreground = brush
-
-    def text(self) -> str:
-        return self._text
-
-    def setData(self, role: int, value: Any) -> None:
-        self._data = value
-
-    def data(self, role: int) -> Any:
-        return self._data
-
-    def setCheckState(self, state: int) -> None:
-        self._state = state
-
-    def checkState(self) -> int:
-        return self._state
-
-    def __getattr__(self, name: str) -> Any:
-        return lambda *args, **kwargs: None
-
-
-class Table(Widget):
-    def __init__(self, rows: int = 0, columns: int = 0) -> None:
-        super().__init__()
-        self.cells: dict[tuple[int, int], Item] = {}
-        self.rows = rows
-
-    def setRowCount(self, rows: int) -> None:
-        self.rows = rows
-        self.cells = {k: v for k, v in self.cells.items() if k[0] < rows}
-
-    def setItem(self, row: int, column: int, item: Item) -> None:
-        self.cells[(row, column)] = item
-
-    def row_texts(self) -> list[list[str]]:
-        columns = max((c for _, c in self.cells), default=-1) + 1
-        return [
-            [self.cells[(r, c)].text() for c in range(columns)]
-            for r in range(self.rows)
-        ]
-
-
-class Timer(Widget):
-    def __init__(self, *args: Any) -> None:
-        super().__init__()
-        self.starts, self.active = 0, False
-
-    def start(self, *args: Any) -> None:
-        self.starts += 1
-        self.active = True
-
-    def stop(self) -> None:
-        self.active = False
-
-
-class Dialog(Widget):
-    _window_flags = 3  # Qt.Dialog
-    registry: ClassVar[list[Any]] = []
-
-    def __init__(self, parent: Any = None) -> None:
-        super().__init__()
-        self.deleted = self.shown = False
-        self.palette = Palette()
-        self.core_closed = 0
-        Dialog.registry.append(self)
-
-    def closeEvent(self, event: Any) -> None:
-        self.core_closed += 1
-
-    def close(self) -> bool:
-        self.closeEvent(object())
-        return True
-
-    def show(self) -> None:
-        self.shown = True
-
-    def deleteLater(self) -> None:
-        self.deleted = True
-
-
-def make_qt() -> ModuleType:
-    qt = ModuleType("PythonQt")
-    core = NS(
-        QPointF=lambda x, y: NS(x=lambda: x, y=lambda: y),
-        QDateTime=NS(currentDateTimeUtc=lambda: "UTC stamp"),
-        QTimer=Timer,
-        Qt=NS(
-            WindowStaysOnTopHint=0x40000,
-            Horizontal=1,
-            AlignRight=2,
-            AlignVCenter=128,
-            ScrollBarAlwaysOff=3,
-            ItemIsEnabled=4,
-            ItemIsUserCheckable=8,
-            UserRole=32,
-            Checked=2,
-            Unchecked=0,
-        ),
-    )
-    gui = NS(
-        QDialog=Dialog,
-        QLabel=Label,
-        QLineEdit=LineEdit,
-        QCheckBox=CheckBox,
-        QComboBox=Combo,
-        QPushButton=Button,
-        QTableWidget=Table,
-        QTableWidgetItem=Item,
-        QVBoxLayout=Widget,
-        QHBoxLayout=Widget,
-        QGridLayout=Widget,
-        QPalette=Palette,
-        QColor=Color,
-        QBrush=lambda color: NS(color=lambda: color),
-        QAbstractItemView=NS(NoEditTriggers=0, NoSelection=0),
-        QHeaderView=NS(Stretch=0, ResizeToContents=1),
-    )
-    qt.QtCore, qt.QtGui = core, gui
-    return qt
-
-
-# ---------------------------------------------------------------- font fakes
 class Pin:
     def __init__(
         self, world: "World", name: str, x: float, y: float, appearance: int = 0
@@ -556,6 +246,8 @@ def anchor_world(monkeypatch, studio_host):  # noqa: F811
 
     def panel(name):
         key = "anchor_studio" if name.endswith("Tab") else "anchor_transfer"
+        if name == "MarkPreviewPanel":
+            key = "mark_attachment"
         studio = importlib.import_module(f"fontlabapp.studios.{key}")
         shell = studio.show(
             package=lambda: None if w.no_font else w.package,
@@ -563,11 +255,12 @@ def anchor_world(monkeypatch, studio_host):  # noqa: F811
             preview=lambda *_: None,
         )
         studio_host.qt.owned.append(shell)
-        tool = (
-            shell.anchor_studio
-            if key == "anchor_studio"
-            else shell.anchor_transfer_tool
-        )
+        if key == "anchor_studio":
+            tool = shell.anchor_studio
+        elif key == "mark_attachment":
+            tool = shell.kerning_tool
+        else:
+            tool = shell.anchor_transfer_tool
         w.shell = shell
         return next(v.__self__ for v in tool.views if type(v.__self__).__name__ == name)
 
@@ -1017,15 +710,17 @@ def test_open_without_a_font_or_selection_keeps_history_clean(world, target):
     assert not world.events
 
 
-def test_bad_rename_template_prevents_writes_and_shows_pattern_error(world):
+@pytest.mark.parametrize("find,replace", [("(", ""), ("(top)", r"\2")])
+def test_bad_rename_pattern_or_template_prevents_writes(world, find, replace):
     world.glyph("a", anchors={"Light": [("top", 1, 1)]})
     tab = world.panel("RenameTab")
     tab.regex.setChecked(True)
-    tab.find.setText("(top)")
-    tab.replace.setText(r"\2")
+    tab.find.setText(find)
+    tab.replace.setText(replace)
     with pytest.raises(ValueError, match="Pattern error"):
         tab.rename_planner()
     assert "Pattern error" in world.shell.status.text()
+    assert not tab.records and not tab.rename_button.isEnabled()
     assert not world.events
 
 
@@ -1090,439 +785,99 @@ def test_rename_clash_is_visible_and_blocking(world):
     tab.find.setText("bottom")
     tab.replace.setText("top")
     assert tab.accepted[0].blocked
+    assert not tab.rename_button.isEnabled()
+    assert "top is already used" in tab.records[0][-1][-1]
     assert not tab.run("rename anchors", tab.rename_planner())
     assert "already used" in world.shell.status.text() and not world.events
 
 
-# Rename Bulk retains its whole-font typing timer and automatic-base warnings.
-@pytest.fixture
-def standalone(monkeypatch):
-    w = native_world(monkeypatch)
-    monkeypatch.setitem(sys.modules, "PythonQt", make_qt())
-    monkeypatch.setattr(
-        sys.modules["fontlab"],
-        "MainWindow",
-        lambda: NS(palette=Palette()),
-        raising=False,
-    )
-    # Import the standalone PythonQt dialog in isolation from the studio widgets.
-    for key in [k for k in sys.modules if k.split(".")[0] in ISOLATED]:
-        monkeypatch.delitem(sys.modules, key)
-    monkeypatch.setattr(
-        sys,
-        "meta_path",
-        [f for f in sys.meta_path if not getattr(f, "_fontlab_fly_alias", False)],
-    )
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    Dialog.registry.clear()
-    yield w
-    for key in [k for k in sys.modules if k.split(".")[0] in ISOLATED]:
-        del sys.modules[key]
-
-
-def load(name: str) -> dict[str, Any]:
-    namespace = runpy.run_path(str(FOLDER / f"{name}.py"), run_name="inspection")
-    scripting = namespace["scripting"]
-    assert scripting.__name__ == "fontlabapp.core.scripting", (
-        "the real App helper, not a copy"
-    )
-    assert scripting._native.__module__ == "fontlabapp", "unpatched native loader"
-    assert scripting.__file__.endswith("fontlabapp/core/scripting.py")
-    writer, panel = namespace["anchor_writer"], namespace["anchor_panel"]
-    assert writer.__name__ == "fontlabapp.anchors.writer", "the App anchor writer"
-    assert panel.__name__ == "fontlabapp.anchors.panel.model", "the App panel helpers"
-    assert writer.history is sys.modules["fontlabapp.core.history.glyphs"], (
-        "the App history commit"
-    )
-    assert not hasattr(writer, "edit_guards"), "No orphaned guard import in the writer"
-    base = sys.modules["fontlabapp.anchors.panel.ui"].AnchorPanel
-    panels = [
-        v for v in namespace.values() if isinstance(v, type) and issubclass(v, base)
-    ]
-    assert panels and all(v is not base for v in panels), (
-        "one script panel on the App base"
-    )
-    return namespace
-
-
-def panel_of(name: str) -> Any:
-    namespace = load(name)
-    return namespace["main"](), namespace
-
-
-def texts(panel: Any) -> list[list[str]]:
-    return panel.table.row_texts()
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_script_when_parsed_then_python311_syntax_header_and_sections(
-    name: str,
-) -> None:
-    source = (FOLDER / f"{name}.py").read_text()
-    tree = ast.parse(source, feature_version=(3, 11))
-    lines = source.splitlines()
-    assert lines[0] == f"# this_file: Scripts/Anchors/{name}.py", "this_file header"
-    assert lines[1] == "# SPDX-License-Identifier: Apache-2.0"
-    assert lines[2] == f"# FLM: Anchors · {name}"
-    doc = ast.get_docstring(tree) or ""
-    for section in ("What", "How", "Why", "Use", "Benefit", "Safety", "Source"):
-        assert f"\n\n{section}: " in doc, f"{name}: docstring lacks paragraph {section}"
-    assert "\n\n- " in doc, "Markdown needs a blank line before the Safety list"
-    assert f"{HEADER_STEMS[name]}.py" in doc and "Apache-2.0" in doc, "own-code credit"
-    assert "D22" not in doc
-    functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-    untyped = [
-        f.name
-        for f in functions
-        if f.returns is None
-        and f.name != "__init__"
-        or any(a.annotation is None for a in f.args.args if a.arg != "self")
-    ]
-    assert not untyped, f"{name}: functions without full type hints: {untyped}"
-    assert not any(
-        isinstance(n, ast.Call) and getattr(n.func, "attr", "") == "UpdateAll"
-        for n in ast.walk(tree)
-    )
-
-
-# Members of QWidget/QDialog/QPaintDevice that a Python subclass must not shadow:
-# PythonQt raises "Slot ... can not be overwritten" (AGENTS.md host landmines).
-NATIVE_MEMBERS = {
-    "metric", "update", "layout", "font", "palette", "parent", "style", "size",
-    "pos", "width", "height", "geometry", "show", "hide", "open", "done", "accept",
-    "reject", "exec", "repaint", "move", "resize", "rect", "title", "name",
-    "windowTitle", "objectName", "children", "focus", "enabled", "visible",
-}  # fmt: skip
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_panel_attributes_when_assigned_then_never_shadow_native_members(
-    name: str,
-) -> None:
-    tree = ast.parse((FOLDER / f"{name}.py").read_text())
-    assigned = {
-        node.attr
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Attribute)
-        and isinstance(node.ctx, ast.Store)
-        and isinstance(node.value, ast.Name)
-        and node.value.id == "self"
-    }
-    defined = {
-        node.name
-        for cls in ast.walk(tree)
-        if isinstance(cls, ast.ClassDef) and cls.name != "Plan"
-        for node in cls.body
-        if isinstance(node, ast.FunctionDef)
-    }
-    assert not (assigned | defined) & NATIVE_MEMBERS, (
-        assigned | defined
-    ) & NATIVE_MEMBERS
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_import_when_loaded_then_nothing_opens_until_main(
-    standalone: World, name: str
-) -> None:
-    load(name)
-    assert Dialog.registry == [], "import must not create a window"
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_panel_when_no_font_then_diagnoses_and_blocks_apply(
-    standalone: World, name: str
-) -> None:
-    standalone.no_font = True
-    panel, _ = panel_of(name)
-    assert panel.subtitle.text == "Open a font first."
-    assert not panel.apply_button.enabled and panel.close_button.enabled
-    assert standalone.notifications() == []
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_panel_when_nothing_selected_then_asks_for_selection(
-    standalone: World, name: str
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 250, 700)]}, select=False)
-    panel, _ = panel_of(name)
-    assert "Select glyphs" in panel.subtitle.text
-    assert not panel.apply_button.enabled
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_panel_when_closed_then_disconnects_deletes_and_unregisters(
-    standalone: World, name: str
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 250, 700)]})
-    panel, namespace = panel_of(name)
-    assert sys._fontlab_samples[namespace["KEY"]] is panel and panel.shown
-    assert panel._connections, "signals must be tracked for disconnect"
-    again = namespace["main"]()
-    assert again is not panel and panel.deleted, "second main replaces the first panel"
-    panel = again
-    signals = [s for s, _ in panel._connections]
-    panel.close_button.clicked.emit()
-    assert panel.deleted and not panel._connections
-    assert all(s.slots == [] for s in signals), "every owned slot disconnected"
-    assert namespace["KEY"] not in sys._fontlab_samples
-
-
-def test_rename_panel_when_applied_then_names_change_nothing_else_and_one_undo(
-    standalone: World,
-) -> None:
-    standalone.glyph(
+def test_rename_selected_scope_previews_immediately_then_writes_both_masters(world):
+    world.glyph(
         "a",
         anchors={
             "Light": [("top", 250, 700, 5), ("bottom", 250, 0, 6)],
             "Bold": [("top", 260, 700, 5)],
         },
     )
-    panel, _ = panel_of("Rename Bulk")
-    assert panel.apply_button.label == "Rename" and not panel.apply_button.enabled
+    panel = world.panel("RenameTab")
     panel.find.setText("top")
     panel.replace.setText("upper")
-    assert texts(panel) == [["a · Light", "top", "upper"]]
-    panel.scope.setCurrentIndex(1)
-    assert [r[0] for r in texts(panel)] == ["a · Light", "a · Bold"]
-    panel.apply_button.clicked.emit()
-    assert standalone.points("a") == {"upper": (250, 700), "bottom": (250, 0)}
-    assert standalone.points("a", "Bold") == {"upper": (260, 700)}
-    assert [p.appearance for p in standalone.layer("a").anchors] == [5, 6], (
-        "appearance untouched"
-    )
-    assert [e[0] for e in standalone.events] == ["init"] * 3 + [
-        "stamp",
-        "notify",
-        "stamp",
+    assert [(g, m, c[1], c[3]) for g, m, c in panel.records] == [
+        ("a", "Light", "top", "upper")
     ]
-    assert standalone.notifications()[0][1:3] == (
-        "Rename Anchors in Bulk",
+    panel.all_masters.setChecked(True)
+    panel.preview(panel.rename_planner(), action="rename anchors")
+    assert [m for _, m, _ in panel.records] == ["Light", "Bold"]
+    panel.rename_button.click()
+    assert world.points("a") == {"upper": (250, 700), "bottom": (250, 0)}
+    assert world.points("a", "Bold") == {"upper": (260, 700)}
+    assert [pin.appearance for pin in world.layer("a").anchors] == [5, 6]
+    assert [e[0] for e in world.events] == ["init"] * 3 + ["stamp", "notify", "stamp"]
+    assert world.notifications()[0][1:3] == (
+        "Anchor Studio: rename anchors a",
         ["a/Light", "a/Bold", "a"],
     )
 
 
-def test_rename_panel_when_whole_font_scope_then_unselected_glyphs_included(
-    standalone: World,
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 1, 1)]})
-    standalone.glyph("b", anchors={"Light": [("top", 2, 2)]}, select=False)
-    panel, _ = panel_of("Rename Bulk")
+def test_rename_whole_font_waits_for_typing_then_lists_blocked_rows_first(world):
+    world.glyph("a", anchors={"Light": [("top", 1, 1)]})
+    world.glyph("b", anchors={"Light": [("top", 2, 2)]}, select=False)
+    world.glyph("aacute", auto=("Light",), components={"Light": "a"}, select=False)
+    panel = world.panel("RenameTab")
+    panel.scope.setCurrentIndex(1)
     panel.find.setText("top")
     panel.replace.setText("t")
-    assert [r[0] for r in texts(panel)] == ["a · Light"]
-    panel.glyph_scope.setCurrentIndex(1)
-    assert [r[0] for r in texts(panel)] == ["a · Light", "b · Light"]
-
-
-def test_rename_panel_when_bad_pattern_or_clash_then_nothing_applies(
-    standalone: World,
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 1, 1), ("bottom", 2, 2)]})
-    panel, _ = panel_of("Rename Bulk")
-    panel.regex.setChecked(True)
-    panel.find.setText("(")
     assert (
-        panel.status.text.startswith("Pattern error")
-        and texts(panel) == []
-        and not panel.apply_button.enabled
+        panel.timer.isActive()
+        and panel.timer.isSingleShot()
+        and panel.timer.interval() == 250
     )
-    panel.regex.setChecked(False)
-    panel.find.setText("bottom")
-    panel.replace.setText("top")
-    assert texts(panel) == [["a · Light", "bottom", "Blocked"]]
-    assert panel.table.cells[0, 2].toolTip == "top is already used on this layer"
-    assert not panel.apply_button.enabled and panel.status.text.startswith(
-        "a · Light: top is already used"
+    assert not panel.records and not panel.rename_button.isEnabled()
+    panel.timer.timeout.emit()
+    assert (
+        panel.records[0][0] == "a" and "base of auto aacute" in panel.records[0][-1][-1]
     )
-    with pytest.raises(ValueError, match="already used"):
-        panel.apply()
-    assert standalone.events == []
+    assert [(g, c[3]) for g, _, c in panel.records if c[1] == "top"] == [
+        ("a", "t"),
+        ("b", "t"),
+    ]
+    assert "aacute" in world.shell.status.text() and not panel.rename_button.isEnabled()
+    panel.replace.setText("up")
+    assert panel.timer.isActive()
+    world.shell.close()
+    panel.timer.timeout.emit()
+    assert not panel.records and not world.events
 
 
-# ---------------------------------------------------------------- public text and failures
-JARGON = (
-    "D22",
-    "S-L4",
-    "batch S5",
-    "fragment",
-    "AGENTS.md",
-    "landmine",
-    "reviewed anchor",
-    "reviewed write",
-    "App helper",
-)
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_public_script_when_read_then_no_internal_jargon(name: str) -> None:
-    source = (FOLDER / f"{name}.py").read_text()
-    found = [word for word in JARGON if word in source]
-    assert not found, f"{name}: internal jargon in a public script: {found}"
-    doc = ast.get_docstring(ast.parse(source)) or ""
-    assert "the author's own FontLab sample" in doc and "Apache-2.0" in doc
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_docstring_when_script_adds_no_pins_then_never_claims_pin_appearance(
-    name: str,
-) -> None:
-    doc = ast.get_docstring(ast.parse((FOLDER / f"{name}.py").read_text())) or ""
-    assert "appearance" not in doc, f"{name}: appearance claim must match behaviour"
-
-
-@pytest.mark.parametrize("name", NAMES)
 @pytest.mark.parametrize("stage", ["write", "notify"])
-def test_apply_when_native_step_fails_after_history_started_then_undo_hint_chained(
-    standalone: World, monkeypatch: pytest.MonkeyPatch, name: str, stage: str
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 203, 698), ("bottom", 251, 4)]})
-    panel, namespace = panel_of(name)
+def test_failed_rename_after_history_started_gives_undo_hint(world, monkeypatch, stage):
+    from fontlabapp.studios.anchor_studio import session
+
+    world.glyph("a", anchors={"Light": [("top", 203, 698)]})
+    panel = world.panel("RenameTab")
     panel.find.setText("top")
     panel.replace.setText("up")
-    assert panel.apply_button.enabled, name
 
-    def broken(*args: Any) -> None:
+    def broken(*args):
         raise RuntimeError("boom write")
 
     if stage == "write":
-        monkeypatch.setattr(namespace["anchor_writer"], "write", broken)
+        monkeypatch.setattr(session, "write", broken)
     else:
-        standalone.fail_notify = True
-    with pytest.raises(
-        namespace["anchor_writer"].history.PartialWriteError,
-        match=r"did not finish: boom.*Native changes may remain; use Edit > Undo",
-    ) as raised:
-        panel.apply()
-    assert isinstance(raised.value.__cause__, RuntimeError) and "boom" in str(
-        raised.value.__cause__
-    )
+        world.fail_notify = True
+    assert not panel.run("rename anchors", panel.rename_planner())
+    assert "boom" in world.shell.status.text() and "Undo" in world.shell.status.text()
 
 
-def test_rename_when_replacement_template_is_bad_then_table_and_apply_agree(
-    standalone: World,
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 1, 1)]})
-    panel, _ = panel_of("Rename Bulk")
-    panel.regex.setChecked(True)
-    panel.find.setText("(top)")
-    panel.replace.setText("\\2")
-    assert texts(panel) == [] and not panel.apply_button.enabled
-    assert panel.status.text.startswith("Pattern error")
-    with pytest.raises(ValueError, match="Pattern error"):
-        panel.apply()
-    assert standalone.events == []
+def test_unreadable_selection_keeps_rename_unavailable(world, monkeypatch):
+    from fontlabapp.studios.anchor_studio import session
 
-
-@pytest.mark.parametrize("name", NAMES)
-def test_panel_when_first_load_raises_then_opens_with_error_and_no_apply(
-    standalone: World, monkeypatch: pytest.MonkeyPatch, name: str
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 203, 698)]})
-    namespace = load(name)
-
-    def broken() -> list[str]:
+    def broken():
         raise OSError("selection unreadable")
 
-    monkeypatch.setattr(namespace["scripting"], "names_selected_names", broken)
-    panel = namespace["main"]()
-    assert (
-        panel.status.text.startswith("Error:")
-        and "selection unreadable" in panel.status.text
-    )
-    assert not panel.apply_button.enabled and panel.close_button.enabled
-
-
-def test_rename_whole_font_when_bases_of_auto_composites_then_blocked_glyphs_are_rows(
-    standalone: World,
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 1, 1)]})
-    standalone.glyph("b", anchors={"Light": [("top", 2, 2)]}, select=False)
-    standalone.glyph("aacute", auto=("Light",), components={"Light": "a"}, select=False)
-    panel, _ = panel_of("Rename Bulk")
-    panel.glyph_scope.setCurrentIndex(1)
-    panel.timer.starts = 0
-    panel.find.setText("top")
-    panel.replace.setText("t")
-    assert panel.timer.starts == 2 and panel.timer.active, (
-        "whole-font typing is debounced"
-    )
-    assert texts(panel) == [], "no replanning per keystroke"
-    panel.timer.timeout.emit()
-    rows = texts(panel)
-    assert rows[0] == ["a", "blocked", "Blocked"]
-    assert panel.table.cells[0, 2].toolTip == "base of auto aacute"
-    assert ["b · Light", "top", "t"] in rows and ["a · Light", "top", "t"] in rows
-    assert rows[0][1] == "blocked", (
-        "blocked rows come first, so the row limit never hides them"
-    )
-    assert not panel.apply_button.enabled and "aacute" in panel.status.text
-
-
-def test_rename_selected_scope_when_typing_then_still_immediate(
-    standalone: World,
-) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 1, 1)]})
-    panel, _ = panel_of("Rename Bulk")
-    panel.find.setText("top")
-    panel.replace.setText("t")
-    assert texts(panel) == [["a · Light", "top", "t"]] and panel.timer.starts == 0
-
-
-def test_timer_when_panel_closes_then_it_is_stopped(standalone: World) -> None:
-    standalone.glyph("a", anchors={"Light": [("top", 1, 1)]})
-    panel, _ = panel_of("Rename Bulk")
-    panel.glyph_scope.setCurrentIndex(1)
-    panel.find.setText("top")
-    assert panel.timer.active
-    panel.close_button.clicked.emit()
-    assert not panel.timer.active
-
-
-# ---------------------------------------------------------------- shared App parts
-SHARED = {
-    # the App anchor writer kernel
-    "Change", "Plan", "Planner", "Edit", "Work", "APPEARANCE", "ORIGIN_ERROR",
-    "EPSILON", "half_up", "plural", "fmt", "layer_of", "raw_point",
-    "anchor_points", "duplicated", "refusal", "parse_names", "collect", "shown",
-    "blocked_rows", "require_safe", "prepare", "write", "unstored", "apply_work",
-    # the App panel base and helpers
-    "AnchorPanel", "ink", "muted", "readable_palette", "ERROR_COLOR", "MAX_ROWS",
-    # older private copies of the history commit
-    "commit", "stamp_all", "require_settled", "dependency_records", "unsafe_glyphs",
-}  # fmt: skip
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_script_when_parsed_then_kernel_and_panel_base_come_from_the_app(
-    name: str,
-) -> None:
-    source = (FOLDER / f"{name}.py").read_text()
-    tree = ast.parse(source)
-    top: set[str] = set()
-    for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-            top.add(node.name)
-        elif isinstance(node, ast.Assign):
-            top.update(t.id for t in node.targets if isinstance(t, ast.Name))
-    assert not top & SHARED, f"{name}: private copies {sorted(top & SHARED)}"
-    assert "shared kernel" not in source and "shared panel" not in source
-    imported = {
-        alias.name
-        for node in tree.body
-        if isinstance(node, ast.Import)
-        for alias in node.names
-    }
-    assert {"fly.ap.anchors.writer", "fly.ap.anchors.panel.model"} <= imported, name
-    assert not imported & {"fly.ap.core.history.glyphs", "fly.ap.core.edit_guards"}, (
-        name
-    )
-    bases = [
-        ast.unparse(base)
-        for node in tree.body
-        if isinstance(node, ast.ClassDef)
-        for base in node.bases
-    ]
-    assert bases == ["anchor_panel.panel_type()"], (name, bases)
-    assert len(source.splitlines()) < 500, (
-        f"{name}: planner, panel subclass and main only"
-    )
+    monkeypatch.setattr(session, "_selection", broken)
+    panel = world.panel("RenameTab")
+    assert "selection unreadable" in world.shell.status.text()
+    assert not panel.records and not world.events
+    world.shell.close()
+    assert world.shell.closed

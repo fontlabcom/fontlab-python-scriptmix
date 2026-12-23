@@ -6,34 +6,11 @@ categories: ["Masters"]
 
 # Display Next Layer
 
-Show the next layer of each selected glyph in the Glyph window.
+Step forward through each selected glyph’s layers within its master.
 
-What it does:
-    Cycle the displayed layer of the selected glyph slot(s) to the next layer
-    of the same master. After the last layer, wrap to the first one.
-
-How it works:
-    FontLab binds a layer to a master by its name. The text before the first
-    "@" (or "#") identifies master and alternate layers. Backups use
-    <master> backup <suffix>; legacy @ and space-prefixed backups also take
-    part, resolved by the longest master prefix. Masks and service layers stay out.
-    The script reads the shown layer of each selected slot, lists the glyph layers
-    of the same master in glyph order, and picks the next one. A slot with an
-    explicit layer name gets the new name. A slot that follows the active layer
-    gets a new active layer for its glyph.
-
-Why this design:
-    - fly.ap.masters.inspect.model.associated_master resolves native layer names; the same
-      backup resolver as Restore Backup Layer adds plain backup names.
-    - All slots are planned first. One bad slot stops the run before any change.
-    - The script writes no font data. No Undo step is needed.
-
-How to use:
-    Open a Glyph window. Select a glyph. Run the script. Assign a shortcut to
-    this script and to "Display Previous Layer" to walk through backups fast.
-
-Benefit:
-    One key press compares master, backup and alternate layers in place.
+Select slots in the Glyph window to compare drawings and backups in place.
+Each slot advances independently and wraps to the first drawing. Only the
+view changes. Use Display Previous Layer to go back. No Undo step is added.
 
 Credit:
     Behaviour after Pedro Arilla's Glyphs script "Display next layer"
@@ -45,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `6df66d7a66cd4550e3b323265607898acfe13256915afa5b9db2cb9e41fd2509`
+SHA256: `e1faf0f1f95c41592dacce3491a4d5a014de30785758b1fc010f893d9a8dfa0a`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Masters/Display%20Next%20Layer.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

@@ -5,8 +5,8 @@
 The tests load each script from disk and check exact names, matrices and
 notification shapes. Font, selection and Qt access are small fakes; the shared
 App helpers (history, masters, edit guards) are the real installed App modules
-loaded over those fakes. No FontLab or Qt is imported, so none of this proves
-native behaviour.
+loaded over those fakes. Qt value types and an offscreen dialog exercise the
+background transform. None of these tests prove native behaviour.
 """
 
 from conftest import app_names_used, app_namespace, check_real_app_names
@@ -30,7 +30,6 @@ SCRIPTS = [
     "Display Previous Layer",
     "Duplicate Current Layer",
     "Use Layer As Master",
-    "Transform Background",
 ]
 STAMP = "14:05:09, 21/10/26"
 
@@ -107,14 +106,6 @@ class Layer:
     def update(self) -> Any:
         self.calls.append("update")
         return getattr(self, "update_result", True)
-
-    def applyTransform(self, *args: Any) -> None:
-        self.calls.append(("applyTransform", args))
-        xx, _, _, yy, dx, dy = args[0][1]
-        for shape in self.shapes:
-            for contour in shape.contours:
-                for node in contour.nodes():
-                    node.x, node.y = node.x * xx + dx, node.y * yy + dy
 
     def removeAllShapes(self) -> None:
         self.calls.append("removeAllShapes")
@@ -203,7 +194,6 @@ def fake_gui() -> Any:
         QPalette = NS(WindowText=0)
         QColor = type("Color", (FakeWidget,), {"HexArgb": 0})
         QDialog = type("Dialog", (FakeWidget,), {})
-        QTransform = staticmethod(lambda *a: ("QTransform", a))
 
         def __getattr__(self, name: str) -> Any:
             return FakeWidget
@@ -278,6 +268,7 @@ class World:
                 context=self.context,
                 occurrences=self.occurrences,
                 carriers=self.carriers,
+                skipped=(),
             )
 
         def capture_with_resolver(deadline: float, resolve: Callable) -> Any:
@@ -300,8 +291,12 @@ class World:
         ap.fontlab, ap.core = native, NS(scripting=scripting)
         ap.layer_selection = selection
         qt = ModuleType("fly.qt")
-        qt.QtCore = NS(QDateTime=NS(currentDateTimeUtc=lambda: "UTC-STAMP"))
+        from PySide6.QtCore import QPointF
+        from PySide6.QtGui import QTransform
+
+        qt.QtCore = NS(QDateTime=NS(currentDateTimeUtc=lambda: "UTC-STAMP"), QPointF=QPointF)
         qt.QtGui = fake_gui()
+        qt.QtGui.QTransform = QTransform
         fly = ModuleType("fly")
         fly.__path__ = []
         fly.ap, fly.qt = ap, qt
@@ -326,6 +321,8 @@ class World:
         )
         self.broadcast = importlib.import_module("fontlabapp.masters.background.broadcast")
         monkeypatch.setattr(self.broadcast.selection, "capture", capture)
+        self.transform = importlib.import_module("fontlabapp.masters.background.transform")
+        monkeypatch.setattr(self.transform.layers, "_capture", capture_with_resolver)
         app_namespace(ap, scripting=self.app["scripting"])
 
     def occupy(
@@ -386,15 +383,7 @@ def test_script_when_parsed_then_py311_typed_headed_and_lazy(title: str) -> None
         f"# this_file: Scripts/Masters/{title}.py\n# SPDX-License-Identifier: Apache-2.0\n"
     )
     doc = ast.get_docstring(tree) or ""
-    for word in (
-        "What it does",
-        "How it works",
-        "Why this design",
-        "How to use",
-        "Benefit",
-        "Credit",
-    ):
-        assert word in doc, f"{title}: docstring lacks '{word}'"
+    assert "undo" in doc.lower() or "view" in doc.lower(), title
     assert "Pedro Arilla" in doc and "Apache-2.0" in doc
     for node in tree.body:
         assert not (
@@ -906,22 +895,25 @@ def test_run_when_already_master_or_no_master_or_twice_then_value_error(
 
 # ---------------------------------------------------------------- transform background
 def test_parse_number_when_text_then_float_or_value_error() -> None:
-    module = load("Transform Background")
-    assert module.parse_number("10") == 10 and module.parse_number(" 1,5 ") == 1.5
-    assert module.parse_number("-12.25") == -12.25
+    from fontlabapp.masters.background.transform import _matrix
+
+    assert _matrix("Shift", "10")[4] == 10
+    assert _matrix("Shift", " 1,5 ")[4] == 1.5
+    assert _matrix("Shift", "-12.25")[4] == -12.25
     for bad in ("", "  ", "abc", "nan", "inf", "1e999"):
         with pytest.raises(ValueError):
-            module.parse_number(bad)
+            _matrix("Shift", bad)
 
 
 def test_matrices_when_built_then_exact_and_scale_must_be_positive() -> None:
-    module = load("Transform Background")
-    assert module.scale_matrix(50) == (0.5, 0.0, 0.0, 0.5, 0.0, 0.0)
-    assert module.scale_matrix(125) == (1.25, 0.0, 0.0, 1.25, 0.0, 0.0)
-    assert module.shift_matrix(-12.5) == (1.0, 0.0, 0.0, 1.0, -12.5, 0.0)
-    for bad in (0, -5):
+    from fontlabapp.masters.background.transform import _matrix
+
+    assert _matrix("Scale", "50") == (0.5, 0.0, 0.0, 0.5, 0.0, 0.0)
+    assert _matrix("Scale", "125") == (1.25, 0.0, 0.0, 1.25, 0.0, 0.0)
+    assert _matrix("Shift", "-12.5") == (1.0, 0.0, 0.0, 1.0, -12.5, 0.0)
+    for bad in ("0", "-5"):
         with pytest.raises(ValueError, match="above 0%"):
-            module.scale_matrix(bad)
+            _matrix("Scale", bad)
 
 
 def with_backgrounds(
@@ -946,7 +938,7 @@ def test_transform_when_owner_protected_then_refuses_before_history(
 ) -> None:
     from _embedded_masks import embed
 
-    module = load("Transform Background")
+    module = world.transform
     (glyph,) = with_backgrounds(world, (), ("a",))
     layer = glyph.layer("Regular")
     setattr(world.occurrences[0] if flag == "read_only" else layer, flag, True)
@@ -955,46 +947,44 @@ def test_transform_when_owner_protected_then_refuses_before_history(
     glyph.removeLayer(view)
     assert glyph.layers[0] is layer and layer.getMaskLayer(False) is view
     with pytest.raises(ValueError, match="locked|automatic"):
-        module.transform_backgrounds("Shift", module.shift_matrix(5))
+        module.apply(module.preview("Shift", "5"))
     assert not layer.calls and not world.notifier.calls
 
 
 def test_transform_embedded_mask_edits_view_and_notifies_owner(world: World) -> None:
     from _embedded_masks import embed
-    from unittest.mock import Mock
 
-    module = load("Transform Background")
+    module = world.transform
     (glyph,) = with_backgrounds(world, (), ("a",))
     layer = glyph.layer("Regular")
     view = embed(glyph, layer, [Shape([Contour((False, False))])])
-    view.applyTransform = Mock()
-    module.transform_backgrounds("Shift", module.shift_matrix(5))
-    view.applyTransform.assert_called_once()
+    module.apply(module.preview("Shift", "5"))
+    assert view.shapes[0].contours[0].nodes()[0].x == 5
     assert world.notifier.calls[0][1][0] is layer
     assert layer.calls == ["changed", "update"]
 
 
 def test_transform_when_separate_mask_locked_then_refuses(world: World) -> None:
-    module = load("Transform Background")
+    module = world.transform
     (glyph,) = with_backgrounds(world, ("a",))
     glyph.layer("mask.Regular").isLocked = True
     with pytest.raises(ValueError, match="locked"):
-        module.transform_backgrounds("Shift", module.shift_matrix(5))
+        module.apply(module.preview("Shift", "5"))
     assert not world.notifier.calls
 
 
 def test_transform_when_mixed_then_names_protected_and_edits_only_free(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     locked, auto, free = with_backgrounds(world, ("a", "b", "c"))
     locked.layer("Regular").isLocked = True
     auto.layer("Regular").autoLayer = True
     for row in world.occurrences[:2]:
         row.read_only = True
-    message = module.transform_backgrounds("Shift", module.shift_matrix(5))
+    message = module.apply(module.preview("Shift", "5"))
     assert "a (Regular) — locked" in message and "b (Regular) — automatic" in message
-    assert "1 background(s) in 1 glyph(s)" in message
+    assert "Changed 1 background in 1 glyph." in message
     assert world.notifier.calls == [
         ("Shift background", [free.layer("mask.Regular"), free])
     ]
@@ -1004,25 +994,35 @@ def test_transform_when_mixed_then_names_protected_and_edits_only_free(
 def test_transform_when_all_protected_then_names_each_before_history(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     a, b = with_backgrounds(world, ("a", "b"))
     a.layer("mask.Regular").isLocked = True
     b.layer("Regular").autoLayer = True
     with pytest.raises(
         ValueError, match=r"a \(Regular\) — locked.*b \(Regular\) — automatic"
     ):
-        module.transform_backgrounds("Shift", module.shift_matrix(5))
+        module.apply(module.preview("Shift", "5"))
     assert not world.notifier.calls
 
 
-def test_transform_when_write_ignored_then_reports_nothing_changed(
+def test_transform_when_write_ignored_then_reports_unstored_edit(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     (glyph,) = with_backgrounds(world, ("a",))
     mask = glyph.layer("mask.Regular")
-    mask.applyTransform = lambda *args: None
-    message = module.transform_backgrounds("Shift", module.shift_matrix(5))
+    mask.shapes[0].applyTransform = lambda: None
+    with pytest.raises(RuntimeError, match="did not store"):
+        module.apply(module.preview("Shift", "5"))
+    assert mask.calls == ["changed", "update"]
+
+
+def test_transform_when_shift_rounds_away_then_reports_no_change(world: World) -> None:
+    module = world.transform
+    (glyph,) = with_backgrounds(world, ("a",))
+    mask = glyph.layer("mask.Regular")
+    mask.shapes[0].rounding = True
+    message = module.apply(module.preview("Shift", "0.25"))
     assert "nothing changed" in message.lower() and "1 background" not in message
     assert mask.calls == ["changed", "update"]
 
@@ -1032,33 +1032,33 @@ def test_transform_panel_when_identity_then_reports_nothing_changed(
     world: World, action: str
 ) -> None:
     with_backgrounds(world, ("a",))
-    panel = make_panel(load("Transform Background"))
-    panel.apply(action)
-    assert "nothing changed" in panel.status.texts[-1].lower()
+    panel = transform_panel(world, action.title(), "0" if action == "shift" else "100")
+    assert panel.plan is None
+    assert "scale other than 100%" in panel.shell.status.texts[-1]
     assert not world.notifier.calls
 
 
 def test_transform_counts_only_changes_persisting_after_notification(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     a, b, c = with_backgrounds(world, ("a", "b", "c"))
     component = Shape([], component=True)
     a.layer("mask.Regular").shapes = [component]
     b.layer("mask.Regular").shapes = []
-    point = NS(x=lambda: 0, y=lambda: 20)
-    b.layer("mask.Regular").anchors = [NS(point=point)]
+    b.layer("mask.Regular").anchors = [NS(id=1, name="top", point=NS(x=lambda: 0, y=lambda: 20))]
     notify = world.notifier.notifyChangesApplied
 
     def finish(title: str, objects: list[Any]) -> None:
         notify(title, objects)
-        component.transform.m31 = lambda: 5
-        point.x = lambda: 5
-        c.layer("mask.Regular").shapes = [Shape([Contour((False, False))])]
+        for node in c.layer("mask.Regular").shapes[0].contours[0].nodes():
+            node.x = round(node.x)
 
     world.notifier.notifyChangesApplied = finish
-    message = module.transform_backgrounds("Shift", module.shift_matrix(5))
-    assert "2 background(s) in 2 glyph(s)" in message
+    message = module.apply(module.preview("Shift", "0.25"))
+    assert "Changed 2 backgrounds in 2 glyphs." in message
+    assert component.transform.dx() == 0.25
+    assert b.layer("mask.Regular").anchors[0].point.x() == 0.25
     assert "Unchanged: c (Regular)" in message
     assert "nothing changed" not in message.lower()
 
@@ -1068,29 +1068,26 @@ def test_transform_panel_when_second_update_fails_then_reports_partial_write(
 ) -> None:
     a, b = with_backgrounds(world, ("a", "b"))
     b.layer("mask.Regular").update_result = False
-    panel = make_panel(load("Transform Background"))
-    panel.shift_edit.value = "5"
-    panel.apply("shift")
+    panel = transform_panel(world, "Shift", "5")
+    panel.apply()
     assert a.layer("mask.Regular").shapes[0].contours[0].nodes()[0].x == 5
-    assert "Edit > Undo" in panel.status.texts[-1]
-    assert "nothing changed" not in panel.status.texts[-1].lower()
+    assert "Edit > Undo" in panel.shell.status.texts[-1]
+    assert "nothing changed" not in panel.shell.status.texts[-1].lower()
 
 
 def test_transform_backgrounds_when_selected_then_mask_transformed_and_one_step(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     a, b, c = with_backgrounds(world, ("a", "b"), ("c",))
-    matrix = module.scale_matrix(50)
-    message = module.transform_backgrounds("Scale", matrix)
-    assert message == "Scale: 2 background(s) in 2 glyph(s)."
+    message = module.apply(module.preview("Scale", "50"))
+    assert "Changed 2 backgrounds in 2 glyphs." in message
+    assert "Skipped c (Regular) — no background" in message
     for glyph in (a, b):
         mask = glyph.layer("mask.Regular")
-        assert mask.calls == [
-            ("applyTransform", (("QTransform", matrix), True, False, False, True)),
-            "changed",
-            "update",
-        ]
+        assert mask.calls == ["changed", "update"]
+        assert mask.shapes[0].was_changed
+        assert mask.shapes[0].contours[0].nodes()[1].x == 5
     ((title, objects),) = world.notifier.calls
     assert title == "Scale background"
     assert objects == [a.layer("mask.Regular"), b.layer("mask.Regular"), a, b]
@@ -1100,67 +1097,52 @@ def test_transform_backgrounds_when_selected_then_mask_transformed_and_one_step(
 def test_transform_backgrounds_when_none_or_mask_selected_then_value_error(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     with pytest.raises(ValueError, match="Select a glyph"):
-        module.transform_backgrounds("Shift", module.shift_matrix(5))
+        module.apply(module.preview("Shift", "5"))
     with_backgrounds(world, (), ("c",))
     with pytest.raises(ValueError, match="no background|None of the selected"):
-        module.transform_backgrounds("Shift", module.shift_matrix(5))
+        module.apply(module.preview("Shift", "5"))
     glyph = Glyph("m", ["mask.Regular"])
     world.occupy(glyph, "mask.Regular")
-    with pytest.raises(ValueError, match="not a body layer"):
-        module.transform_backgrounds("Shift", module.shift_matrix(5))
+    with pytest.raises(ValueError, match="select a foreground layer"):
+        module.apply(module.preview("Shift", "5"))
     assert world.notifier.calls == []
 
 
 def test_transform_backgrounds_when_update_fails_then_runtime_error_after_notification(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     (a,) = with_backgrounds(world, ("a",))
     a.layer("mask.Regular").update_result = False
     with pytest.raises(
         world.app["history"].PartialWriteError, match="could not update.*Edit > Undo"
     ):
-        module.transform_backgrounds("Scale", module.scale_matrix(90))
+        module.apply(module.preview("Scale", "90"))
     assert len(world.notifier.calls) == 1
-
-
-def make_panel(module: ModuleType) -> Any:
-    """Build the script's panel on the fake Qt widgets."""
-    return module.panel_type(fake_gui())()
 
 
 def test_panel_when_buttons_pressed_then_actions_run_and_errors_show_in_status(
     world: World, monkeypatch: Any
 ) -> None:
-    module = load("Transform Background")
-    panel = make_panel(module)
+    module = world.transform
+    with_backgrounds(world, ("a",))
     calls = []
     monkeypatch.setattr(
-        module,
-        "transform_backgrounds",
-        lambda action, matrix, **kwargs: calls.append((action, matrix)) or "ok",
+        module, "apply", lambda plan: calls.append((plan.action, plan.text)) or "ok"
     )
-    panel.scale_edit.__dict__["value"] = "50"
-    panel.shift_edit.__dict__["value"] = "-3,5"
-    panel.apply("scale")
-    panel.apply("shift")
-    assert calls == [
-        ("Scale", module.scale_matrix(50)),
-        ("Shift", module.shift_matrix(-3.5)),
-    ]
-    panel.scale_edit.__dict__["value"] = "zero"
-    panel.apply("scale")
-    assert panel.status.texts[-1] == "'zero' is not a number." and len(calls) == 2
-    assert len(panel.scale_button.slots) == 1 and len(panel.shift_edit.slots) == 1
-    panel.closeEvent("event")
-    assert ("close", "masters_transform_background") in world.selected_calls
-
-
-def test_main_when_called_then_registry_gets_panel_class(world: World) -> None:
-    key, kind = load("Transform Background").main()
-    assert key == "masters_transform_background" and isinstance(kind, type)
+    panel = transform_panel(world, "Scale", "50")
+    panel.apply()
+    assert panel.text == "ok" and panel.plan is None
+    panel.mode.currentText, panel.amount.text = "Shift", "-3,5"
+    panel.preview()
+    panel.apply()
+    assert calls == [("Scale", "50"), ("Shift", "-3,5")]
+    panel.mode.currentText, panel.amount.text = "Scale", "zero"
+    panel.preview()
+    panel.apply()
+    assert "finite number" in panel.shell.status.texts[-1] and len(calls) == 2
 
 
 # ---------------------------------------------------------------- selection to all backgrounds
@@ -1174,19 +1156,33 @@ def test_selected_indexes_when_flags_then_only_fully_selected_nonempty(world: Wo
         world.broadcast._selected(layer, None)
 
 
-def selection_panel(world: World) -> Any:
+def background_panel(world: World, page: type) -> Any:
     """Preview and apply through the App tab with owned controls."""
-    from fontlabapp.fontui.background_tools import Selection
-
-    panel = Selection.__new__(Selection)
+    panel = page.__new__(page)
     status = FakeWidget()
     panel.shell = NS(package=lambda: world.package, status=status, set_status=status.setText)
     panel.output = NS(
         setPlainText=lambda text: setattr(panel, "text", text),
         clear=lambda: setattr(panel, "text", ""),
     )
-    panel.scope = NS(currentIndex=0)
     panel.plan = None
+    return panel
+
+
+def transform_panel(world: World, action: str, amount: str) -> Any:
+    from fontlabapp.fontui.background_tools import Transform
+
+    panel = background_panel(world, Transform)
+    panel.mode, panel.amount = NS(currentText=action), NS(text=amount)
+    panel.preview()
+    return panel
+
+
+def selection_panel(world: World) -> Any:
+    from fontlabapp.fontui.background_tools import Selection
+
+    panel = background_panel(world, Selection)
+    panel.scope = NS(currentIndex=0)
     panel.preview()
     return panel
 
@@ -1201,6 +1197,7 @@ class Contour:
         self, flags: tuple[bool, ...], states: Any = None, names: Any = None
     ) -> None:
         self.closed = True
+        self.nodesCount = len(flags)
         self.name = "contour-name"
         self.flags = flags
         self.states = tuple(
@@ -1208,7 +1205,7 @@ class Contour:
         )
         self.names = tuple(names or (f"n{i}" for i in range(len(flags))))
         self._nodes = [
-            NS(selected=f, nodeState=s, name=n, x=10.0 * i, y=0.0, type="on")
+            NS(selected=f, nodeState=s, name=n, x=10.0 * i, y=0.0, type="on", isOn=lambda: True)
             for i, (f, s, n) in enumerate(zip(flags, self.states, self.names))
         ]
 
@@ -1243,8 +1240,22 @@ class Shape:
         )
         self.transform.dx = self.transform.m31
         self.transform.dy = self.transform.m32
-        self.shapeData = NS(id=self.id + 10000, note="", name="")
+        self.shapeData = NS(id=self.id + 10000, note="", name="", referenceCount=1)
+        self.includesList, self.rounding = [], False
         self.active = self.selected = False
+
+    def changed(self) -> None:
+        self.was_changed = True
+
+    def applyTransform(self) -> None:
+        from PySide6.QtGui import QTransform
+
+        for contour in self.contours:
+            for node in contour.nodes():
+                node.x, node.y = self.transform.map(node.x, node.y)
+                if self.rounding:
+                    node.x, node.y = round(node.x), round(node.y)
+        self.transform = QTransform()
 
     def clone(self) -> "Shape":
         """Clone like FontLab 9.0.9787: note, names, flags and node states are lost."""
@@ -1672,15 +1683,15 @@ def test_replace_backgrounds_when_cloning_then_clone_loss_is_repaired(
 def test_transform_panel_when_runtime_error_then_status_shows_message(
     world: World, monkeypatch: Any
 ) -> None:
-    module = load("Transform Background")
-    panel = make_panel(module)
+    with_backgrounds(world, ("a",))
+    panel = transform_panel(world, "Scale", "50")
 
-    def boom(action: str, matrix: Any, **kwargs: Any) -> str:
+    def boom(plan: Any) -> str:
         raise RuntimeError("boom: Edit > Undo")
 
-    monkeypatch.setattr(module, "transform_backgrounds", boom)
-    panel.apply("scale")
-    assert panel.status.texts[-1] == "boom: Edit > Undo"
+    monkeypatch.setattr(world.transform, "apply", boom)
+    panel.apply()
+    assert panel.shell.status.texts[-1] == "boom: Edit > Undo"
 
 
 def test_selection_panel_when_runtime_error_then_status_plan_cleared_and_button_disabled(
@@ -1793,29 +1804,37 @@ def test_duplicate_when_glyph_owns_auto_layer_then_refused_before_history(
 def test_transform_backgrounds_when_glyph_is_base_of_auto_layer_then_refused(
     world: World,
 ) -> None:
-    module = load("Transform Background")
+    module = world.transform
     glyph = auto_world(world)
     world.occurrences[0].layer = glyph.layer("Regular")
     world.occurrences[0].layer_name = "Regular"
-    with pytest.raises(ValueError, match="a: base of auto aacute"):
-        module.transform_backgrounds("Scale", module.scale_matrix(50))
+    with pytest.raises(ValueError, match=r"a \(Regular\) — base of auto aacute"):
+        module.preview("Scale", "50")
     assert world.notifier.calls == [] and glyph.history == []
 
 
 def test_transform_backgrounds_when_pending_updates_then_writes_and_keeps_queue(
-    world: World, capsys
+    world: World, monkeypatch: pytest.MonkeyPatch, capsys: Any
 ) -> None:
-    module = load("Transform Background")
-    (a,) = with_backgrounds(world, ("a",))
+    module = world.transform
+    with_backgrounds(world, ("a",))
     world.pending = (9,)
-    module.transform_backgrounds("Scale", module.scale_matrix(90))
+    writer = module.apply_work
+    disclosure = {}
+
+    def write(*args: Any) -> dict:
+        result = writer(*args)
+        disclosure.update(result)
+        return result
+
+    monkeypatch.setattr(module, "apply_work", write)
+    message = module.apply(module.preview("Scale", "90"))
     assert world.pending == (9,) and world.notifier.calls
-    output = capsys.readouterr().out
-    assert (
-        "(9,)" in output
-        and "Queued glyph ids:" in output
-        and "modification dates of 1 other glyph" in output
-    )
+    assert "modification dates of 1 other glyph" in message
+    # The studio shows the note, while the shared CLI helper also prints the IDs.
+    assert disclosure["pending_updates"] == (9,)
+    world.app["edit_guards"].disclose(disclosure)
+    assert "Queued glyph ids: (9,)" in capsys.readouterr().out
 
 
 def test_selection_to_all_backgrounds_when_glyph_is_base_of_auto_layer_then_skipped(
@@ -1848,10 +1867,15 @@ def test_selection_to_all_backgrounds_when_base_through_manual_composite_then_sk
     ]
 
 
-# ---- minors
-def test_transform_panel_hint_when_shown_then_names_the_origin() -> None:
-    text = (FOLDER / "Transform Background.py").read_text()
-    assert "origin (0, 0)" in text.split("def panel_type")[1]
+def test_transform_panel_hint_when_shown_then_names_the_origin(offscreen_panel: Any) -> None:
+    shell = offscreen_panel("Masters/Background Tools.py")
+    shell.tabs.setCurrentIndex(2)
+    page = shell.children[2]
+    assert "origin" in page.mode.statusTip()
+    assert page.mode.currentText() == "Scale" and page.amount.text() == "100"
+    page.mode.setCurrentIndex(1)
+    assert page.mode.currentText() == "Shift" and page.amount.text() == "0"
+    assert shell.apply_button.text() == "Transform" and not shell.apply_button.isEnabled()
 
 
 # ================================================================ real App names
@@ -1861,8 +1885,6 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
         "fly.ap.core.history.glyphs",
         "fly.ap.masters.inspect.model",
         "fly.ap.masters.background.mask",
-        "fly.ap.masters.background.records",
-        "fly.ap.masters.background.selection",
         "fly.ap.masters.layers.selection",
         "fly.ap.qt.safe",
         "fly.ap.core.scripting",
@@ -1918,11 +1940,9 @@ def test_main_when_capture_times_out_then_printed_not_raised(
 def test_transform_panel_when_capture_times_out_then_status_shows_message(
     world: World,
 ) -> None:
-    module = load("Transform Background")
-    panel = make_panel(module)
     world.capture_error = TimeoutError("capture expired")
-    panel.apply("scale")
-    assert panel.status.texts[-1] == "capture expired"
+    panel = transform_panel(world, "Scale", "50")
+    assert panel.plan is None and panel.shell.status.texts[-1] == "capture expired"
 
 
 def test_selection_panel_when_capture_times_out_in_init_then_status_shows_message(
@@ -2202,7 +2222,7 @@ def test_shared_mask_with_unselected_bold_is_skipped(world: World, flag: str, re
     plan = world.broadcast.preview()
     assert f"s (Regular) — shares its background with {reason} layer Bold" in plan.skipped
     assert [row.glyph.name for row in plan.rows] == ["b", "c"]
-    transform = load("Transform Background")
+    transform = world.transform
     with pytest.raises(ValueError, match=f"shares its background with {reason} layer Bold"):
-        transform.transform_backgrounds("Shift", transform.shift_matrix(5))
+        transform.preview("Shift", "5")
     assert not world.notifier.calls

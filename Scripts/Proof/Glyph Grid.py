@@ -1,17 +1,11 @@
 # this_file: Scripts/Proof/Glyph Grid.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Proof · Glyph Grid
-"""Glyph Grid: compare selected glyphs across masters at the same scale.
+"""Compare selected glyphs across masters at one scale.
 
-What: Each row shows one glyph. Read across to compare its weight, width
-and proportions, or down a column to check several glyphs in one master.
-How: The grid fits the widest and tallest drawings at one common scale.
-You see composites with their components in place. Numbers give advance
-widths in font units. A dash means the glyph has no layer for that master.
-Use: Select glyphs in the Font window and choose Proof > Glyph Grid.
-With no selection, the grid uses the current glyph if one is open.
-Drag Zoom to enlarge every cell. Choose Reload selection after you edit
-an outline, select other glyphs or switch fonts. The font stays unchanged.
+Select glyphs in the Font window. Read across a row to compare weight and
+width, or down a column to compare proportions. A dash means the layer is
+missing. Click Reload selection after editing. The font stays unchanged.
 """
 
 from typing import Any

@@ -6,15 +6,12 @@ categories: ["Proof"]
 
 # Show All Layers
 
-Show All Layers opens a new proof tab with every foreground drawing.
+Open a proof of all foreground layers, one row per glyph.
 
-What: Compare master and auxiliary layers without changing the font or
-existing tabs. Masks and service layers stay out of the proof.
-How: Choose One row per glyph to line up the layers of several glyphs,
-or Single strip to compare them side by side. Both layouts keep the
-stored layer order, exact layer names and repeated glyphs.
-Use: Select glyphs in the Font window or select slots in a Glyph window.
-Active slots are included too. With no selection or active slot, no tab opens.
+Select glyphs in the Font window or use selected or active Glyph window
+slots. Each occurrence gets one row, with master and extra layers in stored
+order. Backgrounds stay hidden. Close the tab to return to work. The font
+stays unchanged.
 
 Independent behaviour rewrite after Alex Slobzheninov,
 Glyphs-Scripts/Glyphs/Show All Layers.py, Apache-2.0.
@@ -26,6 +23,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `9dc06938c9799dc6c2fca944868825910b8322da1bfb8473ca69bad3e10d0d63`
+SHA256: `35edd5bc1ec469c6ad9fd94053ca818787fb759b5058599e57c156e2de6c107d`
 
-This source is not committed at `623a5f643f88`; no immutable link is offered.
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

@@ -1,251 +1,214 @@
 # this_file: tests/test_guides.py
 # SPDX-License-Identifier: Apache-2.0
-"""Actual guide-panel construction and controls with owned Qt-shaped widgets."""
+"""Drive Guide Studio's Create tab through real offscreen widgets and writers."""
 
-import importlib.util
-import math
-import sys
-from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
-from conftest import app_module_name, app_source_path, register_app_module
-from test_components import components  # noqa: F401
-from test_masters import masters  # noqa: F401
-
-ROOT = Path(__file__).parents[1]
+from _wp03_studio_support import studio_host  # noqa: F401
+from test_guide_rewrite import rewrite as guides  # noqa: F401
 
 
-@pytest.fixture
-def guides(components, monkeypatch, app_sources):  # noqa: F811
-    base = components
-
-    class Combo(base.qt.QtGui.QComboBox):
-        def addItems(self, values):
-            for value in values:
-                self.addItem(value)
-
-    base.qt.QtGui.QComboBox = Combo
-    for name in [
-        "qt.safe",
-        "edit_guards",
-        "_masters_dialog",
-        "_guides_sources",
-        "guides",
-        "_guides_dialog",
-        "_guides_views",
-    ]:
-        spec = importlib.util.spec_from_file_location(
-            app_module_name(name), app_source_path(app_sources, name)
-        )
-        module = importlib.util.module_from_spec(spec)
-        register_app_module(monkeypatch, name, module)
-        spec.loader.exec_module(module)
-        base.modules[name] = module
-
-    def menu(title):
-        spec = importlib.util.spec_from_file_location(
-            "guide_menu", ROOT / "Scripts/Guides" / (title + ".py")
-        )
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-
-    base.module = menu
-    base.modules["guides"].layer_path = lambda layer: NS(outline="owned H/O/n path")
-    base.qt.QtCore.QLineF = lambda *values: values
-    native = base.modules["scripting"]._native("fontlab")
-
-    def guide(line, flags, style):
-        x, y, x2, y2 = line
-        return NS(
-            centerPoint=NS(x=lambda: x, y=lambda: y),
-            angle=math.atan2(y2 - y, x2 - x),
-            name="",
-            isHint=False,
-        )
-
-    native.flGuideLine = guide
-    base.qt.QtCore.QDateTime = NS(currentDateTimeUtc=lambda: "UTC stamp")
-    base.state.history = []
-    native.flItems = lambda: NS(
-        notifyChangesApplied=lambda title, objects: base.state.history.append(
-            (title, objects)
-        )
-    )
-    oldfont = base.font
-
-    def font():
-        package, layers = oldfont()
-        package.guidelines = []
-        for g in base.state.glyphs:
-            g.checkInitHistoryState = lambda index: None
-            g.lastModified = "before"
-            g.layers = list(layers[g.name].values())
-            for layer in g.layers:
-                layer.checkInitHistoryState = lambda index: None
-                layer.guidelines = []
-                layer.appendGuidelines = layer.guidelines.extend
-        return package, layers
-
-    base.font = font
-    return base
+def create_tab(env, mode):
+    shell = env.shell
+    shell.tabs.setCurrentIndex(2)
+    tab = shell.children[2]
+    tab.kind.setCurrentText(mode)
+    assert tab.kind.currentText() == mode
+    return tab
 
 
-def test_font_guides_no_font_still_has_diagnosis_close_and_registry_cleanup(
-    guides, monkeypatch
-):
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    dialog = guides.module("Font Guides Panel").main()
-    assert not dialog._snapshot_valid and "font" in dialog.font_guides.text.lower()
-    assert not dialog.apply_button.enabled and dialog.close_button.enabled
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections and not sys._fontlab_samples
+@pytest.mark.parametrize("mode", ["Named guide", "Grid", "Metric reference lines"])
+def test_create_without_font_keeps_diagnosis_and_close(guides, mode):  # noqa: F811
+    guides.host.package = None
+    tab = create_tab(guides, mode)
+    shell = guides.shell
+    assert tab.accepted is None and "font" in shell.status.text().lower()
+    assert not shell.apply_button.isEnabled() and shell.close_button.isEnabled()
+    shell.close_button.click()
+    assert shell.closed and tab.closed and not tab.connections
 
 
-def test_font_guides_complete_scope_name_position_and_plan_controls(guides):
-    guides.font()
-    dialog = guides.module("Font Guides Panel").FontGuidesPanel()
-    assert dialog._snapshot_valid and [g.name for g in dialog.glyphs] == ["H", "O", "n"]
-    assert dialog.position.range == (-5000, 5000)
-    assert dialog.direction.items == ["Horizontal", "Vertical"]
-    assert dialog.scope.items == ["Current master (Bold)", "All masters (2)"]
-    assert not dialog.apply_button.enabled
-    dialog.guide_name.setText("Owned guide")
-    dialog.position.setValue(432)
-    assert dialog.apply_button.enabled and dialog.record() == (
-        0.0,
-        432.0,
-        0.0,
-        "Owned guide",
-    )
-    assert dialog.table.rowCount == 3
-    dialog.scope.setCurrentIndex(1)
-    assert dialog.table.rowCount == 6
-    dialog.direction.setCurrentIndex(1)
-    assert dialog.record() == (432.0, 0.0, 90.0, "Owned guide")
-    assert all(row[-1] == "add" for row in dialog.plan())
+def test_font_guides_complete_scope_name_position_and_plan_controls(guides):  # noqa: F811
+    tab = create_tab(guides, "Named guide")
+    assert tab.font_guides.isReadOnly()
+    assert tab.font_guides.text() == "Overshoot, (unnamed)"
+    assert (tab.position.minimum(), tab.position.maximum()) == (-5000, 5000)
+    assert [tab.direction.itemText(i) for i in range(2)] == ["Horizontal", "Vertical"]
+    assert not guides.shell.apply_button.isEnabled()
+    tab.guide_name.setText("Owned guide")
+    tab.position.setValue(432)
+    assert guides.shell.apply_button.isEnabled()
+    assert tab.run().rows == [
+        (f"{name} · Bold", "Owned guide", "Add", 0, 432, 0) for name in ("H", "O", "n")
+    ]
+    assert tab.table.rowCount() == 3
+    tab.scope.setCurrentIndex(1)
+    assert tab.table.rowCount() == 6
+    tab.direction.setCurrentIndex(1)
+    assert tab.run().rows == [
+        (f"{name} · {master}", "Owned guide", "Add", 432, 0, 90)
+        for name in ("H", "O", "n")
+        for master in ("Bold", "Light")
+    ]
 
 
-def test_font_guides_stale_selection_refuses_before_any_writer(guides, monkeypatch):
-    guides.font()
-    dialog = guides.module("Font Guides Panel").FontGuidesPanel()
-    dialog.guide_name.setText("Owned guide")
+def test_font_guides_stale_selection_refuses_before_any_writer(guides, monkeypatch):  # noqa: F811
+    tab = create_tab(guides, "Named guide")
+    tab.guide_name.setText("Owned guide")
+    assert guides.shell.apply_button.isEnabled()
     calls = []
-    monkeypatch.setattr(
-        guides.modules["guides"], "add_guides", lambda *a: calls.append(a)
-    )
-    guides.state.selected.clear()
-    dialog.apply_button.clicked.emit()
-    assert not calls and not dialog._snapshot_valid and dialog.package is None
-    assert not dialog.glyphs and not dialog.apply_button.enabled and dialog.last_error
-    assert dialog.font_guides.text == ""
+    monkeypatch.setattr(guides.api, "add_guides", lambda *a: calls.append(a))
+    guides.selected.clear()
+    guides.shell.apply_button.click()
+    assert not calls and not guides.history and tab.accepted is None
+    assert not guides.shell.apply_button.isEnabled()
+    assert "changed" in guides.shell.status.text()
+    assert not tab.font_guides.text()
 
 
-@pytest.mark.parametrize("title", ["Grid Generator", "Metric Reference Lines"])
-def test_other_complete_guide_panels_construct_without_font_and_close(
-    guides, monkeypatch, title
+def test_metric_change_after_preview_refuses_and_refresh_uses_new_height(
+    guides, monkeypatch  # noqa: F811
 ):
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    dialog = guides.module(title).main()
-    assert not dialog._snapshot_valid and "font" in dialog.subtitle.text.lower()
-    assert not dialog.apply_button.enabled and dialog.close_button.enabled
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections and not sys._fontlab_samples
+    import fontlab
+
+    heights = {"Bold": 820, "Light": 800}
+    monkeypatch.setattr(
+        fontlab,
+        "FontMetrics",
+        lambda p, m: NS(
+            xHeight=500, capsHeight=700, descender=-200, ascender=heights[m]
+        ),
+    )
+    tab = create_tab(guides, "Metric reference lines")
+    for label, box in tab.metric_checks.items():
+        box.setChecked(label == "Ascender")
+    tab.scope.setCurrentIndex(1)
+    tab.offset.setValue(-17)
+    assert guides.shell.apply_button.isEnabled()
+    heights["Light"] += 1
+    guides.shell.apply_button.click()
+    assert not guides.history and not guides.shell.apply_button.isEnabled()
+    guides.shell.preview_button.click()
+    guides.shell.apply_button.click()
+    assert len(guides.history) == 1
+    for layers in guides.layers.values():
+        for master, layer in layers.items():
+            assert guides.api.guide_record(layer.guidelines[0]) == (
+                0,
+                heights[master] - 17,
+                0,
+                "Ascender",
+            )
 
 
 @pytest.mark.parametrize(
-    "title,klass,count",
+    "mode,title,count",
     [
-        ("Font Guides Panel", "FontGuidesPanel", 6),
-        ("Grid Generator", "GridGenerator", 36),
-        ("Metric Reference Lines", "MetricLines", 6),
+        ("Named guide", "Font Guides Panel", 6),
+        ("Grid", "Grid Generator", 36),
+        ("Metric reference lines", "Metric Reference Lines", 6),
     ],
 )
 def test_complete_guide_controls_apply_real_backend_and_second_apply_is_exact_noop(
-    guides, title, klass, count
+    guides, mode, title, count  # noqa: F811
 ):
-    _package, layers = guides.font()
-    menu = guides.module(title)
-    dialog = getattr(menu, klass)()
-    assert dialog._snapshot_valid, dialog.last_error
-    assert dialog.scope.items == ["Current master (Bold)", "All masters (2)"]
-    if klass == "FontGuidesPanel":
-        dialog.guide_name.setText("Owned guide")
-        dialog.position.setValue(432)
-    elif klass == "GridGenerator":
-        assert dialog.direction.items == [
+    from PySide6.QtGui import QPainterPath, QTransform
+
+    if mode == "Grid":
+        path = QPainterPath()
+        path.addRect(10, 0, 120, 400)
+        guides.layers["H"]["Bold"].shapes.append(
+            NS(
+                isComponent=False,
+                contours=[],
+                getContours=list,
+                closedPath=path,
+                openedPath=None,
+                transform=QTransform(),
+            )
+        )
+    tab = create_tab(guides, mode)
+    shell = guides.shell
+    assert [tab.scope.itemText(i) for i in range(2)] == [
+        "Current master (Bold)",
+        "All masters (2)",
+    ]
+    if mode == "Named guide":
+        tab.guide_name.setText("Owned guide")
+        tab.position.setValue(432)
+    elif mode == "Grid":
+        assert [tab.lines.itemText(i) for i in range(3)] == [
             "Horizontal and vertical",
             "Horizontal",
             "Vertical",
         ]
-        assert (dialog.origin.range, dialog.step.range, dialog.count.range) == (
+        assert [(spin.minimum(), spin.maximum()) for spin in tab.numbers] == [
             (-5000, 5000),
             (1, 5000),
             (1, 100),
-        )
-        dialog.count.setValue(3)
-        dialog.step.setValue(80)
-        dialog.origin.setValue(11)
-        assert dialog.preview.path.outline == "owned H/O/n path"
+        ]
+        for spin, value in zip(tab.numbers, (11, 80, 3), strict=True):
+            spin.setValue(value)
+        assert tab.grid_preview.path.boundingRect() == path.boundingRect()
+        assert tab.grid_preview.frame == (-200, 800)
+        assert tab.grid_preview.advance == 200
     else:
-        assert list(dialog.metric_checks) == [
+        assert list(tab.metric_checks) == [
             "Baseline",
             "x-height",
             "Cap height",
             "Ascender",
             "Descender",
         ]
-        assert dialog.offset.range == (-2000, 2000)
-        for label, check in dialog.metric_checks.items():
+        assert (tab.offset.minimum(), tab.offset.maximum()) == (-2000, 2000)
+        for label, check in tab.metric_checks.items():
             check.setChecked(label == "Baseline")
-        dialog.offset.setValue(17)
-    dialog.scope.setCurrentIndex(1)
-    assert dialog.apply_button.enabled and dialog.table.rowCount == 6
-    dialog.apply_button.clicked.emit()
-    assert dialog.last_result == {"layers": 6, "guides": count}, dialog.last_error
-    assert len(guides.state.history) == 1 and all(
-        title == menu.TITLE for title, objects in guides.state.history
-    )
-    assert not dialog.apply_button.enabled
-    snapshot = [
-        [tuple(guides.modules["guides"].guide_record(g)) for g in layer.guidelines]
-        for rows in layers.values()
-        for layer in rows.values()
-    ]
-    dialog.apply()
-    assert (
-        dialog.last_result == {"layers": 0, "guides": 0}
-        and len(guides.state.history) == 1
-    )
-    assert snapshot == [
-        [tuple(guides.modules["guides"].guide_record(g)) for g in layer.guidelines]
-        for rows in layers.values()
-        for layer in rows.values()
-    ]
+        tab.offset.setValue(17)
+    tab.scope.setCurrentIndex(1)
+    assert shell.apply_button.isEnabled(), shell.status.text()
+    assert tab.table.rowCount() == count
+    shell.apply_button.click()
+    assert shell.status.text() == f"Added {count} guides on 6 layers."
+    assert [label for label, _ in guides.history] == [title]
+    assert not shell.apply_button.isEnabled()
+
+    def records():
+        return [
+            [guides.api.guide_record(g) for g in layer.guidelines]
+            for rows in guides.layers.values()
+            for layer in rows.values()
+        ]
+
+    snapshot = records()
+    assert len(snapshot) == 6 and all(len(row) == count // 6 for row in snapshot)
+    assert not tab.run().jobs
+    tab.apply()
+    assert len(guides.history) == 1
+    assert records() == snapshot
 
 
 def test_grid_failed_error_hook_still_clears_native_paths_and_releases_painter(
-    guides, monkeypatch
+    guides, monkeypatch  # noqa: F811
 ):
-    guides.font()
-    dialog = guides.module("Grid Generator").GridGenerator()
+    from fontlabapp.proof.inspect.views import QtGui
+
+    tab = create_tab(guides, "Grid")
+    view = tab.grid_preview
+    assert (
+        view.path is not None and view.records and guides.shell.apply_button.isEnabled()
+    )
     ended = []
     painter = NS(isActive=lambda: False, end=lambda: ended.append(True) or True)
-    monkeypatch.setattr(
-        guides.modules["_proof_views"].QtGui, "QPainter", lambda owner: painter
-    )
+    monkeypatch.setattr(QtGui, "QPainter", lambda owner: painter)
 
     def failed_hook(text):
         raise RuntimeError("owned error hook fault")
 
-    dialog.preview.on_error = failed_hook
-    dialog.preview.paintEvent(None)
+    view.on_error = failed_hook
+    view.paintEvent(None)
     assert ended == [True]
-    assert (
-        not dialog._snapshot_valid
-        and dialog.preview.path is None
-        and not dialog.preview.records
-    )
-    assert "owned error hook fault" in dialog.preview.paint_error
-    assert "owned error hook fault" in dialog.status.text
+    assert tab.accepted is None and view.path is None and not view.records
+    assert not guides.shell.apply_button.isEnabled()
+    assert "owned error hook fault" in view.paint_error
+    assert "owned error hook fault" in guides.shell.status.text()

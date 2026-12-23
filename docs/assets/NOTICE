@@ -1561,3 +1561,26 @@ Consolidated layers, zones and font reports
   Slobzheninov (Apache-2.0). See the individual credits above.
 - Interpolation Preview in Interpolation Doctor and Empty Glyphs, Label
   Statistics and Unicode Coverage in Font Audit were Apache-2.0 scripts.
+
+Consolidated anchor, component, guide and cleanup scripts
+=========================================================
+
+All eighteen Scriptmix commands in this group carried Apache-2.0 notices.
+The individual source, copyright and licence notices above remain in force.
+
+- Anchor Studio, Mark Attachment and Anchor Transfer cover Cloud View,
+  Rename Bulk, Mark Attachment Preview and Copy Anchors From Glyph.
+  Rename Bulk adapted the author's own sample anchors_rename_bulk.py.
+- Component Studio and Component Audit include adaptations of the author's
+  own FontLab samples components_build_from_recipes.py,
+  components_copy_offsets_between_masters.py, components_decompose.py,
+  components_replace_reference.py, components_unlock_lock.py and
+  components_nested_finder.py.
+- Decompose Named Components and Set Component Locations are independent
+  rewrites after Fernando Díaz, Reset Type Studio (Apache-2.0 declared in
+  the README, no LICENSE file). Decompose Serif Components is after
+  Pedro Arilla (Apache-2.0).
+- Guide Studio includes Grid Generator, Font Guides Panel and Metric
+  Reference Lines. Background Tools includes Transform Background and
+  Start From Scratch includes Delete Stickers. The latter two are independent
+  rewrites after Pedro Arilla, glyphs-scripts (Apache-2.0).

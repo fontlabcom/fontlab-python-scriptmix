@@ -1,346 +1,32 @@
 # this_file: tests/test_issue122_S4.py
 # SPDX-License-Identifier: Apache-2.0
-"""Components scripts and Mark Attachment on owned FontLab/Qt fakes.
+"""Exercise the actual component and mark tabs offscreen against an owned font double."""
 
-The scripts run unchanged. Only the native modules `fontlab`, `FL`,
-`PythonQt` and FontLab's data tools (`echopy.fontpr`, reached as `fly.pr`)
-are fakes; `fly` and the App modules (`fontlabapp.core.scripting`, `history`,
-`edit_guards`) are the real packages.
-Offline results never prove native FontLab behaviour.
-"""
-
-import ast
 import importlib
 import itertools
-import runpy
 import sys
-from pathlib import Path
 from types import ModuleType
 from types import SimpleNamespace as NS
-from typing import Any, ClassVar
+from typing import Any
 
 import pytest
 from _fgpackage_support import fg_package
 from _wp03_studio_support import studio_host  # noqa: F401
-from conftest import app_module_name, app_names_used, check_real_app_names
+from conftest import app_module_name
 
-ROOT = Path(__file__).parents[1]
-ISOLATED = ("fly", "fontlabapp", "echopy")  # packages this file re-imports for itself
-FOLDER = ROOT / "Scripts/Components"
-STEMS = {
-    "Build From Recipes": "components_build_from_recipes",
-    "Decompose": "components_decompose",
-    "Replace Reference": "components_replace_reference",
-    "Copy Offsets Between Masters": "components_copy_offsets_between_masters",
-    "Unlock Lock": "components_unlock_lock",
-    "Nested Finder": "components_nested_finder",
+ISOLATED = ("fly", "fontlabapp")
+PANELS = {
+    "Build From Recipes": ("build", "BuildPanel"),
+    "Decompose": ("decompose", "DecomposePanel"),
+    "Replace Reference": ("replace", "ReplacePanel"),
+    "Copy Offsets Between Masters": ("offsets", "OffsetsPanel"),
+    "Unlock Lock": ("locks", "LocksPanel"),
+    "Nested Finder": ("nested", "NestedPanel"),
 }
-NAMES = list(STEMS)
+NAMES = list(PANELS)
 WRITERS = [n for n in NAMES if n != "Build From Recipes"]  # one-step history writers
 EJECTORS = ["Decompose", "Nested Finder"]  # remove a component: Undo not yet verified
 SMOOTH = 0x30  # fake flNode.NodeKind["SmoothMask"]
-
-
-# ---------------------------------------------------------------- Qt fakes
-class Signal:
-    def __init__(self) -> None:
-        self.slots: list[Any] = []
-
-    def connect(self, slot: Any) -> None:
-        self.slots.append(slot)
-
-    def disconnect(self, slot: Any) -> None:
-        self.slots.remove(slot)
-
-    def emit(self, *args: Any) -> None:
-        for slot in list(self.slots):
-            slot(*args)
-
-
-SIGNALS = {
-    "clicked",
-    "textChanged",
-    "toggled",
-    "valueChanged",
-    "currentIndexChanged",
-    "itemChanged",
-    "timeout",
-}
-
-
-class Widget:
-    _window_flags = 0
-
-    def windowFlags(self) -> int:
-        return self._window_flags
-
-    def setWindowFlags(self, flags: int) -> None:
-        self._window_flags = flags
-
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        self.enabled = True
-        self.text = ""
-
-    def __getattr__(self, name: str) -> Any:
-        if name in SIGNALS:
-            signal = Signal()
-            setattr(self, name, signal)
-            return signal
-        if name.startswith(
-            ("set", "add", "insert", "block", "show", "raise", "resize")
-        ):
-            return lambda *args, **kwargs: None
-        raise AttributeError(name)
-
-    def setEnabled(self, flag: bool) -> None:
-        self.enabled = flag
-
-    def setText(self, text: str) -> None:
-        self.text = text
-
-    def verticalHeader(self) -> "Widget":
-        return Widget()
-
-    def horizontalHeader(self) -> "Widget":
-        return Widget()
-
-
-class Font:
-    def pointSizeF(self) -> float:
-        return 10.0
-
-    def __getattr__(self, name: str) -> Any:
-        return lambda *args: None
-
-
-class Color:
-    HexArgb = 1
-
-    def __init__(self, value: Any = 0) -> None:
-        self.value = value.value if isinstance(value, Color) else value
-
-    def lightness(self) -> int:
-        return 128 if not isinstance(self.value, int) else self.value
-
-    def name(self, fmt: Any = None) -> str:
-        return "#808080" if not isinstance(self.value, str) else self.value
-
-    def setAlpha(self, value: int) -> None:
-        pass
-
-
-class Palette:
-    Active, Inactive, Base, Text, WindowText, Link = range(6)
-
-    def color(self, *args: Any) -> Color:
-        return Color(100)
-
-    def setColor(self, *args: Any) -> None:
-        pass
-
-
-class Label(Widget):
-    def __init__(self, text: str = "", *args: Any) -> None:
-        super().__init__()
-        self.text = text
-        self.font = Font()
-
-
-class LineEdit(Widget):
-    def __init__(self, text: str = "") -> None:
-        super().__init__()
-        self.text = text
-
-    def setText(self, text: str) -> None:
-        self.text = text
-        self.textChanged.emit(text)
-
-
-class PlainText(Widget):
-    def __init__(self) -> None:
-        super().__init__()
-        self.plain = ""
-
-    def setPlainText(self, text: str) -> None:
-        self.plain = text
-        self.textChanged.emit()
-
-    def toPlainText(self) -> str:
-        return self.plain
-
-
-class CheckBox(Widget):
-    def __init__(self, text: str = "") -> None:
-        super().__init__()
-        self.checked = False
-
-    def setChecked(self, flag: bool) -> None:
-        self.checked = flag
-        self.toggled.emit(flag)
-
-    def isChecked(self) -> bool:
-        return self.checked
-
-
-class Combo(Widget):
-    def __init__(self) -> None:
-        super().__init__()
-        self.items: list[str] = []
-        self.currentIndex = -1
-
-    @property
-    def currentText(self) -> str:
-        return self.items[self.currentIndex] if self.items else ""
-
-    def addItem(self, text: str) -> None:
-        self.items.append(text)
-        self.currentIndex = max(self.currentIndex, 0)
-
-    def addItems(self, texts: list[str]) -> None:
-        for text in texts:
-            self.addItem(text)
-
-    def clear(self) -> None:
-        self.items, self.currentIndex = [], -1
-
-    def setItemText(self, index: int, text: str) -> None:
-        self.items[index] = text
-
-    def setCurrentIndex(self, index: int) -> None:
-        self.currentIndex = index
-        self.currentIndexChanged.emit(index)
-
-
-class Button(Widget):
-    def __init__(self, text: str = "") -> None:
-        super().__init__()
-        self.label = text
-
-
-class Item:
-    def __init__(self, text: str = "") -> None:
-        self._text, self._data, self._state = text, None, 0
-        self.tooltip = ""
-        self.foreground = None
-
-    def setForeground(self, brush: Any) -> None:
-        self.foreground = brush
-
-    def setTextAlignment(self, flags: int) -> None:
-        self.alignment = flags
-
-    def text(self) -> str:
-        return self._text
-
-    def setText(self, text: str) -> None:
-        self._text = text
-
-    def setToolTip(self, text: str) -> None:
-        self.tooltip = text
-
-    def toolTip(self) -> str:
-        return self.tooltip
-
-    def setData(self, role: int, value: Any) -> None:
-        self._data = value
-
-    def data(self, role: int) -> Any:
-        return self._data
-
-    def setCheckState(self, state: int) -> None:
-        self._state = state
-
-    def checkState(self) -> int:
-        return self._state
-
-    def __getattr__(self, name: str) -> Any:
-        return lambda *args, **kwargs: None
-
-
-class ListWidget(Widget):
-    def __init__(self) -> None:
-        super().__init__()
-        self.items: list[Item] = []
-
-    @property
-    def count(self) -> int:
-        return len(self.items)
-
-    def item(self, row: int) -> Item:
-        return self.items[row]
-
-    def addItem(self, item: Item) -> None:
-        self.items.append(item)
-
-    def clear(self) -> None:
-        self.items = []
-
-
-class Table(Widget):
-    def __init__(self, rows: int = 0, columns: int = 0) -> None:
-        super().__init__()
-        self.cells: dict[tuple[int, int], Item] = {}
-        self.rows = rows
-
-    def setRowCount(self, rows: int) -> None:
-        self.rows = rows
-        self.cells = {k: v for k, v in self.cells.items() if k[0] < rows}
-
-    def setItem(self, row: int, column: int, item: Item) -> None:
-        self.cells[(row, column)] = item
-
-    def row_texts(self) -> list[list[str]]:
-        columns = max((c for _, c in self.cells), default=-1) + 1
-        return [
-            [self.cells[(r, c)].text() for c in range(columns)]
-            for r in range(self.rows)
-        ]
-
-    def colors(self) -> list[Any]:
-        """Foreground colour value of the last cell of each row."""
-        columns = max((c for _, c in self.cells), default=-1) + 1
-        return [
-            self.cells[(r, columns - 1)].foreground.color().value
-            for r in range(self.rows)
-        ]
-
-
-class Timer(Widget):
-    def __init__(self, *args: Any) -> None:
-        super().__init__()
-        self.starts, self.active = 0, False
-
-    def start(self, *args: Any) -> None:
-        self.starts += 1
-        self.active = True
-
-    def stop(self) -> None:
-        self.active = False
-
-
-class Dialog(Widget):
-    _window_flags = 3  # Qt.Dialog
-    registry: ClassVar[list[Any]] = []
-
-    def __init__(self, parent: Any = None) -> None:
-        super().__init__()
-        self.deleted = self.shown = False
-        self.palette = Palette()
-        self.core_closed = 0
-        Dialog.registry.append(self)
-
-    def closeEvent(self, event: Any) -> None:
-        self.core_closed += 1
-
-    def close(self) -> bool:
-        self.closeEvent(object())
-        return True
-
-    def show(self) -> None:
-        self.shown = True
-
-    def deleteLater(self) -> None:
-        self.deleted = True
 
 
 class Transform:
@@ -378,55 +64,6 @@ class Transform:
 
     def isAffine(self) -> bool:
         return self.affine
-
-
-def make_qt() -> ModuleType:
-    qt = ModuleType("PythonQt")
-    core = NS(
-        QPointF=lambda x, y: NS(x=lambda: x, y=lambda: y),
-        QDateTime=NS(currentDateTimeUtc=lambda: "UTC stamp"),
-        QTimer=Timer,
-        Qt=NS(
-            WindowStaysOnTopHint=0x40000,
-            Horizontal=1,
-            AlignRight=2,
-            AlignVCenter=0x80,
-            ScrollBarAlwaysOff=3,
-            ItemIsEnabled=4,
-            ItemIsUserCheckable=8,
-            UserRole=32,
-            Checked=2,
-            Unchecked=0,
-            CaseInsensitive=0,
-            MatchContains=1,
-        ),
-    )
-    gui = NS(
-        QDialog=Dialog,
-        QLabel=Label,
-        QLineEdit=LineEdit,
-        QPlainTextEdit=PlainText,
-        QCheckBox=CheckBox,
-        QComboBox=Combo,
-        QPushButton=Button,
-        QTableWidget=Table,
-        QTableWidgetItem=Item,
-        QListWidget=ListWidget,
-        QListWidgetItem=Item,
-        QVBoxLayout=Widget,
-        QHBoxLayout=Widget,
-        QGridLayout=Widget,
-        QCompleter=Widget,
-        QFontDatabase=NS(FixedFont=0, systemFont=lambda kind: Font()),
-        QPalette=Palette,
-        QColor=Color,
-        QBrush=lambda color: NS(color=lambda: color),
-        QTransform=Transform,
-        QAbstractItemView=NS(NoEditTriggers=0, NoSelection=0),
-        QHeaderView=NS(Stretch=0, ResizeToContents=1),
-    )
-    qt.QtCore, qt.QtGui = core, gui
-    return qt
 
 
 # ---------------------------------------------------------------- font fakes
@@ -770,10 +407,9 @@ class World:
 
 
 @pytest.fixture
-def world(monkeypatch: pytest.MonkeyPatch) -> World:
-    """Install fake native modules; reset fly, fontlabapp and echopy around the test."""
+def world(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> World:
+    """Bind the real App and offscreen Qt to a fresh native font double."""
     w = World()
-    qt = make_qt()
     fontlab = ModuleType("fontlab")
     fontlab.flWorkspace = NS(
         instance=lambda: NS(currentPackage=None if w.no_font else w.package)
@@ -796,7 +432,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
     fontlab.flNode = NS(NodeKind={"SmoothMask": SMOOTH})
     fontlab.CurrentGlyph = lambda: w.glyphs[w.selected[0]] if w.selected else None
     fontlab.CurrentFont = lambda: NS(glyphs=[NS(name=n, unicodes=[]) for n in w.glyphs])
-    fontlab.MainWindow = lambda: NS(palette=Palette())
+    fontlab.MainWindow = lambda: None
     fontlab.UpdateAll = lambda: w.events.append(("update-all",))
     fontlab.flGlyph = NS(updatedFgGlyphs=lambda: tuple(w.pending))
 
@@ -820,17 +456,10 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
     # and put the snapshot back afterwards (monkeypatch restores what it deleted).
     for key in [k for k in sys.modules if k.split(".")[0] in ISOLATED]:
         monkeypatch.delitem(sys.modules, key)
-    echopy = ModuleType("echopy")
-    echopy.__path__ = []  # a package, so `echopy.fontpr` resolves from sys.modules
-    fontpr = ModuleType("echopy.fontpr")
-    fontpr.call = w.call
-    echopy.fontpr = fontpr
     for name, module in (
-        ("PythonQt", qt),
         ("fontlab", fontlab),
         ("FL", native),
-        ("echopy", echopy),
-        ("echopy.fontpr", fontpr),
+        ("fontpr", NS(call=w.call)),
     ):
         monkeypatch.setitem(sys.modules, name, module)
     monkeypatch.setattr(
@@ -838,54 +467,59 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
         "meta_path",
         [f for f in sys.meta_path if not getattr(f, "_fontlab_fly_alias", False)],
     )
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    Dialog.registry.clear()
+    w.host = request.getfixturevalue("studio_host")
+    from fontlabapp import _native
+    from fontlabapp.core import scripting
+    from fontlabapp.studios.component_studio import _shared
+    from PySide6.QtGui import QBrush
+
+    monkeypatch.setattr(scripting, "_native", _native)
+    monkeypatch.setattr(
+        scripting, "names_font_glyphs", lambda: [(n, []) for n in w.glyphs]
+    )
+    monkeypatch.setattr(_shared.backends().panel, "ink", QBrush)
     yield w
     for key in [k for k in sys.modules if k.split(".")[0] in ISOLATED]:
         del sys.modules[key]
 
 
-def load(name: str) -> dict[str, Any]:
-    namespace = runpy.run_path(str(FOLDER / f"{name}.py"), run_name="inspection")
-    scripting = namespace["scripting"]
-    assert scripting.__name__ == "fontlabapp.core.scripting", (
-        "the real App helper, not a copy"
-    )
-    assert scripting._native.__module__ == "fontlabapp", "unpatched native loader"
-    assert scripting.__file__.endswith("fontlabapp/core/scripting.py")
-    for module in ("history", "edit_guards", "component_writer", "component_panel"):
-        if module in namespace:  # only the App module, never a copy
-            assert namespace[module] is app(module), module
-    assert namespace["component_writer"] is app("component_writer")
-    return namespace
+def load(name: str) -> ModuleType:
+    module = PANELS[name][0]
+    studio = "component_audit" if module == "nested" else "component_studio"
+    return importlib.import_module(f"fontlabapp.studios.{studio}.{module}")
 
 
 def app(module: str) -> Any:
-    """The real App module that the scripts of this test use (fresh per test)."""
     return importlib.import_module(app_module_name(module))
 
 
-def kernel(ns: dict[str, Any], key: str) -> Any:
-    """A kernel name from fly.ap.components.writer.
+def panel_of(world: World, name: str) -> Any:
+    from fontlabapp import fontui
+    from fontlabapp.studios import TabSpec
+    from fontlabapp.studios._kerning import Tool
 
-    A script must not keep a private copy of a name that the App holds.
-    """
-    assert key not in ns, f"{key} must come from fly.ap.components.writer"
-    return getattr(ns["component_writer"], key)
-
-
-def panel_of(name: str) -> tuple[Any, dict[str, Any]]:
-    namespace = load(name)
-    return namespace["main"](), namespace
+    title = "Component Audit" if name == "Nested Finder" else "Component Studio"
+    shell = fontui.app_shell(
+        title, "tglyph", package=lambda: None if world.no_font else world.package
+    )
+    world.host.qt.owned.append(shell)
+    tool = Tool(shell, title)
+    tool.selected_names = lambda: list(world.selected)
+    panel = getattr(load(name), PANELS[name][1])(tool)
+    shell.add_tab(TabSpec(name, lambda owner: panel.widget))
+    tool.reload()
+    return panel
 
 
 def texts(panel: Any) -> list[list[str]]:
-    return panel.table.row_texts()
+    return [
+        [f"{glyph} · {master}" if master else glyph, *cells]
+        for glyph, master, cells in panel.grid.rows
+    ]
 
 
 def press(panel: Any) -> None:
-    """Click Apply the way Qt does: through the guarded slot."""
-    panel.apply_button.clicked.emit()
+    panel.apply_button.click()
 
 
 def one_step(
@@ -916,152 +550,16 @@ def retained_of(shapes: list[Any]) -> list[str]:
     return [f"{kind}-{s.id}" for s in shapes for kind in ("shape", "data", "builder")]
 
 
-# ---------------------------------------------------------------- menu shape
-JARGON = [
-    "issue 122",
-    "issue122",
-    "S4",
-    "D22",
-    "D11",
-    "S-L4",
-    "reviewed App",
-    "see fragment",
-    "fragment",
-    "Batch S",
-    "AGENTS.md",
-    "landmine",
-]
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_script_when_parsed_then_python311_syntax_header_and_sections(
-    name: str,
-) -> None:
-    source = (FOLDER / f"{name}.py").read_text()
-    tree = ast.parse(source, feature_version=(3, 11))
-    lines = source.splitlines()
-    assert lines[0] == f"# this_file: Scripts/Components/{name}.py", "this_file header"
-    assert lines[1] == "# SPDX-License-Identifier: Apache-2.0"
-    assert lines[2] == f"# FLM: Components · {name}"
-    doc = ast.get_docstring(tree) or ""
-    for section in ("What", "How", "Why", "Use", "Benefit", "Safety", "Source"):
-        assert f"\n\n{section}: " in doc, f"{name}: docstring lacks paragraph {section}"
-    assert "\n\n- " in doc, "Markdown needs a blank line before the Safety list"
-    assert f"{STEMS[name]}.py" in doc, "credit names the rescued sample"
-    assert "the author's own FontLab sample" in doc and "Apache-2.0" in doc
-    functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-    untyped = [
-        f.name
-        for f in functions
-        if f.returns is None
-        and f.name != "__init__"
-        or any(a.annotation is None for a in f.args.args if a.arg != "self")
-    ]
-    assert not untyped, f"{name}: functions without full type hints: {untyped}"
-    calls = {
-        getattr(n.func, "attr", "") for n in ast.walk(tree) if isinstance(n, ast.Call)
-    }
-    assert "UpdateAll" not in calls, "no UpdateAll after writes (fl#8537)"
-    assert not calls & {"clone", "cloneCustom", "removeAllShapes"}, (
-        "no shape clones and no removeAllShapes"
-    )
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_public_text_when_read_then_has_no_internal_process_wording(name: str) -> None:
-    source = (FOLDER / f"{name}.py").read_text()
-    found = [word for word in JARGON if word in source]
-    assert not found, f"{name}: internal wording {found}"
-    cited = ("fl#8516", "fl#8537", "fl#8538", "fl#7641")
-    for issue in cited:
-        source = source.replace(issue, "")
-    assert "fl#" not in source, (
-        "cite only the public FontLab issues this file relies on"
-    )
-
-
-BUILD_UNDO = (
-    "FontLab's builder writes each layer itself, so Edit > Undo of a rebuilt "
-    "existing layer depends on FontLab; Undo of a new glyph is FontLab's Add Glyph step."
-)
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_public_text_when_read_then_promises_no_unmeasured_undo(name: str) -> None:
-    source = (FOLDER / f"{name}.py").read_text()
-    doc = " ".join((ast.get_docstring(ast.parse(source)) or "").split())
-    assert "Edit > Undo restores" not in source, "no unmeasured Undo promise"
-    assert "not yet verified" not in doc, "no acceptance-status line"
-    assert "bring it back" not in doc, "no unmeasured Undo promise"
-    if name in EJECTORS:
-        assert "recorded as one Undo step" in doc, "the design intent, not a promise"
-        assert "Edit > Undo of removed components depends on FontLab (fl#7641)." in doc
-        assert "not yet copied back" in doc, "say what a native copy still drops"
-    if name == "Build From Recipes":
-        assert BUILD_UNDO in doc, doc
-        assert "PER BUILT LAYER" not in source and 'auto layers"' not in source
-
-
-# Members of QWidget/QDialog/QPaintDevice that a Python subclass must not shadow:
-# PythonQt raises "Slot ... can not be overwritten".
-NATIVE_MEMBERS = {
-    "metric", "update", "layout", "font", "palette", "parent", "style", "size",
-    "pos", "width", "height", "geometry", "show", "hide", "open", "done", "accept",
-    "reject", "exec", "repaint", "move", "resize", "rect", "title", "name",
-    "windowTitle", "objectName", "children", "focus", "enabled", "visible",
-    "actions", "cursor", "locale", "mask", "scroll", "find", "close",
-}  # fmt: skip
-PANEL_ONLY = {"close"}  # inherited, never redefined
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_panel_attributes_when_assigned_then_never_shadow_native_members(
-    name: str,
-) -> None:
-    tree = ast.parse((FOLDER / f"{name}.py").read_text())
-    panels = [
-        cls
-        for cls in ast.walk(tree)
-        if isinstance(cls, ast.ClassDef)
-        and cls.name not in {"Change", "Plan", "Line", "Result"}
-        and not cls.name.endswith("Editor")
-    ]
-    assigned = {
-        node.attr
-        for cls in panels
-        for node in ast.walk(cls)
-        if isinstance(node, ast.Attribute)
-        and isinstance(node.ctx, ast.Store)
-        and isinstance(node.value, ast.Name)
-        and node.value.id == "self"
-    }
-    defined = {
-        node.name
-        for cls in panels
-        for node in cls.body
-        if isinstance(node, ast.FunctionDef)
-    }
-    clash = (assigned | defined) & (NATIVE_MEMBERS - PANEL_ONLY)
-    assert not clash, clash
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_import_when_loaded_then_nothing_opens_until_main(
-    world: World, name: str
-) -> None:
-    load(name)
-    assert Dialog.registry == [], "import must not create a window"
-    assert world.calls == [], "import must not call FontLab's data tools"
-
-
 @pytest.mark.parametrize("name", NAMES)
 def test_panel_when_no_font_then_diagnoses_and_blocks_apply(
     world: World, name: str
 ) -> None:
     world.no_font = True
-    panel, _ = panel_of(name)
-    assert panel.subtitle.text == "Open a font first."
-    assert not panel.apply_button.enabled and panel.close_button.enabled
+    panel = panel_of(world, name)
+    assert panel.subtitle.text() == "Open a font first."
+    assert (
+        not panel.apply_button.isEnabled() and panel.tool.shell.close_button.isEnabled()
+    )
     assert world.notifications() == []
 
 
@@ -1070,75 +568,21 @@ def test_panel_when_nothing_selected_then_asks_for_selection(
     world: World, name: str
 ) -> None:
     world.glyph("A", shapes={"Light": [("o", [[(0, 0, 0)]])]}, select=False)
-    panel, _ = panel_of(name)
-    assert "Select glyphs" in panel.subtitle.text
-    assert not panel.apply_button.enabled
+    panel = panel_of(world, name)
+    assert "Select glyphs" in panel.subtitle.text()
+    assert not panel.apply_button.isEnabled()
 
 
 @pytest.mark.parametrize("name", NAMES)
-def test_panel_when_closed_then_disconnects_deletes_and_unregisters(
+def test_panel_when_closed_then_shell_and_owned_tab_close(
     world: World, name: str
 ) -> None:
-    world.glyph("A", shapes={"Light": [("o", [[(0, 0, 0)]])]})
-    panel, namespace = panel_of(name)
-    assert sys._fontlab_samples[namespace["KEY"]] is panel and panel.shown
-    assert panel._connections, "signals must be tracked for disconnect"
-    again = namespace["main"]()
-    assert again is not panel and panel.deleted, "second main replaces the first panel"
-    panel = again
-    signals = [s for s, _ in panel._connections]
-    panel.close_button.clicked.emit()
-    assert panel.deleted and not panel._connections
-    assert all(s.slots == [] for s in signals), "every owned slot disconnected"
-    assert namespace["KEY"] not in sys._fontlab_samples
-
-
-def test_real_app_names_when_imported_from_installed_app_then_all_exist() -> None:
-    used = app_names_used([FOLDER / f"{name}.py" for name in NAMES])
-    assert {"commit", "scan_auto_facts", "refusal"} <= used[
-        "fly.ap.core.history.glyphs"
-    ]
-    assert used["fly.ap.core.edit_guards"] == {
-        "pending_updates",
-        "pending_note",
-        "disclose",
-    }
-    assert {
-        "EjectEditor",
-        "MoveEditor",
-        "copy_problem",
-        "Editor",
-    } <= used["fly.ap.components.writer"]
-    assert "panel_type" in used["fly.ap.components.panel.model"]
-    check_real_app_names(used)
-
-
-#: Names that live in the App; no script may hold a private copy.
-SHARED = {
-    "Change", "Plan", "Planner", "Work", "Editor", "EjectEditor", "MoveEditor",
-    "collect", "require_safe", "blocked_rows", "apply_work", "settle", "shown",
-    "refreshed", "keep_raw_state", "eject", "copy_problem", "part_counts",
-    "parts_text", "MAX_DEPTH", "EPSILON", "plain_move", "half_up", "plural",
-    "fmt", "layer_of", "components", "base_of", "offset", "offset_text",
-    "shape_index", "ComponentPanel", "ink", "muted", "readable_palette",
-    "ERROR_COLOR", "MAX_ROWS",
-}  # fmt: skip
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_script_when_loaded_then_kernel_and_panel_are_the_app_modules(
-    world: World, name: str
-) -> None:
-    ns = load(name)
-    assert ns["component_writer"].__name__ == "fontlabapp.components.writer"
-    assert ns["component_writer"].__file__.endswith("fontlabapp/components/writer.py")
-    assert ns["component_panel"].__name__ == "fontlabapp.components.panel.model"
-    panel = ns["main"]()
-    base = ns["component_panel"].panel_type()
-    assert (
-        isinstance(panel, base) and base.__module__ == "fontlabapp.components.panel.ui"
-    )
-    assert not SHARED & set(ns), f"private copies left: {SHARED & set(ns)}"
+    panel = panel_of(world, name)
+    shell = panel.tool.shell
+    assert panel.grid in shell.children and shell.connections
+    shell.close_button.click()
+    assert shell.closed and panel.grid.closed
+    assert not shell.children and not shell.connections
 
 
 # ---------------------------------------------------------------- fixtures
@@ -1164,7 +608,7 @@ def accented(world: World, select: bool = True) -> Glyph:
 
 
 # ---------------------------------------------------------------- shared write rules
-def plan_for(name: str, ns: dict, world: World, glyph: str = "Aacute") -> Any:
+def plan_for(name: str, world: World, glyph: str = "Aacute") -> Any:
     """The work list that each writer plans for the accented fixture (Light only)."""
     shapes = world.layer(glyph).shapes
     edits = {
@@ -1177,42 +621,37 @@ def plan_for(name: str, ns: dict, world: World, glyph: str = "Aacute") -> Any:
     return [(world.glyphs[glyph], world.layer(glyph), edits)]
 
 
-def editor_for(name: str, ns: dict, world: World) -> Any:
-    panel_class = {
-        "Copy Offsets Between Masters": "MoveEditor",
-        "Decompose": "EjectEditor",
-        "Nested Finder": "EjectEditor",
-        "Replace Reference": "ReplaceEditor",
-        "Unlock Lock": "LockEditor",
-    }[name]
-    if panel_class == "EjectEditor":
-        return kernel(ns, panel_class)(unlock=False)
-    if panel_class == "MoveEditor":
-        return kernel(ns, panel_class)()
-    if panel_class == "LockEditor":
-        return ns[panel_class](world.package)
-    return ns[panel_class]()
+def editor_for(name: str, ns: ModuleType, world: World) -> Any:
+    if name in EJECTORS:
+        return app("component_writer").EjectEditor(unlock=name == "Decompose")
+    if name == "Copy Offsets Between Masters":
+        return app("component_writer").MoveEditor()
+    if name == "Unlock Lock":
+        return ns.LockEditor(world.package)
+    return ns.ReplaceEditor()
 
 
 @pytest.mark.parametrize("name", WRITERS)
+@pytest.mark.parametrize("pending", [(), (41,)])
 def test_apply_work_when_written_then_one_undo_step_of_layer_and_glyph(
-    world: World, name: str
+    world: World, name: str, pending: tuple[int, ...]
 ) -> None:
     accented(world)
+    world.pending.extend(pending)
     ns = load(name)
     facts = app("history").scan_auto_facts(world.package)
-    work = plan_for(name, ns, world)
+    work = plan_for(name, world)
     removed = [world.layer("Aacute").shapes[0]] if name in EJECTORS else []
-    result = kernel(ns, "apply_work")(
-        work, ns["TITLE"], facts, editor_for(name, ns, world)
+    result = app("component_writer").apply_work(
+        work, name, facts, editor_for(name, ns, world)
     )
     assert result == {
-        "pending_note": "",
+        "pending_note": app("edit_guards").pending_note(pending),
         "edits": 1,
         "layers": 1,
-        "pending_updates": (),
+        "pending_updates": pending,
     }
-    one_step(world, ns["TITLE"], ["Aacute/Light"], ["Aacute"], retained_of(removed))
+    one_step(world, name, ["Aacute/Light"], ["Aacute"], retained_of(removed))
     assert ("changed", "Aacute/Light") in world.events, "layer settled inside history"
     assert "update-all" not in [e[0] for e in world.events]
 
@@ -1224,13 +663,13 @@ def test_apply_work_when_write_fails_then_undo_hint_and_history_closed(
     accented(world)
     ns = load(name)
     facts = app("history").scan_auto_facts(world.package)
-    work = plan_for(name, ns, world)
+    work = plan_for(name, world)
     editor = editor_for(name, ns, world)
     steps = [(layer, editor.prepare(layer, edits)) for _, layer, edits in work]
     editor.prepare = lambda layer, edits: steps[0][1]
     world.fail_write = True
     with pytest.raises(app("history").PartialWriteError, match="use Edit > Undo"):
-        kernel(ns, "apply_work")(work, ns["TITLE"], facts, editor)
+        app("component_writer").apply_work(work, name, facts, editor)
     assert len(world.notifications()) == 1, "the partial edit stays one Undo step"
 
 
@@ -1241,14 +680,14 @@ def test_apply_work_when_font_ignores_write_then_read_back_reports(
     accented(world)
     ns = load(name)
     facts = app("history").scan_auto_facts(world.package)
-    work = plan_for(name, ns, world)
+    work = plan_for(name, world)
     editor = editor_for(name, ns, world)
     if name in {"Decompose", "Nested Finder"}:
         editor.write = lambda layer, steps: None  # FontLab kept the component
     else:
         world.ignore_writes = True
     with pytest.raises(RuntimeError, match="did not store 1 change"):
-        kernel(ns, "apply_work")(work, ns["TITLE"], facts, editor)
+        app("component_writer").apply_work(work, name, facts, editor)
 
 
 @pytest.mark.parametrize("name", WRITERS)
@@ -1258,10 +697,9 @@ def test_require_safe_when_glyph_is_base_of_auto_composite_then_refuses(
     accented(world)
     world.glyph("Aacutedot", shapes={"Light": [("c", "Aacute", 0, 0)]},
                 auto=("Light",), select=False)  # fmt: skip
-    ns = load(name)
     facts = app("history").scan_auto_facts(world.package)
     with pytest.raises(ValueError, match="Aacutedot"):
-        kernel(ns, "require_safe")(plan_for(name, ns, world), facts)
+        app("component_writer").require_safe(plan_for(name, world), facts)
     assert world.history() == []
 
 
@@ -1276,7 +714,7 @@ def test_panel_when_glyph_updates_are_queued_then_discloses_and_never_clears_the
         world.glyph(
             "Nested", shapes={m: [("c", "Aacute", 5, 0)] for m in world.masters}
         )
-    panel, _ = panel_of(name)
+    panel = panel_of(world, name)
     if name == "Replace Reference":
         panel.old_edit.setText("acute")
         panel.new_edit.setText("A")
@@ -1286,9 +724,9 @@ def test_panel_when_glyph_updates_are_queued_then_discloses_and_never_clears_the
     assert world.pending == [41]
     assert bool(world.history()) == bool(panel.last_result["edits"])
     assert (
-        panel.last_result["pending_updates"] == (41,)
-        and "modification dates of 1 other glyph" in panel.status.text
-        and panel.last_result["pending_note"] in panel.status.text
+        "modification dates of 1 other glyph" in panel.tool.status
+        and panel.last_result["pending_note"] == app("edit_guards").pending_note((41,))
+        and panel.last_result["pending_note"] in panel.tool.status
     )
 
 
@@ -1297,19 +735,18 @@ def test_collect_when_layer_is_auto_then_listed_skipped_and_never_written(
     world: World, name: str
 ) -> None:
     accented(world)
-    ns = load(name)
     world.layer("Aacute", "Bold").autoLayer = True
     glyph = world.glyphs["Aacute"]
 
     def planner(g: Any, master: str, layer: Any) -> list:
-        return [kernel(ns, "Change")("acute", "old", "new", "edit")]
+        return [app("component_writer").Change("acute", "old", "new", "edit")]
 
-    plan = kernel(ns, "collect")([glyph], ["Light", "Bold"], planner)
+    plan = app("component_writer").collect([glyph], ["Light", "Bold"], planner)
     assert plan.skipped == ["Aacute/Bold"]
     assert [layer.master for _, layer, _ in plan.work] == ["Light"]
     assert (
         "Aacute · Bold",
-        kernel(ns, "Change")("1 row", "", "auto layer, skipped"),
+        app("component_writer").Change("1 row", "", "auto layer, skipped"),
     ) in plan.rows
 
 
@@ -1318,10 +755,10 @@ def test_apply_when_font_changed_since_scan_then_refuses_without_history(
     world: World, name: str
 ) -> None:
     accented(world)
-    panel, _ = panel_of(name)
+    panel = panel_of(world, name)
     world.package.id = 8
-    press(panel)
-    assert "font changed" in panel.status.text
+    assert not panel.apply()
+    assert "font changed" in panel.tool.status
     assert world.history() == []
 
 
@@ -1418,12 +855,12 @@ def test_offset_changes_when_scaled_then_x_follows_width_ratio(world: World) -> 
     world.layer("Aacute", "Light").shapes[1]._transform = Transform(dx=40, dy=-12)
     world.layer("Aacute", "Bold").advanceWidth = 600
     source, target = world.layer("Aacute", "Light"), world.layer("Aacute", "Bold")
-    plain = ns["offset_changes"](source, target, False)
+    plain = ns.offset_changes(source, target, False)
     assert [(r.name, r.new) for r in plain] == [("A", "same"), ("acute", "40, -12")]
-    scaled = ns["offset_changes"](source, target, True)
+    scaled = ns.offset_changes(source, target, True)
     assert scaled[1].new == "48, -12" and scaled[1].edit[1] == (48.0, -12.0)
     target.add(world.make(("c", "grave", 0, 0)))
-    mismatch = ns["offset_changes"](source, target, False)
+    mismatch = ns.offset_changes(source, target, False)
     assert [(r.new, r.edit) for r in mismatch] == [("different components, kept", None)]
 
 
@@ -1432,29 +869,34 @@ def test_copy_panel_when_applied_then_targets_get_source_offsets(
 ) -> None:
     accented(world)
     world.layer("Aacute", "Light").shapes[1]._transform = Transform(dx=40, dy=-12)
-    panel, _ = panel_of("Copy Offsets Between Masters")
+    panel = panel_of(world, "Copy Offsets Between Masters")
     assert panel.chosen_masters() == ["Bold"]
     assert texts(panel) == [
-        ["Aacute · Bold", "A", "0, 0", "Skipped"],
+        ["Aacute · Bold", "A", "0, 0", "same"],
         ["Aacute · Bold", "acute", "10, 10", "40, -12"],
     ]
-    assert panel.table.cells[0, 3].toolTip() == "same"
     press(panel)
     bold = world.layer("Aacute", "Bold").shapes[1]
     assert (bold.transform.dx(), bold.transform.dy()) == (40, -12)
-    one_step(world, "Copy Component Offsets", ["Aacute/Bold"], ["Aacute"])
+    one_step(
+        world,
+        "Component Studio: copy component offsets Aacute",
+        ["Aacute/Bold"],
+        ["Aacute"],
+    )
 
 
 def test_copy_panel_when_no_target_ticked_then_explains_and_blocks(
     world: World,
 ) -> None:
     accented(world)
-    panel, _ = panel_of("Copy Offsets Between Masters")
+    panel = panel_of(world, "Copy Offsets Between Masters")
     item = panel.target_list.item(0)
-    item.setCheckState(0)
-    panel.target_list.itemChanged.emit(item)
-    assert panel.status.text == "Tick at least one target master."
-    assert not panel.apply_button.enabled
+    from PySide6.QtCore import Qt
+
+    item.setCheckState(Qt.Unchecked)
+    assert panel.count.text() == "Tick at least one target master."
+    assert not panel.apply_button.isEnabled()
 
 
 # ---------------------------------------------------------------- Decompose
@@ -1464,14 +906,14 @@ def test_decompose_panel_when_applied_then_parts_replace_component_in_place(
     accented(world)
     world.layer("A").shapes[0].shapeData.note = "stem note"
     world.layer("A").shapes[0].name = "stem"
-    panel, _ = panel_of("Decompose")
+    panel = panel_of(world, "Decompose")
     removed = world.layer("Aacute").shapes
     assert texts(panel) == [
         ["Aacute · Light", "A", "1 contour"],
         ["Aacute · Light", "acute", "2 contours"],
     ]
     press(panel)
-    assert panel.status.text == "Decomposed 2 components on 1 layer", panel.status.text
+    assert "Decomposed 2 components on 1 layer" in panel.tool.status, panel.tool.status
     layer = world.layer("Aacute")
     assert [s.isComponent for s in layer.shapes] == [False, False]
     first, second = layer.shapes
@@ -1484,7 +926,7 @@ def test_decompose_panel_when_applied_then_parts_replace_component_in_place(
     assert [(n.x, n.y) for n in second.contours[1].nodes()] == [(20, 20)], "placed"
     assert not first._locked and not second._locked, "decomposed parts are unlocked"
     assert ("builder-update",) in world.events, "component cache refreshed first"
-    one_step(world, "Decompose Components", ["Aacute/Light"], ["Aacute"],
+    one_step(world, "Component Studio: decompose components Aacute", ["Aacute/Light"], ["Aacute"],
              retained_of(removed))  # fmt: skip
     assert world.layer("A").shapes[0].contours[0].nodes()[1].nodeState == SMOOTH
 
@@ -1495,8 +937,11 @@ def test_decompose_when_one_glyph_exceeds_preview_then_one_history_step(
     """A single composite cannot be split into smaller glyph selections."""
     accented(world, select=False)
     world.glyph("Many", shapes={"Light": [("c", "A", i, 0) for i in range(501)]})
-    panel, _ = panel_of("Decompose")
-    assert panel.apply_button.enabled and "501 component changes" in panel.status.text
+    panel = panel_of(world, "Decompose")
+    assert (
+        panel.apply_button.isEnabled() and "501 component changes" in panel.count.text()
+    )
+    assert len(panel.grid.rows) == 500
     press(panel)
     assert panel.last_result["edits"] == 501 and len(world.notifications()) == 1
     shapes = world.layer("Many").shapes
@@ -1508,7 +953,7 @@ def test_decompose_when_base_is_composite_then_one_level_and_says_press_again(
 ) -> None:
     accented(world, select=False)
     world.glyph("Aacutedot", shapes={m: [("c", "Aacute", 5, 0)] for m in world.masters})
-    panel, _ = panel_of("Decompose")
+    panel = panel_of(world, "Decompose")
     assert texts(panel) == [
         [
             "Aacutedot · Light",
@@ -1529,9 +974,9 @@ def test_decompose_when_builder_refuses_then_error_before_history(
 ) -> None:
     accented(world)
     world.builder_ok = False
-    panel, _ = panel_of("Decompose")
+    panel = panel_of(world, "Decompose")
     press(panel)
-    assert "could not refresh component" in panel.status.text
+    assert "could not refresh component" in panel.tool.status
     assert world.history() == []
 
 
@@ -1573,27 +1018,26 @@ def test_eject_when_base_cannot_be_copied_then_row_blocked_before_history(
     world: World, name: str, case: str
 ) -> None:
     expected = nested_chain(world, case)
-    panel, _ = panel_of(name)
+    panel = panel_of(world, name)
     panel.scope.setCurrentIndex(0)  # current master only
     row = texts(panel)[0]
-    assert row[:2] == ["X · Light", "B"] and row[-1] == "Blocked"
-    assert panel.table.cells[0, len(row) - 1].toolTip() == expected
-    assert not panel.apply_button.enabled
+    assert row[:2] == ["X · Light", "B"] and row[-1] == expected
+    assert not panel.apply_button.isEnabled()
     press(panel)
-    assert expected in panel.status.text, panel.status.text
+    assert expected in panel.count.text()
     assert world.history() == [] and ("builder-update",) not in world.events
 
 
 @pytest.mark.parametrize("name", EJECTORS)
 def test_eject_when_chain_is_plain_then_not_blocked(world: World, name: str) -> None:
     nested_chain(world, "plain")
-    panel, _ = panel_of(name)
+    panel = panel_of(world, name)
     panel.scope.setCurrentIndex(0)
     assert texts(panel) == [
         (["X · Light", "B", "C", "1 contour + 1 component"] if name == "Nested Finder"
          else ["X · Light", "B", "1 contour + 1 component (nested: press again)"])
     ]  # fmt: skip
-    assert panel.apply_button.enabled
+    assert panel.apply_button.isEnabled()
 
 
 # ---------------------------------------------------------------- Nested Finder
@@ -1608,10 +1052,10 @@ def test_nested_panel_when_whole_font_chosen_then_lists_and_unnests_one_level(
         },
         select=False,
     )
-    panel, _ = panel_of("Nested Finder")
+    panel = panel_of(world, "Nested Finder")
     # Selected glyphs by default: a whole-font batch is refused as soon as any
     # glyph is an auto owner or base. All masters by default, like the sample.
-    assert panel.glyph_scope.currentIndex == 0
+    assert panel.glyph_scope.currentIndex() == 0
     assert texts(panel) == [], "Selected glyphs: nothing is selected"
     panel.glyph_scope.setCurrentIndex(1)
     removed = [world.layer("Aacutedot", m).shapes[0] for m in world.masters]
@@ -1630,12 +1074,12 @@ def test_nested_panel_when_whole_font_chosen_then_lists_and_unnests_one_level(
         assert shapes[1].transform.dx() == 15
     one_step(
         world,
-        "Nested Components",
+        "Component Audit: unnest components Aacutedot",
         ["Aacutedot/Light", "Aacutedot/Bold"],
         ["Aacutedot"],
         retained_of(removed),
     )
-    assert panel.status.text == "Unnested 2 components on 2 layers"
+    assert "Unnested 2 components on 2 layers" in panel.tool.status
 
 
 # ---------------------------------------------------------------- Replace Reference
@@ -1649,11 +1093,11 @@ def test_replace_panel_when_applied_then_base_changes_and_placement_stays(
         select=False,
     )
     mark = world.layer("Aacute").shapes[1]
-    panel, _ = panel_of("Replace Reference")
-    assert panel.status.text == "Type both glyph names."
+    panel = panel_of(world, "Replace Reference")
+    assert panel.count.text() == "Type both glyph names."
     panel.old_edit.setText("acute")
     panel.new_edit.setText("acute.case")
-    assert not panel.apply_button.enabled and panel.timer.active, "debounced"
+    assert not panel.apply_button.isEnabled() and panel.timer.isActive(), "debounced"
     panel.timer.timeout.emit()
     assert texts(panel) == [["Aacute · Light", "acute", "10, 10", "acute.case"]]
     press(panel)
@@ -1661,7 +1105,12 @@ def test_replace_panel_when_applied_then_base_changes_and_placement_stays(
     assert mark.shapeData.componentGlyph == "acute.case"
     assert (mark.transform.dx(), mark.transform.dy()) == (10, 10)
     assert ("builder-update",) in world.events
-    one_step(world, "Replace Component Reference", ["Aacute/Light"], ["Aacute"])
+    one_step(
+        world,
+        "Component Studio: replace component reference Aacute",
+        ["Aacute/Light"],
+        ["Aacute"],
+    )
 
 
 def test_replace_changes_when_unsafe_then_blocked_with_reason(world: World) -> None:
@@ -1671,17 +1120,17 @@ def test_replace_changes_when_unsafe_then_blocked_with_reason(world: World) -> N
     ns = load("Replace Reference")
     facts = app("history").scan_auto_facts(world.package)
     glyph, light = world.glyphs["Aacute"], world.layer("Aacute")
-    cycle = ns["replace_changes"](
+    cycle = ns.replace_changes(
         world.package, glyph, light, "Light", ("acute", "acute.cap"), facts
     )
     assert "uses Aacute" in cycle[0].problem
     bold = world.layer("Aacute", "Bold")
-    missing = ns["replace_changes"](
+    missing = ns.replace_changes(
         world.package, glyph, bold, "Bold", ("acute", "acute.cap"), facts
     )
     assert missing[0].problem == "acute.cap has no layer Bold"
     light.shapes[1].shapeData.referenceCount = 2
-    shared = ns["replace_changes"](
+    shared = ns.replace_changes(
         world.package, glyph, light, "Light", ("acute", "A"), facts
     )
     assert shared[0].problem.startswith("shared element data")
@@ -1698,7 +1147,7 @@ def test_replace_changes_when_component_names_its_layer_then_checks_that_layer(
     facts = app("history").scan_auto_facts(world.package)
     bold = world.layer("Aacute", "Bold")
     bold.shapes[1].shapeData.componentLayer = "Light"
-    rows = ns["replace_changes"](
+    rows = ns.replace_changes(
         world.package, world.glyphs["Aacute"], bold, "Bold", ("acute", "acute.case"),
         facts,
     )  # fmt: skip
@@ -1711,25 +1160,25 @@ def test_replace_panel_when_cycle_appears_after_scan_then_apply_refuses(
     accented(world)
     world.glyph("acute.cap", shapes={m: [("o", [[(0, 0, 0)]])] for m in world.masters},
                 select=False)  # fmt: skip
-    panel, _ = panel_of("Replace Reference")
+    panel = panel_of(world, "Replace Reference")
     panel.old_edit.setText("acute")
     panel.new_edit.setText("acute.cap")
     panel.timer.timeout.emit()
-    assert panel.apply_button.enabled
+    assert panel.apply_button.isEnabled()
     world.layer("acute.cap").add(world.make(("c", "Aacute", 0, 0)))
     press(panel)
-    assert "uses Aacute" in panel.status.text, panel.status.text
+    assert "uses Aacute" in panel.tool.status, panel.tool.status
     assert world.history() == [], "fresh component data before planning the write"
 
 
 def test_replace_panel_when_new_glyph_missing_then_explains(world: World) -> None:
     accented(world)
-    panel, _ = panel_of("Replace Reference")
+    panel = panel_of(world, "Replace Reference")
     panel.old_edit.setText("acute")
     panel.new_edit.setText("nothing")
     panel.timer.timeout.emit()
-    assert panel.status.text == "No glyph named nothing."
-    assert not panel.apply_button.enabled
+    assert panel.count.text() == "No glyph named nothing."
+    assert not panel.apply_button.isEnabled()
 
 
 # ---------------------------------------------------------------- Unlock Lock
@@ -1740,33 +1189,34 @@ def test_lock_states_when_data_matches_then_own_flags_else_unknown(
     ns = load("Unlock Lock")
     layer = world.layer("Aacute")
     layer.shapes[1]._locked = True
-    stored = ns["explicit_locks"](world.package, "Aacute")
+    stored = ns.explicit_locks(world.package, "Aacute")
     assert world.calls[-1] == ("get_glyph", {"font_id": 70, "glyph_name": "Aacute"})
-    assert ns["lock_states"](layer, stored["Light"]) == [False, True]
+    assert ns.lock_states(layer, stored["Light"]) == [False, True]
     swapped = [("acute", False), ("A", True)]
-    assert ns["lock_states"](layer, swapped) == [None, None], "names must match"
-    assert ns["lock_states"](layer, [("A", False)]) == [None, None], "count must match"
-    assert ns["lock_states"](layer, None) == [None, None]
+    assert ns.lock_states(layer, swapped) == [None, None], "names must match"
+    assert ns.lock_states(layer, [("A", False)]) == [None, None], "count must match"
+    assert ns.lock_states(layer, None) == [None, None]
 
 
 def test_lock_panel_when_applied_then_sets_own_flag_and_reads_back(
     world: World,
 ) -> None:
     accented(world)
-    panel, _ = panel_of("Unlock Lock")
+    panel = panel_of(world, "Unlock Lock")
     assert texts(panel) == [
         ["Aacute · Light", "A", "unlocked", "locked"],
         ["Aacute · Light", "acute", "unlocked", "locked"],
     ], "the getter says locked for every component; the stored flags say otherwise"
     press(panel)
-    assert panel.status.text == "Changed 2 components on 1 layer", panel.status.text
+    assert "Changed 2 components on 1 layer" in panel.tool.status, panel.tool.status
     assert [s._locked for s in world.layer("Aacute").shapes] == [True, True]
     assert world.layer("Aacute", "Bold").shapes[0]._locked is False, (
         "current master only"
     )
-    one_step(world, "Lock and Unlock Components", ["Aacute/Light"], ["Aacute"])
-    assert texts(panel)[0][-1] == "Skipped"
-    assert panel.table.cells[0, 3].toolTip() == "already locked"
+    one_step(
+        world, "Component Studio: lock components Aacute", ["Aacute/Light"], ["Aacute"]
+    )
+    assert texts(panel)[0][-1] == "already locked"
     panel.action.setCurrentIndex(1)
     assert texts(panel)[0][2:] == ["locked", "unlocked"]
 
@@ -1776,23 +1226,21 @@ def test_lock_panel_when_data_does_not_match_then_unknown_and_no_write(
 ) -> None:
     accented(world)
     world.stored["Aacute"] = {"layers": [{"name": "Light", "elements": []}]}
-    panel, _ = panel_of("Unlock Lock")
+    panel = panel_of(world, "Unlock Lock")
     assert texts(panel) == [
-        ["Aacute · Light", "A", "unknown", "Skipped"],
-        ["Aacute · Light", "acute", "unknown", "Skipped"],
+        ["Aacute · Light", "A", "unknown", "unknown, kept"],
+        ["Aacute · Light", "acute", "unknown", "unknown, kept"],
     ]
-    for row in range(2):
-        assert panel.table.cells[row, 3].toolTip() == "unknown, kept"
-    assert not panel.apply_button.enabled
-    assert panel.status.text == "Nothing to change"
+    assert not panel.apply_button.isEnabled()
+    assert panel.count.text() == "Nothing to change"
 
 
 def test_lock_panel_when_data_tool_fails_then_error_and_apply_off(world: World) -> None:
     accented(world)
     world.stored["Aacute"] = {"status": "error", "error": "no such glyph"}
-    panel, _ = panel_of("Unlock Lock")
-    assert panel.status.text == "Error: no such glyph"
-    assert not panel.apply_button.enabled
+    panel = panel_of(world, "Unlock Lock")
+    assert "no such glyph" in panel.tool.status
+    assert not panel.apply_button.isEnabled()
 
 
 # ---------------------------------------------------------------- Build From Recipes
@@ -1800,7 +1248,7 @@ def test_parse_when_lines_given_then_names_both_anchors_and_flags_problems(
     world: World,
 ) -> None:
     ns = load("Build From Recipes")
-    lines = ns["parse"](
+    lines = ns.parse(
         "Aacute.alt = A + acute@acute  # comment\n"
         "\n"
         "fi = f & i\n"
@@ -1825,12 +1273,12 @@ def test_build_panel_when_checked_then_dry_run_with_package_id_and_options(
     world: World,
 ) -> None:
     accented(world, select=False)
-    panel, _ = panel_of("Build From Recipes")
+    panel = panel_of(world, "Build From Recipes")
     # Opening never reaches the builder: its dry run can refresh glyph data.
-    assert world.calls == [] and panel.status.text == "Press Check"
-    assert not panel.apply_button.enabled
+    assert world.calls == [] and panel.count.text() == "Press Check"
+    assert not panel.apply_button.isEnabled()
     assert not hasattr(panel, "auto"), "no auto-layer option (FontLab notifies it)"
-    panel.reload_button.clicked.emit()
+    panel.reloaded()
     assert world.calls == [
         (
             "build_glyph",
@@ -1848,13 +1296,15 @@ def test_build_panel_when_checked_then_dry_run_with_package_id_and_options(
     assert texts(panel) == [
         ["Aacute.alt · Light", "=A+acute@acute[_acute]", "valid: A + acute"]
     ]
-    assert panel.apply_button.enabled and panel.status.text == "1 of 1 layers ready"
+    assert (
+        panel.apply_button.isEnabled() and panel.count.text() == "1 of 1 layers ready"
+    )
     panel.recipes.setPlainText("Aacute.alt = A + acute@acute\nbroken\n")
-    assert not panel.apply_button.enabled
-    assert panel.status.text == "Recipes changed: press Check"
-    panel.reload_button.clicked.emit()
-    assert panel.status.text == "1 of 2 layers ready · fix the red lines"
-    assert panel.table.colors()[1] == "#d33"
+    assert not panel.apply_button.isEnabled()
+    assert panel.count.text() == "Recipes changed: press Check"
+    panel.reloaded()
+    assert panel.count.text() == "1 of 2 layers ready · fix the listed errors"
+    assert not panel.results[1].ok and "use: target" in texts(panel)[1][-1]
 
 
 def test_build_panel_when_built_then_reports_layers_and_masters_still_to_build(
@@ -1862,11 +1312,11 @@ def test_build_panel_when_built_then_reports_layers_and_masters_still_to_build(
 ) -> None:
     accented(world, select=False)
     world.glyph("Agrave", masters=("Light",), select=False)
-    panel, _ = panel_of("Build From Recipes")
+    panel = panel_of(world, "Build From Recipes")
     panel.scope.setCurrentIndex(1)
     panel.replace.setChecked(True)
     panel.recipes.setPlainText("Agrave = A + acute@top\nNew = A\n")
-    panel.reload_button.clicked.emit()
+    panel.reloaded()
     assert [row[-1] for row in texts(panel)] == [
         "valid: A + acute",
         "valid: adds layer Bold first",
@@ -1881,17 +1331,17 @@ def test_build_panel_when_built_then_reports_layers_and_masters_still_to_build(
         ("build", "Agrave", "Bold"),
         ("build", "New", "Light"),
     ]
-    assert [n[1] for n in world.notifications()] == ["Add Master Layers"], (
-        "the added layers are one Undo step; the builds are FontLab's own steps"
-    )
+    assert [n[1] for n in world.notifications()] == [
+        "Component Studio: add master layers Agrave"
+    ], "the added layers are one Undo step; the builds are FontLab's own steps"
     builds = [args for tool, args in world.calls if tool == "build_glyph"]
     assert builds and all(args["auto_layer"] is False for args in builds), (
         "never ask FontLab for an auto layer: it would notify an auto owner"
     )
-    assert panel.status.text == (
+    assert panel.tool.status == (
         "Built 3 layers · added 1 empty layer · "
         "1 master still to build: press Build again"
-    ), panel.status.text
+    ), panel.tool.status
 
 
 def test_build_panel_when_target_is_base_of_auto_then_refused_before_any_build(
@@ -1901,12 +1351,11 @@ def test_build_panel_when_target_is_base_of_auto_then_refused_before_any_build(
     world.glyph(
         "Adot", shapes={"Light": [("c", "A", 0, 0)]}, auto=("Light",), select=False
     )
-    panel, _ = panel_of("Build From Recipes")
+    panel = panel_of(world, "Build From Recipes")
     panel.recipes.setPlainText("A = acute\n")
-    panel.reload_button.clicked.emit()
-    assert texts(panel) == [["A", "=acute", "Blocked"]]
-    assert panel.table.cells[0, 2].toolTip() == "base of auto Adot"
-    assert not panel.apply_button.enabled
+    panel.reloaded()
+    assert texts(panel) == [["A", "=acute", "base of auto Adot"]]
+    assert not panel.apply_button.isEnabled()
     assert [c for c in world.calls if c[1]["glyph_name"] == "A"] == []
 
 
@@ -1914,28 +1363,29 @@ def test_build_panel_when_fontlab_fails_later_then_reports_and_keeps_others(
     world: World,
 ) -> None:
     accented(world, select=False)
-    panel, _ = panel_of("Build From Recipes")
+    panel = panel_of(world, "Build From Recipes")
     world.build_errors[("Aacute.alt", "Light")] = {
         "status": "error",
         "error": "no anchor",
     }
-    panel.reload_button.clicked.emit()
+    panel.reloaded()
     press(panel)
-    assert panel.status.text.endswith("1 failed: no anchor"), panel.status.text
-    assert panel.table.colors() == ["#d33"]
+    assert panel.tool.status.endswith("1 failed: no anchor"), panel.tool.status
+    assert not panel.results[0].ok and "no anchor" in texts(panel)[0][-1]
 
 
 def test_build_panel_when_updates_are_queued_then_builds_and_discloses(
     world: World,
 ) -> None:
     accented(world, select=False)
-    panel, _ = panel_of("Build From Recipes")
+    panel = panel_of(world, "Build From Recipes")
     world.pending.append(3)
     world.calls.clear()
+    panel.reloaded()
     press(panel)
     assert world.calls and world.pending == [3]
     assert (
         panel.last_result["pending_updates"] == (3,)
-        and "modification dates of 1 other glyph" in panel.status.text
-        and panel.last_result["pending_note"] in panel.status.text
+        and "modification dates of 1 other glyph" in panel.tool.status
+        and panel.last_result["pending_note"] in panel.tool.status
     )

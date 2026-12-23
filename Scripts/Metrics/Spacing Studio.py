@@ -1,20 +1,11 @@
 # this_file: Scripts/Metrics/Spacing Studio.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Metrics · Spacing Studio
-"""Spacing Studio: sidebearings you can judge in unkerned text.
-What: Balance the space on either side of a glyph, copy spacing from
-a reference glyph or adjust the spacing of an italic. Use Strings to
-check the rhythm of a line without kerning getting in the way.
-In Reference, sync sidebearings across masters using the same values
-or scale them in proportion to the width of the ink.
-How: Work on one master or all masters. When you move a base glyph,
-a composite that uses the moving base is left alone so the drawing
-does not receive the same adjustment twice.
-Use: Select related letters and compare them between straight and
-round neighbours. Choose a reference or set the sidebearings, then
-review the proposed changes before applying them. Check the string
-again. Edit > Undo reverses the spacing changes from that batch.
-The Strings window needs fontlabapp.fontui.tmetrics.
+"""Balance sidebearings and judge spacing in unkerned text.
+
+Select related letters. In Reference, copy spacing from a model glyph or
+scale it to the ink width. Check the result in Strings. Undo reverses the
+last spacing edit. The TMetrics window needs fontlabapp.fontui.tmetrics.
 """
 
 INSTALL_HINT = (

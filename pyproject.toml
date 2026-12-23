@@ -36,7 +36,6 @@ fallback_version = "0.1.0"
 
 [tool.ruff.lint.per-file-ignores]
 # Existing late imports and ambiguous names in these scripts.
-"Scripts/Anchors/Cloud View.py" = ["E741"]
 "Scripts/Kerning/Classes Browser.py" = ["E402", "E741"]
 "Scripts/Kerning/Compare Masters.py" = ["E402"]
 "Scripts/Kerning/Missing Pairs.py" = ["E402", "E741"]

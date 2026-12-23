@@ -2,6 +2,17 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14rm4 — 48 menu commands
+
+- Moved 17 anchor, component, guide and background actions into the
+  studios. Start From Scratch now previews and clears stickers by layer,
+  including backgrounds, and reports protected skips.
+- Proof → Show All Layers opens one row per glyph immediately.
+- Rewrote the 48 launcher descriptions and category guides, kept author
+  credits and added 18 entries to the [A–Z lookup](src_docs/md/moved.md).
+  The [round report](WORK.md#issue-280-t14rm4--2026-12-23) records the
+  frozen App revision, test migrations and offline results.
+
 ## 2026-12-23 — Issue 280 T14rm3 — Studio replacements, layer proofs and F1
 
 - Moved seven tools into Vertical Metrics, Layer Manager, Interpolation

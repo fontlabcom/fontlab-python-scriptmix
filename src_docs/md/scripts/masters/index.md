@@ -8,5 +8,4 @@
 - [Layer Manager](layer-manager.md)
 - [Reorder Shapes](reorder-shapes.md)
 - [Selection Layer Navigator](selection-layer-navigator.md)
-- [Transform Background](transform-background.md)
 - [Use Layer As Master](use-layer-as-master.md)

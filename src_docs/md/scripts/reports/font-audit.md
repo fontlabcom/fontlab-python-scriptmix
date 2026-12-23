@@ -6,16 +6,13 @@ categories: ["Reports"]
 
 # Font Audit
 
-Font Audit: a check on glyph coverage, names and character codes.
-What: Look for empty glyphs, gaps in case pairs and unexpected Unicode
-assignments. Review categories and compare letters in the preview.
-In Overview, select glyphs by mark colour or name suffix. In Coverage,
-check small caps or select glyphs by Unicode block. Use Unreferenced to find glyphs that
-other glyphs and features do not use.
-How: Refresh after editing or switching fonts to read the active font.
-Use: Start with the overview, then inspect the glyph list. Check the
-uppercase and lowercase pairs in a proof before adding missing letters.
-You can export results as CSV or copy category XML for a UFO file.
+Find empty glyphs, missing case partners and gaps in Unicode coverage.
+
+Start in Overview to select glyphs by mark colour or suffix. Use Empty to
+check blanks and Coverage to select a Unicode block. Refresh after edits.
+Reports and selections leave font data unchanged. Undo cannot recover an
+overwritten export.
+
 Credits: FontLab App contributors (Apache-2.0); mekkablue Casefolding Report
 workflow (Apache-2.0); Simon Cozens Categories to XML lib key workflow (MIT).
 See NOTICE for full source credits.
@@ -26,6 +23,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `42d6434ee2167cdec4af25c22f15601f4055b96d65cd0e542eb7e10840a3540f`
+SHA256: `dcbc3da4bac62271ba38ae6a2e41c845ff070f24a695e61aa1b5ef785489e6d5`
 
-This source is not committed at `623a5f643f88`; no immutable link is offered.
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

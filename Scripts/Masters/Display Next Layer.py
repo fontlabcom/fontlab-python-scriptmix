@@ -1,33 +1,10 @@
 # this_file: Scripts/Masters/Display Next Layer.py
 # SPDX-License-Identifier: Apache-2.0
-"""Show the next layer of each selected glyph in the Glyph window.
+"""Step forward through each selected glyph’s layers within its master.
 
-What it does:
-    Cycle the displayed layer of the selected glyph slot(s) to the next layer
-    of the same master. After the last layer, wrap to the first one.
-
-How it works:
-    FontLab binds a layer to a master by its name. The text before the first
-    "@" (or "#") identifies master and alternate layers. Backups use
-    <master> backup <suffix>; legacy @ and space-prefixed backups also take
-    part, resolved by the longest master prefix. Masks and service layers stay out.
-    The script reads the shown layer of each selected slot, lists the glyph layers
-    of the same master in glyph order, and picks the next one. A slot with an
-    explicit layer name gets the new name. A slot that follows the active layer
-    gets a new active layer for its glyph.
-
-Why this design:
-    - fly.ap.masters.inspect.model.associated_master resolves native layer names; the same
-      backup resolver as Restore Backup Layer adds plain backup names.
-    - All slots are planned first. One bad slot stops the run before any change.
-    - The script writes no font data. No Undo step is needed.
-
-How to use:
-    Open a Glyph window. Select a glyph. Run the script. Assign a shortcut to
-    this script and to "Display Previous Layer" to walk through backups fast.
-
-Benefit:
-    One key press compares master, backup and alternate layers in place.
+Select slots in the Glyph window to compare drawings and backups in place.
+Each slot advances independently and wraps to the first drawing. Only the
+view changes. Use Display Previous Layer to go back. No Undo step is added.
 
 Credit:
     Behaviour after Pedro Arilla's Glyphs script "Display next layer"

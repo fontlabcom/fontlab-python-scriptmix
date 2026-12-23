@@ -3,8 +3,6 @@
 """Check the anchor panels and Interpolation Doctor."""
 
 import importlib.util
-import sys
-from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -16,14 +14,11 @@ from test_components import (  # noqa: F401
     components,
 )
 from test_inspectors import Combo
+from test_issue122_S5 import anchor_world  # noqa: F401
 from test_masters import doctor, masters, studio_host  # noqa: F401
 from test_proof import Signal
 
-ROOT = Path(__file__).parents[1]
-TOOLS = [
-    ("Cloud View", "AnchorCloud"),
-    ("Mark Attachment Preview", "MarkPreview"),
-]
+PANELS = ("OverlaysTab", "MarkPreviewPanel")
 
 
 class AnchorCombo(Combo):
@@ -61,11 +56,6 @@ class AnchorItem(ComponentItem):
 class AnchorRect(Rect):
     def __init__(self, *values):
         super().__init__(*(values or (0, 0, 0, 0)))
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_complete_anchor_menu_exists(title, klass):
-    assert (ROOT / "Scripts/Anchors" / (title + ".py")).is_file(), title
 
 
 def test_compatibility_shows_every_master_and_preserves_captured_scope(doctor):  # noqa: F811
@@ -133,111 +123,128 @@ def anchors(components, monkeypatch, app_sources):  # noqa: F811 - imported pyte
                 ]
         return package, layers
 
-    def module(title):
-        spec = importlib.util.spec_from_file_location(
-            title, ROOT / "Scripts/Anchors" / (title + ".py")
-        )
-        result = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(result)
-        return result
-
-    components.font, components.module = font, module
+    components.font = font
     return components
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_anchor_no_font_panel_is_complete_visible_and_close_releases_signals(
-    anchors, monkeypatch, title, klass
-):
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    module = anchors.module(title)
-    dialog = module.main()
-    assert isinstance(dialog, getattr(module, klass))
-    assert hasattr(dialog, "status") and hasattr(dialog, "close_button")
-    assert dialog.last_error is None and not dialog._snapshot_valid
-    connections = list(dialog._connections)
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections and not sys._fontlab_samples
-    assert all(slot not in signal.slots for signal, slot in connections)
+@pytest.fixture
+def preview_font(world, monkeypatch):
+    from fontlabapp.anchors.inspect import model
+
+    for name, pin in (
+        ("H", ("top", 100, 700)),
+        ("O", ("_top", 20, 30)),
+        ("n", ("top", 200, 600)),
+    ):
+        world.glyph(name, anchors={m: [pin] for m in world.masters})
+    monkeypatch.setattr(model, "font_glyph_names", lambda: list(world.glyphs))
+    return world
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_anchor_complete_original_values_choices_and_paint(anchors, title, klass):
-    anchors.font()
-    module = anchors.module(title)
-    dialog = getattr(module, klass)()
-    assert dialog.last_error is None, dialog.last_error
-    assert dialog._snapshot_valid and dialog.masters == ["Bold", "Light"]
-    if klass == "AnchorCloud":
-        dialog.choose("top")
-        assert dialog.points == {
-            "Bold": [("H", 100, 700), ("n", 200, 600)],
-            "Light": [("H", 100, 700), ("n", 200, 600)],
-        }
-        assert len(dialog.view.panels) == 2
-        dialog.choose("_top")
-        assert dialog.points["Bold"] == [("O", 20, 30)]
-    else:
-        dialog.choose(base="H", mark="O", family="top")
-        assert dialog.offsets == {"Bold": (80, 670), "Light": (80, 670)}
-        assert len(dialog.view.panels) == 2
-        dialog.choose(base="n")
-        assert dialog.offsets == {"Bold": (180, 570), "Light": (180, 570)}
-    if hasattr(dialog, "view"):
-        dialog.view.paintEvent(None)
-        assert dialog.view.error is None
-        assert anchors.painter.ended
+@pytest.mark.parametrize("kind", PANELS)
+def test_no_font_then_close_releases_signals(world, kind):
+    world.no_font = True
+    panel = world.panel(kind)
+    note = panel.write_note if kind == "OverlaysTab" else panel.subtitle
+    assert "font" in note.text().lower()
+    assert world.shell.connections
+    world.shell.close()
+    assert world.shell.closed and not world.shell.connections and not world.events
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
+def test_cloud_switches_name_and_redraws_every_master(preview_font):
+    world = preview_font
+    panel = world.panel("OverlaysTab")
+    panel.show_cloud()
+    assert [(m, p) for m, _, p in panel.cloud_view.panels] == [
+        (m, [("H", 100, 700), ("n", 200, 600)]) for m in world.masters
+    ], world.shell.status.text()
+    panel.anchor.setCurrentText("_top")
+    assert [p for _, _, p in panel.cloud_view.panels] == [[("O", 20, 30)]] * 2
+    assert not world.events
+
+
+def test_mark_switches_base_and_recalculates_both_offsets(preview_font):
+    panel = preview_font.panel("MarkPreviewPanel")
+    assert panel.selected_pair() == ("H", "O", "top"), panel.subtitle.text()
+    assert panel.offsets == {"Light": (80, 670), "Bold": (80, 670)}
+    panel.base.setCurrentText("n")
+    assert panel.offsets == {"Light": (180, 570), "Bold": (180, 570)}
+    assert len(panel.view.panels) == 2 and not preview_font.events
+
+
+@pytest.mark.parametrize("kind", PANELS)
 @pytest.mark.parametrize(
-    "change", ["font", "closed", "master", "master_order", "membership", "anchor"]
+    "change",
+    [
+        "font",
+        "closed",
+        "master",
+        "master_order",
+        "membership",
+        "anchor",
+        "width",
+        "selector",
+    ],
 )
-def test_anchor_actual_slots_refuse_stale_source_and_release_all_caches(
-    anchors, title, klass, change
-):
-    package, layers = anchors.font()
-    dialog = getattr(anchors.module(title), klass)()
-    assert dialog._snapshot_valid, dialog.last_error
+def test_stale_selector_or_source_clears_the_drawing(preview_font, kind, change):
+    world = preview_font
+    panel = world.panel(kind)
+    cloud = kind == "OverlaysTab"
+    if cloud:
+        panel.show_cloud()
+    view = panel.cloud_view if cloud else panel.view
+    selector = panel.anchor if cloud else panel.base
+    assert view.panels, world.shell.status.text()
     if change == "font":
-        anchors.state.package = NS(id=999, isNull=False)
+        world.package.id += 1
     elif change == "closed":
-        anchors.state.package = None
+        world.no_font = True
     elif change == "master":
-        package.master = "Light"
+        world.package.master = "Bold"
     elif change == "master_order":
-        package.masters.reverse()
+        world.package.masters.reverse()
     elif change == "membership":
-        anchors.state.glyphs.reverse()
+        del world.glyphs["H"]
+    elif change == "anchor":
+        world.layer("H").anchors[0]._point = (100.01, 700)
+    elif change == "width":
+        world.layer("H").advanceWidth += 0.01
     else:
-        layers["H"]["Bold"].anchors[0].point.x = lambda: 100.01
-    selected = set(anchors.state.selected)
-    if klass == "AnchorCloud":
-        dialog.name.setCurrentIndex(1)
+        selector.blockSignals(True)
+        selector.setCurrentIndex(1)
+        selector.blockSignals(False)
+    with pytest.raises(ValueError):
+        view.before_draw()
+    assert not view.panels
+    selector.setCurrentIndex(1)
+    selector.setCurrentIndex(0)
+    assert not view.panels and not world.events
+    if cloud:
+        assert not panel.records and not panel.clouds and panel.cloud_source is None
     else:
-        dialog.base.setCurrentIndex(1)
-    assert dialog.last_error and "Error:" in dialog.status.text
-    assert not dialog._snapshot_valid and dialog.package is None
-    assert (
-        not dialog.points
-        and not dialog.offsets
-        and not dialog.rows
-        and not dialog.glyphs
+        assert not panel.offsets and panel.source is None
+
+
+def inspector(anchors, kind):
+    """Exercise App's shared read and painter guards directly, without a launcher."""
+    key = (
+        "anchors_cloud_view"
+        if kind == "OverlaysTab"
+        else "anchors_mark_attachment_preview"
     )
-    assert not dialog._draw_names and dialog._result_options is None
-    if hasattr(dialog, "view"):
-        assert not dialog.view.panels
-    assert anchors.state.selected == selected
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections
+    d = anchors.modules["_anchors_dialog"].AnchorsDialog(None, kind, key)
+    d.status = anchors.qt.QtGui.QLabel()
+    d.name, d.base, d.mark, d.family = (AnchorCombo() for _ in range(4))
+    return d
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
+@pytest.mark.parametrize("kind", PANELS)
 @pytest.mark.parametrize(
     "stage", ["binding", "identity", "masters", "master", "names", "selection", "scan"]
 )
 def test_anchor_initial_faults_keep_complete_diagnosed_close(
-    anchors, monkeypatch, title, klass, stage
+    anchors, monkeypatch, kind, stage
 ):
     package, _layers = anchors.font()
 
@@ -258,12 +265,14 @@ def test_anchor_initial_faults_keep_complete_diagnosed_close(
     elif stage == "names":
         monkeypatch.setattr(anchors.modules["components"], "font_glyph_names", fail)
     elif stage == "selection":
-        name = "selected_glyphs" if klass == "AnchorCloud" else "selected_names"
+        name = "selected_glyphs" if kind == "OverlaysTab" else "selected_names"
         monkeypatch.setattr(api, name, fail)
     else:
-        name = "anchor_names" if klass == "AnchorCloud" else "classify"
+        name = "anchor_names" if kind == "OverlaysTab" else "classify"
         monkeypatch.setattr(api, name, fail)
-    dialog = getattr(anchors.module(title), klass)()
+    dialog = inspector(anchors, kind)
+    dialog.refresh = dialog.pair_changed = dialog.prepare_initial
+    dialog.initial_refresh()
     assert dialog.last_error and "injected anchor read" in dialog.status.text
     assert not dialog._snapshot_valid and dialog.package is None
     assert (
@@ -272,17 +281,39 @@ def test_anchor_initial_faults_keep_complete_diagnosed_close(
         and not dialog.offsets
         and not dialog.glyphs
     )
-    dialog.close_button.clicked.emit()
+    dialog.close()
     assert dialog.deleted and not dialog._connections
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
+@pytest.mark.parametrize("kind", PANELS)
 @pytest.mark.parametrize("mode", ["inactive", "end_false", "end_raises", "hook_raises"])
 def test_anchor_painter_terminal_failure_is_contained_and_empty_updates_settle(
-    anchors, monkeypatch, title, klass, mode
+    anchors, monkeypatch, kind, mode
 ):
     anchors.font()
-    dialog = getattr(anchors.module(title), klass)()
+    dialog = inspector(anchors, kind)
+    dialog.prepare_initial()
+    views = anchors.modules["_anchors_views"]
+    dialog.view = views.CloudView() if kind == "OverlaysTab" else views.AttachmentView()
+    dialog.view.on_error = dialog.view.failure_cleanup = dialog.paint_failed
+    dialog.view.set_panels(
+        [("Light", [], [])]
+        if kind == "OverlaysTab"
+        else [
+            (
+                "Light",
+                anchors.modules["anchors"].glyph_path(
+                    dialog.package.findName("H").findLayer("Light")
+                ),
+                None,
+                None,
+                500,
+                "No match",
+            )
+        ]
+    )
+    dialog.view.paintEvent(None)
+    assert dialog.view.error is None and anchors.painter.ended
     view, painter = dialog.view, anchors.painter
     updates = []
     view.update = lambda: updates.append(1)
@@ -311,7 +342,7 @@ def test_anchor_painter_terminal_failure_is_contained_and_empty_updates_settle(
     for _ in range(5):
         view.paintEvent(None)
     assert len(updates) == 1, "Empty failed paints must not replenish the event queue"
-    dialog.close_button.clicked.emit()
+    dialog.close()
     assert view.before_draw is view.on_error is view.failure_cleanup is None
 
 
@@ -326,43 +357,11 @@ def test_anchor_falsey_current_fallback(anchors):
             return False
 
     anchors.state.fallback = Current()
-    cloud = anchors.module("Cloud View").AnchorCloud()
-    assert cloud.selection == ["H"] and cloud.points["Bold"] == [("H", 100, 700)]
-    preview = anchors.module("Mark Attachment Preview").MarkPreview()
+    cloud = inspector(anchors, "OverlaysTab")
+    cloud.prepare_initial()
+    assert cloud.selection == ["H"] and anchors.modules["anchors"].cloud(
+        cloud.glyphs, "Bold", "top"
+    ) == [("H", 100, 700)]
+    preview = inspector(anchors, "MarkPreviewPanel")
+    preview.prepare_initial()
     assert preview.base.currentText == "H"
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_anchor_paint_refuses_blocked_selector_changes_and_geometry_drift(
-    anchors, title, klass
-):
-    _package, layers = anchors.font()
-    dialog = getattr(anchors.module(title), klass)()
-    combo = dialog.name if klass == "AnchorCloud" else dialog.base
-    combo.blockSignals(True)
-    combo.setCurrentIndex(1)
-    combo.blockSignals(False)
-    dialog.view.paintEvent(None)
-    assert "options changed" in dialog.view.error and not dialog.view.panels
-    other = getattr(anchors.module(title), klass)()
-    layers["H"]["Bold"].advanceWidth += 0.01
-    other.view.paintEvent(None)
-    assert other.view.error is not None and not other.view.panels
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_anchor_selector_cannot_adopt_changed_source_after_stale_failure(
-    anchors, title, klass
-):
-    _package, layers = anchors.font()
-    dialog = getattr(anchors.module(title), klass)()
-    layers["H"]["Bold"].anchors[0].point.x = lambda: 101
-    combo = dialog.name if klass == "AnchorCloud" else dialog.base
-    combo.setCurrentIndex(1)
-    assert not dialog._snapshot_valid
-    combo.setCurrentIndex(0)
-    assert not dialog._snapshot_valid and dialog.package is None, (
-        "Selector retries must keep refusing stale source until the script is reopened"
-    )
-    fresh = getattr(anchors.module(title), klass)()
-    assert fresh._snapshot_valid and fresh.last_error is None

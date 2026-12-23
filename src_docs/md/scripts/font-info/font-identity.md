@@ -6,18 +6,12 @@ categories: ["Font Info"]
 
 # Font Identity
 
-Font Identity: make trial copies or update names, credits and versions.
-What: Build trial fonts from static OTF or TTF files you already exported.
-Keep the glyphs you select, .notdef and the components they need.
-How: Each trial font gets a name prefix. Your open font and existing
-files stay unchanged. FontLab’s Undo cannot remove the trial copies.
-Use: Select glyphs in the Font window. In Trial copies, choose the
-export folder and a different output folder. Enter a prefix and click
-Preview. Check the files and glyphs, then click Make copies.
-To edit the open font, preview the fields in Names & credits or Version.
-The style name belongs to the current master. Family, credits and
-version apply to the whole font. After editing these fields you may
-need to use Undo twice to get the previous values back.
+Update names, credits and versions or make trial fonts from exported files.
+
+Preview changes in Names & credits or Version. The style name belongs to the
+current master. You may need Undo twice to recover the original fields.
+Trial copies writes separate files from static OTF or TTF exports. Undo
+cannot remove those files.
 
 Run **Font Info > Font Identity** from FontLab's Scripts menu.
 
@@ -25,6 +19,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `708bf354dca49accf926c2b18cdaef8f46328d3a75849343e8dc84bc46568aaa`
+SHA256: `761262b8c48bbeb86d457c40765dd9a744c19783b3cab1ff43156eb757f367eb`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Font%20Info/Font%20Identity.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

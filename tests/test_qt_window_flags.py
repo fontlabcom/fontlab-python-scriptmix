@@ -15,8 +15,6 @@ import pytest
         "test_issue122_S6",
         "test_issue122_G16",
         "test_issue122_G12",
-        "test_issue122_S5",
-        "test_issue122_S4",
         "test_issue122_G15",
         "test_issue122_G4",
     ],

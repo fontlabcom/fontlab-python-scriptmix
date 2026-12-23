@@ -6,18 +6,11 @@ categories: ["Metrics"]
 
 # Advance Widths
 
-Advance Widths: even figures and predictable spacing for marks.
-What: Compare glyph widths in a table or chart. Round or scale widths,
-check whether figures line up in columns and give combining marks a
-zero advance so they take up no extra space after a base letter.
-In Chart, tick Show ink area to compare the weight of each drawing.
-How: You can check a set of figures without changing it. For edits,
-the preview lists the layers that would change. For marks, choose
-where the drawing should sit when its advance becomes zero.
-Use: Select your tabular figures and choose the masters to check.
-On Tabular, look for a figure with a different width. Set the target
-width, review the list and apply. Use Edit > Undo to reverse the
-width and drawing changes from the last batch in one step.
+Compare widths, make figures tabular or give marks zero advance.
+
+Use Tabular to spot a digit that breaks a column. Check its target width and
+position before applying. Round & scale changes a group of widths. Undo
+reverses the last batch, including any moved drawings.
 
 Run **Metrics > Advance Widths** from FontLab's Scripts menu.
 
@@ -25,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `228485624cbc2b13bf9486f6ba8d75f2255d5e8f3a12ce930e3a011449e1b1c3`
+SHA256: `1f51d2845d502c881020e007a1e60c5fb81205a2e0baf19f06db9224dcdac86b`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Metrics/Advance%20Widths.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

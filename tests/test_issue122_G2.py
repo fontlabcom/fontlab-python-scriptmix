@@ -39,9 +39,9 @@ PATHS = [
     "Components/Set Default Figures.py",
     "Contours/Retract Handles.py",
     "Contours/Simplify Selected Nodes.py",
-    "Cleanup/Delete Stickers.py",
 ]
 STUDIOS = {
+    PATHS[1]: "component_studio.decompose",
     PATHS[2]: "derived_glyphs.unicase",
     PATHS[3]: "derived_glyphs.default_figures",
 }
@@ -283,6 +283,9 @@ class ListWidget(Widget):
 
 
 class Table(Widget):
+    def hide(self) -> None:
+        self.hidden = True
+
     def __init__(self, rows: int = 0, columns: int = 0) -> None:
         super().__init__()
         self.cells: dict[tuple[int, int], Item] = {}
@@ -1825,16 +1828,19 @@ def test_sticker_scope_preserves_other_shapes(
     glyph = add_glyph(w, "A")
     auxiliary = glyph.findLayerCreate("Light@ backup")
     auxiliary.id, auxiliary.isLocked = id(auxiliary), False
+    auxiliary.isMaskLayer = False
+    auxiliary.getMaskLayer = lambda create: None
     for layer in glyph.layers:
         sticker, outline = Shape(w), Shape(w, contours=[])
         sticker.shapeType, outline.shapeType = 4, 1
         sticker.sticker = NS(text="note")
         layer.add(sticker)
         layer.add(outline)
-    ns = load(PATHS[6])
-    rows = ns["survey"](w.package, ["A"], masters_only)
-    assert len(rows) == expected
-    assert ns["remove"](w.package, rows) == {
+    from fly.ap.masters.layers import stickers
+
+    plan = stickers.preview(w.package, ["A"], masters_only)
+    assert len(plan.rows) == expected
+    assert stickers.remove(plan) == {
         "pending_note": "",
         "pending_updates": (),
         "stickers": expected,
@@ -2398,6 +2404,106 @@ def test_component_consent_releases_existing_auto_bases(
     assert all(layer not in w.notifications()[0][3] for layer in auto.layers)
 
 
+def sticker_panel(w: Any, *, whole: bool = True, masters: bool = True) -> Any:
+    w.package.fgPackage = NS(glyphs=w.glyphs.values())
+    panel = load(PATHS[0])["panel_type"]()()
+    panel.glyph_choice.setCurrentIndex(int(whole))
+    panel.master_choice.setCurrentIndex(1)
+    panel.switches["stickers"].setChecked(True)
+    panel.layer_choice.setCurrentIndex(int(not masters))
+    return panel
+
+
+def test_sticker_table_masks_unassociated_skips_and_actual_counts(
+    components: Any,
+) -> None:
+    from fly.ap.ui import missing_help
+    from PySide6 import QtCore, QtWidgets
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    qt = sys.modules["PythonQt"]
+    qt.QtCore, qt.QtGui = QtCore, QtWidgets
+    w = components
+    glyph = add_glyph(w, "A")
+    w.selected = ["A"]
+
+    def sticker() -> Shape:
+        shape = Shape(w)
+        shape.shapeType = 4
+        return shape
+
+    light, bold = glyph.layers
+    view = embed(glyph, light, [sticker(), sticker()])
+    sketch = glyph.findLayerCreate("Sketch")
+    sketch.id, sketch.isMaskLayer, sketch.isLocked = id(sketch), False, False
+    sketch.getMaskLayer = lambda create: None
+    separate = glyph.findLayerCreate("mask.Bold")
+    separate.id, separate.isMaskLayer, separate.isLocked = id(separate), True, False
+    bold.getMaskLayer = lambda create: separate
+    for layer in (light, sketch, separate):
+        layer.add(sticker())
+    light.isLocked = True
+    panel = sticker_panel(w, whole=False, masters=False)
+    try:
+        assert panel.layer_choice.currentText() == "All layers including backgrounds"
+        panel.inspect_scope()
+        assert missing_help(panel) == []
+        assert panel.table.rowCount() == 4
+        assert [
+            [panel.table.item(row, col).text() for col in range(4)] for row in range(4)
+        ] == [
+            ["A", "Light", "1", "locked layer"],
+            ["A", "Light (background)", "2", "locked layer"],
+            ["A", "Sketch", "1", "Delete"],
+            ["A", "mask.Bold", "1", "Delete"],
+        ]
+        panel.execute()
+        assert panel.status.text() == "Removed 2 stickers from 2 layers."
+        assert len(w.notifications()) == 1
+        assert not separate.shapes and not sketch.shapes
+        assert len(view.shapes) == 2 and len(light.shapes) == 1
+        panel.inspect_scope()
+        assert not panel.clear_button.isEnabled()
+        light.isLocked = False
+        panel.inspect_scope()
+        panel.execute()
+        assert panel.status.text() == "Removed 3 stickers from 2 layers."
+        assert not view.shapes and not light.shapes
+        assert len(w.notifications()) == 2
+        panel.switches["marks"].setChecked(True)
+        assert panel.layer_choice.currentText() == "All foreground layers"
+        assert not panel.clear_button.isEnabled() and panel.table.isHidden()
+    finally:
+        panel.close()
+        app.processEvents()
+
+
+def test_sticker_confirmation_scope_change_refuses_and_combined_uses_one_step(
+    components: Any,
+) -> None:
+    w = components
+    glyph = add_glyph(w, "A")
+    sticker = glyph.layers[0].add(Shape(w))
+    sticker.shapeType = 4
+    panel = sticker_panel(w)
+    panel.inspect_scope()
+
+    def change_scope(*args: Any) -> int:
+        panel.switches["guides"].setChecked(True)
+        return 1
+
+    box = sys.modules["PythonQt"].QtGui.QMessageBox
+    box.question = change_scope
+    panel.execute()
+    assert not w.notifications() and sticker in glyph.layers[0].shapes
+    assert "scope changed" in panel.status.text
+    panel.inspect_scope()
+    box.question = lambda *a: 1
+    panel.execute()
+    assert len(w.notifications()) == 1 and not glyph.layers[0].shapes
+    assert all(not layer.guidelines for layer in glyph.layers)
+
+
 @pytest.mark.parametrize("answer", [0, 16, -1])
 def test_whole_font_stickers_require_preview_and_default_no_confirmation(
     components: Any,
@@ -2408,21 +2514,21 @@ def test_whole_font_stickers_require_preview_and_default_no_confirmation(
     shape = Shape(w)
     shape.shapeType = 4
     glyph.layers[0].add(shape)
-    panel = load(PATHS[6])["panel_type"]()()
-    panel.apply()
+    panel = sticker_panel(w)
+    panel.execute()
     assert not w.questions and shape in glyph.layers[0].shapes
-    panel.preview()
+    panel.inspect_scope()
     w.answers.append(answer)
-    panel.apply()
+    panel.execute()
     assert shape in glyph.layers[0].shapes and not w.notifications()
     assert w.questions[-1][-1] == 0
     assert_owned_message(sys.modules["PythonQt"].QtGui.QMessageBox)
     assert all(
         text in w.questions[-1][2]
-        for text in ["owned font", "1 glyphs", "1 layers", "1 stickers"]
+        for text in ["owned font", "1 glyph", "1 layer", "1 sticker"]
     )
     w.answers.append(1)
-    panel.apply()
+    panel.execute()
     assert shape not in glyph.layers[0].shapes and len(w.notifications()) == 1
 
 
@@ -2432,8 +2538,8 @@ def test_sticker_confirmation_replans_after_answer(components: Any) -> None:
     first = Shape(w)
     first.shapeType = 4
     glyph.layers[0].add(first)
-    panel = load(PATHS[6])["panel_type"]()()
-    panel.preview()
+    panel = sticker_panel(w)
+    panel.inspect_scope()
 
     def race(*args: Any) -> int:
         second = Shape(w)
@@ -2442,31 +2548,31 @@ def test_sticker_confirmation_replans_after_answer(components: Any) -> None:
         return 1
 
     sys.modules["PythonQt"].QtGui.QMessageBox.question = race
-    panel.apply()
+    panel.execute()
     assert not w.notifications() and "changed" in panel.status.text.lower()
     assert len(glyph.layers[0].shapes) == 2
 
 
-def test_both_sticker_tools_use_metadata_policy_for_auto_bases(components: Any) -> None:
+def test_combined_and_sticker_only_cleanup_use_metadata_policy_for_auto_bases(
+    components: Any,
+) -> None:
     w = components
     glyph = add_glyph(w, "A")
     auto = add_glyph(w, "Aacute")
     auto.layers[0].autoLayer = True
     auto.layers[0].add(Shape(w, "A"))
-    for relative in [PATHS[0], PATHS[6]]:
+    from fly.ap.masters.layers import stickers
+
+    for combined in (True, False):
         sticker = Shape(w)
         sticker.shapeType = 4
         glyph.layers[0].add(sticker)
-        ns = load(relative)
-        if relative == PATHS[0]:
-            assert ns["clean"](w.package, [(glyph, glyph.layers[0])], {"stickers"}) == 1
+        if combined:
+            assert load(PATHS[0])["clean"](
+                w.package, [(glyph, glyph.layers[0])], {"stickers", "marks"}
+            ) == 1
         else:
-            assert (
-                ns["remove"](w.package, ns["survey"](w.package, ["A"], True))[
-                    "stickers"
-                ]
-                == 1
-            )
+            assert stickers.remove(stickers.preview(w.package, ["A"], True))["stickers"] == 1
         assert sticker not in glyph.layers[0].shapes
 
 
@@ -2555,9 +2661,15 @@ def test_selected_sticker_delete_does_not_require_whole_font_confirmation(
     sticker = Shape(w)
     sticker.shapeType = 4
     glyph.layers[0].add(sticker)
-    panel = load(PATHS[6])["panel_type"]()()
-    panel.glyph_scope.setCurrentIndex(1)
-    panel.apply()
+    panel = sticker_panel(w, whole=False)
+    panel.inspect_scope()
+    assert panel.table.row_texts() == [["A", "Light", "1", "Delete"]]
+    w.selected = []
+    panel.execute()
+    assert sticker in glyph.layers[0].shapes and not w.notifications()
+    w.selected = ["A"]
+    panel.inspect_scope()
+    panel.execute()
     assert sticker not in glyph.layers[0].shapes and not w.questions
 
 

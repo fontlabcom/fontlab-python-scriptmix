@@ -1,15 +1,12 @@
 # this_file: Scripts/Contours/Align and Nudge.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Align and Nudge
-"""Align and Nudge: space nodes evenly or move them with their handles.
-What: Align nodes, whole contours or components in the Glyph window.
-Superaligner matches contour starts and directions to the first master.
-Use Overlap nodes to move a corner onto a tip without joining paths.
-How: Distribution keeps the two outer nodes fixed along the chosen axis.
-Nudge scales nearby handles as you move on-curve nodes. Check smooth joins.
-Use: Select on-curve nodes, choose Nudge and set the X and Y distances.
-Click Preview Changes. Check each layer before you click Apply Changes.
-One Undo reverses the nudge across the layers you changed.
+"""Line up, distribute or move nodes with their handles.
+
+Select on-curve nodes in the Glyph window. In Nudge, enter the distances and
+check the smooth joins in the preview. Overlap moves a corner onto a tip
+without joining the paths. Undo reverses the last batch.
+
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.
 """

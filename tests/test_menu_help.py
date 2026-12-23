@@ -10,6 +10,7 @@ DIRECT_ACTIONS = {
     "Masters/Display Previous Layer.py",
     "Masters/Reorder Shapes.py",
     "Masters/Use Layer As Master.py",
+    "Proof/Show All Layers.py",
 }
 
 
@@ -22,7 +23,7 @@ def test_menu_dialog_has_f1_help(path, offscreen_panel, monkeypatch):
     from fly.ap import fontui
     from fly.ap.fontui import lifecycle
     from fly.ap.ui import missing_help
-    from PySide6.QtWidgets import QAbstractButton, QLabel, QMessageBox
+    from PySide6.QtWidgets import QAbstractButton, QLabel
     from PythonQt import QtGui
 
     monkeypatch.setattr(fontui, "current_font", lambda: None)
@@ -41,10 +42,7 @@ def test_menu_dialog_has_f1_help(path, offscreen_panel, monkeypatch):
 
             monkeypatch.setattr(fontui, "current_font", Font)
     # PythonQt exposes these Qt properties as attributes.
-    if (
-        path.startswith(("Features/", "Font Info/", "Names/"))
-        or path == "Masters/Transform Background.py"
-    ):
+    if path.startswith(("Features/", "Font Info/", "Names/")):
 
         class Label(QLabel):
             font = property(QLabel.font)
@@ -56,16 +54,13 @@ def test_menu_dialog_has_f1_help(path, offscreen_panel, monkeypatch):
             currentIndex = property(QtGui.QComboBox.currentIndex)
 
         monkeypatch.setattr(QtGui, "QComboBox", Combo)
-    boxes = []
-    if path == "Proof/Show All Layers.py":
-        monkeypatch.setattr(QMessageBox, "exec", lambda box: boxes.append(box) or 0)
     if path == "Proof/Glyph Grid.py":
         from fly.ap.proof.inspect.views import Grid
 
         for field in ("width", "height", "palette"):
             monkeypatch.setattr(Grid, field, property(getattr(Grid, field)))
     dialog = offscreen_panel(path)
-    dialog = boxes[0] if boxes else getattr(dialog, "widget", dialog)
+    dialog = getattr(dialog, "widget", dialog)
     assert dialog.findChildren(QAbstractButton), "Expected a populated dialog"
     missing = missing_help(dialog)
     assert not missing, str(missing)

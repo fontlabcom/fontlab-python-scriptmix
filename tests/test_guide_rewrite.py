@@ -19,12 +19,15 @@ def rewrite(studio_host, monkeypatch):  # noqa: F811
     # studio_host reloads Owned for every test. Bind the real tabs to that same class.
     monkeypatch.delitem(sys.modules, "fontlabapp.fontui.guide_studio", raising=False)
     package, layers = master_font()
+    package.guidelines = [NS(name="Overshoot"), NS(name="")]
     selected = list(package.glyphs)
     monkeypatch.setattr(model, "selected_glyphs", lambda p: selected)
     for glyph in selected:
         glyph.layers = list(layers[glyph.name].values())
         glyph.checkInitHistoryState = lambda index: None
-        for layer in glyph.layers:
+        for master, layer in layers[glyph.name].items():
+            layer.name = master
+            layer.isLocked = False
             layer.shapes = []
             layer.checkInitHistoryState = lambda index: None
             layer.guidelines = []

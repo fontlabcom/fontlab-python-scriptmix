@@ -274,35 +274,6 @@ def test_order_keeps_groups_and_components(monkeypatch: Any) -> None:
     assert load(3).ordered_ids(items) == [1, 2, 3, 4]
 
 
-def test_show_layers_preserves_occurrences_and_exact_names(
-    host: Any, monkeypatch: Any
-) -> None:
-    layers = [
-        NS(name="Regular", isMaskLayer=False, isService=False),
-        NS(name="Bold@backup", isMaskLayer=False, isService=False),
-        NS(name="mask.Regular", isMaskLayer=True, isService=True),
-    ]
-    host.selection.occurrences += (host.rows[0],)
-    for row in host.rows:
-        row.glyph = NS(layers=layers)
-    calls = []
-    stub(
-        monkeypatch,
-        "fly.ap.proof.tabs.named",
-        open_layer_tab=lambda *a, **k: calls.append((a, k)),
-    )
-    load(4).open_strip()
-    assert calls[0][0][0] == (
-        ("A", "Regular"),
-        ("A", "Bold@backup"),
-        ("V", "Regular"),
-        ("V", "Bold@backup"),
-        ("A", "Regular"),
-        ("A", "Bold@backup"),
-    )
-    assert calls[0][1]["expected_id"] == 7
-
-
 def test_real_app_names_resolve() -> None:
     paths = [
         behavior_path(ROOT / "Scripts" / (name + ".py"))
@@ -660,19 +631,6 @@ def test_feature_entry_contains_panel_failure(host: Any, capsys: Any) -> None:
     tool.panel_type = lambda: object
     assert tool.main() is None
     assert "panel deadline" in capsys.readouterr().out
-
-
-def test_show_empty_selection_opens_no_tab(host: Any, monkeypatch: Any) -> None:
-    host.selection.occurrences = ()
-    calls = []
-    stub(
-        monkeypatch,
-        "fly.ap.proof.tabs.named",
-        open_layer_tab=lambda *a, **k: calls.append(a),
-    )
-    with pytest.raises(ValueError):
-        load(4).open_strip()
-    assert calls == []
 
 
 def test_reorder_auto_dependant_refuses_before_history(
@@ -1188,26 +1146,3 @@ def test_reorder_budget_is_per_glyph(reorder_host: Any, monkeypatch: Any) -> Non
     monkeypatch.setattr(tool, "ordered_ids", slow_sort)
     assert tool.run()["changed"] == 2
     assert clock[0] == 3, "A total over two seconds must not reject independent glyphs"
-
-
-def test_layer_proof_budget_is_per_glyph(host: Any, monkeypatch: Any) -> None:
-    clock, calls = [0.0], []
-    layers = [NS(name="Regular", isMaskLayer=False, isService=False)]
-
-    class SlowLayers:
-        def __iter__(self) -> Any:
-            clock[0] += 1.5
-            return iter(layers)
-
-    for row in host.rows:
-        row.glyph = NS(layers=SlowLayers())
-    stub(
-        monkeypatch,
-        "fly.ap.proof.tabs.named",
-        open_layer_tab=lambda *a, **k: calls.append((a, k)),
-    )
-    tool = load(4)
-    monkeypatch.setattr(tool, "monotonic", lambda: clock[0])
-    assert tool.open_strip() == 2
-    assert clock[0] == 3
-    assert calls[0][1]["deadline"] == 7

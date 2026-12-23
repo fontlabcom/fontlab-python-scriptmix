@@ -6,34 +6,18 @@ categories: ["Contours"]
 
 # Outline Compatibility
 
-Compare contour order, promote matching straight segments and inspect node counts.
+Compare contour order and node counts before interpolation.
 
-What it does:
-    Open Contour Order View, Make Compatible and Node Statistics in one tabbed
-    window with a read-only glyph canvas. Compare every master with numbered
-    contours, start dots and first-segment arrows. Inspect sortable count rows
-    and select the flagged glyphs in the Font window without changing outlines.
-
-How it works:
-    The window captures its font and master. Make Compatible retains the
-    original line-to-cubic policy: compare corresponding closed PostScript
-    segments across every declared master, keep mismatched or unsupported
-    glyphs, preserve endpoints and use the existing guarded history writer.
-    Shared, locked and automatic outlines remain protected by the common guards.
-
-How to use:
-    Select glyphs, run Contours > Outline Compatibility, and choose a task.
-    Align contour starts and directions before promoting segments. Use Preview
-    Changes to review a write, then Apply Changes. Discard Preview before
-    refreshing staged work. Changing the font or master requires reopening.
-    Select a table row to inspect its captured glyph and master in the canvas.
+In Contour Order View, check starts and directions across masters. Use Node
+Statistics to find mismatches. Only Make Compatible edits outlines. It
+converts matching straight segments to curves. Preview first and use Undo to
+reverse the edit.
 
 Credits:
     FontLab sample inspectors, Apache-2.0. Make Compatible is an independent
     behaviour adaptation after Simon Cozens, GlyphsScripts (2017), MIT:
     https://github.com/simoncozens/GlyphsScripts . No original code was copied.
     Full source identities and licence notices are retained in Scriptmix NOTICE.
-    Requires FontLab App with Outline Compatibility and the shared studio shell.
 
 Run **Contours > Outline Compatibility** from FontLab's Scripts menu.
 
@@ -41,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `60b07baa9a34bb6ecd59c4c77c6b3bbb17ef8e4ad650732a4c7fda06c2b603e2`
+SHA256: `c074bfb4d118516e91318c03bbb15e36c01b184b9c4616ec35a5778fa4194834`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Contours/Outline%20Compatibility.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

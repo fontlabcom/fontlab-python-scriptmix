@@ -2,10 +2,10 @@
 this_file: TODO.md
 ---
 
-- [ ] Verify both Proof > Show All Layers layouts, active and repeated slots and F1 balloons in the installed menu. Before retiring Duplicate Current Layer, verify that Layer Manager can edit the suffix without scanning the font on every keystroke.
+- [ ] Verify immediate Proof > Show All Layers rows, active and repeated slots and F1 balloons in the installed menu. Before retiring Duplicate Current Layer, verify that Layer Manager can edit the suffix without scanning the font on every keystroke.
 - [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
 - [ ] Regenerate the catalogue after the merged launchers are committed and verify the immutable links for changed sources.
-- [ ] Compare the installed menu with the 66 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
+- [ ] Compare the installed menu with the 48 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
 - [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
 - [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
 - [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the installed Advance Widths → Marks action, placement, Undo and saved reopen.
@@ -70,7 +70,7 @@ this_file: TODO.md
 - [ ] Review deferred App lifecycle details: overlay detach after timer-stop errors, owned-menu lookup, menu failure while inside a slot, duplicated master/history traversal, warning output and notice wording.
 - [ ] Audit older public source comments and notices for stale status or unmeasured Undo claims; retain source identity and licence bytes.
 - [ ] Keep Examples destination hashes current after Scriptmix changes; repeat the cross-repository pin check at final delivery.
-- [ ] Owner-level: the Ruff E402/E741 findings in 7 Scripts (Kerning: Missing Pairs, Pair List Browser, Text Preview, Classes Browser, Compare Masters, Remove Small Pairs; Anchors/Cloud View) are suppressed, not fixed. Next check: owner decision, then App/Examples parity tests (`_kerning_tools_originals.py`, `_smx_anchors.py`, `test_issue122_R1b.py`).
+- [ ] Owner-level: the Ruff E402/E741 findings on six historical Kerning paths (Missing Pairs, Pair List Browser, Text Preview, Classes Browser, Compare Masters, Remove Small Pairs) are suppressed, not fixed. Next check: owner decision, then App/Examples parity tests (`_kerning_tools_originals.py`, `_smx_anchors.py`, `test_issue122_R1b.py`).
 - [ ] Reconcile the fly-january 0.4.0 or later (remote theme assets) requirement with the two committed CSS hashes and inventories, then run the hash-locked Python 3.13 strict build and verify the generated site. Audit transitive browser assets, full primary-source notices and source availability for the current fly-january payload. Independently review the public-site candidate and verify actual main CI, generated output, Pages settings and live routes.
 - [ ] Qualify TMetrics Window with installed App, the `fontport` extra and matching Fly/Fontport. Verify lifetime, history, save/reopen and exact-source publication.
 - [ ] Verify Issue 241 live round trips for outlines, advance/sidebearings, kerning and accessible Glyph-window text in both directions, including master/layer switching, Undo/Redo, saved reopen and timer/signal cleanup under native PythonQt.

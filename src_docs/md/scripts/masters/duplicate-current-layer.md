@@ -6,32 +6,11 @@ categories: ["Masters"]
 
 # Duplicate Current Layer
 
-Back up the current master layer or all master layers of selected glyphs.
+Save a spare drawing of the current master or all masters before editing.
 
-What it does:
-    Choose current or all masters, a custom suffix and inspect existing
-    backups.
-    Names use <master> backup <suffix>, with (2), (3) on collisions.
-    Names with @, # or |temp|, exact master names, and names that Restore
-    would read as another master are refused.
-
-How it works:
-    The non-modal panel uses fly.ap.contours.selection.panel.model. Copies keep repaired shape
-    and node metadata (fl#8516, fl#8538). The shown layer stays active. Each
-    Apply
-    is recorded as one Undo step through fly.ap.core.history.glyphs and read back. Auto
-    owners and bases are listed and kept. Apply discloses queued ids and their
-    possible date changes.
-
-Why this design:
-    FontLab's Layers panel duplicates one layer. This adds all-master backup,
-    custom naming and an inventory before risky edits.
-
-How to use:
-    Select glyphs, open the panel, choose the scope and suffix, then Back up.
-
-Benefit:
-    Keep copies of several masters with one action before redesigning them.
+Select glyphs and check the existing backups. Choose the masters, enter a
+suffix and click Back up. New layers get a number if the name is taken. The
+displayed layer stays active. Undo removes the new backups together.
 
 Credit:
     Independent rewrite after Pedro Arilla's "Duplicate current layer"
@@ -44,6 +23,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `242ca1ed5c1707e6a873d3f98c073e1a6c42beb3b07b6c3fb2cddbc395d751a4`
+SHA256: `e42a7e89c979751f461b92cf31784626a49d4a62db5e993efba5d862ee482979`
 
-This source is not committed at `623a5f643f88`; no immutable link is offered.
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

@@ -1,22 +1,11 @@
 # this_file: Scripts/Masters/Reorder Shapes.py
 # SPDX-License-Identifier: Apache-2.0
-"""Apply a reference shape order across matching layers of selected glyphs.
+"""Match shape order across layers without rearranging individual contours.
 
-What: Sort outlines by total node count then rounded y/x, and components by
-base name then rounded y/x. Derive the index permutation once from the current
-master, or the first declared master present in the glyph.
-How: Apply that same permutation only to layers whose ordered shape signatures
-match the reference. Keep shape groups and internal contour order intact.
-Why: Bring to Front and Send to Back act on individual elements. Native contour
-sorting works inside shapes. This tool orders shape groups across glyphs and
-matching masters without sorting each master's geometry independently.
-Use: Select glyphs and run. Automatic owners, bases of auto composites and
-glyphs with locked layers are skipped and listed. Other glyphs still change.
-Layers with different component bases or contour node counts are listed and
-kept. Mask and service layers are never notified. Capture includes selected
-or active glyph slots. Each glyph has its own scan budget.
-Benefit: Apply one shape permutation consistently across matching layers.
-Each changing action is recorded as one Undo step, followed by an order check.
+Select glyphs whose shapes correspond across masters. This immediately sorts
+outlines by node count and components by base name, then applies the
+reference order to matching layers. Incompatible layers are skipped. Undo
+reverses the batch.
 
 Independent behaviour rewrite after Alex Slobzheninov,
 Glyphs-Scripts/Glyphs/Reorder Shapes.py, Apache-2.0.

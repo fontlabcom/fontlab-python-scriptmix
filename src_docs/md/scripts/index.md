@@ -6,30 +6,16 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 - [Anchor Studio](anchors/anchor-studio.md)
 - [Anchor Transfer](anchors/anchor-transfer.md)
-- [Cloud View](anchors/cloud-view.md)
-- [Copy Anchors From Glyph](anchors/copy-anchors-from-glyph.md)
-- [Mark Attachment Preview](anchors/mark-attachment-preview.md)
 - [Mark Attachment](anchors/mark-attachment.md)
-- [Rename Bulk](anchors/rename-bulk.md)
 
 ## Cleanup
 
-- [Delete Stickers](cleanup/delete-stickers.md)
 - [Start From Scratch](cleanup/start-from-scratch.md)
 
 ## Components
 
-- [Build From Recipes](components/build-from-recipes.md)
 - [Component Audit](components/component-audit.md)
 - [Component Studio](components/component-studio.md)
-- [Copy Offsets Between Masters](components/copy-offsets-between-masters.md)
-- [Decompose Named Components](components/decompose-named-components.md)
-- [Decompose Serif Components](components/decompose-serif-components.md)
-- [Decompose](components/decompose.md)
-- [Nested Finder](components/nested-finder.md)
-- [Replace Reference](components/replace-reference.md)
-- [Set Component Locations](components/set-component-locations.md)
-- [Unlock Lock](components/unlock-lock.md)
 
 ## Contours
 
@@ -56,10 +42,7 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Guides
 
-- [Font Guides Panel](guides/font-guides-panel.md)
-- [Grid Generator](guides/grid-generator.md)
 - [Guide Studio](guides/guide-studio.md)
-- [Metric Reference Lines](guides/metric-reference-lines.md)
 
 ## Kerning
 
@@ -77,7 +60,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Layer Manager](masters/layer-manager.md)
 - [Reorder Shapes](masters/reorder-shapes.md)
 - [Selection Layer Navigator](masters/selection-layer-navigator.md)
-- [Transform Background](masters/transform-background.md)
 - [Use Layer As Master](masters/use-layer-as-master.md)
 
 ## Metrics

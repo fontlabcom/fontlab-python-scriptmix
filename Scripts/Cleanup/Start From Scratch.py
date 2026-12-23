@@ -1,16 +1,17 @@
 # this_file: Scripts/Cleanup/Start From Scratch.py
 # SPDX-License-Identifier: Apache-2.0
-"""Start From Scratch: clear parts of a glyph without deleting the glyph.
-What: Clear outlines, backgrounds, images, stickers, anchors or layer guides.
-You can also remove colour marks, kerning class memberships or entire
-non-master layers, or clear metric expressions and set widths to 600 units.
-How: Choose glyphs, masters and layers. Tick only what you want to clear.
-Marks affect whole glyphs. Kerning classes change in every master.
-Use: Press Preview, check the counts, then confirm what to clear.
-For a table of whole backgrounds, choose Whole font and All masters,
-tick only Backgrounds and choose Master layers or All foreground layers.
-The latter includes unassociated layers. Preview lists protected skips.
-Edit > Undo reverses this cleanup in one step. Setup: App>=1.2.44 via Fly.
+"""Clear selected parts of glyphs before redrawing them.
+
+Choose glyphs, masters and layers. Tick what to remove, then Preview.
+Colour marks affect whole glyphs. Kerning classes change in every master.
+Clearing metric expressions also sets widths to 600 units.
+For sticker counts and protected layers, choose All masters and tick only
+Stickers. Choose All layers including backgrounds to include unassociated layers.
+Clear stickers removes them from the selection. Whole font asks first.
+For a background table, choose Whole font, All masters and Backgrounds only.
+Edit > Undo reverses the cleanup in one step.
+Setup: App>=1.2.44 for masks. Sticker previews need the newer sticker tools.
+
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
 Repository: https://github.com/pedroarilla/glyphs-scripts . No source code
@@ -41,7 +42,7 @@ OPTIONS = {
     "shapes": "Paths and components",
 }
 OPTION_HELP = {
-    "stickers": "Remove text stickers, arrows and symbols from the chosen layers.",
+    "stickers": "Remove text stickers, arrows and symbols. For per-layer counts and background stickers, choose All masters and tick only Stickers.",
     "anchors": "Remove all anchors from the chosen layers, including mark anchors.",
     "guides": "Remove guides on the chosen layers. Font guides stay in place.",
     "backgrounds": "Remove both embedded and separate backgrounds of the chosen layers.",
@@ -386,7 +387,7 @@ def panel_type() -> type:
             set_help(
                 self.layer_choice,
                 "Layers",
-                "Use just master layers or include other foreground layers, such as backups, for the chosen masters.",
+                "Choose master layers or include backups. With All masters and only Stickers ticked, the second choice also includes backgrounds and unassociated layers.",
             )
             for widget in (self.glyph_choice, self.master_choice, self.layer_choice):
                 choices.addWidget(widget)
@@ -421,7 +422,7 @@ def panel_type() -> type:
             set_help(
                 preview,
                 "Preview",
-                "Count the glyphs and layers and list what will go. Nothing changes until you confirm.",
+                "Count the affected glyphs and layers. Preview leaves the font unchanged.",
             )
             buttons.addWidget(preview)
             buttons.addStretch(1)
@@ -454,7 +455,13 @@ def panel_type() -> type:
 
         def invalidate(self) -> None:
             self.preview_key = None
-            self.backgrounds = None
+            self.backgrounds = self.stickers = None
+            self.layer_choice.setItemText(
+                1,
+                "All layers including backgrounds"
+                if self.all_masters_only("stickers")
+                else "All foreground layers",
+            )
             if self.table is not None:
                 self.table.hide()
                 self.table.setRowCount(0)
@@ -463,15 +470,19 @@ def panel_type() -> type:
             set_help(
                 self.clear_button,
                 "Clear ticked items",
-                "Press Preview to see exactly what will go. You can still cancel at confirmation.",
+                "Check the preview before clearing the ticked items.",
             )
             if self.package_id is not None:
                 self.status.setText("Tick what to clear, then press Preview.")
 
-        def plan(self) -> tuple[Any, list[Job], set[str]]:
+        def bound_package(self) -> Any:
             package = scripting.current_package(self.package_id)
             if self.package_id is None or package is None:
                 raise ValueError("Open the original font and run this tool again.")
+            return package
+
+        def plan(self) -> tuple[Any, list[Job], set[str]]:
+            package = self.bound_package()
             names = (
                 [str(row[0]) for row in catalog.capture().rows]
                 if value(self.glyph_choice, "currentIndex")
@@ -494,11 +505,101 @@ def panel_type() -> type:
                 )
             return package, jobs, options
 
+        def all_masters_only(self, key: str) -> bool:
+            return bool(
+                value(self.master_choice, "currentIndex")
+                and {k for k, w in self.switches.items() if w.isChecked()} == {key}
+            )
+
+        def preview_table(self, heading: str, help_text: str) -> None:
+            if self.table is None:
+                self.table = gui.QTableWidget(0, 4)
+                self.table.setEditTriggers(gui.QAbstractItemView.NoEditTriggers)
+                self.box.insertWidget(2, self.table)
+            self.table.setHorizontalHeaderLabels(["Glyph", "Layer", heading, "Action"])
+            set_help(self.table, heading, help_text)
+
+        def sticker_names(self) -> tuple[str, ...] | None:
+            if value(self.glyph_choice, "currentIndex"):
+                return None
+            names = tuple(dict.fromkeys(scripting.names_selected_names()))
+            if not names:
+                raise ValueError("Select glyphs or choose Whole font.")
+            return names
+
+        def inspect_stickers(self) -> None:
+            from fly.ap.masters.layers.stickers import preview
+            from fly.ap.masters.layers.writer import plural
+
+            plan = preview(
+                self.bound_package(),
+                self.sticker_names(),
+                not value(self.layer_choice, "currentIndex"),
+            )
+            self.preview_table(
+                "Stickers",
+                "Only rows marked Delete lose their stickers. Other shapes stay.",
+            )
+            self.table.setRowCount(len(plan.rows))
+            for index, row in enumerate(plan.rows):
+                for column, text in enumerate(row.cells):
+                    self.table.setItem(index, column, gui.QTableWidgetItem(text))
+            self.table.show()
+            ready = [row for row in plan.rows if not row.note]
+            counts = (
+                plural(len({row.glyph_id for row in ready}), "glyph"),
+                plural(len(ready), "layer"),
+                plural(sum(len(row.stickers) for row in ready), "sticker"),
+            )
+            scope = (
+                "Master layers"
+                if plan.masters_only
+                else "All layers including backgrounds"
+            )
+            self.status.setText(
+                f"{scope} — {', '.join(counts)}."
+                if ready
+                else "No stickers can be removed in this scope."
+            )
+            self.clear_button.setText("Clear stickers")
+            set_help(
+                self.clear_button,
+                "Clear stickers",
+                "Remove only the listed stickers in one Undo step. Whole font asks for confirmation first.",
+            )
+            self.stickers = plan
+            self.clear_button.setEnabled(bool(ready))
+
+        def clear_stickers(self) -> None:
+            from fly.ap.core.edit_guards import append_note
+            from fly.ap.masters.layers.stickers import remove
+            from fly.ap.masters.layers.writer import plural
+
+            plan = self.stickers
+            package = self.bound_package()
+            if plan is None:
+                raise ValueError("Press Preview first.")
+            if plan.names is None and not self.confirm(
+                f'Clear stickers in "{package.name}"?\n{value(self.status, "text")}'
+            ):
+                return
+            if (
+                self.stickers is not plan
+                or not self.all_masters_only("stickers")
+                or plan.masters_only == bool(value(self.layer_choice, "currentIndex"))
+                or self.sticker_names() != plan.names
+            ):
+                raise ValueError("The scope changed. Press Preview again.")
+            self.invalidate()
+            result = remove(plan)
+            count = plural(result["stickers"], "sticker")
+            layers = plural(result["layers"], "layer")
+            self.status.setText(append_note(f"Removed {count} from {layers}.", result))
+
         def background_scope(self) -> bool:
             return bool(
                 value(self.glyph_choice, "currentIndex")
-                and value(self.master_choice, "currentIndex")
-                and {k for k, w in self.switches.items() if w.isChecked()} == {"backgrounds"}
+                and self.all_masters_only("backgrounds")
             )
 
         def inspect_backgrounds(self) -> None:
@@ -508,14 +609,8 @@ def panel_type() -> type:
             from fly.ap.masters.background.clear.controls import render
             from fly.ap.masters.background.clear.native import Backend
 
-            if self.package_id is None or scripting.current_package(self.package_id) is None:
-                raise ValueError("Open the original font and run this tool again.")
-            if self.table is None:
-                self.table = gui.QTableWidget(0, 4)
-                self.table.setHorizontalHeaderLabels(["Glyph", "Layer", "Background", "Action"])
-                self.table.setEditTriggers(gui.QAbstractItemView.NoEditTriggers)
-                set_help(self.table, "Backgrounds", "Each row removes the entire background.")
-                self.box.insertWidget(2, self.table)
+            self.bound_package()
+            self.preview_table("Background", "Each row removes the entire background.")
             backend = Backend()
             self.backgrounds = SimpleNamespace(
                 backend=backend, facts=backend.capture(), table=self.table,
@@ -529,6 +624,9 @@ def panel_type() -> type:
         def inspect_scope(self) -> None:
             self.invalidate()
             try:
+                if self.all_masters_only("stickers"):
+                    self.inspect_stickers()
+                    return
                 if self.background_scope():
                     self.inspect_backgrounds()
                     return
@@ -584,6 +682,9 @@ def panel_type() -> type:
 
             disclosure = {"pending_updates": (), "pending_note": ""}
             try:
+                if self.stickers is not None or self.all_masters_only("stickers"):
+                    self.clear_stickers()
+                    return
                 if self.backgrounds is not None or self.background_scope():
                     self.clear_backgrounds(disclosure)
                     return

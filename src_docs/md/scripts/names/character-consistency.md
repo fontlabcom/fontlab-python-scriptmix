@@ -6,20 +6,12 @@ categories: ["Names"]
 
 # Character Consistency
 
-Character Consistency: find the characters your font lacks.
-What: Compare the font with a sample text, find upper- and lowercase
-partners or check the style links between exportable instances.
-Choose Common Glyphs in Coverage to copy the characters shared by open
-fonts or the full comparison report.
-How: Coverage lists missing characters and those the font encodes
-but your text leaves out. It ignores spaces and unencoded alternates.
-In Case Pairs, look up partners for glyphs selected in the Font window.
-Use: Paste text into Coverage or choose a language. Copy the missing
-characters to plan additions. In Case Pairs, tick Keep originals to
-select both cases. Click Preview, then Select counterparts.
-For style links, set the base style group in Font Info first. Click
-Preview and check matches within each width before Apply style links.
-Undo reverses the changes to style groups and Bold and Italic flags.
+Check character coverage, case pairs and style links.
+
+Paste a text sample into Coverage or find partners for selected glyphs in
+Case Pairs. These checks leave the font unchanged. In Style links, preview
+the matches before applying. Undo reverses changes to style groups and Bold
+and Italic flags.
 
 Run **Names > Character Consistency** from FontLab's Scripts menu.
 
@@ -27,6 +19,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `ceb240ac79fd87404c986dcef6bff364a8cca032d715d1e77dfe3a368023f8d2`
+SHA256: `300b7238a87518b36b636ee458ab7f5712bc1a2a8216266006eace7e8144ea5e`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Names/Character%20Consistency.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

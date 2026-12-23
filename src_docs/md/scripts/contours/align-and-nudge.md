@@ -6,15 +6,12 @@ categories: ["Contours"]
 
 # Align and Nudge
 
-Align and Nudge: space nodes evenly or move them with their handles.
-What: Align nodes, whole contours or components in the Glyph window.
-Superaligner matches contour starts and directions to the first master.
-Use Overlap nodes to move a corner onto a tip without joining paths.
-How: Distribution keeps the two outer nodes fixed along the chosen axis.
-Nudge scales nearby handles as you move on-curve nodes. Check smooth joins.
-Use: Select on-curve nodes, choose Nudge and set the X and Y distances.
-Click Preview Changes. Check each layer before you click Apply Changes.
-One Undo reverses the nudge across the layers you changed.
+Line up, distribute or move nodes with their handles.
+
+Select on-curve nodes in the Glyph window. In Nudge, enter the distances and
+check the smooth joins in the preview. Overlap moves a corner onto a tip
+without joining the paths. Undo reverses the last batch.
+
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
 adaptations after Simon Cozens' GlyphsScripts, MIT.
 
@@ -24,6 +21,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `d6ebcfa315cf15e136453e445a5f36c1130fd6ef10aa0b36e418c4985efe37fc`
+SHA256: `2884e6e777e75f58cf9ae0955a365ef2716f3b517a057c5b503cbf510ea722aa`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Contours/Align%20and%20Nudge.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

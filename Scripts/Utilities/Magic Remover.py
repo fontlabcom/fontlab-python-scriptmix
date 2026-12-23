@@ -1,14 +1,11 @@
 # this_file: Scripts/Utilities/Magic Remover.py
 # SPDX-License-Identifier: Apache-2.0
-"""Magic Remover: remove matching details across compatible masters.
-What: Preview selected polygon nodes, whole contours and components
-in the masters and intermediate layers of one glyph. Anchors stay put.
-How: If one compatible layer must keep an item, all keep it. The list
-explains why. To remove part of a curve, use FontLab’s Delete instead.
-Use: Select items in one glyph in the Glyph window. Run Magic Remover.
-After a new selection, click Use selection to check the list again.
-Click Remove to edit the current selection. Use Edit > Undo to undo
-the removals on all affected layers together.
+"""Remove matching details from compatible masters and intermediate layers.
+
+Select polygon nodes, whole contours or components in one glyph and check
+the preview. If one compatible layer needs an item, all keep it. Remove
+leaves anchors alone. Undo reverses the removals across layers together.
+
 Independent behaviour rewrite after Reza Bohloul, RezaBohloul,
 Edit/Magic Remover.py; no licence declared.
 Repository: https://github.com/RezaBohloul/RezaBohloul . No source code copied.

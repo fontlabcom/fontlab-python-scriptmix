@@ -6,18 +6,12 @@ categories: ["Reports"]
 
 # Font Revision Comparison
 
-Font Revision Comparison: glyphs and composites that differ between fonts.
-What: Find glyphs missing from a revision and compare the way composite
-glyphs are built. Each report compares the current font with the other
-open fonts. You can read the results without changing either design.
-Choose Compare Open Font Revisions to pick both fonts and masters,
-filter differences and inspect a single row.
-How: The glyph set report checks which glyphs each font contains.
-The composite report helps you spot differences in the parts of a glyph.
-Use: Open two revisions and make the one you want to check active.
-Run the comparison, choose a report and look up a changed letter.
-Switch reports to see whether a missing part also appears in the glyph
-list. Refresh after opening another revision or editing a font.
+Compare glyph sets and composite construction in open fonts.
+
+Open two revisions and choose Components or Glyph sets. Use Compare Open
+Font Revisions to choose both masters and filter the differences. Both fonts
+stay unchanged.
+
 Source: Adapted from Jens Kutilek's MIT Glyphs-Scripts (Copyright (c) 2017 Jens Kutilek) on shared App report providers; FontLab additions Apache-2.0.
 
 Run **Reports > Font Revision Comparison** from FontLab's Scripts menu.
@@ -26,6 +20,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `67691b3f21dd68ad3c5d9b6f71c5e4d570f383fa1492dccd31f8935ca19ca1dc`
+SHA256: `3e411ff7ae1f4a67fc2c869cedfd3a91a9f01ebf76578d729b4ab3f278a31ec5`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Reports/Font%20Revision%20Comparison.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

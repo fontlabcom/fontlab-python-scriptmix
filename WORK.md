@@ -2,6 +2,104 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14rm4 — 2026-12-23
+
+**48 commands in 14 categories, down from 66.** Checked Scriptmix
+`98521eb8` against the T28a and T28b maps and App
+`b7c590c58d8e6a3826ca38287b00b029e0de8745`, the starting tip of
+`issue280`. The tests imported the exported package and test helpers
+from that commit. All 17 studio replacements have menu launchers.
+Integrating sticker removal resolved the remaining cleanup gap. None
+of the 18 requested commands needed to stay separate.
+
+| Category | Before | After |
+| --- | ---: | ---: |
+| Anchors | 7 | 3 |
+| Cleanup | 2 | 1 |
+| Components | 11 | 2 |
+| Contours | 10 | 10 |
+| Features | 2 | 2 |
+| Font Info | 2 | 2 |
+| Guides | 4 | 1 |
+| Kerning | 3 | 3 |
+| Masters | 10 | 9 |
+| Metrics | 3 | 3 |
+| Names | 3 | 3 |
+| Proof | 4 | 4 |
+| Reports | 4 | 4 |
+| Utilities | 1 | 1 |
+
+### Workflows and regression checks
+
+The [A–Z lookup](src_docs/md/moved.md) gives the tab and action for
+each of 128 former commands. All 18 new aliases point to the corresponding
+launcher. The App tests below identify matching checks at the pin. The
+test totals cover Scriptmix and its documentation.
+
+- **Anchors.** Cloud View and Rename Bulk moved to Anchor Studio →
+  Overlays and Rename & delete. Copy Anchors From Glyph moved to Anchor
+  Transfer → From glyph and Mark Attachment Preview to Mark Attachment →
+  Mark preview. The anchor, copy, menu polish and S5 tests exercise redraw,
+  stale geometry, source changes, delayed typing and blocked dependencies.
+  App counterparts include `test_cloud_when_anchor_changes_then_redraw_every_master`,
+  `test_rename_whole_font_waits_then_lists_blocked_dependencies_first`,
+  `test_from_glyph_when_source_changes_then_clear_preview_and_completion`
+  and `test_preview_when_display_drifted_then_refuse_cached_paint`.
+- **Components.** Component Studio covers recipes, offset copying, all
+  three decomposition scopes, reference replacement, locations and locks.
+  Component Audit → Nested handles Nested Finder. S4, G5 and writer tests
+  exercise the panels and writes, including stale data on retry and 501
+  writes from a 500-row preview. See App `test_large_plan_writes_every_layer_once_beyond_preview`,
+  `test_decompose_when_named_then_subtree_flattened_on_all_masters_and_kept_rows`,
+  `test_decompose_when_serif_scope_then_only_serif_bases` and
+  `test_nested_when_over_500_then_recheck_tail_and_unnest_all_in_one_step`.
+- **Guides and backgrounds.** Guide Studio → Create supports grids,
+  named font guides and metric lines. The guide tests cover the outline
+  and frame, changed selection, negative offsets, paint failure and
+  duplicate prevention. Background Tools → Transform handles scale and
+  shift. G1 checks both mask forms, protected layers, readback and rounded
+  shifts that leave the outline unchanged. See App
+  `test_grid_live_outline_frame_and_failed_paint_disarms_apply`,
+  `test_named_guide_lists_font_guides_and_adds_once_per_target`,
+  `test_metric_presets_use_each_master_and_guard_against_changed_levels`
+  and `test_transform_counts_only_changes_persisting_after_notification`.
+- **Delete Stickers.** In Start From Scratch select All masters and
+  Stickers alone. Choose Master layers or All layers including backgrounds,
+  then Preview and Clear stickers. App preview and removal include
+  per-layer counts, masks, unassociated layers, protected skips and actual
+  deletions. Whole font requires confirmation and rechecks the preview.
+  Current-master and combined cleanups retain their single Undo transaction.
+  G2 covers the new flow. See App `test_masks_and_protected_layers_show_their_own_counts`
+  and `test_confirmation_rechecks_preview_before_deleting`.
+- **Show All Layers** opens immediately. The menu test covers selected
+  and active Glyph slots, repeats, Font selection, exact layer names, row
+  breaks, hidden masks and empty input. It rejects a modal prompt. The
+  single strip, its G18 time budget and its layout chooser checks retired
+  together. The row proof retains the App deadline. See App
+  `test_actual_full_original_proof_preserves_order_mixed_layers_repeats_newlines`.
+
+Removed checks specific to deleted launcher text, standalone windows
+and their widget doubles. Replaced the 700-character minimum with a
+check for usage guidance and Undo or unchanged state. All 48 descriptions
+and both indexes now describe the current actions. The original NOTICE
+text is intact. Added the Apache-2.0 notices, sample references and
+credits for Fernando Díaz, Reset Type Studio and Pedro Arilla.
+
+### Offline verification
+
+- Menu check passed. The full suite passed 4,205 tests with four skips
+  (three optional original-source audits and one inapplicable Spacing
+  Preview selection case). Branch coverage was 96% overall across launchers,
+  at least 85% per file. All 43 dialogs passed the offscreen F1 check.
+- The repository build and 43 pipeline plus 18 legacy docs tests passed.
+  Checked 48 source snapshots and hashes, retired routes, links, ordered
+  lookup rows and credits. The generator leaves trailing whitespace in
+  `docs/index.html` and `docs/moved.html`. Authored changes pass the
+  whitespace check. No new Ruff findings in changed Python files.
+- The checkout refused the Git index lock. Removal used a temporary
+  index and left the checkout changes unstaged. No FontLab session,
+  installed-menu check, native Undo/Redo or publication.
+
 ## Issue 280 T14rm3 — 2026-12-23
 
 **66 commands in 14 categories, down from 74.** Compared Scriptmix

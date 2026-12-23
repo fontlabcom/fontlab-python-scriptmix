@@ -6,17 +6,11 @@ categories: ["Proof"]
 
 # Glyph Grid
 
-Glyph Grid: compare selected glyphs across masters at the same scale.
+Compare selected glyphs across masters at one scale.
 
-What: Each row shows one glyph. Read across to compare its weight, width
-and proportions, or down a column to check several glyphs in one master.
-How: The grid fits the widest and tallest drawings at one common scale.
-You see composites with their components in place. Numbers give advance
-widths in font units. A dash means the glyph has no layer for that master.
-Use: Select glyphs in the Font window and choose Proof > Glyph Grid.
-With no selection, the grid uses the current glyph if one is open.
-Drag Zoom to enlarge every cell. Choose Reload selection after you edit
-an outline, select other glyphs or switch fonts. The font stays unchanged.
+Select glyphs in the Font window. Read across a row to compare weight and
+width, or down a column to compare proportions. A dash means the layer is
+missing. Click Reload selection after editing. The font stays unchanged.
 
 Run **Proof > Glyph Grid** from FontLab's Scripts menu.
 
@@ -24,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `b5ce450d1ad44b4b37cbaadffb20dd490d2041e0d17af734e6ac5a460597aca8`
+SHA256: `e2d21235520d735c3c4d68a4985115186ebdcab851acc3ae61c3c45d76d1aa6e`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Proof/Glyph%20Grid.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

@@ -45,13 +45,27 @@ class PanelBase:
 # ---- Decompose Serif Components --------------------------------------------------
 
 
-def serif_tool(host: Host, **scripting: Any) -> Any:
-    return host.load(
-        "Components/Decompose Serif Components.py",
-        modules=("component_panel", "component_writer"),
-        patches={"component_panel": {"panel_type": lambda: PanelBase}},
-        scripting=scripting,
-    )
+@pytest.fixture
+def serif_tool(studio_host: Any) -> Any:  # noqa: F811
+    from fontlabapp.studios.component_studio import decompose
+
+    return decompose
+
+
+@pytest.fixture
+def serif_panel(serif_tool: Any, studio_host: Any) -> Any:  # noqa: F811
+    from fontlabapp import fontui
+    from fontlabapp.studios._kerning import Tool
+
+    shell = fontui.app_shell("Component Studio", "tglyph", package=lambda: None)
+    studio_host.qt.owned.append(shell)
+    tool = Tool(shell, "Component Studio")
+    panel = serif_tool.DecomposePanel(tool)
+    tool.current, tool.masters = "Regular", ["Regular", "Bold"]
+    panel.current_master = tool.current
+    panel.relabel()
+    panel.kind.setCurrentText("Serif components")
+    return panel
 
 
 def component(base: str, shape_id: int, *, affine: bool = True) -> NS:
@@ -65,8 +79,8 @@ def component(base: str, shape_id: int, *, affine: bool = True) -> NS:
     )
 
 
-def test_serif_changes_when_mixed_components_then_only_serif_prefixed_rows(host):
-    tool = serif_tool(host)
+def test_serif_changes_when_mixed_components_then_only_serif_prefixed_rows(serif_tool):
+    tool = serif_tool
     plain_base = NS(
         findLayer=lambda master: NS(isNull=False, autoLayer=False, shapes=[]),
     )
@@ -87,8 +101,8 @@ def test_serif_changes_when_mixed_components_then_only_serif_prefixed_rows(host)
     ], "Only bases starting with Serif are planned; contours and other parts stay"
 
 
-def test_serif_changes_when_base_cannot_be_copied_then_problem_blocks_the_row(host):
-    tool = serif_tool(host)
+def test_serif_changes_when_base_cannot_be_copied_then_problem_blocks_the_row(serif_tool):
+    tool = serif_tool
     package = NS(findName=lambda name: None)
     rows = tool.changes(
         package, NS(name="n"), "Regular", NS(shapes=[component("SerifLeft", 4)])
@@ -107,94 +121,34 @@ def test_serif_changes_when_base_cannot_be_copied_then_problem_blocks_the_row(ho
     )
 
 
-def test_serif_panel_when_built_then_masters_scope_added_and_watched(host):
-    tool = serif_tool(host)
-    panel = tool.SerifPanel()
-    panel.build_controls()
-    assert panel.scope_made == 1, "One master scope box is created"
-    labels = [a for a in panel.form.added if getattr(a[0], "text", None) == "Masters"]
-    assert len(labels) == 1 and labels[0][1:] == (0, 0), (
-        "The 'Masters' caption sits at row 0, column 0"
-    )
-    assert panel.form.added[1][1:] == (0, 1) and panel.watched == ["scope-signal"], (
-        "serif panel when built then masters scope added and watched: unexpected result"
-    )
-    assert (tool.SerifPanel.TITLE, tool.SerifPanel.ACTION, tool.SerifPanel.DONE) == (
-        "Decompose Serif Components",
-        "Decompose",
-        "Decomposed",
-    ), "serif panel when built then masters scope added and watched: unexpected result"
-    assert tool.SerifPanel.HEADERS == ("Glyph · master", "Component", "Becomes"), (
-        "serif panel when built then masters scope added and watched: expected tool.SerifPanel.HEADERS == ('Glyph · master', 'Component', 'Becomes')"
-    )
+def test_serif_panel_when_built_then_masters_scope_added_and_watched(serif_panel):
+    assert serif_panel.chosen_masters() == ["Regular"]
+    assert not serif_panel.source_edit.isEnabled()
+    serif_panel.scope.setCurrentIndex(1)
+    assert serif_panel.chosen_masters() == ["Regular", "Bold"]
+    assert serif_panel.HEADERS == ("Glyph · master", "Component", "Becomes")
 
 
-def test_serif_panel_planner_when_called_then_delegates_to_changes_with_package(host):
-    tool = serif_tool(host)
+def test_serif_panel_planner_when_called_then_delegates_to_changes_with_package(
+    serif_tool, serif_panel, monkeypatch
+):
     seen: list[tuple] = []
-    tool.changes = lambda package, glyph, master, layer: (
-        seen.append((package, glyph, master, layer)) or ["row"]
-    )
-    panel = tool.SerifPanel()
-    plan = panel.planner()
-    assert plan("glyph", "Bold", "layer") == ["row"], (
-        "serif panel planner when called then delegates to changes with package: expected plan('glyph', 'Bold', 'layer') == ['row']"
-    )
-    assert seen == [(panel.package, "glyph", "Bold", "layer")], (
-        "serif panel planner when called then delegates to changes with package: expected seen == [(panel.package, 'glyph', 'Bold', 'layer')]"
-    )
+
+    def changes(package: Any, glyph: Any, master: str, layer: Any) -> list[str]:
+        seen.append((package, glyph, master, layer))
+        return ["row"]
+
+    monkeypatch.setattr(serif_tool, "changes", changes)
+    serif_panel.package = object()
+    plan = serif_panel.planner()
+    assert plan("glyph", "Bold", "layer") == ["row"]
+    assert seen == [(serif_panel.package, "glyph", "Bold", "layer")]
 
 
-def test_serif_panel_editor_when_requested_then_unlocking_eject_editor(host):
-    tool = serif_tool(host)
-    editor = tool.SerifPanel().editor()
+def test_serif_panel_editor_when_requested_then_unlocking_eject_editor(serif_panel):
+    editor = serif_panel.editor()
     assert type(editor).__name__ == "EjectEditor" and editor.unlock is True, (
         "Decomposing releases locks"
-    )
-
-
-def test_serif_main_when_dialog_opens_then_returned(host):
-    marker = object()
-    tool = serif_tool(
-        host, show_script_dialog=lambda dialog_type, key: (marker, dialog_type, key)
-    )
-    result = tool.main()
-    assert result == (marker, tool.SerifPanel, "components_decompose_serifs"), (
-        "serif main when dialog opens then returned: expected result == (marker, tool.SerifPanel, 'components_decompose_serifs')"
-    )
-
-
-@pytest.mark.parametrize(
-    "error", [ValueError("bad"), RuntimeError("rt"), TimeoutError("slow")]
-)
-def test_serif_main_when_dialog_refused_then_warning_box_and_none(host, error):
-    def refuse(dialog_type: Any, key: str) -> None:
-        raise error
-
-    tool = serif_tool(host, show_script_dialog=refuse)
-    warned: list[tuple] = []
-    host.qt.QtGui.QMessageBox = message_box_type(warning=lambda *a: warned.append(a))
-    assert tool.main() is None, (
-        "serif main when dialog refused then warning box and none: expected tool.main() is None"
-    )
-    assert warned == [(host.main_window, "Decompose Serif Components", str(error))], (
-        "serif main when dialog refused then warning box and none: unexpected result"
-    )
-
-
-def test_serif_main_when_run_as_script_then_panel_shown(host):
-    serif_tool(
-        host,
-        show_script_dialog=lambda dialog_type, key: host.windows().setdefault(
-            key, dialog_type
-        ),
-    )
-    runpy.run_path(
-        str(ROOT / "Scripts/Components/Decompose Serif Components.py"),
-        run_name="__main__",
-    )
-    assert "components_decompose_serifs" in host.windows(), (
-        "serif main when run as script then panel shown: expected 'components_decompose_serifs' in host.windows()"
     )
 
 

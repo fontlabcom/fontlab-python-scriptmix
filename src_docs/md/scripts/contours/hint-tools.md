@@ -6,16 +6,12 @@ categories: ["Contours"]
 
 # Hint Tools
 
-Hint Tools: add or remove PostScript hints on selected glyphs.
-What: Autohint uses the font’s hint settings. Remove hints can clear
-horizontal hints, vertical hints or both. TrueType instructions stay.
-How: Preview lists current hint counts and skips locked and automatic
-layers. After applying, compare the New H and New V counts with H and V.
-Use: Set alignment zones and standard stems in Font Info first. Select
-glyphs in the Font window, open Hint Tools and choose All masters or
-keep the opening master. Click Preview, then Autohint or Remove hints.
-Undo reverses the hint edit in one step. If you edit composite bases,
-rebuilt composites can lose anchors or locks that Undo cannot recover.
+Add or remove PostScript hints on selected layers.
+
+Set zones and stems first. Preview hint counts before Autohint or Remove
+hints. TrueType instructions stay. Undo reverses the hint edit, but rebuilt
+composites can lose anchors or locks that Undo cannot recover.
+
 Credits: FontLab sample authors and App
 contributors, Apache-2.0. Source: https://github.com/fontlabcom/fontlab-python-scriptmix
 
@@ -25,6 +21,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `cacf42793a05ad32724ac307acbb0ae7c60a29c526ec6ba37f0cf38b8d1c08b8`
+SHA256: `2d4c872efdb4ffb1377047d6ecb7c86065b9812650b0fb75308c81ddcd486030`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Contours/Hint%20Tools.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

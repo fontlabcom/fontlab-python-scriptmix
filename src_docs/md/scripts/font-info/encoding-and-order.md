@@ -6,18 +6,11 @@ categories: ["Font Info"]
 
 # Encoding and Order
 
-Encoding and Order: save a custom glyph order for the Font window.
-What: Export a sorted list of glyph names or save a FontLab encoding.
-Coverage shows Unicode ranges and missing characters by codepage.
-How: Glyph order sorts by Unicode, name or script. Export order saves
-one glyph name per line as UTF-8 text. The font’s indices stay the same.
-In Paste names, the preview moves the glyphs you list just before the
-first selected glyph. It skips repeated names and flags unknown ones.
-Use: Select the insertion point in the Font window. In Paste names,
-paste a list such as zero one two. Click Preview, then Save encoding.
-Import the new .enc file with File > Import > Encoding.
-Choose the encoding in the Font window to see the new order.
-Undo cannot recover a text file you replace when exporting an order.
+Check coverage and export a custom glyph order for the Font window.
+
+Use Glyph order to sort names or Paste names to place a list before the
+selected glyph. Save the encoding and import it in FontLab. Font indices
+stay unchanged. Undo cannot recover an overwritten file.
 
 Run **Font Info > Encoding and Order** from FontLab's Scripts menu.
 
@@ -25,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `ec6417974692cc6d9a346faf987618bc05edfe6f120815cfd57282a8cbb1408f`
+SHA256: `05b8219c834679e23c7533d6032ce1ebc60251f7c7b8d4c09997addd87dfe44e`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Font%20Info/Encoding%20and%20Order.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

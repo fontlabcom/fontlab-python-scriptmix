@@ -6,15 +6,12 @@ categories: ["Utilities"]
 
 # Magic Remover
 
-Magic Remover: remove matching details across compatible masters.
-What: Preview selected polygon nodes, whole contours and components
-in the masters and intermediate layers of one glyph. Anchors stay put.
-How: If one compatible layer must keep an item, all keep it. The list
-explains why. To remove part of a curve, use FontLab’s Delete instead.
-Use: Select items in one glyph in the Glyph window. Run Magic Remover.
-After a new selection, click Use selection to check the list again.
-Click Remove to edit the current selection. Use Edit > Undo to undo
-the removals on all affected layers together.
+Remove matching details from compatible masters and intermediate layers.
+
+Select polygon nodes, whole contours or components in one glyph and check
+the preview. If one compatible layer needs an item, all keep it. Remove
+leaves anchors alone. Undo reverses the removals across layers together.
+
 Independent behaviour rewrite after Reza Bohloul, RezaBohloul,
 Edit/Magic Remover.py; no licence declared.
 Repository: https://github.com/RezaBohloul/RezaBohloul . No source code copied.
@@ -25,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `805f4b8685b0c6b4d0691d3c10419f19e273f12c91bc31a4cf230b8c2a8dceef`
+SHA256: `138f21d2ed44607edc940444a257aa839ed423234b19c69b64bc9e7278c1023e`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Utilities/Magic%20Remover.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

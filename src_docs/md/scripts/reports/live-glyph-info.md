@@ -6,17 +6,11 @@ categories: ["Reports"]
 
 # Live Glyph Info
 
-Live Glyph Info: compare a glyph across masters as you draw.
-What: See the width, left and right sidebearings and bounds in font units.
-Each row also lists the component names and counts the contours, nodes
-and anchors in one master. A dash replaces a missing sidebearing.
-How: The panel follows the first glyph selected in the Font window.
-With no selection it follows the glyph you are editing. It checks twice
-a second and highlights differences in contour and node counts and in
-component lists. The glyph name appears beside its Unicode values.
-Use: Run Reports > Live Glyph Info. Select a glyph and compare the rows.
-Tick Pause to keep the figures on screen while you try a different shape
-or spacing. Clear Pause to see the new values. The report makes no edits.
+Watch widths, sidebearings and bounds across masters as you draw.
+
+Select a glyph or start editing it. Compare the highlighted differences in
+contours, nodes and components. Pause holds the values while you try a
+change. The report leaves the font unchanged.
 
 Run **Reports > Live Glyph Info** from FontLab's Scripts menu.
 
@@ -24,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `f8d99a4c5efe7598c0341850864714b18a2f16e8dc0e52a56f9f28a53bad9e87`
+SHA256: `8ae8a5ffdf7d19eb9dc7a541857548a0a21a864570a50250106abf2d757e2dcb`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Reports/Live%20Glyph%20Info.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

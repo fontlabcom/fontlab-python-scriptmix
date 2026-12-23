@@ -1,13 +1,13 @@
 # this_file: Scripts/Masters/Selection Layer Navigator.py
 # SPDX-License-Identifier: Apache-2.0
 # ruff: noqa: PLR0402 -- Fly submodules require explicit import aliases.
-"""Selection Layer Navigator: compare layers across selected glyphs.
-What: Show matching layers by name or step along one design axis.
-Layer > Next (Alt+.) and Previous (Alt+,) move the active glyph only.
-How: Layer order skips locked layers. An axis keeps other coordinates fixed.
-Only the view changes. There is no Undo step.
-Use: Select glyphs in a Glyph window, choose a mode and click Next or Previous.
-In a Font window, choose an axis to switch masters.
+"""Compare matching layers by name or step along a design axis.
+
+Select glyphs in a Glyph window and click Next or Previous. In a Font
+window, use an axis to switch masters. Layer > Next (Alt+.) and Previous
+(Alt+,) move the active glyph only. Only the view changes. No Undo step is
+added.
+
 Credit: Alex Slobzheninov, https://github.com/slobzheninov/Glyphs-Scripts,
 Apache-2.0, copyright 2020 Alex Slobzheninov. Independent behaviour rewrite of
 App/Next Layer in Selection.py, Previous Layer in Selection.py, Toggle Axis

@@ -6,20 +6,11 @@ categories: ["Masters"]
 
 # Interpolation Doctor
 
-Interpolation Doctor: a closer look at why two masters fail to blend.
-What: Find differences in outlines, anchors and components. Compare
-node counts across layers and see a blend over the original drawing.
-Select mismatches in Check, or use Master node report and Explain
-incompatibility. In Node counts, choose Point report for foreground
-layers or Master point report for masters alone.
-How: Check lists compatibility problems. Node counts helps you spot
-an extra point or a missing contour. Preview shows a blend or the
-second master as an overlay. These three views leave the font alone.
-Use: Select a glyph, run Check and compare the two drawings. On Fix,
-preview the proposed changes and review the layers before choosing
-Make compatible. Layers with PostScript hints need your permission
-to edit. Check the result at several points between masters. Use
-Edit > Undo to reverse the compatibility edits for that glyph.
+Find incompatible masters and preview the blend before making repairs.
+
+Select glyphs and run Check. Compare Node counts and try Show blend in
+Preview. In Fix, review which outlines will change and whether to remove
+hints before choosing Make compatible. Undo reverses the last repair.
 
 Run **Masters > Interpolation Doctor** from FontLab's Scripts menu.
 
@@ -27,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `4db4da125ecccfbcc48b96734fcaa9d5e71b56de9dd081eb3bf3e5e6eb6de8bb`
+SHA256: `5b37a35eadb8d805372297c834a09c4d76c6c697145b3a697d108e26273a7cb1`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Masters/Interpolation%20Doctor.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

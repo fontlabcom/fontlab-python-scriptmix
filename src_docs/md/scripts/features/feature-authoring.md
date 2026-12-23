@@ -6,19 +6,11 @@ categories: ["Features"]
 
 # Feature Authoring
 
-Feature Authoring: write OpenType rules for alternate glyphs.
-What: Pair glyphs by suffix or generate contextual substitutions.
-Browse the font’s classes and read the code for an existing feature.
-In Explorer, preview alternates, filter ligatures or copy a list of suffixes.
-How: A suffix such as .ss01 pairs a with a.ss01 if both glyphs exist.
-In Random alternates, the seed controls how the rules are generated.
-The rules give the same result each time you type the same text.
-Use: In Substitutions, enter the suffix and tag. Click Preview, check
-the pairs and click Append to feature. For Random alternates, enter
-one base and its alternates per line. Preview both versions of the code.
-Write feature can replace the existing rules for the chosen tag.
-Undo once to reverse the last change to the font’s feature code.
-Compile the code and test your alternates in the Features panel.
+Write OpenType substitutions and inspect classes, alternates and ligatures.
+
+In Substitutions, pair a suffix such as .ss01 with its feature tag. Preview
+before appending. Random alternates can replace existing rules for the tag.
+Compile and test the result. Undo reverses the last feature edit.
 
 Run **Features > Feature Authoring** from FontLab's Scripts menu.
 
@@ -26,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `d7942e045c32b822db7604a40ed9c8038141cb6c24a402e2c927aae6def4b0ef`
+SHA256: `e7a3872d5f9ddbb46027a0b8d8057bda87b92796de073635c8514480e245b4e6`
 
-[Python source at `623a5f643f88`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/623a5f643f88ac37ea651fdc5434be285d6388b9/Scripts/Features/Feature%20Authoring.py)
+This source is not committed at `98521eb8e9b7`; no immutable link is offered.

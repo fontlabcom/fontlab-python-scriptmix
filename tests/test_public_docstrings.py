@@ -12,7 +12,11 @@ def test_every_menu_when_documented_then_has_complete_module_text() -> None:
     for path in paths:
         text = path.read_text()
         doc = ast.get_docstring(ast.parse(text, feature_version=(3, 11))) or ""
-        assert len(doc) >= 700, f"{path}: incomplete module documentation"
+        summary, _, instructions = doc.partition("\n\n")
+        assert summary and instructions, f"{path}: explain when to run the tool"
+        assert "undo" in instructions.lower() or "unchanged" in instructions.lower(), (
+            f"{path}: explain how to undo the edit or what stays unchanged"
+        )
         for phrase in (
             "acceptance pending",
             "is pending",
