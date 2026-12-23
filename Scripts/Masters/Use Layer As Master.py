@@ -5,9 +5,10 @@
 Show the layer you want in each selected Glyph window slot, then run the
 command. The old master becomes a dated backup. Backgrounds move with their
 drawings. Check interpolation afterwards. Undo reverses the swaps together.
-Old backups with @ in the name are renamed first, in a separate step. In that
-case undo only one step: FontLab cuts layer names at @ when it undoes the
-rename. Unlock old backups with @ first.
+Old backups with @ in the name are renamed first, in a separate step. So is
+"Alt@x" if the glyph also has a layer "Alt". In that case undo only one step:
+FontLab cuts layer names at @ when it undoes the rename. Unlock such layers
+first.
 
 Setup: App>=1.2.44 via Fly.
 
@@ -45,6 +46,15 @@ def _plain_backup(
 
     owners = [name[5:] for name in taken if name.lower().startswith("mask.")]
     return backup_layer_name(master, [*taken, *owners], suffix, masters)
+
+
+def _free_name(name: str, taken: Collection[str]) -> str:
+    """Return `name`, or `name (2)` and so on. Its mask name is free too."""
+    used = {other.lower() for other in taken}
+    free, number = name, 2
+    while free.lower() in used or f"mask.{free}".lower() in used:
+        free, number = f"{name} ({number})", number + 1
+    return free
 
 
 def plan_swap(
@@ -115,28 +125,39 @@ def _mask_of(layer: Any, masters: Sequence[str]) -> Any | None:
 def _without_at(
     glyph: Any, taken: Sequence[str], masters: Sequence[str]
 ) -> list[tuple[Any, str]]:
-    """Return [(layer or mask, plain name)] for the old "@" backups of a glyph.
+    """Return [(layer or mask, plain name)] for the "@" layers that Undo can cut.
 
-    Raise ValueError for a locked "@" layer that Undo would cut to a used name.
+    These are old backups, and other layers whose name cut at "@" is in use.
+    Raise ValueError for a locked one with a used name. The rule is the same as
+    in App's Layer Manager (studios/layer_manager/_use_master.py).
     """
     from fly.ap.masters.background.mask import separate
     from fly.ap.masters.inspect.model import backup_master
 
-    present = {str(layer.name).strip().casefold() for layer in glyph.layers}
+    cut = [
+        (name if layer.autoLayer else name.split("@", 1)[0]).lower()
+        for layer in glyph.layers
+        for name in [str(layer.name)]
+    ]
     renames, used = [], list(taken)
-    for layer in glyph.layers:
+    for layer, base in zip(glyph.layers, cut, strict=True):
         name = str(layer.name)
         if "@" not in name or layer.isMaskLayer or layer.isService or layer.autoLayer:
             continue
+        clash = cut.count(base) > 1
         if layer.isLocked:
-            if name.split("@", 1)[0].strip().casefold() in present:
+            if clash:
                 raise ValueError(f"Unlock '{name}' first.")
             continue
         master = backup_master(name, masters)
-        if master is None:
+        if master is None and not clash:
             continue
-        suffix = name.split("@", 1)[1].replace("@", "_").strip() or "old"
-        plain = _plain_backup(master, used, suffix, masters)
+        stem, suffix = name.split("@", 1)
+        suffix = suffix.replace("@", "_").strip() or "old"
+        if master is None:
+            plain = _free_name(f"{stem} {suffix}", used)
+        else:
+            plain = _plain_backup(master, used, suffix, masters)
         used.append(plain)
         mask = separate(layer)
         expected = mask_name_for(name, masters)

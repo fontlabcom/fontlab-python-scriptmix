@@ -14,7 +14,8 @@ this_file: CHANGELOG.md
 - Use Layer As Master names the old master `<Master> backup <time>`. FontLab
   cuts a layer name at `@` on Undo and Redo, which could leave two layers with
   the master's name. Old backups with `@` are renamed first, in a separate
-  Undo step. A locked one stops the command before any change.
+  Undo step. A locked one stops the command before any change. A layer such as
+  `Alt@x` next to `Alt` is renamed to `Alt x` in the same step, as in App.
 - Removed tests that only read the text of retired scripts, and the lint
   exceptions for six scripts that no longer exist.
 

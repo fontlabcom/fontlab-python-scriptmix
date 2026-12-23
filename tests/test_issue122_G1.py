@@ -848,6 +848,50 @@ def test_run_when_locked_at_layer_is_cut_to_a_free_name_then_it_stays(
     assert glyph.layers[-1].name == "Sketch@ old" and len(world.notifier.calls) == 1
 
 
+@pytest.mark.parametrize("taken,new", [([], "Alt x"), (["alt X"], "Alt x (2)")])
+def test_run_when_at_layer_of_no_master_would_be_cut_to_a_used_name_then_renamed_first(
+    world: World, taken: list[str], new: str
+) -> None:
+    """The same rule as Use as master in App's Layer Manager."""
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, _master, _chosen = master_glyph(world, with_masks=False)
+    other, mask = Layer("Alt@x", glyph), Layer("mask.Alt@x", glyph)
+    other.masks[True] = mask
+    glyph.layers += [Layer(name, glyph) for name in ["Alt", *taken]] + [other, mask]
+    module.run()
+    assert (other.name, mask.name) == (new, f"mask.{new}")
+    assert [title for title, _ in world.notifier.calls] == [
+        "Before Use Layer As Master",
+        "Use Layer As Master",
+    ]
+
+
+def test_run_when_at_layer_of_no_master_is_cut_to_a_free_name_then_it_stays(
+    world: World,
+) -> None:
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, _master, _chosen = master_glyph(world, with_masks=False)
+    glyph.layers.append(Layer("Alt@x", glyph))
+    module.run()
+    assert glyph.layers[-1].name == "Alt@x" and len(world.notifier.calls) == 1
+
+
+def test_run_when_two_at_layers_would_be_cut_to_one_name_then_locked_one_refused(
+    world: World,
+) -> None:
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, _master, _chosen = master_glyph(world, with_masks=False)
+    glyph.layers += [Layer("Alt@x", glyph), Layer("Alt@y", glyph)]
+    glyph.layers[-1].isLocked = True
+    before = [x.name for x in glyph.layers]
+    with pytest.raises(ValueError, match="^Unlock 'Alt@y' first\\.$"):
+        module.run()
+    assert [x.name for x in glyph.layers] == before and not world.notifier.calls
+
+
 @pytest.mark.parametrize("locked", [False, True])
 def test_run_when_other_at_backup_has_odd_background_name_then_it_is_ignored(
     world: World, locked: bool
