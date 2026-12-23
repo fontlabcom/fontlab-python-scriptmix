@@ -21,9 +21,11 @@ If you also use [FontLab Python Examples](https://github.com/fontlabcom/fontlab-
 scripts moved from Scriptmix to Examples. In the wrong order the Examples
 installer stops and asks you to update Scriptmix.
 
-If you installed from a Git clone, the Scripts menu links to the files in that
-clone. After you pull changes, open `install.vfpy` again. Until then, new
-scripts are missing from the menu and removed ones leave broken links.
+On macOS the Scripts menu links to the files in the folder you downloaded or
+cloned. Keep that folder where it is. After you pull changes or replace the
+files, open `install.vfpy` again. Until then, new scripts are missing from the
+menu and removed ones leave broken links. On Windows the installer copies the
+files, so open `install.vfpy` again after every update.
 
 See [Where did my script go?](moved.md) for the new locations of merged tools.
 
@@ -73,5 +75,4 @@ belong to it.
 Start with **Reports > Font Audit > Overview** to inspect the font. Read the script's
 description before you run an editor. Test edits on a copy of the font.
 
-Close a script's panel with its **Close** control. The shared lifecycle code
-disconnects the script's signals and destroys its owned window.
+When you finish, click **Close** in the tool's window.
