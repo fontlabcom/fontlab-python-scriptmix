@@ -1219,7 +1219,7 @@ def _fake_fly(monkeypatch, ui, qt):
             self.closed = True
 
     class FlyPalette:
-        def __init__(self, fly):
+        def __init__(self, fly, *, escape=False):
             self.fly = fly
 
         def show(self):

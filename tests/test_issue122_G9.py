@@ -372,8 +372,10 @@ class Button(Widget):
     def __init__(self, text: str = "", *a: Any) -> None:
         super().__init__()
         object.__setattr__(self, "label", text)
+        object.__setattr__(self, "pressed", Signal())
 
     def press(self) -> None:
+        self.pressed.emit()
         self.clicked.emit(False)
 
 
@@ -518,6 +520,7 @@ def fake_qt() -> ModuleType:
     gui.QDialog, gui.QLabel, gui.QComboBox, gui.QCheckBox = Dialog, Label, Combo, Check
     gui.QWidget = gui.QSpinBox = gui.QDoubleSpinBox = Widget
     gui.QTabWidget = Widget  # base class of the FlyWidget page stack
+    gui.QLineEdit = Widget  # base class of the App text field
     gui.QPushButton, gui.QTableWidget, gui.QTableWidgetItem = Button, Table, Item
     gui.QVBoxLayout = gui.QHBoxLayout = gui.QGridLayout = Widget
     gui.QBrush = lambda color: color

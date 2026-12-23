@@ -111,6 +111,7 @@ class GlyphInfoLive(ap.ui.FlyWidget):
     """A small floating table that follows the current glyph."""
 
     big = False
+    return_presses = True  # Return closes the report
 
     def __init__(self, parent: Any = None) -> None:
         """Show the current glyph and start following the selection."""
@@ -179,8 +180,7 @@ class GlyphInfoLive(ap.ui.FlyWidget):
             "Keeps these values on screen while you edit. Clear the tick to follow the current glyph again.",
         )
         root.addWidget(self.pause)
-        self.set_actions(page, primary=None)
-        self.close_button.setDefault(True)
+        self.set_actions(page, primary=self.close_button)
         set_help(
             self.close_button, "Close", "Stops live updates and closes the report."
         )

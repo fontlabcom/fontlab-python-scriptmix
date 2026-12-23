@@ -510,6 +510,7 @@ def fake_qt() -> ModuleType:
     gui.QDialog, gui.QLabel, gui.QComboBox, gui.QCheckBox = Dialog, Label, Combo, Check
     gui.QSpinBox = gui.QDoubleSpinBox = Spin
     gui.QPlainTextEdit = TextEdit
+    gui.QLineEdit = Widget  # base class of the App text field
     gui.QPushButton, gui.QTableWidget, gui.QTableWidgetItem = Button, Table, Item
     gui.QVBoxLayout = gui.QHBoxLayout = gui.QGridLayout = Widget
     gui.QBrush = lambda color: color

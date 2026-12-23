@@ -10,7 +10,7 @@ Compare selected glyphs across masters at one scale.
 
 Select glyphs in the Font window. Read across a row to compare weight and
 width, or down a column to compare proportions. A dash means the layer is
-missing. Click Reload selection after editing. The font stays unchanged.
+missing. Click Refresh after editing. The font stays unchanged.
 
 Run **Proof > Glyph Grid** from FontLab's Scripts menu.
 

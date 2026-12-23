@@ -5,8 +5,11 @@
 
 Select glyphs in the Font window. The preview shows one glyph on each line,
 one master after the other, so you can read weight, width and proportions.
-The table lists the advance widths; a dash means the layer is missing. Click
-Reload selection after editing. The font stays unchanged.
+The table lists the advance widths; a dash means the layer is missing. The
+preview leaves a missing layer out, so the next masters move to the left. The
+keys + and - zoom in the preview. The mouse wheel zooms too, or scrolls when
+there are more lines than fit. Click Refresh after editing. The font
+stays unchanged.
 """
 
 from typing import Any
@@ -26,11 +29,13 @@ _api = proof_api()
 selected_glyphs = _api.selected_glyphs
 TITLE = "Glyph Grid"
 KEY = "proof_glyph_grid"
-STALE = "The original font is no longer current; click Reload selection."
+STALE = "The original font is no longer current; click Refresh."
 
 
 class GlyphGrid(ap.ui.FlyWidget):
     """Compare glyphs across masters at one scale."""
+
+    return_presses = True  # Return reads the selection again
 
     def __init__(self, parent: Any = None) -> None:
         """Show the current selection and let the designer reload it."""
@@ -39,7 +44,7 @@ class GlyphGrid(ap.ui.FlyWidget):
         super().__init__(TITLE, "text", parent=parent)
         self._connections: list = []
         self.glyphs, self.masters, self.cells = [], [], []
-        self.package, self._bound_id = None, None
+        self.bound_package, self._bound_id = None, None
         self._preview_id = None  # the font the preview reads
         page = self.add_page("Grid")
         self.subtitle = QtGui.QLabel()
@@ -48,7 +53,9 @@ class GlyphGrid(ap.ui.FlyWidget):
         set_help(
             self.subtitle,
             "Selection",
-            "The grid uses the selected glyphs or, if none are selected, the current glyph.",
+            "The grid uses the selected glyphs or, if none are selected, the current glyph. "
+            "In the preview, the keys + and - zoom. The mouse wheel zooms too, or scrolls "
+            "when there are more lines than fit.",
         )
         self.table = QtGui.QTableWidget(0, 1)
         self.table.verticalHeader().setVisible(False)
@@ -67,10 +74,10 @@ class GlyphGrid(ap.ui.FlyWidget):
             "Cell count",
             "Counts one cell per glyph and master, including missing layers.",
         )
-        self.reload_button = QtGui.QPushButton("Reload selection")
+        self.reload_button = QtGui.QPushButton("Refresh")
         set_help(
             self.reload_button,
-            "Reload selection",
+            "Refresh",
             "Reads the current font and selection again to show your latest edits.",
         )
         set_help(
@@ -80,7 +87,6 @@ class GlyphGrid(ap.ui.FlyWidget):
             self, self.reload_button.clicked, lambda *a: self.reload()
         )
         self.set_actions(page, more=[self.reload_button], primary=self.reload_button)
-        self.reload_button.setDefault(True)
         try:
             self.reload()
         except Exception as error:  # noqa: BLE001 - keep a closable window
@@ -89,12 +95,12 @@ class GlyphGrid(ap.ui.FlyWidget):
 
     def reload(self) -> None:
         """Read the current font and selection again without changing either."""
-        self.package = current_package()
-        self._bound_id = None if self.package is None else self.package.id
+        package = self.bound_package = current_package()
+        self._bound_id = None if package is None else package.id
         self._clear()
-        if self.package is not None:
-            self.glyphs = selected_glyphs(self.package)
-            self.masters = list(self.package.masters)
+        if package is not None:
+            self.glyphs = selected_glyphs(package)
+            self.masters = list(package.masters)
         self.refresh()
 
     def _clear(self) -> None:
@@ -111,13 +117,13 @@ class GlyphGrid(ap.ui.FlyWidget):
             raise ValueError(STALE)
         count = len(self.glyphs)
         self.table.setVisible(bool(count))
-        if self.package is None:
+        if self.bound_package is None:
             self.subtitle.setText(
-                "Open a font, select glyphs and click Reload selection."
+                "Open a font, select glyphs and click Refresh."
             )
         elif not count:
             self.subtitle.setText(
-                "Select glyphs in the Font window, then click Reload selection."
+                "Select glyphs in the Font window, then click Refresh."
             )
         else:
             masters = len(self.masters)
@@ -176,7 +182,7 @@ class GlyphGrid(ap.ui.FlyWidget):
         """Release the captured font and every owned slot."""
         if not self.closed:
             self._clear()
-            self.package = self._bound_id = None
+            self.bound_package = self._bound_id = None
             ap.core.scripting.release_script_tool(self, KEY)
         super().close()
 

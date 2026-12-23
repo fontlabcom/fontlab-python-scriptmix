@@ -10,12 +10,17 @@ import pytest
 from conftest import resolve_app_sources
 
 
+TEXT_FIELD = "fontlabapp.fontui._text_field"
+
+
 @pytest.fixture
 def studio_host(monkeypatch):
     source = resolve_app_sources().parent.parent / "tests" / "_studio_qt.py"
     spec = importlib.util.spec_from_file_location("wp03_app_qt_fixture", source)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    # The field class that an earlier test made from its own Qt doubles.
+    monkeypatch.delitem(sys.modules, TEXT_FIELD, raising=False)
     fixture = module.studio_qt.__wrapped__(monkeypatch)
     qt = next(fixture)
     # A studio module left by an earlier test would keep that test's FlyPage.
@@ -68,6 +73,7 @@ def studio_host(monkeypatch):
         next(fixture)
     except StopIteration:
         pass
+    sys.modules.pop(TEXT_FIELD, None)
     for name in tuple(sys.modules):
         if name.startswith("fontlabapp.studios."):
             monkeypatch.delitem(sys.modules, name, raising=False)

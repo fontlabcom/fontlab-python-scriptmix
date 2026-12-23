@@ -415,7 +415,7 @@ def test_grid_help_and_empty_state_without_a_font(offscreen_panel):
 
     dialog = offscreen_panel("Proof/Glyph Grid.py")
     assert missing_help(dialog.widget) == []
-    assert dialog.reload_button.text() == "Reload selection"
+    assert dialog.reload_button.text() == "Refresh"
     assert dialog.reload_button.isDefault() and dialog.table.isHidden()
     dialog.reload_button.click()
     assert "Open a font" in dialog.subtitle.text() and not dialog.cells

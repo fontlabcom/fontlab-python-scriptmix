@@ -7,7 +7,7 @@
 
 Select glyphs in the Font window. Read across a row to compare weight and
 width, or down a column to compare proportions. A dash means the layer is
-missing. Click Reload selection after editing. The font stays unchanged.
+missing. Click Refresh after editing. The font stays unchanged.
 """
 
 from typing import Any
@@ -93,7 +93,7 @@ class GlyphGrid(proof_dialog_type()):
         )
         set_help(
             self.reload_button,
-            "Reload selection",
+            "Refresh",
             "Reads the current font and selection again to show your latest edits.",
         )
         set_help(
@@ -129,11 +129,11 @@ class GlyphGrid(proof_dialog_type()):
         self.zoom.setEnabled(bool(count))
         if self.package is None:
             self.subtitle.setText(
-                "Open a font, select glyphs and click Reload selection."
+                "Open a font, select glyphs and click Refresh."
             )
         elif not count:
             self.subtitle.setText(
-                "Select glyphs in the Font window, then click Reload selection."
+                "Select glyphs in the Font window, then click Refresh."
             )
         else:
             masters = len(self.masters)

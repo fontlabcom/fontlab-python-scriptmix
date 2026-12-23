@@ -775,8 +775,10 @@ def layer_tool(world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
         embed=lambda grid: Widget(),
         tabs=NS(currentChanged=Signal(), currentWidget=None),
         connect=lambda signal, slot: signal.connect(slot),
+        refresh_button=NS(pressed=Signal()),
         _actions={},
     )
+    shell._refuse = lambda text: AppShell._refuse(shell, text)
 
     def set_actions(page: Any, **actions: Any) -> None:
         """One panel is one tab here, and that tab is open."""

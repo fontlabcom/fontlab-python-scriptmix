@@ -578,6 +578,7 @@ def test_panel_help_selection_and_default_action(ui: Any) -> None:
         panel.widget.show()
         app.processEvents()
         assert panel.big is False, "a small floating tool"
+        assert panel.widget.focusWidget() == panel.mode_box
         assert missing_help(panel.widget) == []
         assert panel.status.statusTip() and panel.status.toolTip()
         assert panel.results.toPlainText().splitlines() == ["A: Light", "A: Bold"]

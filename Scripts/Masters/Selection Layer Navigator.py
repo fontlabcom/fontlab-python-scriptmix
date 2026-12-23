@@ -234,6 +234,7 @@ def panel_type() -> type:
         """Read fresh selection per click; bind the font only on explicit request."""
 
         big = False
+        return_presses = True  # Return goes to the next layer
 
         def __init__(self, parent: Any = None) -> None:
             super().__init__(TITLE, parent=parent)
@@ -289,7 +290,6 @@ def panel_type() -> type:
                 buttons.append(button)
                 scripting.connect_guarded(self, button.clicked, callback)
             self.set_actions(page, more=buttons, primary=buttons[-1])
-            buttons[-1].setDefault(True)
             set_help(
                 self.close_button,
                 "Close",

@@ -5,7 +5,8 @@ this_file: CHANGELOG.md
 ## Unreleased
 
 - All tools open in the new window of FontLab App: preview on top, controls below, all buttons in one bar, the main button in blue. This needs the App release of the same day.
-- Glyph Grid shows one line per glyph across the masters, with a table of widths. Zoom with the mouse wheel; the slider is gone.
+- Glyph Grid shows one line per glyph across the masters, with a table of widths. Zoom with + and - or the mouse wheel; the slider is gone.
+- Escape closes the script windows. Return reads the selection again in Glyph Grid, goes to the next layer in Selection Layer Navigator and closes Live Glyph Info.
 - Start From Scratch names what it will clear on its button, and asks before it clears.
 
 ## 1.2.18 — 2026-12-23

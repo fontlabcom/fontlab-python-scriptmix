@@ -299,6 +299,7 @@ def fake_qt():
     gui.QDialog = Dialog
     gui.QWidget = Widget
     gui.QTabWidget = Widget  # base class of the FlyWidget page stack
+    gui.QLineEdit = Widget  # base class of the App text field
     gui.QLabel = Label
     gui.QSpinBox = Spin
     gui.QDoubleSpinBox = Spin
