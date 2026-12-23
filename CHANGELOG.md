@@ -2,6 +2,15 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Background history and deletion previews
+
+- Selection To All Backgrounds and Copy Outline To Mask include embedded
+  mask owners in Undo notifications even when a batch stops partway.
+  Selection To All Backgrounds reports skipped layers and their reasons.
+- Start From Scratch requires a fresh Preview after a mask changes on an
+  auxiliary layer marked for deletion. Restore Backup Layer warns when
+  deleting a backup also deletes its mask.
+
 ## 2026-12-23 — Issue 280 T14b — Embedded masks and protected layers
 
 - Start From Scratch and Layer Cleanup clear embedded backgrounds without

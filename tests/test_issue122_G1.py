@@ -344,6 +344,7 @@ APP_MODULES = (
     "edit_guards",
     "contour_copy",
     "masters.background.mask",
+    "masters.background.model",
 )
 
 
@@ -1155,7 +1156,9 @@ def test_make_plan_when_separate_background_locked_then_skips(world: World) -> N
     glyphs = font_world(world)
     glyphs["c"].layer("mask.Regular").isLocked = True
     plan = load("Selection To All Backgrounds").make_plan()
-    assert "c" in plan.skipped_names and all(g.name != "c" for g, _ in plan.targets)
+    assert "c (Regular) — locked" in plan.skipped and all(
+        g.name != "c" for g, _ in plan.targets
+    )
 
 
 def test_make_plan_when_selection_then_counts_and_skips_exact(world: World) -> None:
@@ -1163,11 +1166,11 @@ def test_make_plan_when_selection_then_counts_and_skips_exact(world: World) -> N
     glyphs = font_world(world)
     plan = module.make_plan()
     assert (plan.glyph, plan.master, plan.contours) == ("s", "Regular", 2)
-    assert (plan.replaced, plan.created, plan.skipped) == (2, 1, 3)
+    assert (plan.replaced, plan.created, len(plan.skipped)) == (2, 1, 3)
     assert [g.name for g, _ in plan.targets] == ["s", "b", "c"]
     assert (
         "2 selected contour(s) of 's'" in plan.summary()
-        and "3 glyph(s) are skipped" in plan.summary()
+        and "Skipped 3:" in plan.summary()
     )
     assert module.make_plan() == plan  # equality ignores native handles
     assert glyphs["s"].history == []  # planning writes nothing
@@ -1213,7 +1216,8 @@ def test_replace_backgrounds_when_confirmed_then_all_targets_replaced_in_one_ste
         world, glyphs
     )  # the user switches to the Font window; selection is not read again
     message = module.replace_backgrounds(shown)
-    assert message == "Background set in 3 glyph(s)."
+    assert message.startswith("Background set in 3 glyph(s).")
+    assert "Skipped 3:" in message and "e (Regular) — locked" in message
     assert world.window_calls == [
         1
     ]  # Font-window guard checked with the planned package id
@@ -1338,7 +1342,8 @@ def test_selection_panel_when_opened_then_preview_and_single_replace(
     assert panel.plan is not None and "2 selected contour(s)" in panel.preview.texts[-1]
     panel.replace()
     assert (
-        panel.status.texts[-1] == "Background set in 3 glyph(s)." and panel.plan is None
+        panel.status.texts[-1].startswith("Background set in 3 glyph(s).")
+        and panel.plan is None
     )
     panel.replace()  # second click does nothing
     assert len(world.notifier.calls) == 1
@@ -1713,7 +1718,7 @@ def test_selection_to_all_backgrounds_when_glyph_is_base_of_auto_layer_then_skip
         ("b", False, ()),
     )  # b is a base of automatic d
     plan = module.make_plan()
-    assert [g.name for g, _ in plan.targets] == ["s", "c"] and plan.skipped == 4
+    assert [g.name for g, _ in plan.targets] == ["s", "c"] and len(plan.skipped) == 4
     module.replace_backgrounds(plan)
     assert glyphs["b"].history == [] and glyphs["b"].lastModified is None
     objects = world.notifier.calls[0][1]
@@ -1728,7 +1733,9 @@ def test_selection_to_all_backgrounds_when_base_through_manual_composite_then_sk
     # automatic "y" uses manual "x", which uses "c"
     world.records = (("x", False, ("c",)), ("y", True, ("x",)), ("c", False, ()))
     plan = module.make_plan()
-    assert "c" in plan.skipped_names and "c" not in [g.name for g, _ in plan.targets]
+    assert "c (Regular) — base of auto y" in plan.skipped and "c" not in [
+        g.name for g, _ in plan.targets
+    ]
 
 
 # ---- minors
@@ -1744,6 +1751,7 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
         "fly.ap.core.history.glyphs",
         "fly.ap.masters.inspect.model",
         "fly.ap.masters.background.mask",
+        "fly.ap.masters.background.model",
         "fly.ap.masters.layers.selection",
         "fly.ap.qt.safe",
         "fly.ap.core.scripting",
@@ -1825,16 +1833,19 @@ def test_make_plan_when_glyphs_skipped_then_names_listed_in_preview(
     module = load("Selection To All Backgrounds")
     font_world(world)
     plan = module.make_plan()
-    assert plan.skipped_names == ("d", "e", "f")
-    assert "Skipped: d, e, f." in plan.summary()
+    assert plan.skipped == (
+        "d (Regular) — automatic layer in glyph",
+        "e (Regular) — locked",
+        "f (Regular) — missing master layer",
+    )
+    assert "Skipped 3: " + ", ".join(plan.skipped) in plan.summary()
 
 
-def test_summary_when_more_than_ten_skipped_then_ten_names_and_count() -> None:
+def test_summary_when_many_skipped_then_first_three_and_count(world: World) -> None:
     module = load("Selection To All Backgrounds")
     names = tuple(f"g{i}" for i in range(13))
-    plan = module.Plan("s", "Regular", 1, (), 0, 0, 13, skipped_names=names)
-    text = plan.summary()
-    assert "g9" in text and "g10" not in text and "and 3 more" in text
+    plan = module.Plan("s", "Regular", 1, (), 0, 0, names)
+    assert "Skipped 13: g0, g1, g2 …" in plan.summary()
 
 
 @pytest.mark.parametrize("title", SCRIPTS)
@@ -2049,3 +2060,45 @@ def test_different_colour_when_selected_but_font_missing_then_refuses(
     with pytest.raises(ValueError, match="Open a font"):
         load("Select Different Colour").run()
     assert world.selected_calls == [], "Missing font must not change selection"
+
+
+@pytest.mark.parametrize("timeout", [True, False])
+def test_replace_backgrounds_partial_write_notifies_embedded_owners(
+    world: World, monkeypatch: pytest.MonkeyPatch, timeout: bool
+) -> None:
+    from _embedded_masks import embed
+
+    module = load("Selection To All Backgrounds")
+    glyphs = font_world(world)
+    batch = [Glyph(f"g{i}", ["Regular"], gid=100 + i) for i in range(10)]
+    glyphs.update({g.name: g for g in batch})
+    world.glyphs = batch
+    owners = [g.active for g in batch]
+    views = [embed(g, g.active, []) for g in batch]
+    if timeout:
+        monkeypatch.setattr(module, "monotonic", lambda: 200 if views[4].shapes else 0)
+    else:
+        owners[5].update_result = False
+    shown = module.make_plan()
+    in_font_window(world, glyphs)
+    message = "g5.*time limit" if timeout else "could not update.*g5"
+    with pytest.raises(RuntimeError, match=message + ".*Edit > Undo"):
+        module.replace_backgrounds(shown)
+    ((_, objects),) = world.notifier.calls
+    assert [id(o) for o in objects] == [id(o) for o in owners + batch]
+    assert all(o.history == [0] for o in owners)
+    written = 5 if timeout else 6
+    assert [len(v.shapes) for v in views] == [2] * written + [0] * (10 - written)
+
+
+def test_replace_all_protected_names_layers_and_reasons(world: World) -> None:
+    module = load("Selection To All Backgrounds")
+    glyphs = font_world(world)
+    world.glyphs = [glyphs["b"], glyphs["e"]]
+    glyphs["b"].active.autoLayer = True
+    with pytest.raises(
+        ValueError,
+        match=r"Skipped 2: b \(Regular\) — automatic, e \(Regular\) — locked",
+    ):
+        module.make_plan()
+    assert not world.notifier.calls

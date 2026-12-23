@@ -99,6 +99,7 @@ def fingerprint(package: Any, jobs: list[Job], options: set[str]) -> tuple:
                     if mask is not None
                 )
                 if "backgrounds" in options
+                or ("auxiliary" in options and str(layer.name) not in package.masters)
                 else (),
                 len(layer.anchors),
                 len(layer.guidelines),

@@ -454,6 +454,7 @@ def panel_type() -> type:
                 self.status.setText(str(error))
             for signal, slot in (
                 (self.backup.currentIndexChanged, lambda *a: self.refresh()),
+                (self.delete_after.toggled, lambda *a: self.refresh()),
                 (self.selection_button.clicked, lambda *a: self.reselect()),
                 (self.apply_button.clicked, lambda *a: self.apply()),
                 (self.close_button.clicked, lambda *a: self.close()),
@@ -543,11 +544,17 @@ def panel_type() -> type:
                     self.table.setItem(number, column, item)
             todo = [j for j in self.jobs if not j.note]
             self.apply_button.setEnabled(bool(todo))
-            self.status.setText(
+            message = (
                 f"{plural(len(todo), 'glyph')} will get “{self.backup.currentText}” back · cells read now → after"
                 if todo
                 else "Nothing to restore"
             )
+            if todo and self.delete_after.isChecked():
+                message += (
+                    "\nDeleting a backup also deletes its mask, embedded or separate. "
+                    "Shown backups and backups with a locked layer or mask are kept."
+                )
+            self.status.setText(message)
 
         def reselect(self) -> None:
             """Take the glyph selection from the Font window again."""

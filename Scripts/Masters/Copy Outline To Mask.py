@@ -13,9 +13,10 @@ How it works:
     contours in the outline, contours in the mask now (plus its components,
     which "Replace mask" also removes), contours in the mask after the copy.
     Apply reads the font again, then writes all masks in one Undo step
-    through the shared module fly.ap.core.history.glyphs. Existing masks join the
-    history list before the edit; new masks join the notification as
-    created objects. "Replace mask" removes the old mask shapes one by one.
+    through fly.ap.core.history.glyphs. Owners of embedded masks and
+    existing separate masks enter history before the first write. New
+    separate masks join the notification as created objects. "Replace
+    mask" removes the old mask shapes one by one.
     The shape, shape data and builder of each removed component are read
     before the edit and retained in the notification. The removal is
     recorded as one Undo step. After the write the script counts
@@ -201,6 +202,7 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
     the Undo hint.
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
+    import fly.ap.masters.background.mask as masks
 
     todo = [r for r in rows if not r.note]
     if not todo:
@@ -213,7 +215,14 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
             "created": 0,
             "mismatches": [],
         }
-    existing = [m for m in (r.layer.getMaskLayer(False) for r in todo) if _valid(m)]
+    existing, layers = [], []
+    for row in todo:
+        mask = masks.find(row.layer)
+        if mask is not None:
+            existing.append(mask)
+            layers.append(masks.owner(mask))
+        elif masks.embeds(row.layer):
+            layers.append(row.layer)
     glyphs = list({str(r.glyph.name): r.glyph for r in todo}.values())
     # Read before any removal: a builder read after detachment can be too late (fl#7641).
     retain = [
@@ -235,7 +244,8 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
                     raise RuntimeError(
                         f"FontLab could not create the mask of '{row.glyph.name}'."
                     )
-                made.append(mask)
+                if not masks.is_view(mask):
+                    made.append(mask)
             for shape in outline_shapes(row.layer):
                 mask.addShape(clone_shape(shape))
             mask.changed()
@@ -261,7 +271,7 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
 
     done = history.commit(
         TITLE,
-        existing,
+        layers,
         glyphs,
         mutate,
         operation="geometry",
@@ -275,7 +285,7 @@ def copy_to_masks(rows: Sequence[Row], replace: bool, facts: Any) -> dict[str, A
         "layers": len(todo),
         "glyphs": len(glyphs),
         "contours": sum(r.outline for r in todo),
-        "created": len(done.created),
+        "created": len(todo) - len(existing),
         "mismatches": list(done.mismatches),
     }
 

@@ -13,6 +13,23 @@ class MaskView:
         self.ownerLayer = owner
         self.shapes = shapes
 
+    def addShape(self, shape: Any) -> Any:
+        self.shapes.append(shape)
+        self.ownerLayer.hasEmbeddedMask = True
+        return shape
+
+    def removeShape(self, shape: Any) -> None:
+        if shape in self.shapes:
+            self.shapes.remove(shape)
+        self.ownerLayer.hasEmbeddedMask = bool(self.shapes)
+
+    def clearMask(self) -> None:
+        """A view has no mask of its own to clear."""
+        return None
+
+    def getMaskLayer(self, create: bool) -> Any:
+        return self.ownerLayer
+
     def __getattr__(self, name: str) -> Any:
         return getattr(self.ownerLayer, name)
 
@@ -28,17 +45,25 @@ def embed(glyph: Any, layer: Any, shapes: list[Any] | None = None) -> MaskView:
     layer.hasLegacyMask = old_mask(False) is not None
     layer.hasEmbeddedMask = bool(view.shapes)
 
+    def get_mask(create: bool) -> Any:
+        if view.shapes:
+            return view
+        separate = old_mask(False)
+        return view if create and separate is None else separate
+
     def clear() -> None:
-        view.shapes.clear()
-        layer.hasEmbeddedMask = False
+        if view.shapes:
+            view.shapes.clear()
+            layer.hasEmbeddedMask = False
+        elif (separate := old_mask(False)) is not None:
+            glyph.removeLayer(separate)
 
     def remove_layer(target: Any) -> None:
         if not isinstance(target, MaskView):
             remove(target)
+            layer.hasLegacyMask = old_mask(False) is not None
 
-    layer.getMaskLayer = (
-        lambda create: view if view.shapes or create else old_mask(False)
-    )
+    layer.getMaskLayer = get_mask
     layer.clearMask = clear
     glyph.removeLayer = remove_layer
     return view

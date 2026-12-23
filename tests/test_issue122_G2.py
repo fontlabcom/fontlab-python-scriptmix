@@ -1549,6 +1549,20 @@ def test_reset_auxiliary_removal_keeps_master_carrier(
         assert len(objects) == 2
 
 
+def test_reset_auxiliary_preview_tracks_embedded_mask_changes(components: Any) -> None:
+    w = components
+    glyph = add_glyph(w, "A")
+    layer = glyph.findLayerCreate("Light@ backup")
+    layer.id, layer.isMaskLayer, layer.guidelines = id(layer), False, []
+    layer.getMaskLayer = lambda create: None
+    view = embed(glyph, layer, [Shape(w)])
+    fingerprint = load(PATHS[0])["fingerprint"]
+    args = w.package, [(glyph, layer)], {"auxiliary"}
+    before = fingerprint(*args)
+    view.shapes[:] = [Shape(w)]
+    assert fingerprint(*args) != before
+
+
 def test_reset_when_mask_added_after_preview_then_plan_changes(components: Any) -> None:
     w = components
     glyph = add_glyph(w, "A")

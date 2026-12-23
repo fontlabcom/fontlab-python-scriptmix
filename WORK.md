@@ -2,6 +2,28 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14b fix round 1 — 2026-12-23
+
+Both background writers register new embedded masks' owners before the
+first write. A timeout before layer six and a failed sixth update in a
+ten-layer selection both retained owner and glyph notifications. Copy
+Outline To Mask also retained the owners on update failure and counted
+new embedded masks on success. Partial changes require Edit > Undo.
+
+Selection To All Backgrounds uses App's skip summary. It keeps its own
+writer because the selection must survive switching from the Glyph window
+to the Font window and only shapes should be replaced. App recaptures
+the current selection and also clears separate mask anchors and guides.
+
+The auxiliary-only Preview now tracks mask identities. Restore Preview
+warns about deleting masks. The fake follows the native view and owner
+collection rules, including a separate mask behind an embedded one.
+
+The four-part gate against App `a919c41` passed 4,769 tests with four
+skips. The isolated copy matched all 166 scripts and 149 test files.
+Menu validation, changed-file Ruff 0.14.10 and independent review passed.
+Native Undo after a partial write remains unverified.
+
 ## Issue 280 T14b — 2026-12-23
 
 Checked all 166 menu scripts for `getMaskLayer`, `removeLayer` and

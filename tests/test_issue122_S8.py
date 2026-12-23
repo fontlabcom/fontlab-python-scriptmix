@@ -1625,6 +1625,27 @@ def test_restore_panel_when_opened_then_backups_listed_and_restore_runs(
     )
 
 
+@pytest.mark.parametrize("embedded", [True, False])
+def test_restore_preview_warns_about_mask_when_delete_ticked(
+    world: World, embedded: bool
+) -> None:
+    package = backup_font(world)
+    glyph = package.findName("n")
+    stamp = "Light@ 10:00:00, 21/10/26"
+    if embedded:
+        mask = glyph.layer("mask." + stamp)
+        glyph.layers.remove(mask)
+        embed(glyph, glyph.layer(stamp), mask.shapes)
+    panel = load("Restore Backup Layer").panel_type()()
+    panel.backup.pick(1)
+    assert "mask" not in panel.status.text
+    panel.delete_after.tick(True)
+    assert "deletes its mask" in panel.status.text
+    panel.delete_after.tick(False)
+    assert "mask" not in panel.status.text
+    assert not world.notifications()
+
+
 def test_restore_panel_when_no_backup_then_hint(world: World) -> None:
     module = load("Restore Backup Layer")
     world.use([Glyph("x", {"Light": {}, "Bold": {}})])
@@ -2295,3 +2316,29 @@ def test_shape_copy_when_contour_named_then_shared_repair_keeps_it(
         "Keep contour names in detached copies"
     )
     assert (copy.shapeData.note, copy.shapeData.name) == ("shape-note", "shape-name")
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_copy_to_masks_registers_owners_before_embedded_writes(
+    world: World, fail: bool
+) -> None:
+    module = load("Copy Outline To Mask")
+    glyphs = [
+        Glyph(f"g{i}", {"Light": {"shapes": [Shape([square(0, 0, 9, 9)])]}})
+        for i in range(10)
+    ]
+    package = world.use(glyphs, ("Light",))
+    owners = [g.active for g in glyphs]
+    views = [embed(g, g.active, []) for g in glyphs]
+    owners[5].update_ok = not fail
+    facts = world.facts()
+    rows = module.survey(package, world.selection, ["Light"], True, facts)
+    if fail:
+        with pytest.raises(RuntimeError, match="could not update.*g5.*Edit > Undo"):
+            module.copy_to_masks(rows, True, facts)
+    else:
+        result = module.copy_to_masks(rows, True, facts)
+        assert result["created"] == 10 and not result["mismatches"]
+    ((_, objects),) = world.notifications()
+    assert [id(o) for o in objects] == [id(o) for o in owners + glyphs]
+    assert [len(v.shapes) for v in views] == ([1] * 6 + [0] * 4 if fail else [1] * 10)

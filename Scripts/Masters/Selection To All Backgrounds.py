@@ -70,7 +70,6 @@ TITLE = "Selection To All Backgrounds"
 KEY = "masters_selection_to_all_backgrounds"
 PLAN_SECONDS = 60.0  # reading a big font takes time; this is a GUI-thread guard
 WRITE_SECONDS = 120.0
-MAX_LISTED = 10  # skipped glyph names shown in the preview
 FONT_WINDOW = (
     "Switch to the Font window, then press Replace backgrounds. From a Glyph "
     "window, FontLab would undo only the shown glyph."
@@ -100,8 +99,7 @@ class Plan:
     signature: tuple[Any, ...]
     replaced: int
     created: int
-    skipped: int
-    skipped_names: tuple[str, ...] = ()
+    skipped: tuple[str, ...]
     pieces: tuple[tuple[Any, tuple[int, ...]], ...] = field(
         default=(), compare=False, repr=False
     )
@@ -114,19 +112,16 @@ class Plan:
             f"Copy {self.contours} selected contour(s) of '{self.glyph}' into the "
             f"background of {len(self.targets)} glyph(s), master '{self.master}'.\n"
             f"{self.replaced} existing background(s) will be replaced, "
-            f"{self.created} will be created. {self.skipped} glyph(s) are skipped "
-            "(automatic, locked or missing master layer)."
+            f"{self.created} will be created."
             + self.skipped_text()
             + "\nSwitch to the Font window, then press Replace backgrounds."
         )
 
     def skipped_text(self) -> str:
-        """Name up to MAX_LISTED skipped glyphs; count the rest."""
-        if not self.skipped_names:
-            return ""
-        shown = ", ".join(self.skipped_names[:MAX_LISTED])
-        more = len(self.skipped_names) - MAX_LISTED
-        return f"\nSkipped: {shown}" + (f" and {more} more." if more > 0 else ".")
+        """Show the same named refusals in Preview and after Apply."""
+        from fly.ap.masters.background.model import skip_note
+
+        return "\n" + skip_note(self.skipped) if self.skipped else ""
 
 
 def selected_indexes(contours: Sequence[Sequence[bool]]) -> list[int]:
@@ -214,6 +209,7 @@ def plan_for(
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import ap
     from fly.ap.masters.background.mask import find
+    from fly.ap.masters.background.model import skip_note
 
     if layer.isMaskLayer or layer.isService:
         raise ValueError("Select contours on a body layer, not on a background.")
@@ -248,17 +244,19 @@ def plan_for(
             raise ValueError("Reading the font took too long; try again.")
         other = package.findName(record.name)
         target = None if other is None or other.isNull else other.findLayer(master)
-        if (
-            not _valid(target)
-            or target.isLocked
-            or history.refusal(facts, str(other.name), "geometry")
-            or any(x.autoLayer for x in other.layers)
-        ):
-            skipped.append(str(record.name))
-            continue
-        mask = find(target)
-        if mask is not None and mask.isLocked:
-            skipped.append(str(record.name))
+        mask = find(target) if _valid(target) else None
+        if not _valid(target):
+            reason = "missing master layer"
+        elif target.isLocked or (mask is not None and mask.isLocked):
+            reason = "locked"
+        elif target.autoLayer or (mask is not None and mask.autoLayer):
+            reason = "automatic"
+        elif any(x.autoLayer for x in other.layers):
+            reason = "automatic layer in glyph"
+        else:
+            reason = history.refusal(facts, str(other.name), "geometry")
+        if reason:
+            skipped.append(f"{record.name} ({master}) — {reason}")
             continue
         if mask is not None:
             replaced += 1
@@ -266,7 +264,7 @@ def plan_for(
             created += 1
         targets.append((other, target))
     if not targets:
-        raise ValueError(f"No glyph has a usable layer for master '{master}'.")
+        raise ValueError(skip_note(skipped) or "The font has no glyphs.")
     return Plan(
         glyph=str(glyph.name),
         master=master,
@@ -281,8 +279,7 @@ def plan_for(
         ),
         replaced=replaced,
         created=created,
-        skipped=len(skipped),
-        skipped_names=tuple(skipped),
+        skipped=tuple(skipped),
         pieces=tuple(pieces),
         targets=tuple(targets),
         facts=facts,
@@ -315,6 +312,7 @@ def replace_backgrounds(
     import fly.ap.core.edit_guards as guards
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly.ap.core.scripting import current_package
+    import fly.ap.masters.background.mask as masks
 
     if current_package(shown.signature[0]) is None:
         raise ValueError(FONT_GONE)
@@ -328,11 +326,15 @@ def replace_backgrounds(
             "The selection or the font changed. Close the panel and run again."
         )
     deadline = monotonic() + WRITE_SECONDS
-    existing, owners = [], [glyph for glyph, _ in current.targets]
+    owners = [glyph for glyph, _ in current.targets]
+    existing, layers = [], []
     for _, target in current.targets:
-        mask = target.getMaskLayer(False)
-        if _valid(mask):
+        mask = masks.find(target)
+        if mask is not None:
             existing.append(mask)
+            layers.append(masks.owner(mask))
+        elif masks.embeds(target):
+            layers.append(target)
 
     retain = [
         obj
@@ -356,7 +358,8 @@ def replace_backgrounds(
                     raise RuntimeError(
                         f"FontLab could not create a background for '{glyph.name}'."
                     )
-                made.append(mask)
+                if not masks.is_view(mask):
+                    made.append(mask)
             for shape, keep in current.pieces:
                 mask.addShape(selected_clone(shape, keep))
             mask.changed()
@@ -389,7 +392,7 @@ def replace_backgrounds(
 
     done = history.commit(
         TITLE,
-        existing,
+        layers,
         owners,
         mutate,
         operation="geometry",
@@ -402,7 +405,9 @@ def replace_backgrounds(
     _guards.disclose(done, disclosure)
     if done.mismatches:
         raise history.unstored_error(done.mismatches, history.UNDO_HINT)
-    return _guards.append_note(f"Background set in {len(owners)} glyph(s).", done)
+    return _guards.append_note(
+        f"Background set in {len(owners)} glyph(s)." + current.skipped_text(), done
+    )
 
 
 def muted(widget: Any, QtGui: Any) -> str:
