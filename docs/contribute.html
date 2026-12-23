@@ -3590,35 +3590,31 @@
 ./build.sh<span class="w"> </span>--serve
 </code></pre></div>
 <p>The first build needs network access to install the packages pinned in <code>src_docs/requirements.txt</code>.
-Use <code>--offline</code> after those packages are cached. The build needs Python 3.12 or
-later and <code>uv</code>. It does not start FontLab or execute the scripts shown on a page.</p>
-<p><strong>Serve</strong> starts a local preview. Live Edit is available only in that preview;
-it saves changes to the authored Markdown. The static site has no editing server.
-Edit generated catalogue pages through their source generator, because the next
-build replaces them.</p>
+Use <code>--offline</code> after those packages are cached. The build uses Python 3.13
+and <code>uv</code>. It does not start FontLab or execute the scripts shown on a page.</p>
+<p>Use <code>--serve</code> for a local preview. Edit authored pages in <code>src_docs/md</code>. To
+update the description of a menu tool, edit its script docstring. The build
+regenerates the pages under <code>src_docs/md/scripts</code>.</p>
 <h2 id="include-source-and-shared-text">Include source and shared text</h2>
-<p>Keep usage and setup in the script docstring. The generator publishes descriptions, exact hashes and immutable source links; it keeps implementation snapshots outside the public site.
-Use mkdocstrings with Python inspection disabled when documenting an importable
-module. Menu scripts and archived host scripts are displayed as source instead.</p>
+<p>Keep usage and setup in the script docstring. The generator publishes descriptions, exact hashes and immutable source links; it keeps implementation snapshots outside the public site.</p>
 <h2 id="writing-rules">Writing rules</h2>
 <p>Name the action and its scope. Give one instruction per step where possible.
 Put prerequisites before the action. Keep exact API identifiers and interface
 labels. State a host limitation beside the operation that it affects. This is
 ASD-STE100-inspired writing; it is not a claim of controlled-language certification.</p>
-<p>Use page tags and categories to connect related tasks. The navigation follows
-<code>.nav.yml</code>. Use the print page for a combined printable copy.</p>
+<p>Use page tags and categories to connect related tasks.</p>
 <h2 id="test-status">Test status</h2>
 <p>The broader classified offline smoke covers 350 scripts; that classification is separate from native acceptance. The original native denominator remains 130, with only the historically qualified 68 smokes retained. New documentation renews none of those native results. Read the full <a href="backlog.html">porting backlog</a> and <a href="guides/pre-integration.html">historical integration guide</a>.</p>
 <p>The Near misses report has source, package and standalone Qt checks. It still
 needs a check in FontLab. It is an additional tool and does not count towards
 the 130 native checks.</p>
-<p>After you change <code>covers</code> or <code>[[moved]]</code> in <code>menu.toml</code>, run
+<p>After you change <code>covers</code>, <code>[[moved]]</code> or <code>[[removed]]</code> in <code>menu.toml</code>, run
 <code>python3.11 menu_layout.py retired</code>. Put its output in <code>install.md</code> and update
 the tables in <code>moved.md</code>. The tests compare both pages with the menu.</p>
 <h2 id="build-function-reference">Build function reference</h2>
 <p>This section documents the source-only build helper for contributors.</p>
 <p>Add or remove a script and its <code>[[tool]]</code> row in <code>menu.toml</code> together.
-Run <code>python3 menu_layout.py</code> with Python 3.11 or later. The generator checks
+Run <code>python3.11 menu_layout.py</code>. The generator checks
 the menu and computes hashes from source files without importing the scripts.</p>
 
 

@@ -331,6 +331,24 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis" title="Porting backlog">
+    
+  
+    Porting backlog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="backlog.html" class="md-nav__link md-nav__link--active">
         
   
@@ -347,6 +365,60 @@
   
 
       </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+  
+    
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Porting backlog
+    </label>
+    <ul class="md-nav__list" data-md-component="toc">
+      
+        <li class="md-nav__item">
+  <a href="#third-party-behaviour-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Third-party behaviour sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#smallcap-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Smallcap Consistency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#case-coverage-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Case Coverage candidate
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -3431,6 +3503,47 @@
     
   
   
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Porting backlog
+    </label>
+    <ul class="md-nav__list" data-md-component="toc">
+      
+        <li class="md-nav__item">
+  <a href="#third-party-behaviour-sources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Third-party behaviour sources
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#smallcap-consistency" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Smallcap Consistency
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#case-coverage-candidate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Case Coverage candidate
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
 </nav>
                   </div>
                 </div>
@@ -3448,9 +3561,9 @@
 
 
 <h1 id="porting-backlog">Porting backlog</h1>
-<h1 id="porting-backlog_1">Porting backlog</h1>
 <p>The current menu is listed in <code>menu.toml</code>. This backlog tracks earlier ports
-and their native acceptance separately.</p>
+and their native acceptance separately. For current menu locations, see
+<a href="moved.html">Where did my script go?</a>.</p>
 <p>These 61 archived launchers were removed from <code>Scripts</code>, not completed. Every
 original has a historical path/hash identity in the external archive described
 in NOTICE. <code>provenance/rescue-index.json</code> retains the
@@ -4622,7 +4735,7 @@ each identity; NOTICE holds the credits and licences. Original bodies are not co
 </tr>
 </tbody>
 </table>
-<h2 id="issue-123-smallcap-consistency">Issue 123: Smallcap Consistency</h2>
+<h2 id="smallcap-consistency">Smallcap Consistency</h2>
 <table>
 <thead>
 <tr>
@@ -4649,7 +4762,7 @@ Native timing, complete-font preservation,
 installed origins, repeat refresh and report destruction still need owned-font
 qualification. Synchronous getters cannot be preempted; budget checks on return
 refuse partial output. This one port does not complete the wider corpus.</p>
-<h2 id="issue-123-case-coverage-candidate">Issue 123: Case Coverage candidate</h2>
+<h2 id="case-coverage-candidate">Case Coverage candidate</h2>
 <table>
 <thead>
 <tr>
