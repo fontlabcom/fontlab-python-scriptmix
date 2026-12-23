@@ -1323,7 +1323,7 @@ def test_build_panel_when_built_then_reports_layers_and_masters_still_to_build(
         "valid: A + acute",
         "valid: adds layer Bold first",
         "valid: A",
-        "new glyph: press Build again for Bold",
+        "new glyph: press Check, then Build for Bold",
     ]
     world.events.clear()
     press(panel)
@@ -1342,7 +1342,7 @@ def test_build_panel_when_built_then_reports_layers_and_masters_still_to_build(
     )
     assert panel.tool.status == (
         "Built 5 components in 2 glyphs. Added 1 empty layer. "
-        "Press Build again for 1 remaining master."
+        "Press Check, then Build for 1 remaining master."
     ), panel.tool.status
 
 

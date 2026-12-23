@@ -1283,7 +1283,7 @@ def test_capture_is_once_per_plan_and_shared_between_scope_and_planner(
     assert len(world.captures) == 1, world.captures
     world.captures.clear()
     ui.apply()
-    assert len(world.captures) == 2, "one Apply plan, one post-write refresh plan"
+    assert len(world.captures) == 1, "Apply and its refresh share one selection scan"
 
 
 @pytest.mark.parametrize("title", TITLES)
