@@ -2,6 +2,29 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T17 — 2026-12-23
+
+The four T10 logs contain 234 failures and six setup errors. Of those
+240 cases, 114 needed fixture updates and 123 needed checks against the
+current UI. Two were App faults. The remaining case is the known generated
+Spacing Studio hash. Cases with both a fixture gap and a changed result
+are counted by the result after repairing the fixture.
+
+The four-part Scriptmix gate against archived App
+`df5367d5b3dcf20a08a7ffb4b636b7f93d975c05` (version override 1.2.44)
+passed 4,811 tests with two failures, four existing skips and no errors.
+The editable environment used temporary copies of Pens, Fontport and Fly.
+Ruff 0.14.10 reported the same 15 test findings before and after the edits.
+No FontLab session ran.
+
+- Open App fault. In `src/fontlabapp/features/identity_tools/nastaliq_connections/editor.py`,
+  lines 506 and 535 direct users to Refresh. Use Reload in both messages
+  to match the button on line 331. The original deleted-glyph test still fails.
+- Fixed in this App pin. The T10 Highest & Lowest Glyphs traceback at
+  `src/fontlabapp/proof/extrema/ui.py:54` used an undefined QtGui.
+  Line 9 now imports it with QtCore. The unchanged test passes.
+- Rebuild the Spacing Studio pages at release and recheck the source hash.
+
 ## Issue 280 T10 — 2026-12-23
 
 1. All eight new menu scripts import their studio through Fly only on

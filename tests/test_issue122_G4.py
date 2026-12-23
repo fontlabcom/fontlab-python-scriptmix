@@ -16,7 +16,12 @@ from typing import Any, ClassVar
 import pytest
 from _fgpackage_support import fg_package
 from _message_box_support import assert_owned_message, message_box_type
-from conftest import app_names_used, check_real_app_names, menu_bytes
+from conftest import (
+    app_names_used,
+    check_real_app_names,
+    menu_bytes,
+    resolve_app_sources,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = ("Node Duplicator", "Smart Slant")
@@ -869,10 +874,7 @@ def historical_text(title):
 def load(title: str) -> dict[str, Any]:
     if title == "Node Duplicator":
         return runpy.run_path(
-            str(
-                ROOT.parent
-                / "fontlab-fontlabapp/src/fontlabapp/fontui/node_editor/duplicate.py"
-            ),
+            str(resolve_app_sources() / "fontui/node_editor/duplicate.py"),
             run_name="inspection",
         )
     return runpy.run_module(

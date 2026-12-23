@@ -220,13 +220,26 @@ class Button(Widget):
 class Item:
     def __init__(self, text: str = "") -> None:
         self._text, self._data, self._state = text, None, 0
+        self.tooltip = ""
         self.foreground = None
 
     def setForeground(self, brush: Any) -> None:
         self.foreground = brush
 
+    def setTextAlignment(self, flags: int) -> None:
+        self.alignment = flags
+
     def text(self) -> str:
         return self._text
+
+    def setText(self, text: str) -> None:
+        self._text = text
+
+    def setToolTip(self, text: str) -> None:
+        self.tooltip = text
+
+    def toolTip(self) -> str:
+        return self.tooltip
 
     def setData(self, role: int, value: Any) -> None:
         self._data = value
@@ -377,6 +390,7 @@ def make_qt() -> ModuleType:
             WindowStaysOnTopHint=0x40000,
             Horizontal=1,
             AlignRight=2,
+            AlignVCenter=0x80,
             ScrollBarAlwaysOff=3,
             ItemIsEnabled=4,
             ItemIsUserCheckable=8,
@@ -1356,6 +1370,8 @@ def test_align_panel_when_applied_then_moves_offset_only_in_one_step(
     mark.shapeData.note = "keep me"
     panel, _ = panel_of("Align By Anchor")
     assert texts(panel) == [["Aacute · Light", "acute @ top", "10, 10", "150, 200"]]
+    qt = sys.modules["PythonQt"].QtCore.Qt
+    assert panel.table.cells[0, 3].alignment == qt.AlignRight | qt.AlignVCenter
     assert panel.apply_button.enabled
     press(panel)
     assert panel.status.text == "Moved 1 component on 1 layer", panel.status.text
@@ -1364,7 +1380,8 @@ def test_align_panel_when_applied_then_moves_offset_only_in_one_step(
     assert (after.transform.dx(), after.transform.dy()) == (150, 200)
     assert after.shapeData.note == "keep me"
     one_step(world, "Align Components by Anchor", ["Aacute/Light"], [glyph.name])
-    assert texts(panel)[0][-1] == "in place"
+    assert texts(panel)[0][-1] == "Skipped"
+    assert panel.table.cells[0, 3].toolTip() == "in place"
 
 
 # ---------------------------------------------------------------- Copy Offsets
@@ -1391,9 +1408,10 @@ def test_copy_panel_when_applied_then_targets_get_source_offsets(
     panel, _ = panel_of("Copy Offsets Between Masters")
     assert panel.chosen_masters() == ["Bold"]
     assert texts(panel) == [
-        ["Aacute · Bold", "A", "0, 0", "same"],
+        ["Aacute · Bold", "A", "0, 0", "Skipped"],
         ["Aacute · Bold", "acute", "10, 10", "40, -12"],
     ]
+    assert panel.table.cells[0, 3].toolTip() == "same"
     press(panel)
     bold = world.layer("Aacute", "Bold").shapes[1]
     assert (bold.transform.dx(), bold.transform.dy()) == (40, -12)
@@ -1516,7 +1534,9 @@ def test_eject_when_base_cannot_be_copied_then_row_blocked_before_history(
     expected = nested_chain(world, case)
     panel, _ = panel_of(name)
     panel.scope.setCurrentIndex(0)  # current master only
-    assert texts(panel)[0][-1] == expected, texts(panel)
+    row = texts(panel)[0]
+    assert row[:2] == ["X · Light", "B"] and row[-1] == "Blocked"
+    assert panel.table.cells[0, len(row) - 1].toolTip() == expected
     assert not panel.apply_button.enabled
     press(panel)
     assert expected in panel.status.text, panel.status.text
@@ -1704,7 +1724,8 @@ def test_lock_panel_when_applied_then_sets_own_flag_and_reads_back(
         "current master only"
     )
     one_step(world, "Lock and Unlock Components", ["Aacute/Light"], ["Aacute"])
-    assert texts(panel)[0][-1] == "already locked"
+    assert texts(panel)[0][-1] == "Skipped"
+    assert panel.table.cells[0, 3].toolTip() == "already locked"
     panel.action.setCurrentIndex(1)
     assert texts(panel)[0][2:] == ["locked", "unlocked"]
 
@@ -1715,10 +1736,12 @@ def test_lock_panel_when_data_does_not_match_then_unknown_and_no_write(
     accented(world)
     world.stored["Aacute"] = {"layers": [{"name": "Light", "elements": []}]}
     panel, _ = panel_of("Unlock Lock")
-    assert [row[2:] for row in texts(panel)] == [
-        ["unknown", "unknown, kept"],
-        ["unknown", "unknown, kept"],
+    assert texts(panel) == [
+        ["Aacute · Light", "A", "unknown", "Skipped"],
+        ["Aacute · Light", "acute", "unknown", "Skipped"],
     ]
+    for row in range(2):
+        assert panel.table.cells[row, 3].toolTip() == "unknown, kept"
     assert not panel.apply_button.enabled
     assert panel.status.text == "Nothing to change"
 
@@ -1840,7 +1863,8 @@ def test_build_panel_when_target_is_base_of_auto_then_refused_before_any_build(
     panel, _ = panel_of("Build From Recipes")
     panel.recipes.setPlainText("A = acute\n")
     panel.reload_button.clicked.emit()
-    assert texts(panel) == [["A", "=acute", "base of auto Adot"]]
+    assert texts(panel) == [["A", "=acute", "Blocked"]]
+    assert panel.table.cells[0, 2].toolTip() == "base of auto Adot"
     assert not panel.apply_button.enabled
     assert [c for c in world.calls if c[1]["glyph_name"] == "A"] == []
 

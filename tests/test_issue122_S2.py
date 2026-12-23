@@ -1479,13 +1479,25 @@ def test_collect_when_glyph_or_layer_missing_then_notes_not_errors(world):
 
 
 def test_diagram_panel_when_opened_then_reads_each_master_without_switching(world):
+    from types import SimpleNamespace as NS
+
+    from fontlabapp.studios.vertical_metrics import register_tabs, table
+
     world.package = Package(diagram_font())
     panel = diagram_panel(world)
     assert world.package.metric_reads == ["Light", "Bold"]
     assert panel.metrics["Bold"]["capsHeight"] == 700
     assert "p: not in this font" in panel.notes.text
     assert "x: no layer in Bold" in panel.notes.text
-    assert "Metrics table tab" in panel.subtitle.text
+    assert panel.subtitle.text == "2 masters · 3 of 4 sample glyphs"
+    # Editing instructions now appear on the separate Metrics table tab.
+    assert {"Diagram", "Metrics table"} <= set(register_tabs())
+    world.mp.setattr(table, "master_values", lambda package: [])
+    editor = NS(
+        tool=panel.tool, subtitle=Label(), grid=panel.grid, show_plan=lambda: None
+    )
+    table.MetricsTablePanel.refresh(editor)
+    assert editor.subtitle.text == "Double-click a height to edit it in font units."
     Painter.made.clear()
     panel.diagram.paintEvent(None)
     (painter,) = Painter.made

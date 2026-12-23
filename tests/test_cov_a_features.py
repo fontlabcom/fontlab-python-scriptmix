@@ -77,7 +77,7 @@ def test_suffix_report_when_font_has_suffixes_then_rows_and_first_preview_shown(
         "suffix report when font has suffixes then rows and first preview shown: unexpected result"
     )
     assert not dialog.apply_button.isEnabled(), "No pairs means Copy stays disabled"
-    assert dialog.status.text == "3 suffixes · 0 safe substitution pairs selected", (
+    assert dialog.status.text == "Suffixes: 3 · Usable pairs: 0", (
         "suffix report when font has suffixes then rows and first preview shown: unexpected result"
     )
 
@@ -134,7 +134,7 @@ def test_suffix_report_when_no_font_then_empty_report_and_disabled_copy(host):
     assert dialog.rows == [] and not dialog.apply_button.isEnabled(), (
         "suffix report when no font then empty report and disabled copy: expected dialog.rows == [] and (not dialog.apply_button.isEnabled())"
     )
-    assert dialog.status.text == "0 suffixes · 0 safe substitution pairs selected", (
+    assert dialog.status.text == "Suffixes: 0 · Usable pairs: 0", (
         "suffix report when no font then empty report and disabled copy: unexpected result"
     )
     assert dialog.subtitle.text == "Open a font, then reopen this tool.", (
@@ -192,8 +192,8 @@ def test_ligature_finder_when_font_has_recipes_then_rows_status_and_snippet(host
     ), (
         "ligature finder when font has recipes then rows status and snippet: unexpected result"
     )
-    assert dialog.status.text == "3 candidates · 2 usable recipes", (
-        "ligature finder when font has recipes then rows status and snippet: expected dialog.status.text == '3 candidates · 2 usable recipes'"
+    assert dialog.status.text == "Candidates: 3 · Ready: 2", (
+        "ligature finder when font has recipes then rows status and snippet: expected dialog.status.text == 'Candidates: 3 · Ready: 2'"
     )
     assert dialog.apply_button.isEnabled(), (
         "ligature finder when font has recipes then rows status and snippet: expected dialog.apply_button.isEnabled()"
@@ -218,11 +218,12 @@ def test_ligature_finder_when_filter_typed_then_rows_narrow_and_empty_shows_hint
     assert dialog.snippet == "" and not dialog.apply_button.isEnabled(), (
         "ligature finder when filter typed then rows narrow and empty shows hint: expected dialog.snippet == '' and (not dialog.apply_button.isEnabled())"
     )
-    assert dialog.code.toPlainText() == "No usable underscore recipes in this view.", (
-        "ligature finder when filter typed then rows narrow and empty shows hint: unexpected result"
+    assert dialog.code.toPlainText() == (
+        "No matching ligatures have all the required input glyphs."
     )
-    assert dialog.status.text == "1 candidates · 0 usable recipes", (
-        "ligature finder when filter typed then rows narrow and empty shows hint: expected dialog.status.text == '1 candidates · 0 usable recipes'"
+    assert dialog.table.row_texts(0) == ["x_y", "x y", "Missing / invalid input: x, y"]
+    assert dialog.status.text == "Candidates: 1 · Ready: 0", (
+        "ligature finder when filter typed then rows narrow and empty shows hint: expected dialog.status.text == 'Candidates: 1 · Ready: 0'"
     )
 
 
@@ -298,8 +299,8 @@ def test_classes_browser_when_font_has_classes_then_sorted_rows_and_class_snippe
     assert dialog.table.current == 0, (
         "classes browser when font has classes then sorted rows and class snippet: expected dialog.table.current == 0"
     )
-    assert dialog.status.text == "3 of 3 feature classes", (
-        "classes browser when font has classes then sorted rows and class snippet: expected dialog.status.text == '3 of 3 feature classes'"
+    assert dialog.status.text == "Feature classes: 3 of 3", (
+        "classes browser when font has classes then sorted rows and class snippet: expected dialog.status.text == 'Feature classes: 3 of 3'"
     )
     assert dialog.snippet == "@Empty = [];", (
         "classes browser when font has classes then sorted rows and class snippet: expected dialog.snippet == '@Empty = [];'"
@@ -335,8 +336,8 @@ def test_classes_browser_when_filter_matches_member_then_only_that_class(host):
     assert [r[0] for r in dialog.rows] == ["Upper"], (
         "classes browser when filter matches member then only that class: expected [r[0] for r in dialog.rows] == ['Upper']"
     )
-    assert dialog.status.text == "1 of 3 feature classes", (
-        "classes browser when filter matches member then only that class: expected dialog.status.text == '1 of 3 feature classes'"
+    assert dialog.status.text == "Feature classes: 1 of 3", (
+        "classes browser when filter matches member then only that class: expected dialog.status.text == 'Feature classes: 1 of 3'"
     )
     dialog.search.setText("nothing-like-this")
     assert dialog.rows == [] and dialog.snippet == "", (
@@ -356,7 +357,7 @@ def test_classes_browser_when_filter_matches_member_then_only_that_class(host):
 def test_classes_browser_when_no_font_then_no_classes(host):
     tool = host.load("Features/Classes Browser.py", modules=FEATURE_MODULES)
     dialog = tool.Dialog(None)
-    assert dialog.all_rows == [] and dialog.status.text == "0 of 0 feature classes", (
+    assert dialog.all_rows == [] and dialog.status.text == "Feature classes: 0 of 0", (
         "classes browser when no font then no classes: unexpected result"
     )
 
@@ -416,8 +417,8 @@ def test_code_viewer_when_package_open_then_sources_include_prefix_and_features(
         "code viewer when package open then sources include prefix and features: expected dialog.feature.items == ['Prefix / languagesystems', 'smcp', 'liga']"
     )
     assert dialog.code.plain == blocks.blocks["prefix"], "Prefix is the first view"
-    assert dialog.status.text == "2 features · 0 search matches", (
-        "code viewer when package open then sources include prefix and features: expected dialog.status.text == '2 features · 0 search matches'"
+    assert dialog.status.text == "Features: 2 · Matches: 0", (
+        "code viewer when package open then sources include prefix and features: expected dialog.status.text == 'Features: 2 · Matches: 0'"
     )
     assert not dialog.apply_button.isEnabled(), "Find next needs a search term"
 
@@ -443,8 +444,8 @@ def test_code_viewer_when_search_typed_then_matches_highlighted_and_escaped(
     assert "&lt;" in dialog.code.html and "<span style=" in dialog.code.html, (
         "code viewer when search typed then matches highlighted and escaped: expected '&lt;' in dialog.code.html and '<span style=' in dialog.code.html"
     )
-    assert dialog.status.text == "2 features · 4 search matches", (
-        "code viewer when search typed then matches highlighted and escaped: expected dialog.status.text == '2 features · 4 search matches'"
+    assert dialog.status.text == "Features: 2 · Matches: 4", (
+        "code viewer when search typed then matches highlighted and escaped: expected dialog.status.text == 'Features: 2 · Matches: 4'"
     )
     assert dialog.apply_button.isEnabled(), "A term and a package enable Find next"
 
@@ -493,8 +494,8 @@ def test_code_viewer_when_no_font_then_only_empty_prefix(host, blocks):
     assert dialog.sources == [("Prefix / languagesystems", "")], (
         "code viewer when no font then only empty prefix: expected dialog.sources == [('Prefix / languagesystems', '')]"
     )
-    assert dialog.status.text == "0 features · 0 search matches", (
-        "code viewer when no font then only empty prefix: expected dialog.status.text == '0 features · 0 search matches'"
+    assert dialog.status.text == "Features: 0 · Matches: 0", (
+        "code viewer when no font then only empty prefix: expected dialog.status.text == 'Features: 0 · Matches: 0'"
     )
 
 
@@ -549,10 +550,9 @@ def test_build_when_suffix_has_pairs_then_preview_and_apply_enabled(host, blocks
     assert dialog.apply_button.isEnabled() and dialog.copy_button.isEnabled(), (
         "build when suffix has pairs then preview and apply enabled: expected dialog.apply_button.isEnabled() and dialog.copy_button.isEnabled()"
     )
-    assert (
-        dialog.status.text
-        == "2 pairs · font-wide, all masters · existing code preserved"
-    ), "build when suffix has pairs then preview and apply enabled: unexpected result"
+    assert dialog.status.text == "Pairs: 2 · All masters · Existing code preserved", (
+        "build when suffix has pairs then preview and apply enabled: unexpected result"
+    )
     assert dialog.table.row_texts(0) == ["a", "a.sc"], (
         "build when suffix has pairs then preview and apply enabled: expected dialog.table.row_texts(0) == ['a', 'a.sc']"
     )
@@ -682,7 +682,9 @@ def test_build_when_copy_clicked_then_preview_text_on_clipboard(host, blocks):
 def test_build_run_when_preview_does_not_match_source_then_refused(host, blocks):
     tool, _ = build_dialog(host, blocks, ["a", "a.sc"])
     expected = {"prefix": "p", "features": [("smcp", "OLD")]}
-    with pytest.raises(ValueError, match="does not match its source snapshot"):
+    with pytest.raises(
+        ValueError, match=r"^Feature code changed\. Preview the substitutions again\.$"
+    ):
         tool.run(
             NS(),
             None,
@@ -692,6 +694,7 @@ def test_build_run_when_preview_does_not_match_source_then_refused(host, blocks)
             expected_blocks=expected,
             references=[],
         )
+    assert blocks.writes == []
 
 
 def test_build_run_when_tag_new_then_appended_after_existing(host, blocks):
@@ -792,9 +795,8 @@ def test_alternate_preview_when_current_glyph_then_base_filled_and_status_counts
         "alternate preview when current glyph then base filled and status counts: expected dialog.preview_names == ['g', 'g.alt', 'g.sc']"
     )
     assert dialog.chosen_masters == ["Regular"], "Default scope is the current master"
-    assert dialog.status.text == "3 glyphs × 1 masters · scroll to see every row", (
-        "alternate preview when current glyph then base filled and status counts: expected dialog.status.text == '3 glyphs × 1 masters · scroll to see every row'"
-    )
+    assert dialog.status.text == "Glyphs: 3 · Masters: 1"
+    assert "Scroll to see additional rows." in dialog.canvas.statusTip
     assert dialog.apply_button.isEnabled(), (
         "alternate preview when current glyph then base filled and status counts: expected dialog.apply_button.isEnabled()"
     )
@@ -806,14 +808,14 @@ def test_alternate_preview_when_current_glyph_then_base_filled_and_status_counts
 def test_alternate_preview_when_all_masters_chosen_then_rows_for_each_master(host):
     tool = host.load("Features/Alternate Preview.py", modules=FEATURE_MODULES)
     open_font(host, ["a", "a.sc"])
+    host.glyph = NS(name="a")
     dialog = tool.Dialog(None)
     dialog.scope.setCurrentIndex(1)
     assert dialog.chosen_masters == ["Regular", "Bold"], (
         "alternate preview when all masters chosen then rows for each master: expected dialog.chosen_masters == ['Regular', 'Bold']"
     )
-    assert dialog.status.text == "2 glyphs × 2 masters · scroll to see every row", (
-        "alternate preview when all masters chosen then rows for each master: expected dialog.status.text == '2 glyphs × 2 masters · scroll to see every row'"
-    )
+    assert dialog.status.text == "Glyphs: 2 · Masters: 2"
+    assert "Scroll to see additional rows." in dialog.canvas.statusTip
 
 
 def test_alternate_preview_when_base_unknown_then_nothing_to_proof(host):
@@ -831,6 +833,7 @@ def test_alternate_preview_when_base_unknown_then_nothing_to_proof(host):
 def test_alternate_preview_when_apply_then_result_records_names_and_masters(host):
     tool = host.load("Features/Alternate Preview.py", modules=FEATURE_MODULES)
     open_font(host, ["a", "a.sc"])
+    host.glyph = NS(name="a")
     dialog = tool.Dialog(None)
     dialog.apply()
     assert dialog.last_result == {"names": ["a", "a.sc"], "masters": ["Regular"]}, (
@@ -877,6 +880,8 @@ class Painter:
 def proof_dialog(host: Host, tool: Any, glyphs: dict) -> Any:
     open_font(host, list(glyphs))
     host.package = alt_package(glyphs)
+    if glyphs:
+        host.glyph = NS(name=next(iter(glyphs)))
     dialog = tool.Dialog(None)
     dialog.canvas.width = 450
     return dialog

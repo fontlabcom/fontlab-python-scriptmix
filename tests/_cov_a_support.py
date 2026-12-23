@@ -182,6 +182,22 @@ class Widget(metaclass=_Meta):
         return self._enabled
 
 
+class Canvas(Widget):
+    """Plain QWidget used for the proof, with PythonQt size and help properties."""
+
+    width = 640
+    statusTip = ""
+
+    def inherits(self, name: str) -> bool:
+        return name in {"QWidget", "QObject"}
+
+    def setStatusTip(self, text: str) -> None:
+        self.statusTip = text
+
+    def parentWidget(self) -> Any:
+        return self.init_args[0] if self.init_args else None
+
+
 class Color(Widget):
     """QColor double: a fixed hex name keeps string concatenation honest."""
 
@@ -204,6 +220,9 @@ class Label(Widget):
     def __init__(self, text: str = "", *args: Any) -> None:
         super().__init__(text, *args)
         self.text = text
+
+    def buddy(self) -> None:
+        return None
 
     def setText(self, text: str) -> None:
         self.text = text
@@ -391,8 +410,29 @@ class Table(Widget):
         super().__init__(rows, columns, *args)
         self.cells: dict[tuple[int, int], Any] = {}
         self.rows_count = rows
+        self.columns_count = columns
         self.current = -1
         self.selected_rows: list[int] = []
+
+    def inherits(self, name: str) -> bool:
+        return name in {
+            "QTableWidget",
+            "QTableView",
+            "QAbstractItemView",
+            "QAbstractScrollArea",
+            "QFrame",
+            "QWidget",
+            "QObject",
+        }
+
+    def model(self) -> Table:
+        return self
+
+    def columnCount(self) -> int:
+        return self.columns_count
+
+    def setColumnCount(self, count: int) -> None:
+        self.columns_count = count
 
     def setRowCount(self, count: int) -> None:
         self.rows_count = count
@@ -465,6 +505,13 @@ class Dialog(Widget):
         self.parent_widget = parent
         self.shown = False
 
+    def findChildren(self, kind: type) -> list:
+        return [child for child in vars(self).values() if isinstance(child, kind)]
+
+    def layout(self) -> None:
+        # The layout doubles record calls without installing a layout on the dialog.
+        return None
+
     def show(self) -> None:
         self.shown = True
 
@@ -488,6 +535,7 @@ def make_qt() -> NS:
     gui = Namespace(
         {
             "QDialog": Dialog,
+            "QWidget": Canvas,
             "QColor": Color,
             "QLabel": Label,
             "QPushButton": Button,

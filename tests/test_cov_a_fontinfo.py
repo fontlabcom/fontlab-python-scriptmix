@@ -201,7 +201,10 @@ def test_bump_dialog_when_apply_then_plan_written_and_next_bump_previewed(host):
     assert dialog.table.row_texts(1) == ["Minor version", "6", "7"], (
         "Preview moves on to the next bump"
     )
-    assert dialog.status.text == "Version applied; preview now shows the next bump.", (
+    assert (
+        dialog.status.text
+        == "Updated the version. The table now shows the next version."
+    ), (
         "bump dialog when apply then plan written and next bump previewed: unexpected result"
     )
 
@@ -343,11 +346,9 @@ def test_names_dialog_when_opened_then_fields_prefilled_and_nothing_changed(host
     assert dialog.table.rowCount == 0 and not dialog.apply_button.isEnabled(), (
         "names dialog when opened then fields prefilled and nothing changed: expected dialog.table.rowCount == 0 and (not dialog.apply_button.isEnabled())"
     )
-    assert (
-        dialog.status.text
-        == "0 fields changed · style name applies to the current master only"
-    ), (
-        "names dialog when opened then fields prefilled and nothing changed: unexpected result"
+    assert dialog.status.text == "Edit a field to see it in the list."
+    assert dialog.subtitle.text == (
+        "Style applies to the current master. The other fields apply to the whole font."
     )
 
 
@@ -510,18 +511,20 @@ def metrics_tool(host: Host, writes: list, pending_note: str = "") -> Any:
 def metrics_panel(host: Host, module: Any, kind: str = "MetricsTablePanel") -> Any:
     """Construct the actual destination panel with the captured host and owned preview."""
     from unittest.mock import Mock
+
+    from fontlabapp.fontui.appshell import AppShell
     from fontlabapp.studios._kerning import Tool
     from fontlabapp.studios._kerning_app import capture_source
 
     source = capture_source(lambda: host.package)
-    messages = []
-    shell = NS(package=source, set_status=messages.append)
+    shell = AppShell("Font Metrics", package=source)
     tool = Tool(shell, "Font Metrics")
     tool.package = source()
     tool.masters = list(tool.package.masters) if tool.package is not None else []
     tool.current = tool.package.master if tool.package is not None else ""
     tool.preview = NS(set_layer=Mock())
     panel = getattr(module, kind)(tool)
+    shell.tabs.insertTab(0, panel.widget, kind)
 
     def reload():
         source()
@@ -529,6 +532,7 @@ def metrics_panel(host: Host, module: Any, kind: str = "MetricsTablePanel") -> A
 
     tool.reload = reload
     panel.refresh()
+    shell.tabs.setCurrentIndex(0)
     host.panel = panel
     return panel
 
@@ -688,11 +692,17 @@ def test_metrics_dialog_when_opened_then_one_row_per_master_and_apply_disabled(h
     ], (
         "metrics dialog when opened then one row per master and apply disabled: unexpected result"
     )
+    assert [dialog.grid.view.item(i, 0).text() for i in range(2)] == ["Bold", "Regular"]
     assert dialog.grid.selected() == [], (
         "Before selection the diagram defaults to the first master"
     )
-    assert not dialog.apply_button.isEnabled(), "Unedited metrics have nothing to apply"
-    assert dialog.status.text() == "Edit a value to change it", (
+    assert not dialog.tool.shell.apply_button.isHidden()
+    assert not dialog.tool.shell.apply_button.isEnabled(), (
+        "Unedited metrics have nothing to apply"
+    )
+    assert (
+        dialog.subtitle.text() == "Double-click a height to edit it in font units."
+    ), (
         "metrics dialog when opened then one row per master and apply disabled: unexpected result"
     )
 
@@ -703,7 +713,7 @@ def test_metrics_dialog_when_value_edited_then_plan_ready_and_apply_writes(host)
     package = metrics_package(host)
     dialog = metrics_panel(host, tool)
     edit_cell(dialog, 0, 1, "810")
-    assert dialog.apply_button.isEnabled(), "A changed number enables Apply"
+    assert dialog.tool.shell.apply_button.isEnabled(), "A changed number enables Apply"
     assert dialog.changes[0] == ("Regular", "ascender", 800.0, 810.0), (
         "metrics dialog when value edited then plan ready and apply writes: expected dialog.changes[0] == ('Regular', 'ascender', 800.0, 810.0)"
     )
@@ -713,10 +723,12 @@ def test_metrics_dialog_when_value_edited_then_plan_ready_and_apply_writes(host)
         and dialog.last_result["changed"] == 1
     ), f"metrics dialog apply: one changed field written, got {dialog.last_result}"
     assert (
-        dialog.tool.status
+        dialog.tool.shell.status.text()
         == "Vertical Metrics: set metrics of Regular. Changed 1 metric field"
-    ), f"metrics dialog apply: singular status, got {dialog.status.text()!r}"
-    assert not dialog.apply_button.isEnabled(), "After apply the table equals the font"
+    ), f"metrics dialog apply: singular status, got {dialog.tool.shell.status.text()!r}"
+    assert not dialog.tool.shell.apply_button.isEnabled(), (
+        "After apply the table equals the font"
+    )
 
 
 def test_metrics_dialog_when_refresh_fails_after_write_then_success_still_shown(host):
@@ -737,15 +749,15 @@ def test_metrics_dialog_when_refresh_fails_after_write_then_success_still_shown(
     )
     dialog = metrics_panel(host, tool)
     edit_cell(dialog, 0, 1, "810")
-    dialog.apply_button.clicked.emit()
+    dialog.tool.shell.apply_button.click()
     assert (
         package.infos["Regular"].ascender == 810.0
         and dialog.last_result["changed"] == 1
     ), f"metrics dialog: the write is recorded, got {dialog.last_result}"
-    assert dialog.tool.status == (
+    assert dialog.tool.shell.status.text() == (
         "Vertical Metrics: set metrics of Regular. Changed 1 metric field · Refresh failed: The original font is no longer current; reopen this tool."
     ), (
-        f"metrics dialog: both the write and the failed preview are shown, got {dialog.status.text()!r}"
+        f"metrics dialog: both the write and the failed preview are shown, got {dialog.tool.shell.status.text()!r}"
     )
 
 
@@ -759,9 +771,11 @@ def test_metrics_dialog_when_glyph_ids_queued_then_status_discloses_note(host):
         f"metrics dialog: queued ids are kept, got {dialog.last_result}"
     )
     assert (
-        dialog.tool.status
+        dialog.tool.shell.status.text()
         == "Vertical Metrics: set metrics of Bold. Changed 1 metric field · Dates may change (8537)."
-    ), f"metrics dialog: the date note reaches the status, got {dialog.status.text()!r}"
+    ), (
+        f"metrics dialog: the date note reaches the status, got {dialog.tool.shell.status.text()!r}"
+    )
 
 
 def test_metrics_dialog_when_writer_refuses_then_message_shown_and_font_unchanged(host):
@@ -776,13 +790,13 @@ def test_metrics_dialog_when_writer_refuses_then_message_shown_and_font_unchange
     host.mp.setattr(host.loaded["master_metrics"], "write_master_metrics", refuse)
     dialog = metrics_panel(host, tool)
     edit_cell(dialog, 0, 1, "810")
-    dialog.apply_button.clicked.emit()
-    assert message in dialog.tool.status, (
-        f"metrics dialog: the refusal text reaches the user, got {dialog.status.text()!r}"
+    dialog.tool.shell.apply_button.click()
+    assert message in dialog.tool.shell.status.text(), (
+        f"metrics dialog: the refusal text reaches the user, got {dialog.tool.shell.status.text()!r}"
     )
     assert (
         package.infos["Regular"].ascender == 800.0
-        and not dialog.apply_button.isEnabled()
+        and not dialog.tool.shell.apply_button.isEnabled()
     ), "metrics dialog: nothing written; Apply off until a new preview"
 
 
@@ -814,14 +828,14 @@ def test_metrics_dialog_when_bad_number_then_error_and_apply_disabled(host, text
     metrics_package(host)
     dialog = metrics_panel(host, tool)
     edit_cell(dialog, 0, 2, text)
-    assert not dialog.apply_button.isEnabled() and not bool(dialog.changes), (
-        "metrics dialog when bad number then error and apply disabled: expected not dialog.apply_button.isEnabled() and (not bool(dialog.changes))"
-    )
-    assert dialog.status.text(), f"Bad value {text!r} is explained in the status"
-    assert (
-        dialog.status.text()
-        != "Double-click a number to edit. All rows are validated before Apply."
-    ), "metrics dialog when bad number then error and apply disabled: unexpected result"
+    assert not dialog.tool.shell.apply_button.isEnabled()
+    assert dialog.changes == []
+    reason = {
+        "abc": "Regular: enter numbers only.",
+        "9000000": "Use finite metrics between −32768 and 32767.",
+        "50": "Expected descender ≤ 0 ≤ x-height ≤ cap-height ≤ ascender.",
+    }[text]
+    assert dialog.tool.shell.status.text() == f"Font Metrics: {reason}"
 
 
 def test_metrics_dialog_when_no_font_then_empty_table(host):
@@ -920,8 +934,10 @@ def test_metrics_diagram_when_table_invalid_then_error_contained_in_status(host)
     painter = paint(dialog, tool)
     assert painter.ended, "The painter is ended even when the diagram fails"
     assert (
-        "ValueError" in dialog.diagram.paint_error
-        and dialog.status.text() == dialog.diagram.paint_error
+        dialog.diagram.paint_error == "ValueError('Regular: enter numbers only.')"
+        and dialog.status.text() == "Check the values in the metrics table."
+        and dialog.tool.shell.status.text()
+        == "Font Metrics: Regular: enter numbers only."
     ), (
         "metrics diagram when table invalid then error contained in status: unexpected result"
     )
@@ -1181,9 +1197,9 @@ def test_calculator_when_controls_change_then_preview_and_selected_groups_apply(
     for master, (low, high) in boxes.items():
         assert dialog.bounds[master] == pytest.approx((low, high, 1))
     assert [check.isChecked() for check in dialog.group_checks] == [False, True, True]
-    assert dialog.grid.view.rowCount() == 5 and dialog.apply_button.isEnabled(), (
-        dialog.status.text
-    )
+    assert (
+        dialog.grid.view.rowCount() == 5 and dialog.tool.shell.apply_button.isEnabled()
+    ), dialog.status.text()
     dialog.scope.setCurrentIndex(1)
     dialog.padding.setValue(10)
     dialog.gap.setValue(20)
@@ -1207,9 +1223,11 @@ def test_calculator_when_controls_change_then_preview_and_selected_groups_apply(
         for info in package.infos.values()
         for key in tool.METRIC_FIELDS[:3]
     )
-    assert package.master == "Regular" and not dialog.apply_button.isEnabled()
     assert (
-        dialog.tool.status
+        package.master == "Regular" and not dialog.tool.shell.apply_button.isEnabled()
+    )
+    assert (
+        dialog.tool.shell.status.text()
         == "Vertical Metrics: calculate metrics of Regular, Bold. Applied 10 metric fields"
     )
 
@@ -1218,5 +1236,5 @@ def test_calculator_when_no_font_then_apply_disabled_and_no_bounds(host):
     metrics_tool(host, [])
     tool = host.loaded["studios.vertical_metrics.calculate"]
     dialog = metrics_panel(host, tool, "CalculatePanel")
-    assert dialog.bounds == {} and not dialog.apply_button.isEnabled()
+    assert dialog.bounds == {} and not dialog.tool.shell.apply_button.isEnabled()
     assert not dialog.plan

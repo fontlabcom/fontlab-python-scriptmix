@@ -72,7 +72,13 @@ def load(monkeypatch, app_sources, real_app):
     monkeypatch.setitem(
         sys.modules,
         "fontlabapp",
-        NS(_native=lambda name: qt, fontlab=native, FL=sys.modules["fly"].ap.FL),
+        NS(
+            __path__=actual_app.__path__,
+            __spec__=actual_app.__spec__,
+            _native=lambda name: qt,
+            fontlab=native,
+            FL=sys.modules["fly"].ap.FL,
+        ),
     )
     monkeypatch.setitem(sys.modules, "fontlabapp.core.scripting", helpers)
     spec = importlib.util.spec_from_file_location(
@@ -224,7 +230,7 @@ def test_failed_preview_and_stale_font_refuse_apply(load, title):
         dialog.run(lambda: (_ for _ in ()).throw(ValueError("failed preview")))
         assert (
             "failed preview" in dialog.tool.status
-            and not dialog.apply_button.isEnabled()
+            and not dialog.tool.shell.apply_button.isEnabled()
         )
         return
     dialog = object.__new__(tool.Dialog)
@@ -381,9 +387,9 @@ def test_master_ui_preview_validation_and_noop(load):
     host = module.route_host
     host.package, _ = metric_package()
     dialog = metrics_panel(host, tool)
-    assert dialog.changes == [] and not dialog.apply_button.isEnabled()
+    assert dialog.changes == [] and not dialog.tool.shell.apply_button.isEnabled()
     dialog.grid.set_cell(0, 1, "810")
-    assert dialog.apply_button.isEnabled() and dialog.changes[0] == (
+    assert dialog.tool.shell.apply_button.isEnabled() and dialog.changes[0] == (
         "Regular",
         "ascender",
         800,

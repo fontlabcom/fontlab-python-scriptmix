@@ -218,7 +218,7 @@ def test_pair_invalid_cell_keeps_three_other_valid_edits_and_feedback(pair_env):
     assert (("T", "V"), "Bold") not in dialog.staged
     assert (
         pair_env.shell.status.text()
-        == "“abc” is not a valid kerning value; other valid edits remain staged"
+        == "“abc” is not a kerning value. Your other edits are still here."
     )
     dialog.set_cell("A", "V", "Bold", "inf")
     assert len(dialog.staged) == 2, (

@@ -13,8 +13,14 @@ from typing import Any
 from unittest.mock import create_autospec
 
 import pytest
+from _help_widget import HelpWidget
 from _wp07_routes import behavior_path
-from conftest import app_names_used, check_real_app_names, menu_bytes
+from conftest import (
+    app_names_used,
+    check_real_app_names,
+    menu_bytes,
+    resolve_app_sources,
+)
 
 ROOT = Path(__file__).parents[1]
 PATHS = [
@@ -48,8 +54,7 @@ def patch_api(monkeypatch: Any, module: Any, name: str, implementation: Any) -> 
 
 def load(index: int) -> Any:
     source = (
-        ROOT.parent
-        / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py"
+        resolve_app_sources() / "studios/shape_generators/myanmar.py"
         if index == 0
         else behavior_path(PATHS[index])
     )
@@ -566,7 +571,8 @@ def test_save_failure_names_undo_recovery(monkeypatch: Any) -> None:
 
     patch_api(monkeypatch, feature_blocks, "write_feature_blocks", broken)
     with pytest.raises(
-        RuntimeError, match="Native changes may remain; use Edit > Undo"
+        RuntimeError,
+        match=r"^write failed Some changes may remain[.] Use Edit > Undo[.]$",
     ):
         load(1).save_pair(object(), {"prefix": "", "features": []}, {}, set())
 
@@ -612,7 +618,7 @@ class Signal:
             callback()
 
 
-class Widget:
+class Widget(HelpWidget):
     """Reject common QWidget member collisions, as PythonQt does."""
 
     forbidden = frozenset(
@@ -687,6 +693,15 @@ class Widget:
         if not self.blocked:
             self.toggled.emit()
 
+    def setVisible(self, visible: bool) -> None:
+        self.visible = visible
+
+    def setMinimumHeight(self, height: int) -> None:
+        self.minimumHeight = height
+
+    def setPlaceholderText(self, text: str) -> None:
+        self.placeholderText = text
+
     def setMinimumWidth(self, value: Any) -> Any:
         self.minimum_width = value
 
@@ -729,6 +744,7 @@ def connection_panel(monkeypatch: Any) -> Any:
             self.package, self.package_id = package, 11
             self.font_data = NS(glyphs=[NS(name=name) for name in glyphs])
             self.apply_button, self.status = Widget(), Widget()
+            self.close_button, self.table = Widget("Close"), Widget()
             self.setup()
             self.refresh()
 
@@ -751,6 +767,7 @@ def connection_panel(monkeypatch: Any) -> Any:
         **dict.fromkeys(
             (
                 "QComboBox",
+                "QGridLayout",
                 "QHBoxLayout",
                 "QLabel",
                 "QPlainTextEdit",
@@ -764,6 +781,7 @@ def connection_panel(monkeypatch: Any) -> Any:
     monkeypatch.setitem(fly.__dict__, "qt", NS(QtGui=gui))
     monkeypatch.setitem(sys.modules, "PythonQt", NS(QtGui=gui))
     patch_api(monkeypatch, scripting, "features_dialog_type", lambda: Base)
+    patch_api(monkeypatch, scripting, "names_selected_names", lambda: [])
     patch_api(
         monkeypatch, scripting, "anchors_view_types", lambda: NS(AttachmentView=Widget)
     )
@@ -797,6 +815,7 @@ def test_panel_connection_preview_save_reopen_and_step(connection_panel: Any) ->
     assert panel.variant_pick.currentText == "BEm2"
     assert panel.proof_target() == ("BEm2", "Regular")
     assert "rsub" in panel.source_view.text
+    assert panel.pair_view.visible
     drawing = panel.pair_view.panels[0]
     assert drawing[2] == ("outline", (1, 0, 0, 1, 60, 130))
     assert drawing[3] == (100, 200)
@@ -832,7 +851,7 @@ def test_panel_incomplete_layers_still_keeps_source_preview(
     panel, _, _, glyphs = connection_panel
     glyphs[panel.left_pick.currentText].layers.clear()
     panel.preview_pair()
-    assert panel.pair_view.panels == []
+    assert panel.pair_view.panels == [] and not panel.pair_view.visible
     assert panel.source_view.text
 
 
@@ -1313,10 +1332,7 @@ def test_explicit_fly_app_paths_have_no_private_names() -> None:
 
 
 def test_current_medial_keeps_public_safety_contract(monkeypatch):
-    current = (
-        ROOT.parent
-        / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/myanmar.py"
-    )
+    current = resolve_app_sources() / "studios/shape_generators/myanmar.py"
     monkeypatch.setitem(
         globals(), "menu_bytes", lambda root, path: current.read_bytes()
     )

@@ -65,6 +65,31 @@ class Signal:
             slot(*args)
 
 
+class Timer:
+    def __init__(self, parent):
+        self.timeout = Signal()
+        self.active = self.single_shot = False
+
+    def setSingleShot(self, enabled):
+        self.single_shot = enabled
+
+    def isActive(self):
+        return self.active
+
+    def start(self, interval):
+        self.active = True
+        self.interval = interval
+
+    def stop(self):
+        self.active = False
+
+    def fire(self):
+        assert self.active
+        if self.single_shot:
+            self.stop()
+        self.timeout.emit()
+
+
 class Consts:
     """Any attribute is a distinct small integer, like a Qt enum."""
 
@@ -292,6 +317,7 @@ def fake_qt():
     gui.QPainterPath = FakePath
     gui.QTransform = FakeTransform
     core.Qt = Consts()
+    core.QTimer = Timer
     core.QDateTime = DateTime
     qt.QtGui, qt.QtCore = gui, core
     return qt
@@ -979,6 +1005,7 @@ def test_round_advances_when_all_glyphs_source_then_uses_font_list(world):
     panel.source.pick(1)
     assert panel.apply_button._enabled is True, "all glyphs works without a selection"
     panel.step.setValue(20)
+    panel._timer.fire()
     assert panel.entries[0].plan.width == 100, panel.entries[0].plan
 
 
@@ -989,10 +1016,13 @@ def test_round_advances_when_step_is_one_then_whole_unit_advances(world):
     panel.source.pick(1)
     assert panel.step.range == (1, 100), "step 1 to 100"
     panel.step.setValue(1)
+    assert panel.count.text == "Updating preview…" and not panel.work
+    panel._timer.fire()
     assert [e.plan.width for e in panel.entries] == [101], (
         "step 1 rounds to the whole unit"
     )
     panel.step.setValue(2)
+    panel._timer.fire()
     assert [e.plan.width for e in panel.entries] == [102], "step 2 unchanged"
 
 
@@ -1118,6 +1148,7 @@ def test_tabular_width_when_fixed_then_value_used_and_no_figures_diagnosed(world
     panel.group.pick(2)
     panel.width_mode.pick(1)
     panel.fixed.setValue(600)
+    panel._timer.fire()
     assert panel.fixed._enabled is True
     assert panel.entries[0].plan.width == 600
 
@@ -1509,10 +1540,11 @@ def test_survey_when_metrics_link_then_layer_listed_and_skipped(world, field):
     assert panel.entries[0].note == "metrics link or expression (skipped)", (
         panel.entries[0]
     )
+    assert panel.grids["round"].columns[-1] == "Note"
     assert panel.grids["round"].rows[0] == (
         "n",
         "Light",
-        ("Light", "metrics link or expression (skipped)", "", ""),
+        ("Light", "", "", "", "metrics link or expression (skipped)"),
     )
     panel.apply_button.press()
     assert n.findLayer("Light").advanceWidth == 101, "linked layer untouched"
@@ -1527,7 +1559,7 @@ def test_panel_when_glyph_lacks_master_then_row_says_so(world):
     assert panel.grids["round"].rows[1] == (
         "n",
         "Bold",
-        ("Bold", "no layer in this master", "", ""),
+        ("Bold", "", "", "", "no layer in this master"),
     )
     panel.apply_button.press()
     assert glyph.findLayer("Light").advanceWidth == 100, "other masters still edited"

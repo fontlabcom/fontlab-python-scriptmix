@@ -139,7 +139,7 @@ def test_alignment_zones_main_when_run_then_shared_panel_gets_native_backend(
     add = next(
         button
         for button in opened.panel.widget.findChildren(QtGui.QPushButton)
-        if button.text() == "Add top zone"
+        if button.text() == "Add top"
     )
     add.click()
     assert shell.apply_button.isEnabled(), (

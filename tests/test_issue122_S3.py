@@ -666,7 +666,7 @@ def test_glyph_tags_panel_when_selection_has_auto_then_refused_and_reported(
         "ecircumflex": "has auto layers"
     }
     assert (
-        "1 refused (ecircumflex: has auto layers)"
+        "1 skipped (ecircumflex: has auto layers)"
         in dialog.status.setText.call_args[0][0]
     )
 

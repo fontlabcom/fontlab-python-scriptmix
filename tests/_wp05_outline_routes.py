@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from conftest import menu_bytes
+from conftest import menu_bytes, resolve_app_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 TITLES = {
@@ -42,7 +42,7 @@ def route_path(title: str) -> Path:
         if title == "Superaligner"
         else "outline_routes/" + title.lower().replace(" ", "_") + ".py"
     )
-    return ROOT.parent / "fontlab-fontlabapp/src/fontlabapp/fontui" / relative
+    return resolve_app_sources() / "fontui" / relative
 
 
 def source_text(title: str) -> str:

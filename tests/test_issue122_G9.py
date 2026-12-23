@@ -1911,7 +1911,7 @@ def test_style_failure_retains_original_values_and_finishes_notifications(
     monkeypatch.setattr(type(package.instances[1]), "setSLV", fail)
     with pytest.raises(
         RuntimeError,
-        match="instance setter failed.*Native changes may remain; use Edit > Undo",
+        match=r"^instance setter failed Some changes may remain[.] Use Edit > Undo[.]$",
     ):
         tool.apply_links(package.fgId, before, proposals)
     assert tool.instance_state(package.instances) == before

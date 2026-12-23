@@ -11,6 +11,7 @@ from types import SimpleNamespace as NS
 from typing import Any
 
 import pytest
+from _help_widget import HelpWidget
 from _wp07_routes import behavior_path
 from conftest import app_module_name, app_names_used, check_real_app_names
 from fontlabapp.masters.layers.selection import LayerSelection
@@ -237,7 +238,7 @@ def test_panel_preview_save_error_and_close(
 
     reserved = {"render", "size", "layout", "update", "font", "move", "statusBar"}
 
-    class Widget:
+    class Widget(HelpWidget):
         AcceptSave = 1
 
         def __init__(self, *args: Any) -> None:
@@ -328,6 +329,8 @@ def test_panel_preview_save_error_and_close(
         monkeypatch, tuple((n, "", "") for n in names), (NS(glyph_name="g1"),)
     )
     panel = module.main()
+    assert panel.pasted_names.statusTip.startswith("**Glyph names**\n\n")
+    assert panel.order_preview.toolTip.startswith("Shows the first 200 names")
     panel.pasted_names.setPlainText("g249 unknown g2")
     order = panel.preview_order()
     assert order[:4] == ("g0", "g249", "g2", "g1"), "Preview must insert exact names"
@@ -383,8 +386,9 @@ def test_panel_preview_save_error_and_close(
     writes_before = panel.status.text_writes
     panel.preview_order()
     assert panel.status.text_writes == writes_before + 1, "Set the complete status once"
-    assert "kept 'é'" in panel.order_preview.toPlainText(), (
-        "Show each non-ASCII kept row"
+    assert (
+        panel.order_preview.toPlainText().splitlines()[-1]
+        == "Skipped 'é' (unsupported name)"
     )
     panel.source_names = names
 

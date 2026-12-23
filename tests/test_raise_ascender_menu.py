@@ -3,14 +3,11 @@
 
 import runpy
 import sys
-from pathlib import Path
 from types import ModuleType
 
-ROOT = Path(__file__).resolve().parents[1]
-MENU = (
-    ROOT.parent
-    / "fontlab-fontlabapp/src/fontlabapp/fontui/outline_routes/raise_ascender.py"
-)
+from conftest import resolve_app_sources
+
+MENU = resolve_app_sources() / "fontui/outline_routes/raise_ascender.py"
 
 
 def test_menu_import_and_public_main_each_lazy_forward_once(monkeypatch):

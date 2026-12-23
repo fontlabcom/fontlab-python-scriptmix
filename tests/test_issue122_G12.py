@@ -15,7 +15,12 @@ from typing import Any, ClassVar
 
 import pytest
 from _fgpackage_support import fg_package
-from conftest import app_names_used, check_real_app_names, menu_bytes
+from conftest import (
+    app_names_used,
+    check_real_app_names,
+    menu_bytes,
+    resolve_app_sources,
+)
 
 ISOLATED = ("fly", "fontlabapp", "echopy")
 
@@ -959,7 +964,7 @@ def route_path(title: str) -> Path:
     relative = moved.get(
         title, "fontui/outline_routes/" + title.lower().replace(" ", "_") + ".py"
     )
-    return ROOT.parent / "fontlab-fontlabapp/src/fontlabapp" / relative
+    return resolve_app_sources() / relative
 
 
 def load(title: str) -> dict[str, Any]:

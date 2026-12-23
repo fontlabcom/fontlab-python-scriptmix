@@ -14,10 +14,15 @@ def _shell(world, glyphs, selection):
     from fontlabapp.studios.advance_widths import widths
 
     class Grid:
-        def __init__(self, *args, **kwargs):
+        connect = staticmethod(Signal.connect)
+
+        def __init__(self, columns, parent=None, layer_column=False):
+            self.columns = tuple(columns)
             self.widget = Widget()
             self.row_selected = Signal()
             self.rows = []
+            self.filter_box = NS(textChanged=Signal())
+            self.proxy = NS(rowCount=lambda: len(self.rows))  # Unfiltered.
 
         def set_rows(self, rows):
             self.rows = list(rows)
@@ -35,6 +40,7 @@ def _shell(world, glyphs, selection):
     world.mp.setattr(widths._backends.tabular, "capture", no_layer_selection)
     status = Label()
     shell = NS(
+        connect=Signal.connect,
         package=capture_source(lambda: world.package),
         status=status,
         set_status=status.setText,

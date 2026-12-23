@@ -11,8 +11,14 @@ from types import SimpleNamespace as NS
 from typing import Any
 
 import pytest
+from _help_widget import HelpWidget
 from _wp07_routes import behavior_path
-from conftest import app_names_used, check_real_app_names, menu_bytes, resolve_app_sources
+from conftest import (
+    app_names_used,
+    check_real_app_names,
+    menu_bytes,
+    resolve_app_sources,
+)
 import _wp03_proof as proof_contract
 
 proof_env = proof_contract.proof_env
@@ -444,7 +450,7 @@ def test_feature_panel_preview_invalidation_and_copy(
     """Use strict widget fakes to exercise source controls and Copy lifecycle."""
     forbidden = {"render", "size", "layout", "update", "font", "move", "statusBar"}
 
-    class Widget:
+    class Widget(HelpWidget):
         def __init__(self, text: str = "") -> None:
             self.text = text
             self.textChanged = object()
@@ -476,8 +482,11 @@ def test_feature_panel_preview_invalidation_and_copy(
         def setReadOnly(self, enabled: bool) -> None:
             pass
 
+        def setMaximumWidth(self, width: int) -> None:
+            self.maximumWidth = width
+
         def setPlaceholderText(self, text: str) -> None:
-            pass
+            self.placeholderText = text
 
         def addWidget(self, *args: Any) -> None:
             pass
@@ -489,11 +498,13 @@ def test_feature_panel_preview_invalidation_and_copy(
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             super().__init__()
             self.apply_button = Widget()
+            self.close_button, self.table = Widget("Close"), Widget()
             self.status = Widget()
             self.package = host.package
             self.setup()
 
         def prepare(self) -> Any:
+            self.names = sorted(row[0] for row in table.rows)
             return Widget()
 
         def _connect(self, signal: Any, slot: Any) -> None:
@@ -1121,7 +1132,7 @@ def test_steal_panel_half_xheight_preview_and_apply(
         assert metrics_calls == ["Regular"], "Default must use the shown master"
         visible = panel.grid.rows[0]
         assert visible.values[-1] == 25
-        assert "Record" in panel.grid.columns
+        assert panel.grid.columns[3] == "Pair to edit"
         assert visible.values[2] == "@AGroup · @VGroup"
         shell.apply_button.click()
         assert len(four_slots.writes) == 1

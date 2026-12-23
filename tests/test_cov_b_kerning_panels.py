@@ -51,7 +51,7 @@ def test_classes_dialog_when_opened_then_every_class_is_listed_with_side_and_siz
     assert dialog.subtitle.text() == (
         "3 classes: 1 left, 1 right, 1 both sides. Values are shown for all 2 masters."
     ), dialog.subtitle.text()
-    assert dialog.tool.status == "@Both: 1 members, used in 0 pairs", dialog.tool.status
+    assert dialog.tool.status == "@Both: 1 member, used in 0 pairs", dialog.tool.status
     assert dialog.title.text() == "@Both · both side", (
         "expected: dialog.title.text() == '@Both · both side'"
     )
@@ -438,12 +438,14 @@ def test_preview_dialog_when_text_typed_then_rows_follow_effective_kerning(proof
     panel.text.setText("AV")
     assert panel.rows == [("A", 0, 600, 0), ("V", 530, 650, -70)]
     assert (
-        proof_env.shell.status.text() == "2 glyphs · 1 kerned gaps, -70 units in total"
+        proof_env.shell.status.text() == "Glyphs  2 · Kerned gaps  1 · Total  -70 units"
     )
     assert panel.subtitle.text() == "Bold master · glyph outlines with kerning applied"
     panel.kerned.setChecked(False)
     assert panel.rows[1] == ("V", 600, 650, 0)
-    assert proof_env.shell.status.text() == "2 glyphs · 0 kerned gaps, 0 units in total"
+    assert (
+        proof_env.shell.status.text() == "Glyphs  2 · Kerned gaps  0 · Total  0 units"
+    )
     assert "kerning off" in panel.subtitle.text()
     panel.kerned.setChecked(True)
     panel.master.setCurrentIndex(0)
@@ -484,8 +486,10 @@ def test_preview_canvas_when_no_text_then_prompt_is_drawn(proof_env, monkeypatch
     panel.text.setText("")
     monkeypatch.setattr(proof_env.text.QtGui, "QPainter", proof_env.painter)
     panel.canvas.paintEvent(None)
-    assert painter_of(proof_env).texts == ["Type some text above."]
-    assert proof_env.shell.status.text() == "0 glyphs · 0 kerned gaps, 0 units in total"
+    assert painter_of(proof_env).texts == ["Type text in the field below."]
+    assert (
+        proof_env.shell.status.text() == "Glyphs  0 · Kerned gaps  0 · Total  0 units"
+    )
 
 
 def test_preview_canvas_when_no_font_then_open_font_prompt_is_drawn(
@@ -508,8 +512,11 @@ def test_preview_canvas_when_font_replaced_then_paint_error_is_contained(
     replace(proof_env)
     monkeypatch.setattr(proof_env.text.QtGui, "QPainter", proof_env.painter)
     panel.canvas.paintEvent(None)
-    assert "stale" in panel.canvas.paint_error
-    assert proof_env.shell.status.text().startswith("Proof error:")
+    assert (
+        "The original font is no longer current. Reopen this tool."
+        in panel.canvas.paint_error
+    )
+    assert proof_env.shell.status.text() == f"Proof error: {panel.canvas.paint_error}"
     assert panel.rows == [] and painter_of(proof_env).ended
 
 

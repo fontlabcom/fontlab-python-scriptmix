@@ -8,6 +8,7 @@ from conftest import (
     menu_bytes,
     original_source,
     register_app_module,
+    resolve_app_sources,
 )
 from pathlib import Path
 
@@ -44,8 +45,8 @@ def inspector_path(category, title):
     moved = {"Contour Order View": "order", "Node Statistics": "statistics"}
     if title in moved:
         return (
-            ROOT.parent
-            / "fontlab-fontlabapp/src/fontlabapp/fontui/outline_compatibility_routes"
+            resolve_app_sources()
+            / "fontui/outline_compatibility_routes"
             / (moved[title] + ".py")
         )
     return ROOT / "Scripts" / category / (title + ".py")
@@ -726,7 +727,9 @@ def test_original_constants_helpers_classes_and_signal_interfaces(request):
     for category, title, klass in TOOLS:
         prefix = "outlines" if category == "Contours" else "metrics"
         filename = f"{prefix}_{title.lower().replace(' ', '_')}.py"
-        original = "fontlab-python-examples/_old/part4/fontlab-samples/samples/" + filename
+        original = (
+            "fontlab-python-examples/_old/part4/fontlab-samples/samples/" + filename
+        )
         before = ast.parse(original_source(root, original).read_text())
         if klass in ("WidthTable", "SpacingPreview"):
             after = ast.parse(menu_bytes(ROOT, f"Scripts/{category}/{title}.py"))

@@ -6,8 +6,8 @@ import importlib.util
 from pathlib import Path
 
 import pytest
+from conftest import resolve_app_sources
 
-ROOT = Path(__file__).resolve().parents[1]
 CASES = (
     (
         "Duplicate Nodes All Foreground Layers",
@@ -37,7 +37,13 @@ def load_menu(title):
 
 @pytest.fixture(name="boundary")
 def boundary(monkeypatch):
-    path = ROOT.parent / "fontlab-fontlabapp/tests/test_node_duplicator_native.py"
+    source = resolve_app_sources()
+    root = (
+        source.parents[1]
+        if source.parent.name == "src"
+        else Path(__file__).resolve().parents[2] / "fontlab-fontlabapp"
+    )
+    path = root / "tests/test_node_duplicator_native.py"
     spec = importlib.util.spec_from_file_location("owned_node_fixtures", path)
     fixtures = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fixtures)

@@ -2,6 +2,16 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T17 — Scriptmix tests against App
+
+- Updated Qt doubles and selection fixtures. Tests now check the shared
+  footer, active tabs, delayed previews, named refusals in tooltips and
+  Note columns, and the original write and recovery outcomes.
+- Routed relocated App tests through the configured App source so a moving
+  sibling checkout cannot change the code under test during the pinned run.
+- The offline gate against App `df5367d5` passed 4,811 tests. The Nastaliq
+  Reload guidance and generated Spacing Studio hash checks remain open.
+
 ## 2026-12-23 — Issue 280 T10 — Studio menus and script windows
 
 - Added eight studio launchers across Anchors, Components, Masters and Proof.

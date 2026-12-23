@@ -256,8 +256,8 @@ def test_exceptions_dialog_when_opened_then_current_master_exception_is_listed(
         ["A  V", "Bold", "-70", "@L_A  @R_V", "-90", "+20"],
     ], browser_contract.texts(dialog.grid)
     assert dialog.tool.status == "0 of 1 ticked", dialog.tool.status
-    assert "1 exceptions, 0 of them redundant" in dialog.subtitle.text(), (
-        "expected: '1 exceptions, 0 of them redundant' in dialog.subtitle.text()"
+    assert "1 exception, 0 redundant" in dialog.subtitle.text(), (
+        "expected: '1 exception, 0 redundant' in dialog.subtitle.text()"
     )
     assert not dialog.apply_button.isEnabled(), "nothing ticked means nothing to remove"
     assert not dialog.tick_redundant.isEnabled(), "no redundant exception, no shortcut"
@@ -292,7 +292,7 @@ def test_exceptions_dialog_when_all_masters_then_redundant_exception_can_be_remo
     assert ("A", "V") in browser_env.package.pairs("Bold"), (
         "other masters keep their exception"
     )
-    assert dialog.tool.status == "Removed 1 exceptions", dialog.tool.status
+    assert dialog.tool.status == "Removed 1 exception", dialog.tool.status
     assert len(browser_contract.texts(dialog.grid)) == 4, (
         "the refresh must drop the removed row"
     )
@@ -318,8 +318,8 @@ def test_exceptions_dialog_when_manual_tick_then_non_redundant_exception_is_remo
         "a ticked override must be deleted"
     )
     assert browser_contract.texts(dialog.grid) == [], "no exception remains"
-    assert dialog.tool.status == "Removed 1 exceptions", (
-        "expected: dialog.tool.status == 'Removed 1 exceptions'"
+    assert dialog.tool.status == "Removed 1 exception", (
+        "expected: dialog.tool.status == 'Removed 1 exception'"
     )
 
 
@@ -385,20 +385,33 @@ def test_pair_editor_when_opened_then_pairs_with_selected_glyph_are_listed(pair_
         ("V", "A"),
     ], dialog.order
     assert pair_texts(dialog)[3] == ["A  V", "-60", "-70"]
+    assert pair_texts(dialog)[4] == ["V  A", "-4", ""]
     assert pair_texts(dialog)[1] == ["@L_A  V", "-40", ""], "absent pairs show blank"
     assert [dialog.side.itemText(i) for i in range(dialog.side.count())] == [
         "A  +  partner",
         "partner  +  A",
     ]
-    assert "Pairs with A (@L_A) on either side" in dialog.subtitle.text()
+    assert dialog.subtitle.text() == (
+        "Pairs with A (@L_A). Clear a cell to delete its kerning. Zero keeps the pair."
+    )
     assert dialog.table.rowCount() == 5 and not dialog.ready()
     assert (
         pair_env.shell.status.text()
-        == "Automatic Undo/Redo refresh incomplete; use Refresh, or Preview Changes for staged pairs."
+        == "After Undo or Redo, use Refresh to see the latest kerning."
     )
     assert (
         pair_env.shell._history_connections == 0
         and not pair_env.shell.apply_button.isEnabled()
+    )
+    edit_cell(dialog, "A", "V", "Bold", "-75")
+    pair_env.state.package.kerning("Bold").set(
+        (("A", "glyphMode"), ("V", "glyphMode")), -80
+    )
+    edit_cell(dialog, "A", "V", "Regular", "-65")
+    assert dialog.staged == {(("A", "V"), "Bold"): -75}
+    assert (
+        pair_env.shell.status.text()
+        == "Error: Kerning changed in the font. Use Preview Changes."
     )
     assert pair_env.state.notified == []
 
@@ -416,7 +429,7 @@ def test_pair_editor_when_cells_edited_then_staging_and_feedback_follow(pair_env
     edit_cell(dialog, "A", "V", "Bold", "abc")
     assert (
         pair_env.shell.status.text()
-        == "“abc” is not a valid kerning value; other valid edits remain staged"
+        == "“abc” is not a kerning value. Your other edits are still here."
     )
     assert dialog.errors == {(("A", "V"), "Bold"): "abc"}
     assert dialog.staged == {(("A", "V"), "Regular"): None}
@@ -434,7 +447,7 @@ def test_pair_editor_when_applied_then_staged_cells_are_written_and_reloaded(pai
     pair_env.shell.apply_button.click()
     assert pair_env.state.package.pairs("Bold")[("A", "V")] == -75
     assert ("A", "V") not in pair_env.state.package.pairs("Regular")
-    assert pair_env.shell.status.text() == "Wrote 2 cells in 2 masters"
+    assert pair_env.shell.status.text() == "Changed 2 kerning values in 2 masters."
     assert dialog.staged == {} and not dialog.ready()
     assert pair_texts(dialog)[3] == ["A  V", "", "-75"]
     assert pair_env.state.updates == 0, (
@@ -468,13 +481,15 @@ def test_pair_editor_when_row_added_then_partner_must_exist_on_the_right_side(pa
     dialog.partner.setText("Zzz")
     dialog.add_button.click()
     assert (
-        pair_env.shell.status.text() == "No glyph or side-compatible class named “Zzz”"
+        pair_env.shell.status.text()
+        == "No glyph or class named “Zzz” fits this side of the pair."
     )
     dialog.side.setCurrentIndex(0)
     dialog.partner.setText("@L_A")
     dialog.add_button.click()
     assert (
-        pair_env.shell.status.text() == "No glyph or side-compatible class named “@L_A”"
+        pair_env.shell.status.text()
+        == "No glyph or class named “@L_A” fits this side of the pair."
     )
     dialog.partner.setText("")
     dialog.add_button.click()
@@ -488,15 +503,14 @@ def test_pair_editor_when_new_row_cell_typed_then_pair_is_created(pair_env):
     edit_cell(dialog, "A", "T", "Bold", "-25")
     pair_env.shell.apply_button.click()
     assert pair_env.state.package.pairs("Bold")[("A", "T")] == -25
-    assert pair_env.shell.status.text() == "Wrote 1 cells in 1 masters"
+    assert pair_env.shell.status.text() == "Changed 1 kerning value in 1 master."
 
 
 def test_pair_editor_when_no_glyph_selected_then_prompts_for_selection(pair_env):
     pair_env.selection.clear()
     dialog = pair_env.open()
     assert (
-        dialog.subtitle.text()
-        == "Select a glyph in the Font window, then run this script again."
+        dialog.subtitle.text() == "Enter a glyph name and use Refresh to see its pairs."
     )
     assert [dialog.side.itemText(i) for i in range(dialog.side.count())] == [
         "…  +  partner",
@@ -543,8 +557,16 @@ def test_pair_editor_module_when_helpers_called_then_glyph_and_writer_work(pair_
 
 # ---------------------------------------------------------------- Pairs From Text
 # These original behavior assertions now drive the real consolidated App tab.
-def test_text_dialog_when_opened_then_adjacent_pairs_show_effective_values(proof_env):
+def sample_pairs(proof_env):
     panel = proof_env.open("Pairs From Text")
+    assert panel.text.text() == "/A/V" and panel.pairs == [("A", "V")]
+    panel.text.setText("AVATAR Type")
+    proof_env.shell.refresh_button.click()
+    return panel
+
+
+def test_text_dialog_when_opened_then_adjacent_pairs_show_effective_values(proof_env):
+    panel = sample_pairs(proof_env)
     assert panel.pairs == [
         ("A", "V"),
         ("V", "A"),
@@ -555,8 +577,11 @@ def test_text_dialog_when_opened_then_adjacent_pairs_show_effective_values(proof
     ]
     assert texts(panel.grid)[0] == ["A  V", "-60", "-70"]
     assert texts(panel.grid)[2] == ["A  T", "–", "–"]
-    assert panel.count_label.text() == "6 of 6 pairs ticked · 6 values to write"
-    assert "6 pairs from the text" in panel.subtitle.text()
+    assert panel.count_label.text() == "Pairs ticked  6 of 6 · Values to set  6"
+    assert (
+        panel.subtitle.text()
+        == "Apply overrides class kerning for the ticked glyph pairs."
+    )
 
 
 def test_text_dialog_when_class_supplies_value_then_cell_is_marked_class(proof_env):
@@ -564,13 +589,13 @@ def test_text_dialog_when_class_supplies_value_then_cell_is_marked_class(proof_e
     panel.text.setText("/Aacute/V")
     panel.refresh()
     assert texts(panel.grid) == [["Aacute  V", "0", "-90  class"]]
-    assert panel.count_label.text() == "1 of 1 pairs ticked · 1 values to write"
+    assert panel.count_label.text() == "Pairs ticked  1 of 1 · Values to set  1"
 
 
 def test_text_dialog_when_set_mode_applied_then_ticked_pairs_get_the_value(proof_env):
-    panel = proof_env.open("Pairs From Text")
+    panel = sample_pairs(proof_env)
     tick(panel, [("A", "V"), ("A", "T")])
-    assert panel.count_label.text() == "2 of 6 pairs ticked · 2 values to write"
+    assert panel.count_label.text() == "Pairs ticked  2 of 6 · Values to set  2"
     panel.value.setValue(-30)
     panel.preview_changes()
     proof_env.shell.apply_button.click()
@@ -578,18 +603,18 @@ def test_text_dialog_when_set_mode_applied_then_ticked_pairs_get_the_value(proof
     assert bold[("A", "V")] == -30 and bold[("A", "T")] == -30
     assert ("V", "A") not in bold
     assert proof_env.package.pairs("Regular")[("A", "V")] == -60
-    assert proof_env.shell.status.text() == "Wrote 2 pair values"
+    assert proof_env.shell.status.text() == "Kerning values set  2"
     assert panel.ticked() == [("A", "V"), ("A", "T")]
     assert texts(panel.grid)[0] == ["A  V", "-60", "-30"]
 
 
 def test_text_dialog_when_add_mode_and_all_masters_then_values_are_added(proof_env):
-    panel = proof_env.open("Pairs From Text")
+    panel = sample_pairs(proof_env)
     tick(panel, [("A", "V"), ("A", "T")])
     panel.mode.setCurrentIndex(1)
     panel.scope.setCurrentIndex(1)
     panel.value.setValue(5)
-    assert panel.count_label.text() == "2 of 6 pairs ticked · 4 values to write"
+    assert panel.count_label.text() == "Pairs ticked  2 of 6 · Values to set  4"
     panel.preview_changes()
     panel.apply()
     assert proof_env.package.pairs("Regular")[("A", "V")] == -55
@@ -598,9 +623,9 @@ def test_text_dialog_when_add_mode_and_all_masters_then_values_are_added(proof_e
 
 
 def test_text_dialog_when_nothing_ticked_then_apply_is_disabled(proof_env):
-    panel = proof_env.open("Pairs From Text")
+    panel = sample_pairs(proof_env)
     tick(panel, [])
-    assert panel.count_label.text() == "0 of 6 pairs ticked · 0 values to write"
+    assert panel.count_label.text() == "Pairs ticked  0 of 6 · Values to set  0"
     panel.preview_changes()
     assert not panel.ready()
     proof_env.shell.apply_button.click()
@@ -609,7 +634,7 @@ def test_text_dialog_when_nothing_ticked_then_apply_is_disabled(proof_env):
     panel.refresh()
     assert (
         panel.pairs == []
-        and panel.count_label.text() == "0 of 0 pairs ticked · 0 values to write"
+        and panel.count_label.text() == "Pairs ticked  0 of 0 · Values to set  0"
     )
 
 

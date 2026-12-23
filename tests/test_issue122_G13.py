@@ -13,7 +13,13 @@ from typing import Any
 from unittest.mock import create_autospec, patch
 
 import pytest
-from conftest import app_module_name, app_names_used, check_real_app_names, menu_bytes
+from conftest import (
+    app_module_name,
+    app_names_used,
+    check_real_app_names,
+    menu_bytes,
+    resolve_app_sources,
+)
 
 ROOT = Path(__file__).parents[1]
 FILES = {
@@ -65,10 +71,7 @@ def load(key: str) -> Any:
                 else "kerning_batch.punctuation"
             )
             return importlib.import_module("fontlabapp.studios." + path)
-    source = (
-        ROOT.parent
-        / "fontlab-fontlabapp/src/fontlabapp/studios/shape_generators/sansomatic.py"
-    )
+    source = resolve_app_sources() / "studios/shape_generators/sansomatic.py"
     spec = importlib.util.spec_from_file_location("g13_" + key, source)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -744,7 +747,8 @@ def test_punctuation_writer_failure_has_native_undo_hint(
         ),
     )
     with pytest.raises(
-        RuntimeError, match="Native changes may remain; use Edit > Undo"
+        RuntimeError,
+        match=r"^partial write Some changes may remain[.] Use Edit > Undo[.]$",
     ):
         write_rows(
             panel,
@@ -983,7 +987,15 @@ def test_numeric_problem_blocks_package_write_even_on_unchosen_master(
         row.master == "Bold" and "@L" in row.note and "master kept" in row.note
         for row in rows
     )
-    assert any("Font-wide" in row.note for row in rows)
+    assert panel.COLUMNS[-1] == "Value or note"
+    assert panel.rows == [
+        ("Bold", "Bold" if "Bold" in chosen else None, ("", "", rows[0].note)),
+        (
+            "All masters",
+            None,
+            ("", "", "Correct the listed kerning values before changing any master."),
+        ),
+    ]
     assert rows and all(row.note for row in rows), (
         "No row may promise a write the App will refuse"
     )

@@ -48,7 +48,9 @@ def test_round_dialog_when_opened_then_preview_lists_the_pair_that_moves(env):
     )
     assert dialog.count.text() == "1 pairs change (Bold 1)", dialog.count.text()
     assert dialog.apply_button.isEnabled(), "Apply must be enabled when a pair changes"
-    assert "multiples of 5" in dialog.subtitle.text(), dialog.subtitle.text()
+    assert "nearest multiple of 5 units." in dialog.subtitle.text(), (
+        dialog.subtitle.text()
+    )
 
 
 def test_round_dialog_when_step_and_scope_change_then_zero_pairs_are_deleted(env):
@@ -184,7 +186,7 @@ def test_remove_small_dialog_when_opened_then_lists_pairs_below_threshold(env):
     assert not dialog.tool.status.startswith("Kerning Batch:"), dialog.tool.status
     assert displayed_rows(dialog) == [["T  o", "Bold", "-3"]], displayed_rows(dialog)
     assert dialog.count.text() == "1 to remove (Bold 1)", dialog.count.text()
-    assert dialog.subtitle.text().startswith("4 pairs in 1 master;"), (
+    assert dialog.subtitle.text().startswith("4 pairs in 1 master."), (
         dialog.subtitle.text()
     )
     dialog.threshold.setValue(1)

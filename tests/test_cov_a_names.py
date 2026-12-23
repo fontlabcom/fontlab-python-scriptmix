@@ -187,8 +187,7 @@ def test_case_pairs_dialog_when_no_selection_then_hint_and_select_disabled(host)
     tool = load(host, "Case Pairs.py", state)
     dialog = tool.CasePairs(None)
     assert (
-        dialog.subtitle.text
-        == "Select glyphs in the Font window, then click Reload selection."
+        dialog.subtitle.text == "Select glyphs in the Font window, then click Refresh."
     ), (
         "case pairs dialog when no selection then hint and select disabled: unexpected result"
     )
@@ -378,8 +377,8 @@ def test_select_by_mark_dialog_when_opened_then_group_rows_and_status(host):
     assert dialog.table.row_texts(3)[0] == "Unmarked", (
         "select by mark dialog when opened then group rows and status: expected dialog.table.row_texts(3)[0] == 'Unmarked'"
     )
-    assert dialog.subtitle.text.startswith("9 of 11 glyphs carry a mark."), (
-        "select by mark dialog when opened then group rows and status: expected dialog.subtitle.text.startswith('9 of 11 glyphs carry a mark.')"
+    assert dialog.subtitle.text.startswith("9 of 11 glyphs have marks."), (
+        "select by mark dialog when opened then group rows and status: expected dialog.subtitle.text.startswith('9 of 11 glyphs have marks.')"
     )
     assert dialog.status.text == "4 mark values" and dialog.select_button.isEnabled(), (
         "select by mark dialog when opened then group rows and status: unexpected result"
@@ -563,13 +562,13 @@ def test_charset_dialog_when_text_pasted_then_missing_extra_and_coverage(host):
     assert dialog.missing_label.text == "Missing from the font (2)", (
         "charset dialog when text pasted then missing extra and coverage: expected dialog.missing_label.text == 'Missing from the font (2)'"
     )
-    assert dialog.extra_label.text == "In the font, not in the text (3)", (
-        "charset dialog when text pasted then missing extra and coverage: expected dialog.extra_label.text == 'In the font, not in the text (3)'"
+    assert dialog.extra_label.text == "Only in the font (3)", (
+        "charset dialog when text pasted then missing extra and coverage: expected dialog.extra_label.text == 'Only in the font (3)'"
     )
     assert dialog.status.text == "Coverage 2/4 · 50%", (
         "charset dialog when text pasted then missing extra and coverage: expected dialog.status.text == 'Coverage 2/4 · 50%'"
     )
-    assert dialog.subtitle.text == "The font encodes 6 characters; the text uses 4.", (
+    assert dialog.subtitle.text == "The font encodes 6 characters. The text uses 4.", (
         "charset dialog when text pasted then missing extra and coverage: unexpected result"
     )
     assert dialog.copy_button.isEnabled() and dialog.select_button.isEnabled(), (

@@ -34,6 +34,7 @@ from conftest import (
     app_namespace,
     check_real_app_names,
     menu_bytes,
+    resolve_app_sources,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,18 +112,10 @@ def load(title: str) -> ModuleType:
     }
     source = path_of(title)
     if title in ports:
-        source = (
-            ROOT.parent
-            / "fontlab-fontlabapp/src/fontlabapp/studios/derived_glyphs"
-            / f"{ports[title]}.py"
-        )
+        source = resolve_app_sources() / "studios/derived_glyphs" / f"{ports[title]}.py"
     if title in {"Autohint Selected Layers", "Remove PostScript Hints"}:
         suffix = "autohint" if title == "Autohint Selected Layers" else "removal"
-        source = (
-            ROOT.parent
-            / "fontlab-fontlabapp/src/fontlabapp/fontui"
-            / f"hint_{suffix}.py"
-        )
+        source = resolve_app_sources() / "fontui" / f"hint_{suffix}.py"
     spec = importlib.util.spec_from_file_location("s7_" + stem, source)
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -296,9 +289,14 @@ class Combo(Widget):
 
 
 class Check(Widget):
-    def __init__(self, *a: Any) -> None:
+    def __init__(self, text: str = "", *a: Any) -> None:
         super().__init__()
         object.__setattr__(self, "_checked", False)
+        self.text = text
+        self.statusTip = ""
+
+    def setStatusTip(self, text: str) -> None:
+        self.statusTip = text
 
     def setChecked(self, flag: bool) -> None:
         object.__setattr__(self, "_checked", bool(flag))
@@ -355,6 +353,10 @@ class Button(Widget):
 class Item:
     def __init__(self, text: str = "") -> None:
         self.text = text
+        self.toolTip = ""
+
+    def setToolTip(self, text: str) -> None:
+        self.toolTip = text
 
     def __getattr__(self, name: str) -> Any:
         return lambda *a, **k: None
@@ -2322,15 +2324,17 @@ def test_in_place_panel_when_opened_then_preview_scope_bases_and_apply_once(
     panel = module.panel_type()(None)
     names = [panel.table.texts(r)[0] for r in range(panel.table.rowCount)]
     assert names == ["H · Light", "O · Light"], "current master by default"
-    assert "base of auto Oacute" in panel.table.texts(1)[-1]
+    assert panel.table.texts(1) == ["O · Light", "Skipped"]
+    assert "base of auto Oacute" in panel.table.cells[1, 1].toolTip
     panel.scope.pick(1)
     assert panel.table.rowCount == 4
-    assert (
-        panel.CONSENT
-        == "Edit bases of auto glyphs anyway (FontLab rebuilds those auto glyphs)"
+    assert panel.consent.text == "Edit bases of automatic glyphs"
+    assert "FontLab rebuilds automatic composites when their base glyph changes" in (
+        panel.consent.statusTip
     )
     panel.consent.tick(True)
     assert "base of auto" not in " ".join(panel.table.texts(3))
+    assert "base of auto" not in panel.table.cells[3, 1].toolTip
     panel.scope.pick(0)
     assert panel.apply_button.isEnabled()
     panel.apply_button.press()
@@ -2339,7 +2343,8 @@ def test_in_place_panel_when_opened_then_preview_scope_bases_and_apply_once(
     assert "Error" not in panel.status.text
     panel.selection_button.press()
     assert not panel.consent.isChecked(), "Use selection clears the bases opt-in"
-    assert "base of auto Oacute" in panel.table.texts(1)[-1]
+    assert panel.table.texts(1) == ["O · Light", "Skipped"]
+    assert "base of auto Oacute" in panel.table.cells[1, 1].toolTip
 
 
 @pytest.mark.parametrize("title", IN_PLACE)
@@ -2501,11 +2506,7 @@ def test_autohint_when_no_planned_layers_then_no_history(world: World) -> None:
     ],
 )
 def test_migrated_route_keeps_current_host_safety_oracles(module, monkeypatch):
-    source = (
-        ROOT.parent
-        / "fontlab-fontlabapp/src/fontlabapp/studios/derived_glyphs"
-        / f"{module}.py"
-    )
+    source = resolve_app_sources() / "studios/derived_glyphs" / f"{module}.py"
     tree = ast.parse(source.read_text())
     body = ast.unparse(ast.Module(body=tree.body[1:], type_ignores=[]))
     canonical = '"""Current migrated route."""\n' + body

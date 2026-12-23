@@ -2,6 +2,7 @@
 """Real App proof panels over the original Scriptmix native kerning fixture."""
 
 import importlib
+import sys
 from types import SimpleNamespace as NS
 
 import pytest
@@ -36,6 +37,9 @@ def proof_env(monkeypatch, real_app):
         )
     qt = NS(QtCore=QtCore, QtGui=NS(**namespaces))
     env.qt = qt
+    glyphs = list(package.glyphs.values())
+    fl = NS(font=glyphs, Selected=lambda i: glyphs[i].name in {"A", "V"})
+    monkeypatch.setitem(sys.modules, "FL", NS(fl=fl))
     real_app(qt=qt, fontlab=native)
     for glyph in package.glyphs.values():
         width = glyph.findLayer("Bold").advanceWidth
@@ -56,8 +60,11 @@ def proof_env(monkeypatch, real_app):
         shell = module.show(package=lambda: env.package, font=lambda: None)
         env.shells.append(shell)
         env.shell = shell
-        panel = shell.kerning_proof_tabs[title]
-        shell.tabs.setCurrentIndex(list(shell.kerning_proof_tabs).index(title))
+        tab = {"Pairs From Text": "Pairs", "Text Preview": "Text"}[title]
+        panel = shell.kerning_proof_tabs[tab]
+        shell.tabs.setCurrentWidget(panel.widget)
+        assert shell.tabs.currentWidget() is panel.widget
+        assert shell.tabs.tabText(shell.tabs.currentIndex()) == tab
         return panel
 
     env.open = open_panel
@@ -129,7 +136,6 @@ def close_owner(env, title):
 def launch(env):
     import runpy
     from pathlib import Path
-    import sys
 
     calls = []
     env.patch.setitem(
@@ -141,7 +147,7 @@ def launch(env):
         str(Path(__file__).parents[1] / "Scripts/Kerning/Kerning Proof.py"),
         run_name="__main__",
     )
-    assert len(calls) == 1 and env.shell.kerning_proof_tabs["Text Preview"] is calls[0]
+    assert len(calls) == 1 and env.shell.kerning_proof_tabs["Text"] is calls[0]
 
 
 def snapshot_refusal(env, change):

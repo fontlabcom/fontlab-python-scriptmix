@@ -226,6 +226,16 @@ class Item:
     def __init__(self, text: str = "") -> None:
         self._text, self._data, self._state = text, None, 0
         self.foreground = None
+        self.toolTip = ""
+
+    def setText(self, text: str) -> None:
+        self._text = text
+
+    def setToolTip(self, text: str) -> None:
+        self.toolTip = text
+
+    def setTextAlignment(self, flags: int) -> None:
+        self.alignment = flags
 
     def setForeground(self, brush: Any) -> None:
         self.foreground = brush
@@ -340,6 +350,7 @@ def make_qt() -> ModuleType:
             WindowStaysOnTopHint=0x40000,
             Horizontal=1,
             AlignRight=2,
+            AlignVCenter=128,
             ScrollBarAlwaysOff=3,
             ItemIsEnabled=4,
             ItemIsUserCheckable=8,
@@ -1014,7 +1025,8 @@ def test_round_panel_when_scope_has_auto_layer_then_listed_and_apply_blocked(
     )
     panel, _ = panel_of("Round To Grid")
     panel.scope.setCurrentIndex(1)
-    assert texts(panel)[-1] == ["a · Bold", "1 anchor", "", "auto layer, skipped"]
+    assert texts(panel)[-1] == ["a · Bold", "1 anchor", "", "Skipped"]
+    assert panel.table.cells[panel.rows - 1, 3].toolTip == "auto layer, skipped"
     assert not panel.apply_button.enabled and "a: has auto layers" in panel.status.text
 
 
@@ -1027,7 +1039,8 @@ def test_round_panel_when_glyph_owns_auto_layer_on_other_master_then_refused(
         auto=("Bold",),
     )
     panel, _ = panel_of("Round To Grid")
-    assert ["a", "blocked", "", "has auto layers"] in texts(panel)
+    assert texts(panel)[0] == ["a", "blocked", "", "Blocked"]
+    assert panel.table.cells[0, 3].toolTip == "has auto layers"
     assert not panel.apply_button.enabled and "a: has auto layers" in panel.status.text
     with pytest.raises(ValueError, match="has auto layers"):
         panel.apply()
@@ -1510,9 +1523,8 @@ def test_rename_panel_when_bad_pattern_or_clash_then_nothing_applies(
     panel.regex.setChecked(False)
     panel.find.setText("bottom")
     panel.replace.setText("top")
-    assert texts(panel) == [
-        ["a · Light", "bottom", "top is already used on this layer"]
-    ]
+    assert texts(panel) == [["a · Light", "bottom", "Blocked"]]
+    assert panel.table.cells[0, 2].toolTip == "top is already used on this layer"
     assert not panel.apply_button.enabled and panel.status.text.startswith(
         "a · Light: top is already used"
     )
@@ -1738,9 +1750,10 @@ def test_table_when_rows_are_skipped_or_blocked_then_skipped_is_muted_not_error_
         return panel.table.cells[(row, 3)].foreground.color().value
 
     rows = texts(panel)
-    skipped = [i for i, row in enumerate(rows) if row[3] == "auto layer, skipped"]
+    skipped = [i for i, row in enumerate(rows) if row[3] == "Skipped"]
     live = [i for i, row in enumerate(rows) if row[3] == "200, 700"]
     assert skipped and live, rows
+    assert [panel.table.cells[i, 3].toolTip for i in skipped] == ["auto layer, skipped"]
     assert {last(i) for i in skipped} == {"#808080"}, "skip rows use the muted colour"
     assert last(live[0]) not in ("#808080", "#d33"), "a live change keeps the accent"
     world.glyph("b", anchors={"Light": [("top", 1, 1), ("top", 2, 2)]}, select=False)
@@ -1766,7 +1779,8 @@ def test_rename_whole_font_when_bases_of_auto_composites_then_blocked_glyphs_are
     assert texts(panel) == [], "no replanning per keystroke"
     panel.timer.timeout.emit()
     rows = texts(panel)
-    assert ["a", "blocked", "base of auto aacute"] in rows
+    assert rows[0] == ["a", "blocked", "Blocked"]
+    assert panel.table.cells[0, 2].toolTip == "base of auto aacute"
     assert ["b · Light", "top", "t"] in rows and ["a · Light", "top", "t"] in rows
     assert rows[0][1] == "blocked", (
         "blocked rows come first, so the row limit never hides them"

@@ -422,23 +422,21 @@ def test_viewer_uses_exact_ordered_feature_snapshot(load):
         def get_prefix(self):
             return "@Uppercase = [synthesized];"
 
-    class Control:
-        def __init__(self, *args):
-            self.currentIndexChanged = self.textChanged = None
+    from _cov_a_support import make_qt
 
-        def __getattr__(self, name):
-            return lambda *args: None
-
-    viewer.QtGui.QComboBox = viewer.QtGui.QLineEdit = viewer.QtGui.QTextEdit = Control
+    gui = make_qt().QtGui
+    viewer.QtGui = gui
     dialog = object.__new__(viewer.Dialog)
     dialog.package = state.package
 
     def prepare():
         dialog.font_data = NS(features=BrokenNativeLayout())
-        return NS(addWidget=lambda *args: None)
+        return gui.QVBoxLayout()
 
     dialog.prepare = prepare
-    dialog.apply_button = Control()
+    dialog.close_button = gui.QPushButton("Close")
+    dialog.table = gui.QTableWidget()
+    dialog.apply_button = gui.QPushButton("Apply")
     dialog._connect = lambda *args: None
     dialog.setup()
     assert dialog.sources == [

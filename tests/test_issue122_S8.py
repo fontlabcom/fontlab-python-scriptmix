@@ -267,6 +267,10 @@ class Item:
         self.text = text
         self.state = None
         self.item_flags = 0
+        self.toolTip = ""
+
+    def setToolTip(self, text: str) -> None:
+        self.toolTip = text
 
     def font(self) -> FakeFont:
         return FakeFont()
@@ -1970,9 +1974,10 @@ def test_sync_panel_when_opened_then_all_other_masters_and_exact_preview(
     assert panel.reference.items == ["Light", "Bold"] and panel.scope.currentIndex == 1
     assert panel.table.all_texts() == [
         ["n · Bold", "80", "20", "150", "150"],
-        ["e · Bold", "reference has no outline"],
+        ["e · Bold", "Skipped"],
         ["o · Bold", "0", "0", "53", "53"],
     ]
+    assert panel.table.cells[1, 1].toolTip == "reference has no outline"
     panel.rule.pick(1)
     assert panel.table.texts(0) == ["n · Bold", "80", "20", "100", "100"]
 
@@ -2009,7 +2014,8 @@ def test_sync_panel_when_reference_layer_missing_then_note(world: World) -> None
     module = load("Sync Sidebearings")
     world.use([Glyph("z", {"Bold": {"shapes": [Shape([square(0, 0, 10, 10)])]}})])
     panel = module.SyncSidebearings(None)
-    assert panel.table.all_texts() == [["z · Bold", "no layer in the reference master"]]
+    assert panel.table.all_texts() == [["z · Bold", "Skipped"]]
+    assert panel.table.cells[0, 1].toolTip == "no layer in the reference master"
 
 
 def test_sync_main_when_called_then_registry_gets_panel(world: World) -> None:
