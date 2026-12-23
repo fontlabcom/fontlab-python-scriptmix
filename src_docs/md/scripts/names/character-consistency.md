@@ -21,4 +21,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `300b7238a87518b36b636ee458ab7f5712bc1a2a8216266006eace7e8144ea5e`
 
-[Python source at `292128d66aac`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/292128d66aaceca0cc3440d3fca4eaf82324a27f/Scripts/Names/Character%20Consistency.py)
+[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Names/Character%20Consistency.py)
