@@ -16,16 +16,10 @@ from typing import Any
 def main() -> Any:
     """Open the two layers and show their coordinates."""
     from fly.ap.proof.extrema.model import show_all
-    from fly.ap.ui import frameless, polish, set_help
+    from fly.ap.ui import set_help
 
     window = show_all()
-    window.resize(540, 184)
-    frameless(window.output)
-    window.subtitle.setText(
-        "Choose the scope, then run the comparison. Double-click a row to open its layer."
-    )
     window.output.setPlaceholderText("Click Run to find the highest and lowest layers.")
-    window.refresh_button.setDefault(True)
     window.refresh_button.setFocus()
     set_help(
         window.subtitle,
@@ -50,7 +44,6 @@ def main() -> Any:
         "Close",
         "Closes the report and leaves the Glyph tabs open.",
     )
-    polish(window)
     return window
 
 

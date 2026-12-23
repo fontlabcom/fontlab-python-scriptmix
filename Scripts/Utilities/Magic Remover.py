@@ -18,7 +18,6 @@ from typing import Any
 import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - Fly resolves App modules lazily
 import fly.ap.masters.layers.selection as selection
 import fly.ap.contours.writer as outlines
-import fly.ap.core.scripting as scripting  # noqa: PLR0402 - Fly resolves App modules lazily
 import fly.ap.contours.selection.panel.model as panels
 from fly.ap.masters.layers.writer import plural
 
@@ -342,9 +341,9 @@ class MagicPanel(panels.panel_type()):
 
 
 def main() -> Any:
-    """Show the shared non-modal preview, or diagnose an opening refusal."""
+    """Show the non-modal preview, or diagnose an opening refusal."""
     try:
-        return scripting.show_script_dialog(MagicPanel, KEY)
+        return panels.show(MagicPanel, KEY)
     except (ValueError, RuntimeError, TimeoutError) as error:
         from fly import fl, qt
 
