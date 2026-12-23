@@ -2055,7 +2055,7 @@ def test_unicase_preview_confirmation_and_race(
     panel.apply()
     assert_owned_message(w.qt.QtGui.QMessageBox)
     assert not calls and w.questions[-1][-1] == 0
-    assert "owned font" in w.questions[-1][2] and "1 glyphs" in w.questions[-1][2]
+    assert "owned font" in w.questions[-1][2] and "1 glyph," in w.questions[-1][2]
     w.answers.append(1)
     panel.apply()
     assert len(calls) == 1 and not panel.apply_button.isEnabled()

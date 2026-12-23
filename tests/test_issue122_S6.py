@@ -1092,6 +1092,12 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
         [f for f in sys.meta_path if not getattr(f, "_fontlab_fly_alias", False)],
     )
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
+    # No Glyph window is open here, so no layer or background is selected in one.
+    import fontlabapp.masters.layers.selection as layer_selection
+
+    monkeypatch.setattr(
+        layer_selection, "capture", lambda deadline, *, editing: NS(occurrences=())
+    )
     Dialog.registry.clear()
     Painter.log.clear()
     Painter.fail = False
