@@ -280,7 +280,14 @@ def test_axis_selection_uses_italic_tag(host: Any) -> None:
         load().axis_index(host.package, "italic")
 
 
-def test_real_installed_app_public_names() -> None:
+def test_real_installed_app_public_names(monkeypatch) -> None:
+    from PySide6 import QtCore, QtGui, QtWidgets
+
+    gui = NS()
+    for source in (QtCore, QtGui, QtWidgets):
+        vars(gui).update({k: getattr(source, k) for k in dir(source) if k[0] == "Q"})
+    # ``FlyWidget`` binds Qt at import.
+    monkeypatch.setitem(sys.modules, "PythonQt", NS(QtCore=QtCore, QtGui=gui))
     assert SCRIPT.is_file(), "Navigator must exist before checking imports"
     used = app_names_used([SCRIPT])
     assert used, "The script must use public App helpers"
@@ -404,7 +411,7 @@ class Widget:
     def setPlainText(self, value: str) -> None:
         self.text_value = value
 
-    def addWidget(self, widget: Any) -> None:
+    def addWidget(self, widget: Any, *stretch) -> None:
         self.children.append(widget)
 
     def addLayout(self, widget: Any) -> None:
@@ -426,6 +433,12 @@ class Widget:
     def addItem(self, value: str) -> None:
         self.items.append(value)
 
+    def setText(self, text: str) -> None:
+        self.text_value = text
+
+    def setMinimumWidth(self, width: int) -> None:
+        self.minimum_width = width
+
     def close(self) -> bool:
         self.closeEvent(NS())
         return True
@@ -439,22 +452,40 @@ def ui(host: Any) -> Any:
         signal.connect(callback)
         dialog._connections.append((signal, callback))
 
-    def close(dialog: Any, event: Any, key: str) -> None:
-        for signal, callback in dialog._connections:
+    def release(tool: Any, key: str) -> None:
+        for signal, callback in tool._connections:
             signal.disconnect(callback)
-        dialog._connections.clear()
-        dialog.closed = True
+        tool._connections.clear()
+
+    class FlyWidget:
+        """The fly window reduced to what the navigator uses."""
+
+        def __init__(self, title: str, *, parent: Any = None) -> None:
+            self.modal, self.closed = False, False
+            self.status, self.close_button = Widget(), Widget()
+            self.close_button.clicked.connect(lambda *a: self.close())
+
+        def add_page(self, title: str) -> Any:
+            return NS(process=Widget())
+
+        def set_actions(self, page: Any, **kwargs: Any) -> None:
+            self.primary = kwargs["primary"]
+
+        def set_status(self, text: str) -> None:
+            self.status.setText(text)
+
+        def close(self) -> None:
+            self.closed = True
 
     module = sys.modules["fly.ap.core.scripting"]
     module.connect_guarded = connect
-    module.close_script_dialog = close
-    module.show_script_dialog = lambda cls, key: cls()
+    module.show_script_tool = lambda cls, key: cls()
+    module.release_script_tool = release
     stub(host.patch, "fly.ap.qt.properties", value=value)
     stub(
         host.patch,
         "fly.ap.ui",
-        compact_layout=lambda layout, margin=6: layout,
-        polish=lambda root: root,
+        FlyWidget=FlyWidget,
         set_help=lambda w, t, s: w,
     )
     stub(
@@ -483,7 +514,7 @@ def test_modeless_panel_binds_axes_and_close_disconnects_owned_slots(ui: Any) ->
     assert panel.modal is False
     assert panel.options == [None, "wt", "it", "italic"]
     assert panel.results.read_only is True
-    assert len(panel._connections) == 4
+    assert len(panel._connections) == 3
     signals = [signal for signal, _ in panel._connections]
     panel.close()
     assert panel.closed and not panel._connections
@@ -495,7 +526,7 @@ def test_panel_buttons_accept_native_clicked_boolean(ui: Any) -> None:
     panel.mode_box.currentIndex = 1
     panel._connections[2][0].emit(False)
     assert "Middle" in panel.results.text_value
-    panel._connections[3][0].emit(False)
+    panel.close_button.clicked.emit(False)
     assert panel.closed
 
 
@@ -534,33 +565,28 @@ def test_panel_without_glyph_explains_both_windows(ui: Any) -> None:
 
 
 def test_panel_help_selection_and_default_action(ui: Any) -> None:
-    from fontlabapp.ui import compact_layout, missing_help, polish, set_help
     from PySide6 import QtCore, QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
     stub(ui.host.patch, "PythonQt", QtCore=QtCore, QtGui=QtWidgets)
+    from fontlabapp.ui import FlyWidget, missing_help, set_help
+
     stub(ui.host.patch, "fly.qt", QtGui=QtWidgets)
-    stub(
-        ui.host.patch,
-        "fly.ap.ui",
-        compact_layout=compact_layout,
-        polish=polish,
-        set_help=set_help,
-    )
+    stub(ui.host.patch, "fly.ap.ui", FlyWidget=FlyWidget, set_help=set_help)
     panel = ui.module.main()
     try:
-        panel.show()
+        panel.widget.show()
         app.processEvents()
-        assert missing_help(panel) == []
+        assert panel.big is False, "a small floating tool"
+        assert missing_help(panel.widget) == []
         assert panel.status.statusTip() and panel.status.toolTip()
-        assert panel.focusWidget() == panel.mode_box
-        assert panel.layout().spacing() == 4
-        assert panel.layout().contentsMargins().left() == 6
         assert panel.results.toPlainText().splitlines() == ["A: Light", "A: Bold"]
         assert not ui.host.calls
-        buttons = panel.findChildren(QtWidgets.QPushButton)
+        buttons = panel.widget.findChildren(QtWidgets.QPushButton)
+        shown = [b.text() for b in buttons if b.isVisible()]
+        assert sorted(shown) == ["Close", "Next", "Previous", "Use current font"]
         assert [b.text() for b in buttons if b.isDefault()] == ["Next"]
-        buttons[2].click()
+        next(b for b in buttons if b.text() == "Next").click()
         assert "Light -> Middle" in panel.results.toPlainText()
     finally:
         panel.close()
@@ -570,7 +596,7 @@ def test_main_reports_lifecycle_runtime_error(ui: Any, capsys: Any) -> None:
     def fail(*args: Any) -> None:
         raise RuntimeError("cannot open panel")
 
-    sys.modules["fly.ap.core.scripting"].show_script_dialog = fail
+    sys.modules["fly.ap.core.scripting"].show_script_tool = fail
     assert ui.module.main() is None
     assert "cannot open panel" in capsys.readouterr().out
 

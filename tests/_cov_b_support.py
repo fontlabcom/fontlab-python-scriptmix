@@ -964,6 +964,7 @@ class Env:
             ],
         )
         self.scripting = loaded["scripting"]
+        _fake_fly(monkeypatch, loaded["ui"], self.qt)
         monkeypatch.setitem(
             sys.modules,
             "fly",
@@ -1192,6 +1193,44 @@ def make_report_package() -> ReportPackage:
         Glyph("zero.zero", [0x200B], both(0)),
     ]
     return ReportPackage(glyphs)
+
+
+def _fake_fly(monkeypatch, ui, qt):
+    """``FlyWidget`` and its palette over the fake widgets: one page and Close."""
+
+    class FlyWidget:
+        def __init__(self, title, preview=None, tabs=(), *, parent=None, **_):
+            self.title, self.closed = title, False
+            self.widget = qt.QtGui.QDialog(parent)
+            self.widget.setWindowTitle(title)
+            self.layout = qt.QtGui.QVBoxLayout(self.widget)
+            self.status = qt.QtGui.QLabel()
+            self.close_button = qt.QtGui.QPushButton("Close")
+            self.close_button.clicked.connect(lambda *args: self.close())
+            self.layout.addWidget(self.close_button)
+
+        def add_page(self, title):
+            return NS(widget=self.widget, process=self.layout)
+
+        def set_actions(self, page, **_):
+            pass
+
+        def close(self):
+            self.closed = True
+
+    class FlyPalette:
+        def __init__(self, fly):
+            self.fly = fly
+
+        def show(self):
+            self.fly.widget.show()
+
+    monkeypatch.setattr(ui, "FlyWidget", FlyWidget, raising=False)
+    monkeypatch.setitem(
+        sys.modules,
+        "fontlabapp.fontui.fly_windows",
+        NS(FlyPalette=FlyPalette),
+    )
 
 
 class ReportEnv(Env):

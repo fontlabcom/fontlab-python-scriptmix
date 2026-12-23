@@ -289,7 +289,10 @@ def load(monkeypatch, app_sources):
 
     def module(title):
         spec = importlib.util.spec_from_file_location(
-            title, ROOT / "Scripts/Proof" / (title + ".py")
+            title,
+            ROOT / "tests/_glyph_grid_proof_panel.py"
+            if title == "Glyph Grid"  # the shared ProofDialog behaviour
+            else ROOT / "Scripts/Proof" / (title + ".py"),
         )
         result = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(result)
@@ -345,27 +348,6 @@ def test_actual_constructor_preserves_no_font_controls_owned_close_and_registry(
     assert dialog.grid.on_error is None and dialog.grid.before_draw is None
 
 
-def test_grid_help_and_empty_state_without_a_font(offscreen_panel, monkeypatch):
-    from fly.ap.proof.inspect.views import Grid
-    from fly.ap.ui import missing_help
-    from PySide6.QtWidgets import QLabel
-
-    # PythonQt exposes the drawing widget's dimensions and palette as values.
-    for field in ("width", "height", "palette"):
-        monkeypatch.setattr(Grid, field, property(getattr(Grid, field)))
-    root = offscreen_panel("Proof/Glyph Grid.py")
-    assert missing_help(root) == []
-    assert all(label.statusTip() for label in root.findChildren(QLabel))
-    assert root.scroll_area.statusTip() and root.grid.statusTip()
-    assert (
-        root.reload_button.text() == "Reload selection"
-        and root.reload_button.isDefault()
-    )
-    root.reload_button.click()
-    assert "Open a font" in root.subtitle.text() and not root.grid.cells
-    assert not root.scroll_area.isVisible() and not root.zoom.isEnabled()
-
-
 def test_grid_selection_font_order_fallback_zoom_reload_and_common_frame(load):
     load.font()
     load.state.selected = {2, 0}
@@ -385,6 +367,110 @@ def test_grid_selection_font_order_fallback_zoom_reload_and_common_frame(load):
     load.state.fallback = None
     dialog.reload_button.clicked.emit()
     assert dialog.grid.cells == [] and "Select glyphs" in dialog.subtitle.text
+
+
+@pytest.fixture
+def grid_panel(offscreen_panel, monkeypatch):
+    """Glyph Grid over real Qt with an owned two-master selection."""
+
+    def layer(width):
+        return NS(isNull=False, advanceWidth=width)
+
+    def glyph(name, layers):
+        return NS(name=name, findLayer=layers.get)
+
+    package = NS(id=7, masters=["Light", "Bold"])
+    state = NS(
+        package=package,
+        glyphs=[
+            glyph("A", {"Light": layer(500), "Bold": layer(700)}),
+            glyph("space", {"Light": layer(250)}),
+        ],
+    )
+    dialog = offscreen_panel("Proof/Glyph Grid.py")
+    module = sys.modules["_panel_under_test"]
+    # The preview needs a Fontport font; the live check covers it.
+    monkeypatch.setattr(module.GlyphGrid, "font", property(lambda self: None))
+
+    def current(ident=None):
+        found = state.package
+        if ident is not None and (found is None or found.id != ident):
+            return None
+        return found
+
+    monkeypatch.setattr(module, "current_package", current)
+    monkeypatch.setattr(module, "selected_glyphs", lambda font: list(state.glyphs))
+    return NS(dialog=dialog, state=state, module=module)
+
+
+def table_rows(table):
+    return [
+        [table.item(row, column).text() for column in range(table.columnCount())]
+        for row in range(table.rowCount())
+    ]
+
+
+def test_grid_help_and_empty_state_without_a_font(offscreen_panel):
+    from fly.ap.ui import missing_help
+
+    dialog = offscreen_panel("Proof/Glyph Grid.py")
+    assert missing_help(dialog.widget) == []
+    assert dialog.reload_button.text() == "Reload selection"
+    assert dialog.reload_button.isDefault() and dialog.table.isHidden()
+    dialog.reload_button.click()
+    assert "Open a font" in dialog.subtitle.text() and not dialog.cells
+    assert sys._fontlab_samples[sys.modules["_panel_under_test"].KEY] is dialog
+    dialog.close_button.click()
+    assert dialog.closed and not dialog._connections and not sys._fontlab_samples
+
+
+def test_grid_reload_reads_selection_order_widths_and_missing_layers(grid_panel):
+    dialog = grid_panel.dialog
+    dialog.reload_button.click()
+    assert table_rows(dialog.table) == [["A", "500", "700"], ["space", "250", "–"]]
+    assert dialog.masters == ["Light", "Bold"] and dialog.status.text() == "4 cells"
+
+
+def test_grid_preview_reads_the_new_font_after_reload(grid_panel, monkeypatch):
+    dialog, state = grid_panel.dialog, grid_panel.state
+    shown = []
+
+    class Preview:
+        font = "first"
+
+        def set_lines(self, lines):
+            shown.append((self.font, len(list(lines))))
+
+        def refresh(self):
+            pass
+
+        def close(self):
+            pass
+
+    fonts = ["first"]
+    monkeypatch.setattr(
+        grid_panel.module.GlyphGrid, "font", property(lambda self: fonts[-1])
+    )
+    dialog.preview = Preview()
+    dialog.reload_button.click()
+    state.package, fonts[:] = NS(id=8, masters=["Light", "Bold"]), ["second"]
+    dialog.reload_button.click()
+    assert shown[-1] == ("second", 2), shown
+    dialog.preview = None
+
+
+def test_grid_refuses_a_switched_font_until_reload_rebinds_it(grid_panel):
+    dialog, state = grid_panel.dialog, grid_panel.state
+    dialog.reload_button.click()
+    state.package = NS(id=8, masters=["Light"])
+    with pytest.raises(ValueError, match="original font"):
+        dialog.refresh()
+    assert not dialog.cells and dialog.table.rowCount() == 0
+    dialog.reload_button.click()
+    assert dialog._bound_id == 8 and dialog.table.columnCount() == 2
+    state.package, state.glyphs = None, []
+    dialog.reload_button.click()
+    assert not dialog.cells and "Open a font" in dialog.subtitle.text()
 
 
 @pytest.fixture

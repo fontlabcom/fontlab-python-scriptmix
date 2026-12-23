@@ -91,7 +91,7 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
         "context",
     ]:
         setattr(obj, name, Widget())
-    obj.palette = NS(color=lambda *a: "blue")
+    obj.widget = NS(palette=NS(color=lambda *a: "blue"))
     obj.package_id = 7
     obj.rows = [("old",)]
     obj.shown_name = "A"
@@ -146,15 +146,23 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
 
 
 def test_close_when_owned_signals_then_disconnects_and_stops_timer(load):
-    module, _native, state = load
+    module, _native, _state = load
     mod = module("Live Glyph Info")
-    obj = mod.GlyphInfoLive.__new__(mod.GlyphInfoLive)
-    obj.timer = object()
-    obj.closeEvent(None)
-    dialog, event, key, owned = state.lifecycle
-    assert (dialog, event, key) == (obj, None, mod.KEY), "Delegate this owned dialog"
-    expected = {"timers": (obj.timer,)}
-    assert owned == expected, "Pass only resources owned by this report"
+
+    class Released:
+        closed = False
+
+        def close(self):
+            self.closed = True
+
+    # The real class on an owned base: only its own close steps run.
+    owner = type("Owner", (mod.GlyphInfoLive, Released), {})
+    obj = owner.__new__(owner)
+    stopped, released = [], []
+    obj.timer = NS(stop=lambda: stopped.append(True))
+    mod.ap.core.scripting.release_script_tool = lambda *a: released.append(a)
+    mod.GlyphInfoLive.close(obj)
+    assert stopped and released == [(obj, mod.KEY)], "Stop the timer and release"
 
 
 def test_zone_scan_when_transformed_oncurves_then_checks_all_masters(offscreen_panel):

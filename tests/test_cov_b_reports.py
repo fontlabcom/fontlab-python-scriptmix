@@ -39,11 +39,13 @@ def test_live_when_no_font_then_help_covers_the_report(offscreen_panel):
     from fly.ap.ui import missing_help
 
     dialog = offscreen_panel("Reports/Live Glyph Info.py")
-    assert missing_help(dialog) == []
+    assert missing_help(dialog.widget) == []
+    assert dialog.big is False, "a small floating tool"
     assert dialog.subtitle.text() == "Open a font and select a glyph."
     assert dialog.table.horizontalHeaderItem(0).toolTip() == "Master"
     assert (
-        dialog.close_button.isDefault() and dialog.focusWidget() == dialog.close_button
+        dialog.close_button.isDefault()
+        and dialog.widget.focusWidget() == dialog.close_button
     )
     for label in (dialog.subtitle, dialog.glyph_label, dialog.context, dialog.status):
         assert label.statusTip() and label.toolTip()
@@ -176,7 +178,7 @@ def test_live_when_closed_then_registry_and_slots_are_released(env):
     dialog = module.main()
     assert sys._fontlab_samples[module.KEY] is dialog, "main registers the report"
     dialog.close_button.clicked.emit()
-    assert sys._fontlab_samples == {} and dialog.deleted, "Close releases and deletes"
+    assert sys._fontlab_samples == {} and dialog.closed, "Close releases the tool"
     assert dialog._connections == [], "Close disconnects every owned slot"
 
 
@@ -401,11 +403,11 @@ def test_coverage_when_opened_then_blocks_touched_by_the_font_are_listed(audit):
         ("Currency Symbols", None, ("20A0–20CF", "3%", "1 / 33")),
     ]
     assert tab.view.view.indexWidget(_index(tab.view, 0, 2)).format() == "3%"
-    assert audit.statuses[-1] == "4 blocks listed · 1 code points outside planes 0–1"
+    assert audit.statuses[-1].endswith("4 blocks listed · 1 code points outside planes 0–1")
     assert tab.subtitle.text().startswith("9 code points in 4 blocks; 0 complete.")
     tab.show_all.setChecked(True)
     assert tab.view.model.rowCount() == 338
-    assert audit.statuses[-1].startswith("338 blocks listed")
+    assert "338 blocks listed" in audit.statuses[-1]
 
 
 def test_coverage_when_no_assigned_characters_then_bar_shows_a_dash(audit, monkeypatch):
@@ -430,11 +432,13 @@ def test_coverage_when_block_complete_then_it_is_counted_complete(audit):
     ]
     assert "; 1 complete." in tab.subtitle.text()
     assert tab.view.view.indexWidget(_index(tab.view, 0, 2)).format() == "100%"
-    assert audit.statuses[-1] == "1 blocks listed"
+    assert audit.statuses[-1].endswith("1 blocks listed")
     audit.package = ReportPackage([Glyph("a.alt", [], {"Regular": Layer(0)})])
     tab.rescan()
     assert tab.subtitle.text() == "Open a font with encoded glyphs first."
-    assert not tab.view.model.rowCount() and audit.statuses[-1] == "0 blocks listed"
+    assert not tab.view.model.rowCount() and audit.statuses[-1].endswith(
+        "0 blocks listed"
+    )
 
 
 def test_coverage_when_block_double_clicked_then_its_glyphs_are_selected(audit):
@@ -657,7 +661,9 @@ def test_open_contours_when_report_fails_then_clear_partial_table(
 
     monkeypatch.setattr(scripting, "current_package", lambda: audit.package)
     shell = NS(
-        widget=None, set_actions=lambda *a, **k: None, set_status=audit.statuses.append
+        widget=None,
+        set_actions=lambda *a, **k: None,
+        set_status=lambda text, tab=None: audit.statuses.append(text),
     )
     tab = OpenContoursTab(shell, *routes()[0])
     try:

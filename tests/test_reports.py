@@ -32,7 +32,9 @@ def load(monkeypatch):
         sys.modules,
         "fly",
         NS(
-            ap=app_namespace(fontlab=native, scripting=helpers),
+            ap=app_namespace(
+                fontlab=native, scripting=helpers, ui=NS(FlyWidget=object)
+            ),
             qt=NS(QtCore=NS(), QtGui=NS(QDialog=object)),
         ),
     )
@@ -69,11 +71,11 @@ def test_lifecycle_when_report_called_then_delegates_exact_objects(load):
     signal, slot = object(), object()
     obj._connect(signal, slot)
     assert state.connection == (obj, signal, slot), "Use shared guard unchanged"
-    sentinel = object()
+    sentinel = NS(close_button=NS(setFocus=lambda: None))
 
     def show(actual_type, key):
         assert (actual_type, key) == (dialog_type, mod.KEY)
         return sentinel
 
-    mod.ap.core.scripting.show_script_dialog = show
+    mod.ap.core.scripting.show_script_tool = show
     assert mod.main() is sentinel, "Return the actual shared dialog"

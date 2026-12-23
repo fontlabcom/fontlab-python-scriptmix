@@ -3,92 +3,71 @@
 # FLM: Proof · Glyph Grid
 """Compare selected glyphs across masters at one scale.
 
-Select glyphs in the Font window. Read across a row to compare weight and
-width, or down a column to compare proportions. A dash means the layer is
-missing. Click Reload selection after editing. The font stays unchanged.
+Select glyphs in the Font window. The preview shows one glyph on each line,
+one master after the other, so you can read weight, width and proportions.
+The table lists the advance widths; a dash means the layer is missing. Click
+Reload selection after editing. The font stays unchanged.
 """
 
 from typing import Any
 
 from fly import ap, qt
 from fly.ap.core.scripting import (
-    current_package,  # noqa: F401 - original public interface
+    current_package,
     proof_api,
-    proof_dialog_type,
-    proof_snapshot_refresh,
-    proof_view_types,
-    show_script_dialog,
 )
 from fly.ap.core.scripting import (
     names_muted as muted,  # noqa: F401 - original public interface
 )
-from fly.ap.ui import polish, set_help
 
 QtCore, QtGui = (qt.QtCore, qt.QtGui)
 fontlab = ap.fontlab
 _api = proof_api()
 selected_glyphs = _api.selected_glyphs
-layer_path = _api.layer_path
-metrics = _api.metrics
-Grid = proof_view_types().Grid
 TITLE = "Glyph Grid"
 KEY = "proof_glyph_grid"
+STALE = "The original font is no longer current; click Reload selection."
 
 
-class GlyphGrid(proof_dialog_type()):
+class GlyphGrid(ap.ui.FlyWidget):
     """Compare glyphs across masters at one scale."""
 
     def __init__(self, parent: Any = None) -> None:
         """Show the current selection and let the designer reload it."""
-        super().__init__(parent, TITLE, KEY)
-        self.glyphs, self.masters = [], []
-        root = self.root
-        form = QtGui.QHBoxLayout()
-        form.setSpacing(4)
-        zoom_title = QtGui.QLabel("Zoom")
-        form.addWidget(zoom_title)
-        self.zoom = QtGui.QSlider(QtCore.Qt.Horizontal)
-        self.zoom.setRange(48, 240)
-        self.zoom.setValue(110)
-        form.addWidget(self.zoom, 1)
-        self.zoom_label = QtGui.QLabel()
-        self.zoom_label.setMinimumWidth(48)
-        form.addWidget(self.zoom_label)
-        root.addLayout(form)
-        self.grid = Grid()
-        self.add_proof_view(self.grid)
-        self.scroll_area.setWidgetResizable(True)
-        self.add_proof_footer(reload_selection=True)
-        self.status.setWordWrap(True)
-        self.reload_button.setDefault(True)
-        self.reload_button.setFocus()
+        from fly.ap.ui import set_help
+
+        super().__init__(TITLE, "text", parent=parent)
+        self._connections: list = []
+        self.glyphs, self.masters, self.cells = [], [], []
+        self.package, self._bound_id = None, None
+        self._preview_id = None  # the font the preview reads
+        page = self.add_page("Grid")
+        self.subtitle = QtGui.QLabel()
+        self.subtitle.setWordWrap(True)
+        page.process.addWidget(self.subtitle)
         set_help(
             self.subtitle,
             "Selection",
             "The grid uses the selected glyphs or, if none are selected, the current glyph.",
         )
+        self.table = QtGui.QTableWidget(0, 1)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
+        self.table.setSelectionMode(QtGui.QAbstractItemView.NoSelection)
+        self.table.setAlternatingRowColors(True)
+        page.process.addWidget(self.table, 1)
         set_help(
-            self.zoom,
-            "Zoom",
-            "Sets the size of every cell in pixels. All masters stay at the same scale.",
-            label=zoom_title,
+            self.table,
+            "Advance widths",
+            "One row for each glyph and one column for each master, in font units. "
+            "A dash marks a missing layer; the preview leaves it out.",
         )
-        set_help(
-            self.zoom_label,
-            "Cell size",
-            "The width and height of each square in pixels.",
-        )
-        for view in (self.grid, self.scroll_area):
-            set_help(
-                view,
-                "Glyph grid",
-                "Each row shows one glyph across all masters. Numbers are advance widths in font units. A dash marks a missing layer.",
-            )
         set_help(
             self.status,
             "Cell count",
             "Counts one cell per glyph and master, including missing layers.",
         )
+        self.reload_button = QtGui.QPushButton("Reload selection")
         set_help(
             self.reload_button,
             "Reload selection",
@@ -97,34 +76,41 @@ class GlyphGrid(proof_dialog_type()):
         set_help(
             self.close_button, "Close", "Closes the grid without changing the font."
         )
-        self._connect(self.zoom.valueChanged, lambda *a: self.refresh())
-        self._connect(self.reload_button.clicked, lambda *a: self.reload())
-        self._connect(self.close_button.clicked, lambda *a: self.close())
-        self.initial_refresh()
-        polish(self)
-
-    def load_initial(self) -> None:
-        """Read the selected glyphs and master names together."""
-        glyphs = selected_glyphs(self.package) if self.package else []
-        masters = list(self.package.masters) if self.package else []
-        self.glyphs, self.masters = glyphs, masters
+        ap.core.scripting.connect_guarded(
+            self, self.reload_button.clicked, lambda *a: self.reload()
+        )
+        self.set_actions(page, more=[self.reload_button], primary=self.reload_button)
+        self.reload_button.setDefault(True)
+        try:
+            self.reload()
+        except Exception as error:  # noqa: BLE001 - keep a closable window
+            self.slot_error = repr(error)
+            self.set_status("Error: " + self.slot_error)
 
     def reload(self) -> None:
-        """Explicitly reload the current font and selection without changing either."""
-        self._initial_ready = self._binding_set = False
+        """Read the current font and selection again without changing either."""
+        self.package = current_package()
+        self._bound_id = None if self.package is None else self.package.id
+        self._clear()
+        if self.package is not None:
+            self.glyphs = selected_glyphs(self.package)
+            self.masters = list(self.package.masters)
         self.refresh()
 
-    @proof_snapshot_refresh
+    def _clear(self) -> None:
+        """Forget every glyph wrapper, the widths and the drawn lines."""
+        self.glyphs, self.masters, self.cells = [], [], []
+        self.table.setRowCount(0)
+        if self.preview is not None:
+            self.preview.set_lines([])
+
     def refresh(self) -> None:
-        """Draw every master at a common scale."""
+        """Draw every glyph on its own line, one master after the other."""
+        if self._bound_id is not None and current_package(self._bound_id) is None:
+            self._clear()
+            raise ValueError(STALE)
         count = len(self.glyphs)
-        first_rows = count and not self.grid.cells
-        self.scroll_area.setVisible(bool(count))
-        self.root.setStretch(0, int(not count))
-        self.subtitle.setAlignment(
-            QtCore.Qt.AlignLeft if count else QtCore.Qt.AlignCenter
-        )
-        self.zoom.setEnabled(bool(count))
+        self.table.setVisible(bool(count))
         if self.package is None:
             self.subtitle.setText(
                 "Open a font, select glyphs and click Reload selection."
@@ -145,31 +131,59 @@ class GlyphGrid(proof_dialog_type()):
             for master in self.masters:
                 layer = glyph.findLayer(master)
                 if layer is None or layer.isNull:
-                    row.append((master, None, 0))
+                    row.append((master, False, 0))
                 else:
-                    row.append((master, layer_path(layer), layer.advanceWidth))
+                    row.append((master, True, layer.advanceWidth))
             cells.append((glyph.name, row))
-        frame = metrics(self.package) if self.package else (-250, 750)
-        for _, row in cells:
-            for _, path, _ in row:
-                if path is not None and (not path.isEmpty()):
-                    box = path.boundingRect()
-                    frame = (min(frame[0], box.top()), max(frame[1], box.bottom()))
-        self.grid.set_content(cells, self.masters, frame, self.zoom.value)
-        if not count:
-            self.resize(520, 116)
-        elif first_rows:
-            self.resize(
-                520 if len(self.masters) <= 3 else 640, min(540, self.grid.height + 96)
-            )
-        self.zoom_label.setText(f"{self.zoom.value} px")
+        self._show_table(cells)
+        self._show_lines(cells)
+        self.cells = cells
         total = count * len(self.masters)
-        self.status.setText(f"{total} cell{'s' if total != 1 else ''}" if total else "")
+        self.set_status(f"{total} cell{'s' if total != 1 else ''}" if total else "")
+
+    def _show_table(self, cells: list) -> None:
+        self.table.setColumnCount(1 + len(self.masters))
+        self.table.setHorizontalHeaderLabels(["Glyph", *self.masters])
+        self.table.setRowCount(len(cells))
+        for row, (name, widths) in enumerate(cells):
+            self.table.setItem(row, 0, QtGui.QTableWidgetItem(name))
+            for column, (_, drawn, width) in enumerate(widths, start=1):
+                text = f"{width:g}" if drawn else "–"
+                item = QtGui.QTableWidgetItem(text)
+                item.setTextAlignment(
+                    int(QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
+                )
+                self.table.setItem(row, column, item)
+
+    def _show_lines(self, cells: list) -> None:
+        """One preview line for each glyph; the preview needs a current font."""
+        if self.preview is None:
+            if not cells or self.font is None:
+                return
+            self.set_preview(ap.ui.TText(self.font, self.preview_box, mode="text"))
+            self._preview_id = self._bound_id
+        elif cells and self._preview_id != self._bound_id:
+            self.preview.font = self.font  # reloaded on another font
+            self.preview.refresh()
+            self._preview_id = self._bound_id
+        lines = []
+        for name, widths in cells:
+            drawn = [master for master, present, _ in widths if present]
+            lines.append(ap.ui.Line(f"/{name}" * len(drawn), layers=tuple(drawn)))
+        self.preview.set_lines(lines)
+
+    def close(self) -> None:
+        """Release the captured font and every owned slot."""
+        if not self.closed:
+            self._clear()
+            self.package = self._bound_id = None
+            ap.core.scripting.release_script_tool(self, KEY)
+        super().close()
 
 
 def main() -> Any:
     """Open the grid for the current selection."""
-    return show_script_dialog(GlyphGrid, KEY)
+    return ap.core.scripting.show_script_tool(GlyphGrid, KEY)
 
 
 if __name__ == "__main__":

@@ -228,22 +228,21 @@ def panel_type() -> type:
     import fly.ap.masters.layers.selection as layer_selection
     from fly import qt
     from fly.ap.qt.properties import value
-    from fly.ap.ui import compact_layout, polish, set_help
+    from fly.ap.ui import FlyWidget, set_help
 
-    class Navigator(qt.QtGui.QDialog):
+    class Navigator(FlyWidget):
         """Read fresh selection per click; bind the font only on explicit request."""
 
+        big = False
+
         def __init__(self, parent: Any = None) -> None:
-            super().__init__(parent)
+            super().__init__(TITLE, parent=parent)
             self._connections: list = []
             self.bound_id: int | None = None
             self.options: list[str | None] = []
-            self.setWindowTitle(TITLE)
-            self.setModal(False)
-            self.resize(430, 260)
-            root = compact_layout(qt.QtGui.QVBoxLayout(self))
+            page = self.add_page("Layers")
             self.mode_box = qt.QtGui.QComboBox()
-            root.addWidget(self.mode_box)
+            page.process.addWidget(self.mode_box)
             set_help(
                 self.mode_box,
                 "Layer order or axis",
@@ -253,22 +252,21 @@ def panel_type() -> type:
             )
             self.results = qt.QtGui.QPlainTextEdit()
             self.results.setReadOnly(True)
-            root.addWidget(self.results)
+            self.results.setMinimumWidth(460)  # the status fits one line
+            page.process.addWidget(self.results, 1)
             set_help(
                 self.results,
                 "Layers",
                 "See the layers shown for your selection. After each move, "
                 "check which glyphs changed layers and why others stayed put.",
             )
-            self.status = qt.QtGui.QLabel("Each click uses the current selection.")
-            root.addWidget(self.status)
             set_help(
                 self.status,
                 "Selection",
                 "Select other glyphs without closing this window. Repeated glyphs "
                 "that follow the active layer change together.",
             )
-            buttons = compact_layout(qt.QtGui.QHBoxLayout(), margin=0)
+            buttons = []
             for title, hint, callback in (
                 (
                     "Use current font",
@@ -285,24 +283,20 @@ def panel_type() -> type:
                     "Advance one layer or axis position. The last wraps to the first.",
                     lambda *a: self.travel(1),
                 ),
-                (
-                    "Close",
-                    "Keep the layers in view and close this window.",
-                    lambda *a: self.close(),
-                ),
             ):
                 button = qt.QtGui.QPushButton(title)
                 set_help(button, title, hint)
-                if title == "Previous":
-                    buttons.addStretch()
-                if title == "Next":
-                    button.setDefault(True)
-                buttons.addWidget(button)
+                buttons.append(button)
                 scripting.connect_guarded(self, button.clicked, callback)
-            root.addLayout(buttons)
+            self.set_actions(page, more=buttons, primary=buttons[-1])
+            buttons[-1].setDefault(True)
+            set_help(
+                self.close_button,
+                "Close",
+                "Keep the layers in view and close this window.",
+            )
+            self.set_status("Each click uses the current selection.")
             self.bind_font()
-            polish(self)
-            self.mode_box.setFocus()
 
         def bind_font(self) -> None:
             """Populate the current font's axes after explicit user intent."""
@@ -356,8 +350,10 @@ def panel_type() -> type:
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.results.setPlainText(str(error))
 
-        def closeEvent(self, event: Any) -> None:
-            scripting.close_script_dialog(self, event, KEY)
+        def close(self) -> None:
+            if not self.closed:
+                scripting.release_script_tool(self, KEY)
+            super().close()
 
     return Navigator
 
@@ -367,10 +363,12 @@ def main() -> Any:
     import fly.ap.core.scripting as scripting
 
     try:
-        return scripting.show_script_dialog(panel_type(), KEY)
+        tool = scripting.show_script_tool(panel_type(), KEY)
     except (ValueError, RuntimeError, TimeoutError) as error:
         print(f"{TITLE}: {error}")
         return None
+    tool.mode_box.setFocus()
+    return tool
 
 
 if __name__ == "__main__":

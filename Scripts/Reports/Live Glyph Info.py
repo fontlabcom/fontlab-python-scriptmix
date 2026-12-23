@@ -94,29 +94,36 @@ def glyph_info(package: Any, name: Any) -> Any:
     return rows
 
 
+def palette_color(widget: Any, role: Any) -> Any:
+    """One colour of the widget palette, in FontLab and in plain Qt."""
+    palette = widget.palette
+    return (palette() if callable(palette) else palette).color(role)
+
+
 def muted(widget: Any) -> Any:
     """Muted."""
-    color = QtGui.QColor(widget.palette.color(QtGui.QPalette.WindowText))
+    color = QtGui.QColor(palette_color(widget, QtGui.QPalette.WindowText))
     color.setAlpha(150)
     return color.name(QtGui.QColor.HexArgb)
 
 
-class GlyphInfoLive(QtGui.QDialog):
+class GlyphInfoLive(ap.ui.FlyWidget):
+    """A small floating table that follows the current glyph."""
+
+    big = False
+
     def __init__(self, parent: Any = None) -> None:
         """Show the current glyph and start following the selection."""
         from fly.ap.ui import set_help
 
-        QtGui.QDialog.__init__(self, parent)
-        self.setWindowTitle(TITLE)
-        self.resize(660, 240)
-        self._connections = []
+        super().__init__(TITLE, parent=parent)
+        self._connections: list = []
         (self.shown_name, self.rows) = (None, [])
-        root = QtGui.QVBoxLayout(self)
-        root.setContentsMargins(6, 6, 6, 6)
-        root.setSpacing(4)
+        page = self.add_page("Glyph")
+        root = page.process
         self.subtitle = QtGui.QLabel()
         self.subtitle.setWordWrap(True)
-        self.subtitle.setStyleSheet(f"color: {muted(self)};")
+        self.subtitle.setStyleSheet(f"color: {muted(self.widget)};")
         set_help(
             self.subtitle,
             "Live comparison",
@@ -126,7 +133,7 @@ class GlyphInfoLive(QtGui.QDialog):
         self.glyph_label = QtGui.QLabel()
         self.glyph_label.setTextFormat(QtCore.Qt.PlainText)
         self.glyph_label.setStyleSheet(
-            f"color: {self.palette.color(QtGui.QPalette.Link).name()};"
+            f"color: {palette_color(self.widget, QtGui.QPalette.Link).name()};"
         )
         set_help(
             self.glyph_label,
@@ -137,7 +144,7 @@ class GlyphInfoLive(QtGui.QDialog):
         self.context = QtGui.QLabel()
         self.context.setTextFormat(QtCore.Qt.PlainText)
         self.context.setWordWrap(True)
-        self.context.setStyleSheet(f"color: {muted(self)};")
+        self.context.setStyleSheet(f"color: {muted(self.widget)};")
         set_help(
             self.context,
             "Current layer",
@@ -160,37 +167,30 @@ class GlyphInfoLive(QtGui.QDialog):
             "Bounds give the left edge, bottom edge, width and height. "
             "Colour marks differences in contour counts, node counts and component lists.",
         )
+        self.table.setMinimumWidth(720)  # all nine columns in view
         root.addWidget(self.table, 1)
-        footer = QtGui.QHBoxLayout()
-        self.status = QtGui.QLabel()
-        self.status.setStyleSheet(f"color: {muted(self)};")
         set_help(
             self.status, "Last update", "Shows when the panel last read the glyph."
         )
-        footer.addWidget(self.status, 1)
         self.pause = QtGui.QCheckBox("Pause")
         set_help(
             self.pause,
             "Pause",
             "Keeps these values on screen while you edit. Clear the tick to follow the current glyph again.",
         )
-        self.close_button = QtGui.QPushButton("Close")
+        root.addWidget(self.pause)
+        self.set_actions(page, primary=None)
         self.close_button.setDefault(True)
         set_help(
             self.close_button, "Close", "Stops live updates and closes the report."
         )
-        footer.addWidget(self.pause)
-        footer.addWidget(self.close_button)
-        root.addLayout(footer)
-        self.close_button.setFocus()
-        self.timer = QtCore.QTimer(self)
+        self.timer = QtCore.QTimer(self.widget)
         self.timer.setInterval(POLL_MS)
         self._connect(self.timer.timeout, lambda *a: self.poll())
         self._connect(
             self.pause.toggled,
             lambda checked, *a: self.timer.stop() if checked else self.timer.start(),
         )
-        self._connect(self.close_button.clicked, lambda *a: self.close())
         self.refresh()
         self.timer.start()
 
@@ -234,7 +234,7 @@ class GlyphInfoLive(QtGui.QDialog):
             self.subtitle.setText(
                 "Updates twice a second. Colour marks differences in contours, nodes and components."
             )
-            accent = QtGui.QColor(self.palette.color(QtGui.QPalette.Link))
+            accent = QtGui.QColor(palette_color(self.widget, QtGui.QPalette.Link))
             self.table.setRowCount(len(rows))
             for row, (master, values) in enumerate(rows):
                 self.table.setItem(row, 0, QtGui.QTableWidgetItem(master))
@@ -265,14 +265,19 @@ class GlyphInfoLive(QtGui.QDialog):
             self.table.setRowCount(0)
             raise
 
-    def closeEvent(self, event: Any) -> None:
-        """Release the owned report and its connections."""
-        ap.core.scripting.close_script_dialog(self, event, KEY, timers=(self.timer,))
+    def close(self) -> None:
+        """Stop the poll timer and release the owned report."""
+        if not self.closed:
+            self.timer.stop()
+            ap.core.scripting.release_script_tool(self, KEY)
+        super().close()
 
 
 def main() -> Any:
     """Show the persistent modeless report."""
-    return ap.core.scripting.show_script_dialog(GlyphInfoLive, KEY)
+    tool = ap.core.scripting.show_script_tool(GlyphInfoLive, KEY)
+    tool.close_button.setFocus()
+    return tool
 
 
 if __name__ == "__main__":
