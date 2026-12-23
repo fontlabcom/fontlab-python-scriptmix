@@ -3524,7 +3524,9 @@
 <p>Promote a displayed backup or alternate to replace its master drawing.</p>
 <p>Show the layer you want in each selected Glyph window slot, then run the
 command. The old master becomes a dated backup. Backgrounds move with their
-drawings. Check interpolation afterwards. Undo reverses the swaps together.</p>
+drawings. Check interpolation afterwards. Undo reverses the swaps together.
+Old backups with @ in the name are renamed first, in a separate Undo step,
+because FontLab cuts layer names at @ on Undo.</p>
 <p>Setup: App&gt;=1.2.44 via Fly.</p>
 <p>Credit:
     Behaviour after Pedro Arilla's Glyphs script "Use layer as master"
@@ -3532,8 +3534,8 @@ drawings. Check interpolation afterwards. Undo reverses the swaps together.</p>
 <p>Run <strong>Masters &gt; Use Layer As Master</strong> from FontLab's Scripts menu.</p>
 <p>Read <a href="../../install.html">installation</a> and <a href="../../use.html">working with scripts</a> before use.</p>
 <h2 id="source-identity">Source identity</h2>
-<p>SHA256: <code>7883cdb8ebbd76a248a5911f379c0f0a9783f799a2de8b6705ce9a353b4e5699</code></p>
-<p><a href="https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Masters/Use%20Layer%20As%20Master.py">Python source at <code>e20edb2366b9</code></a></p>
+<p>SHA256: <code>2b1cdb8ab7888c3485afe5b3971412d9ea79d8aa37512e1774fdc575e7ec513c</code></p>
+<p><a href="https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Masters/Use%20Layer%20As%20Master.py">Python source at <code>039f36005fed</code></a></p>
 
 
 

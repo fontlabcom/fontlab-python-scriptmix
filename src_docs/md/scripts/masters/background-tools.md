@@ -21,4 +21,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `d7310b18ab0ddea6c8f0a5b20184749c62e8ae8035d5542ce1712638f16b9732`
 
-[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Masters/Background%20Tools.py)
+[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Masters/Background%20Tools.py)

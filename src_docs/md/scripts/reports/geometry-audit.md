@@ -22,4 +22,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `1a1595458145150a380c609e1c394a17666b887d8e1ccc082f1ed1c57826be5f`
 
-[Python source at `e20edb2366b9`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/e20edb2366b900fa38be11f1563ab989bf4d87ac/Scripts/Reports/Geometry%20Audit.py)
+[Python source at `039f36005fed`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/039f36005fed6fed98aaa6e54e1b070ea1ed18c4/Scripts/Reports/Geometry%20Audit.py)
