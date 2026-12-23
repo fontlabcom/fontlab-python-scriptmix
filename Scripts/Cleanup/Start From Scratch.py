@@ -18,7 +18,6 @@ Repository: https://github.com/pedroarilla/glyphs-scripts . No source code
 copied.
 """
 
-from textwrap import fill
 from typing import Any
 
 import fly.ap.glyphs.catalog.model as catalog
@@ -355,51 +354,48 @@ def panel_type() -> type:
     """Small non-modal checklist with explicit scope and a counted preview."""
     from fly import qt
     from fly.ap.qt.properties import value
-    from fly.ap.ui import polish, set_help
+    from fly.ap.ui import FlyWidget, set_help
 
     gui = qt.QtGui
 
-    class ResetPanel(gui.QDialog):
+    class ResetPanel(FlyWidget):
         """All deletion switches start off; read selection again for each action."""
 
         def __init__(self, parent: Any = None) -> None:
-            gui.QDialog.__init__(self, parent)
+            super().__init__(TITLE, parent=parent)
             self._connections: list[Any] = []
             package = scripting.current_package()
             self.package_id = int(package.id) if package is not None else None
             self.preview_key: tuple | None = None
-            self.setWindowTitle(TITLE)
-            box = gui.QVBoxLayout(self)
-            box.setContentsMargins(6, 6, 6, 6)
-            box.setSpacing(4)
-            choices = gui.QHBoxLayout()
+            page = self.add_page("Clean up")
             self.glyph_choice = gui.QComboBox()
             self.glyph_choice.addItems(["Selected glyphs", "Whole font"])
-            set_help(
-                self.glyph_choice,
-                "Glyphs",
-                "Use the Font window selection or the current glyph. Whole font includes every glyph.",
-            )
             self.master_choice = gui.QComboBox()
             self.master_choice.addItems(["Current master", "All masters"])
-            set_help(
-                self.master_choice,
-                "Masters",
-                "Choose which masters to edit. Colour marks and kerning class changes always affect all masters.",
-            )
             self.layer_choice = gui.QComboBox()
             self.layer_choice.addItems(["Master layers", "All foreground layers"])
-            set_help(
-                self.layer_choice,
-                "Layers",
-                "Choose master layers or include backups. With All masters and only Stickers ticked, the second choice also includes backgrounds and unassociated layers.",
-            )
-            for widget in (self.glyph_choice, self.master_choice, self.layer_choice):
-                choices.addWidget(widget)
+            for title, widget, help_text in (
+                (
+                    "Glyphs",
+                    self.glyph_choice,
+                    "Use the Font window selection or the current glyph. Whole font includes every glyph.",
+                ),
+                (
+                    "Masters",
+                    self.master_choice,
+                    "Choose which masters to edit. Colour marks and kerning class changes always affect all masters.",
+                ),
+                (
+                    "Layers",
+                    self.layer_choice,
+                    "Choose master layers or include backups. With All masters and only Stickers ticked, the second choice also includes backgrounds and unassociated layers.",
+                ),
+            ):
+                page.add_row(page.inputs, title, widget, help_text)
                 scripting.connect_guarded(
                     self, widget.currentIndexChanged, lambda *a: self.invalidate()
                 )
-            box.addLayout(choices)
+            page.inputs.addStretch(1)
             self.switches = {}
             grid = gui.QGridLayout()
             for index, (key, label) in enumerate(OPTIONS.items()):
@@ -411,52 +407,54 @@ def panel_type() -> type:
                 scripting.connect_guarded(
                     self, widget.toggled, lambda *a: self.invalidate()
                 )
-            box.addLayout(grid)
-            self.table = None
-            self.box = box
-            self.status = gui.QLabel()
+            grid.setColumnStretch(2, 1)
+            page.process.addLayout(grid)
+            self.table = gui.QTableWidget(0, 4)
+            self.table.setHorizontalHeaderLabels(["Glyph", "Layer", "Found", "Action"])
+            self.table.setEditTriggers(gui.QAbstractItemView.NoEditTriggers)
+            set_help(self.table, "Preview", "The rows that the next Clear changes.")
+            page.process.addWidget(self.table, 1)
             set_help(
                 self.status,
                 "Preview and results",
                 "Check how many glyphs and layers are in the preview. After cleanup this shows what changed.",
             )
-            self.status.setWordWrap(True)
-            box.addWidget(self.status)
-            buttons = gui.QHBoxLayout()
-            preview = gui.QPushButton("Preview")
             set_help(
-                preview,
+                self.preview_button,
                 "Preview",
                 "Count the affected glyphs and layers. Preview leaves the font unchanged.",
             )
-            buttons.addWidget(preview)
-            buttons.addStretch(1)
-            self.clear_button = gui.QPushButton()
-            buttons.addWidget(self.clear_button)
-            close = gui.QPushButton("Close")
             set_help(
-                close,
+                self.close_button,
                 "Close",
                 "Dismiss this window without applying any unconfirmed changes.",
             )
-            buttons.addWidget(close)
-            box.addLayout(buttons)
-            for button, slot in (
-                (preview, self.inspect_scope),
-                (self.clear_button, self.execute),
-                (close, self.close),
-            ):
-                scripting.connect_guarded(
-                    self, button.clicked, lambda *a, action=slot: action()
-                )
+            self.clear_button = gui.QPushButton()
+            scripting.connect_guarded(
+                self, self.clear_button.clicked, lambda *a: self.execute()
+            )
+            # Preview is the blue button: Return can never start a deletion.
+            self.set_actions(
+                page,
+                preview=self.inspect_scope if package is not None else None,
+                more=[self.clear_button],
+                primary="preview",
+            )
+            self.set_about(
+                "Start From Scratch after Pedro Arilla, glyphs-scripts (Apache-2.0).\n"
+                "https://github.com/pedroarilla/glyphs-scripts"
+            )
             self.invalidate()
             if package is None:
-                self.status.setText("Open a font, then run Start From Scratch again.")
-                preview.setEnabled(False)
+                self.set_status("Open a font, then run Start From Scratch again.")
             elif not scripting.names_selected_names():
-                self.status.setText("Select glyphs or choose Whole font.")
+                self.set_status("Select glyphs or choose Whole font.")
             self.glyph_choice.setFocus()
-            polish(self)
+
+        def close(self) -> None:
+            if not self.closed:
+                scripting.release_script_tool(self, KEY)
+            super().close()
 
         def invalidate(self) -> None:
             self.preview_key = None
@@ -467,9 +465,7 @@ def panel_type() -> type:
                 if self.all_masters_only("stickers")
                 else "All foreground layers",
             )
-            if self.table is not None:
-                self.table.hide()
-                self.table.setRowCount(0)
+            self.table.setRowCount(0)
             self.clear_button.setEnabled(False)
             self.clear_button.setText("Clear ticked items")
             set_help(
@@ -478,7 +474,7 @@ def panel_type() -> type:
                 "Check the preview before clearing the ticked items.",
             )
             if self.package_id is not None:
-                self.status.setText("Tick what to clear, then press Preview.")
+                self.set_status("Tick what to clear, then press Preview.")
 
         def bound_package(self) -> Any:
             package = scripting.current_package(self.package_id)
@@ -517,10 +513,6 @@ def panel_type() -> type:
             )
 
         def preview_table(self, heading: str, help_text: str) -> None:
-            if self.table is None:
-                self.table = gui.QTableWidget(0, 4)
-                self.table.setEditTriggers(gui.QAbstractItemView.NoEditTriggers)
-                self.box.insertWidget(2, self.table)
             self.table.setHorizontalHeaderLabels(["Glyph", "Layer", heading, "Action"])
             set_help(self.table, heading, help_text)
 
@@ -549,6 +541,7 @@ def panel_type() -> type:
             for index, row in enumerate(plan.rows):
                 for column, text in enumerate(row.cells):
                     self.table.setItem(index, column, gui.QTableWidgetItem(text))
+            self.table.resizeColumnsToContents()
             self.table.show()
             ready = [row for row in plan.rows if not row.note]
             counts = (
@@ -561,7 +554,7 @@ def panel_type() -> type:
                 if plan.masters_only
                 else "All layers including backgrounds"
             )
-            self.status.setText(
+            self.set_status(
                 f"{scope} — {', '.join(counts)}."
                 if ready
                 else "No stickers can be removed in this scope."
@@ -599,7 +592,7 @@ def panel_type() -> type:
             result = remove(plan)
             count = plural(result["stickers"], "sticker")
             layers = plural(result["layers"], "layer")
-            self.status.setText(append_note(f"Removed {count} from {layers}.", result))
+            self.set_status(append_note(f"Removed {count} from {layers}.", result))
 
         def background_scope(self) -> bool:
             return bool(
@@ -639,8 +632,11 @@ def panel_type() -> type:
                 self.preview_key = fingerprint(package, jobs, options)
                 labels, counts = summary(jobs, options)
                 action = f"Clear {labels}"
+                # A bar button holds one line; the list is in the boxes, the tip
+                # and the confirmation.
+                kinds = sum(key in options for key in OPTIONS)
                 self.clear_button.setText(
-                    fill(action, width=38, break_on_hyphens=False)
+                    action if kinds == 1 else f"Clear {kinds} kinds of data"
                 )
                 set_help(
                     self.clear_button,
@@ -648,16 +644,16 @@ def panel_type() -> type:
                     f"Ask before clearing these items for {counts}. Undo the cleanup with Edit > Undo.",
                 )
                 self.clear_button.setEnabled(True)
-                self.status.setText(f"{counts}.")
+                self.set_status(f"{counts}.")
             except Exception as error:  # noqa: BLE001 - discard partial native previews
                 self.invalidate()
-                self.status.setText(str(error))
+                self.set_status(str(error))
 
         def confirm(self, message: str) -> bool:
             from fly.ap.qt.dialogs import run_standard_message_box
 
             return run_standard_message_box(
-                qt, self, TITLE, message, "Question",
+                qt, self.widget, TITLE, message, "Question",
                 gui.QMessageBox.StandardButtons(gui.QMessageBox.Yes | gui.QMessageBox.No),
                 gui.QMessageBox.No,
             ) == gui.QMessageBox.Yes
@@ -680,7 +676,7 @@ def panel_type() -> type:
             count = plural(result["backgrounds"], "background")
             layers = plural(result["layers"], "layer")
             note = f"Removed {count} from {layers}. " + result.get("skip_note", "")
-            self.status.setText(append_note(note.strip(), disclosure))
+            self.set_status(append_note(note.strip(), disclosure))
 
         def execute(self) -> None:
             import fly.ap.core.edit_guards as result_guards
@@ -711,17 +707,14 @@ def panel_type() -> type:
                     )
                 clean(package, jobs, options, disclosure=disclosure)
                 self.invalidate()
-                self.status.setText(
+                self.set_status(
                     result_guards.append_note(
                         f"Cleared {labels} for {counts}.", disclosure
                     )
                 )
             except (ValueError, RuntimeError, TimeoutError) as error:
                 self.invalidate()
-                self.status.setText(result_guards.append_note(str(error), disclosure))
-
-        def closeEvent(self, event: Any) -> None:
-            scripting.close_script_dialog(self, event, KEY)
+                self.set_status(result_guards.append_note(str(error), disclosure))
 
     return ResetPanel
 
@@ -729,7 +722,7 @@ def panel_type() -> type:
 def main() -> Any:
     """Open the cleanup checklist; no data change on opening."""
     try:
-        return scripting.show_script_dialog(panel_type(), KEY)
+        return scripting.show_script_tool(panel_type(), KEY)
     except (ValueError, RuntimeError, TimeoutError) as error:
         from fly import ap, qt
 

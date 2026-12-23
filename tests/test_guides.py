@@ -43,7 +43,7 @@ def test_font_guides_complete_scope_name_position_and_plan_controls(guides):  # 
         (f"{name} · Bold", "Owned guide", "Add", 0, 432, 0) for name in ("H", "O", "n")
     ]
     assert tab.table.rowCount() == 3
-    tab.scope.setCurrentIndex(1)
+    tab.scope.all_box.setChecked(True)
     assert tab.table.rowCount() == 6
     tab.direction.setCurrentIndex(1)
     assert tab.run().rows == [
@@ -85,7 +85,7 @@ def test_metric_change_after_preview_refuses_and_refresh_uses_new_height(
     tab = create_tab(guides, "Metric reference lines")
     for label, box in tab.metric_checks.items():
         box.setChecked(label == "Ascender")
-    tab.scope.setCurrentIndex(1)
+    tab.scope.all_box.setChecked(True)
     tab.offset.setValue(-17)
     assert guides.shell.apply_button.isEnabled()
     heights["Light"] += 1
@@ -132,10 +132,9 @@ def test_complete_guide_controls_apply_real_backend_and_second_apply_is_exact_no
         )
     tab = create_tab(guides, mode)
     shell = guides.shell
-    assert [tab.scope.itemText(i) for i in range(2)] == [
-        "Current master (Bold)",
-        "All masters (2)",
-    ]
+    assert not tab.scope.all_box.isChecked()
+    assert tab.scope.names() == ["Bold"]
+    assert len(tab.scope.all_names()) == 2
     if mode == "Named guide":
         tab.guide_name.setText("Owned guide")
         tab.position.setValue(432)
@@ -167,7 +166,7 @@ def test_complete_guide_controls_apply_real_backend_and_second_apply_is_exact_no
         for label, check in tab.metric_checks.items():
             check.setChecked(label == "Baseline")
         tab.offset.setValue(17)
-    tab.scope.setCurrentIndex(1)
+    tab.scope.all_box.setChecked(True)
     assert shell.apply_button.isEnabled(), shell.status.text()
     assert tab.table.rowCount() == count
     shell.apply_button.click()

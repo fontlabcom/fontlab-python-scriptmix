@@ -1036,6 +1036,47 @@ def load(relative: str) -> dict[str, Any]:
     return runpy.run_path(str(current_path(relative)), run_name=name)
 
 
+def fake_fly(monkeypatch: pytest.MonkeyPatch, qt: Any) -> None:
+    """``FlyWidget`` over the fake widgets, for the panels' data behaviour.
+
+    Real layout and bar are covered in ``test_start_from_scratch_window.py``.
+    """
+    import fly.ap.ui as ui
+
+    class FlyWidget:
+        closed = False
+
+        def __init__(self, title: str, **_: Any) -> None:
+            self.widget = qt.QtGui.QDialog()
+            self.layout_ = qt.QtGui.QVBoxLayout(self.widget)
+            self.status = qt.QtGui.QLabel()
+            self.preview_button = qt.QtGui.QPushButton("Preview")
+            self.close_button = qt.QtGui.QPushButton("Close")
+
+        def add_page(self, title: str) -> Any:
+            layout = self.layout_
+
+            def row(box: Any, label: str, widget: Any, help: str) -> None:
+                ui.set_help(widget, label, help)
+                box.addWidget(widget)
+
+            return NS(inputs=layout, process=layout, add_row=row)
+
+        def set_actions(self, page: Any, **_: Any) -> None:
+            pass
+
+        def set_status(self, text: str) -> None:
+            self.status.setText(text)
+
+        def set_about(self, text: str) -> None:
+            pass
+
+        def close(self) -> None:
+            self.widget.close()
+
+    monkeypatch.setitem(vars(ui), "FlyWidget", FlyWidget)
+
+
 @pytest.fixture
 def components(components_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Reuse the owned component native double; extend only test-local objects."""
@@ -1081,6 +1122,7 @@ def components(components_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
             super().__setattr__(name, value)
 
     qt.QtGui.QDialog = StrictDialog
+    fake_fly(monkeypatch, qt)
     qt.QtCore.Qt.AlignVCenter = 4
     qt.QtCore.Qt.WindowStaysOnTopHint = 0x40000
     w.answers = []
@@ -1233,7 +1275,12 @@ def test_headers_public_words_and_annotations() -> None:
             )
 
 
-def test_real_app_imports() -> None:
+def test_real_app_imports(monkeypatch: pytest.MonkeyPatch) -> None:
+    from PySide6 import QtCore, QtGui, QtWidgets
+
+    # The window classes of the App import Qt when they load.
+    gui = NS(**{**vars(QtGui), **vars(QtWidgets)})
+    monkeypatch.setitem(sys.modules, "PythonQt", NS(QtCore=QtCore, QtGui=gui))
     """Check the real Fly aliases against the App installed by the gate."""
     check_real_app_names(
         app_names_used([ROOT / "Scripts" / name for name in STANDALONE])
@@ -1500,7 +1547,7 @@ def test_reset_partial_failure_has_undo_hint(components: Any) -> None:
     assert len(w.notifications()) == 1
 
 
-@pytest.mark.parametrize("relative", PATHS[:1] + PATHS[2:4])
+@pytest.mark.parametrize("relative", PATHS[2:4])
 def test_custom_panel_lifetime_and_native_members(
     components: Any, relative: str, request
 ) -> None:
@@ -1754,7 +1801,7 @@ def test_outline_apply_uses_real_history_one_notification(
     assert w.notifications()[0][3] == [layer, glyph]
 
 
-@pytest.mark.parametrize("relative", PATHS[:1] + PATHS[2:4])
+@pytest.mark.parametrize("relative", PATHS[2:4])
 def test_no_font_panel_refuses_cleanly(components: Any, relative: str, request) -> None:
     components.no_font = True
     if relative in STUDIOS:
@@ -1766,6 +1813,22 @@ def test_no_font_panel_refuses_cleanly(components: Any, relative: str, request) 
     window.execute()
     assert "font" in window.status.text.lower()
     assert not components.notifications()
+
+
+def fail_startup(monkeypatch: Any, ns: dict, relative: str, error: Exception) -> None:
+    """Make the call that opens the script's window raise ``error``."""
+    if relative == PATHS[0]:  # a FlyWidget window
+
+        def open_tool(factory: Any, key: str) -> None:
+            raise error
+
+        patch_app(monkeypatch, ns["scripting"], "show_script_tool", open_tool)
+        return
+
+    def open_dialog(dialog_type: type, key: str) -> None:
+        raise error
+
+    patch_app(monkeypatch, ns["scripting"], "show_script_dialog", open_dialog)
 
 
 @pytest.mark.parametrize("relative", STANDALONE)
@@ -1784,10 +1847,7 @@ def test_main_reports_startup_failure(
         warning=lambda *args: seen.append(args)
     )
 
-    def fail(dialog_type: type, key: str) -> None:
-        raise error_type("injected startup failure")
-
-    patch_app(monkeypatch, ns["scripting"], "show_script_dialog", fail)
+    fail_startup(monkeypatch, ns, relative, error_type("injected startup failure"))
     assert ns["main"]() is None
     assert seen[0][-1] == "injected startup failure"
     box = assert_owned_message(sys.modules["PythonQt"].QtGui.QMessageBox)
@@ -1871,61 +1931,6 @@ def test_reset_stickers_option_preserves_images_and_contours(
         kinds[2],
     ]
 
-
-def test_reset_dialog_help_and_empty_selection(components: Any) -> None:
-    from PySide6 import QtCore, QtWidgets
-    from fly.ap.ui import missing_help
-
-    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-    qt = sys.modules["PythonQt"]
-    qt.QtCore, qt.QtGui = QtCore, QtWidgets
-    w = components
-    add_glyph(w, "A")
-    add_glyph(w, "B")
-    ns = load(PATHS[0])
-    panel = ns["panel_type"]()()
-    try:
-        panel.show()
-        app.processEvents()
-        assert missing_help(panel) == []
-        assert all(label.statusTip() for label in panel.findChildren(QtWidgets.QLabel))
-        assert panel.focusWidget() is not None
-        assert "Select glyphs" in panel.status.text()
-        panel.switches["anchors"].click()
-        panel.inspect_scope()
-        assert not panel.clear_button.isEnabled()
-        w.selected = ["A"]
-        panel.inspect_scope()
-        assert panel.clear_button.isEnabled()
-        assert panel.clear_button.text() == "Clear anchors"
-        assert "anchors" in panel.clear_button.statusTip()
-        assert "1 glyph," in panel.status.text()
-        panel.layer_choice.setCurrentIndex(1)
-        assert not panel.clear_button.isEnabled()
-        for control in panel.switches.values():
-            control.setChecked(True)
-        panel.inspect_scope()
-        app.processEvents()
-        assert panel.clear_button.height() >= panel.clear_button.sizeHint().height()
-        assert missing_help(panel) == []
-        for label in ns["OPTIONS"].values():
-            assert label.lower() in " ".join(panel.clear_button.text().split())
-            assert label.lower() in panel.clear_button.statusTip()
-        w.selected = []
-        panel.inspect_scope()
-        assert not panel.clear_button.isEnabled()
-        assert "Select glyphs" in panel.status.text()
-        assert not w.notifications()
-    finally:
-        panel.close()
-
-
-def test_reset_without_font_explains_how_to_start(components: Any) -> None:
-    components.no_font = True
-    panel = load(PATHS[0])["panel_type"]()()
-    assert "Open a font" in panel.status.text
-    assert not panel.clear_button.enabled
-    assert not components.questions and not components.notifications()
 
 
 @pytest.mark.parametrize("answer", [0, 16, -1])
@@ -2456,7 +2461,7 @@ def test_sticker_table_masks_unassociated_skips_and_actual_counts(
     try:
         assert panel.layer_choice.currentText() == "All layers including backgrounds"
         panel.inspect_scope()
-        assert missing_help(panel) == []
+        assert missing_help(panel.widget) == []
         assert panel.table.rowCount() == 4
         assert [
             [panel.table.item(row, col).text() for col in range(4)] for row in range(4)
@@ -2481,7 +2486,7 @@ def test_sticker_table_masks_unassociated_skips_and_actual_counts(
         assert len(w.notifications()) == 2
         panel.switches["marks"].setChecked(True)
         assert panel.layer_choice.currentText() == "All foreground layers"
-        assert not panel.clear_button.isEnabled() and panel.table.isHidden()
+        assert not panel.clear_button.isEnabled() and not panel.table.rowCount()
     finally:
         panel.close()
         app.processEvents()
@@ -2724,10 +2729,7 @@ def test_warning_failure_deletes_box_without_font_edit(
 
     monkeypatch.setattr(kind, stage, fail)
 
-    def fail_start(dialog_type: type, key: str) -> None:
-        raise RuntimeError("startup refused")
-
-    patch_app(monkeypatch, ns["scripting"], "show_script_dialog", fail_start)
+    fail_startup(monkeypatch, ns, relative, RuntimeError("startup refused"))
     with pytest.raises(LookupError) as caught:
         ns["main"]()
     assert caught.value is failure
@@ -2871,7 +2873,7 @@ def test_reset_whole_font_backgrounds_preview_confirm_and_batch(
         panel.execute()
         assert calls == [(facts, master_only)]
         assert not components.notifications()
-        assert not panel.clear_button.isEnabled() and panel.table.isHidden()
+        assert not panel.clear_button.isEnabled() and not panel.table.rowCount()
         count = "1 background" if master_only else "2 backgrounds"
         assert panel.status.text() == f"Removed {count} from 1 layer."
 
@@ -2883,7 +2885,7 @@ def test_reset_whole_font_backgrounds_preview_confirm_and_batch(
         panel.inspect_scope()
         panel.execute()
         assert calls == [(facts, master_only)] and "scope changed" in panel.status.text()
-        assert not panel.clear_button.isEnabled() and panel.table.isHidden()
+        assert not panel.clear_button.isEnabled() and not panel.table.rowCount()
     finally:
         panel.close()
         app.processEvents()
