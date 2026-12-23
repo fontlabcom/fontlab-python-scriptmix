@@ -2,6 +2,14 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T59 — Tests for the newest App
+
+- Test glyphs now supply the component data that FontLab exports, so App can
+  tell free, attached and locked components apart.
+- Tests of Proof Studio and Anchor Studio wait for the 250 ms typing pause.
+- The anchor cloud test follows App: a repaint keeps the copied outlines, and
+  Refresh clears them when an anchor, a width or a glyph changed.
+
 ## 2026-12-23 — Issue 280 T56 — Updates and lookup pages
 
 - The [installation page](src_docs/md/install.md) starts with `install.vfpy`, gives the

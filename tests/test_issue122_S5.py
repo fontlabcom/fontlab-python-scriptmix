@@ -714,6 +714,13 @@ def test_open_without_a_font_or_selection_keeps_history_clean(world, target):
     assert not world.events
 
 
+def settle(tab):
+    """Let the 250 ms pause after the last typed character pass."""
+    assert tab.timer.isActive() and tab.timer.interval() == 250
+    tab.timer.stop()
+    tab.timer.timeout.emit()
+
+
 @pytest.mark.parametrize("find,replace", [("(", ""), ("(top)", r"\2")])
 def test_bad_rename_pattern_or_template_prevents_writes(world, find, replace):
     world.glyph("a", anchors={"Light": [("top", 1, 1)]})
@@ -721,6 +728,8 @@ def test_bad_rename_pattern_or_template_prevents_writes(world, find, replace):
     tab.regex.setChecked(True)
     tab.find.setText(find)
     tab.replace.setText(replace)
+    settle(tab)
+    assert "Pattern error" in world.shell.status.text()
     with pytest.raises(ValueError, match="Pattern error"):
         tab.rename_planner()
     assert "Pattern error" in world.shell.status.text()
@@ -788,6 +797,7 @@ def test_rename_clash_is_visible_and_blocking(world):
     tab = world.panel("RenameTab")
     tab.find.setText("bottom")
     tab.replace.setText("top")
+    settle(tab)
     assert tab.accepted[0].blocked
     assert not tab.rename_button.isEnabled()
     assert "top is already used" in tab.records[0][-1][-1]
@@ -795,7 +805,7 @@ def test_rename_clash_is_visible_and_blocking(world):
     assert "already used" in world.shell.status.text() and not world.events
 
 
-def test_rename_selected_scope_previews_immediately_then_writes_both_masters(world):
+def test_rename_selected_scope_previews_after_the_pause_then_writes_both_masters(world):
     world.glyph(
         "a",
         anchors={
@@ -806,6 +816,8 @@ def test_rename_selected_scope_previews_immediately_then_writes_both_masters(wor
     panel = world.panel("RenameTab")
     panel.find.setText("top")
     panel.replace.setText("upper")
+    assert not panel.records and not panel.rename_button.isEnabled()
+    settle(panel)
     assert [(g, m, c[1], c[3]) for g, m, c in panel.records] == [
         ("a", "Light", "top", "upper")
     ]

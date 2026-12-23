@@ -204,8 +204,16 @@ def test_stale_selector_or_source_clears_the_drawing(preview_font, kind, change)
         selector.blockSignals(True)
         selector.setCurrentIndex(1)
         selector.blockSignals(False)
-    with pytest.raises(ValueError):
+    if cloud and change in ("membership", "anchor", "width"):
+        # A repaint draws the copied outlines; only Refresh reads the font again.
+        shown = list(view.panels)
         view.before_draw()
+        assert view.panels == shown
+        panel.refresh()
+        assert "Anchor cloud changed" in panel.summary.text()
+    else:
+        with pytest.raises(ValueError):
+            view.before_draw()
     assert not view.panels
     selector.setCurrentIndex(1)
     selector.setCurrentIndex(0)

@@ -17,6 +17,7 @@ from unittest.mock import create_autospec
 import pytest
 from _wp05_outline_routes import route_path
 from _fgpackage_support import fg_package
+from _vfj import serve_vfj
 
 try:
     from .conftest import app_names_used, check_real_app_names
@@ -835,6 +836,7 @@ def native_world(monkeypatch: pytest.MonkeyPatch) -> World:
     Dialog.registry.clear()
     Painter.log.clear()
     Painter.fail = False
+    w.stored = serve_vfj(monkeypatch)
     yield w
     for key in [
         k for k in sys.modules if k.split(".")[0] in ("fly", "fontlabapp", "echopy")

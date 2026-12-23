@@ -16,6 +16,7 @@ from unittest.mock import create_autospec
 
 import pytest
 from _fgpackage_support import fg_package
+from _vfj import serve_vfj
 from conftest import app_names_used, check_real_app_names
 from _wp05_outline_routes import route_path
 
@@ -719,6 +720,7 @@ def native_world(monkeypatch: pytest.MonkeyPatch) -> World:
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
     Dialog.registry.clear()
     Button.registry.clear()
+    w.stored = serve_vfj(monkeypatch)
     yield w
     for key in [k for k in sys.modules if k.split(".")[0] in ISOLATED]:
         del sys.modules[key]

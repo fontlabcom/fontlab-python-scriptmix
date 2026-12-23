@@ -27,6 +27,7 @@ from typing import Any, ClassVar
 
 import pytest
 from _fgpackage_support import fg_package
+from _vfj import serve_vfj
 
 ROOT = Path(__file__).parents[1]
 ISOLATED = ("fly", "fontlabapp", "echopy")  # packages this file re-imports for itself
@@ -1100,6 +1101,7 @@ def world(monkeypatch: pytest.MonkeyPatch) -> World:
     Dialog.registry.clear()
     Painter.log.clear()
     Painter.fail = False
+    w.stored = serve_vfj(monkeypatch)
     yield w
     for key in [k for k in sys.modules if k.split(".")[0] in ISOLATED]:
         del sys.modules[key]

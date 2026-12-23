@@ -451,6 +451,13 @@ def studio_tab(offscreen_panel, monkeypatch):
         tab.widget.close()
 
 
+def settle(tab):
+    """Let the 250 ms pause after the last typed character pass."""
+    assert tab.timer.isActive() and tab.timer.interval() == 250
+    tab.timer.stop()
+    tab.timer.timeout.emit()
+
+
 def test_text_masters_use_exact_advances_slash_slots_and_size_controls(studio_tab):
     tab = studio_tab.build("text-by-master")
     fields = tab.inputs["text-by-master"]
@@ -459,11 +466,13 @@ def test_text_masters_use_exact_advances_slash_slots_and_size_controls(studio_ta
     size = fields["size"]
     assert (size.minimum(), size.maximum(), size.value()) == (12, 160, 48)
     fields["text"].setText("AA/alternate Ł")
+    settle(tab)
     assert [(m, w) for m, _, w in view.rows] == [("Light", 1800), ("Bold", 2350)], (
         tab.status
     )
     assert view.rows[0][1][-1] == (None, 500)
     size.setValue(28)
+    settle(tab)
     assert view.px_size == 28 and studio_tab.package.master == "Bold"
 
 
@@ -475,11 +484,13 @@ def test_waterfall_master_missing_boxes_sizes_and_advance_only_line(studio_tab):
     assert fields["text"].text() == "Hamburgefonstiv 0123"
     assert fields["sizes"].text() == "10 12 14 18 24 32 48 64 96"
     fields["text"].setText("AA/alternate Ł")
+    settle(tab)
     assert tab.proof.canvas[0] == ("A", "A", "alternate", None)
     assert view.width_units == 2350
     fields["master"].setCurrentIndex(0)
     assert view.width_units == 1800
     fields["sizes"].setText("4 16, 400 nan 401 3")
+    settle(tab)
     assert view.sizes == [4, 16, 400]
     assert studio_tab.package.master == "Bold"
 
@@ -497,10 +508,12 @@ def test_word_finder_exact_filters_case_controls_and_host_free_copy(studio_tab):
         assert (spin.minimum(), spin.maximum(), spin.value()) == (1, 20, default)
     assert tab.text.isReadOnly()
     fields["must"].setText("z")
+    settle(tab)
     words = tab.text.toPlainText().split()
     assert words and all("z" in word for word in words)
     fields["must"].setText("")
     fields["only"].setText("hamburgefonstiv")
+    settle(tab)
     words = tab.text.toPlainText().split()
     assert len(words) > 5 and all(set(w) <= set("hamburgefonstiv") for w in words)
     tab.choice.setCurrentIndex(2)
@@ -509,6 +522,7 @@ def test_word_finder_exact_filters_case_controls_and_host_free_copy(studio_tab):
     assert studio_tab.copied == [tab.text.toPlainText()]
     fields["min_len"].setValue(20)
     fields["max_len"].setValue(1)
+    settle(tab)
     assert not tab.text.toPlainText() and tab.copy() is None
     assert len(studio_tab.copied) == 1
 
@@ -564,6 +578,7 @@ def test_partial_outline_scan_failure_clears_existing_preview_and_can_retry(stud
     tab = studio_tab.build("text-by-master")
     view = tab.canvases["text-by-master"]
     tab.inputs["text-by-master"]["text"].setText("A")
+    settle(tab)
     assert view.rows
     actual = studio_tab.package.findName
     studio_tab.package.findName = lambda name: (_ for _ in ()).throw(
@@ -700,6 +715,7 @@ def test_font_switch_during_scan_clears_complete_looking_results(studio_tab):
 
     studio_tab.package.findName = switch
     tab.inputs["text-by-master"]["text"].setText("A")
+    settle(tab)
     assert "font changed" in tab.status and not tab.canvases["text-by-master"].rows
 
 
