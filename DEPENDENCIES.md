@@ -2,17 +2,20 @@
 this_file: DEPENDENCIES.md
 ---
 
-## Conditional installer requirements
+## Historical conditional installer requirements
 
 Only conditional installer requirements use `packaging==26.3` in an external uv-managed Python environment. FontLab itself imports only the standard library; no permanent project dependency was added. An unavailable helper fails before sibling execution.
 
 ## Current source requirements
 
-The menu requires `fontlab-fontlabapp>=1.2.44` for embedded masks and
-editable layer selection. Follow the README for installation and tests.
-Native qualification remains separate. The per-feature version labels, old setup
-recipes and release acceptance records below are historical; they are not
-installation instructions or acceptance for the current menu.
+`pyproject.toml` declares `fontlab-fontlabapp>=1.2.44`, `fontlab-fly>=1.2.0`,
+`fonttools` and `glyphslib` for the installer. Font Audit also uses Glyport
+through Fly. Feature editors use App's `fontedit` extra and FontLab's
+`fontpr`. The Strings tab in Spacing Studio uses App's `fontport` extra and
+`fontlabapp.fontui.tmetrics`.
+
+Follow the README for installation and tests. The older version labels, setup
+recipes and release acceptance records below apply to their recorded cohorts.
 
 # Dependencies
 
@@ -135,4 +138,4 @@ instead of relying on it being installed transitively by another optional peer.
 
 ## Current documentation dependencies
 
-The Python 3.13 documentation build uses the 33-package hash lock in `src_docs/requirements.txt`. fly-january 0.4.0 or later (remote theme assets) supplies FontLab chrome and maps search to MaterialX. The lock pins ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and PyMdown Extensions 11.0.1. The documentation inventory records installed licence texts and 44 vendor assets before 35 unused language helpers are omitted. Transitive licence review remains open.
+The Python 3.13 documentation build uses the 33-package hash lock in `src_docs/requirements.txt`. It pins fly-january 0.4.0 for the FontLab header and footer and uses MaterialX for search. The lock pins ProperDocs 1.6.7, MkDocs 1.6.1, MaterialX 10.1.8 and PyMdown Extensions 11.0.1. The documentation inventory records installed licence texts and 44 vendor assets before 35 unused language helpers are omitted. Transitive licence review remains open.

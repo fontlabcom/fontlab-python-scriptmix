@@ -2,7 +2,9 @@
 this_file: CHANGELOG.md
 ---
 
-## 2026-12-23 — Issue 280 T59 — Tests for the newest App
+## 1.2.18 — 2026-12-23
+
+### 2026-12-23 — Issue 280 T59 — Tests for the newest App
 
 - Test glyphs now supply the component data that FontLab exports, so App can
   tell free, attached and locked components apart.
@@ -10,7 +12,7 @@ this_file: CHANGELOG.md
 - The anchor cloud test follows App: a repaint keeps the copied outlines, and
   Refresh clears them when an anchor, a width or a glyph changed.
 
-## 2026-12-23 — Issue 280 T56 — Updates and lookup pages
+### 2026-12-23 — Issue 280 T56 — Updates and lookup pages
 
 - The [installation page](src_docs/md/install.md) starts with `install.vfpy`, gives the
   update order (Scriptmix first, Examples second) and lists the 160 scripts
@@ -27,7 +29,7 @@ this_file: CHANGELOG.md
 - Removed tests that only read the text of retired scripts, and the lint
   exceptions for six scripts that no longer exist.
 
-## 2026-12-23 — Issue 280 T39 — App compatibility
+### 2026-12-23 — Issue 280 T39 — App compatibility
 
 - Updated selection, geometry, identity and lock test doubles. Checked
   stale previews, named skips, component totals and disabled Apply.
@@ -35,7 +37,7 @@ this_file: CHANGELOG.md
   of editing foreground nodes after switching to an embedded background.
   The [report](WORK.md#issue-280-t39--2026-12-23) includes reproductions.
 
-## 2026-12-23 — Issue 280 T14rm5 — Layer backups
+### 2026-12-23 — Issue 280 T14rm5 — Layer backups
 
 - Moved Duplicate Current Layer to Masters → Layer Manager → Backups →
   Back up. Editing the suffix reuses the captured selection and safety
@@ -48,7 +50,7 @@ this_file: CHANGELOG.md
 - Migrated backup tests to the App panel and writer. Updated tests for
   delayed previews, painter measurements and action-specific status text.
 
-## 2026-12-23 — Issue 280 T14rm4 — 48 menu commands
+### 2026-12-23 — Issue 280 T14rm4 — 48 menu commands
 
 - Moved 17 anchor, component, guide and background actions into the
   studios. Start From Scratch now previews and clears stickers by layer,
@@ -59,7 +61,7 @@ this_file: CHANGELOG.md
   The [round report](WORK.md#issue-280-t14rm4--2026-12-23) records the
   frozen App revision, test migrations and offline results.
 
-## 2026-12-23 — Issue 280 T14rm3 — Studio replacements, layer proofs and F1
+### 2026-12-23 — Issue 280 T14rm3 — Studio replacements, layer proofs and F1
 
 - Moved seven tools into Vertical Metrics, Layer Manager, Interpolation
   Doctor and Font Audit. Proof → Show All Layers now offers a single
@@ -73,7 +75,7 @@ this_file: CHANGELOG.md
   the site. Against frozen App `32f7b3b`, 4,319 runtime tests passed with
   four skips. All 61 docs checks passed. Native verification remains open.
 
-## 2026-12-23 — Issue 280 T14rm2 — Anchors, components, guides and backgrounds
+### 2026-12-23 — Issue 280 T14rm2 — Anchors, components, guides and backgrounds
 
 - Consolidated 35 commands into ten tools, leaving 74 scripts in 14 categories.
   The [lookup table](src_docs/md/moved.md) now lists 102 former commands.
@@ -86,7 +88,7 @@ this_file: CHANGELOG.md
   Against App `46c71bf`, 4,308 runtime tests and 61 documentation checks
   passed. Four runtime checks skipped. Native verification remains open.
 
-## 2026-12-23 — Issue 280 T14b — Merged menu tools
+### 2026-12-23 — Issue 280 T14b — Merged menu tools
 
 - Moved 67 standalone entries into 13 existing tools. The menu now has
   109 scripts in 14 categories. The [A–Z lookup](src_docs/md/moved.md)
@@ -98,7 +100,7 @@ this_file: CHANGELOG.md
   109 source hashes. The menu check, 4,531 offline tests and 61 documentation
   checks passed. Four runtime checks skipped. Native verification remains open.
 
-## 2026-12-23 — Issue 280 T17fix1 — Guide Studio and Background Tools
+### 2026-12-23 — Issue 280 T17fix1 — Guide Studio and Background Tools
 
 - Added Guide Studio under Guides and Background Tools under Masters.
   The menu and regenerated catalogue contain 176 tools in 14 categories.
@@ -111,7 +113,7 @@ this_file: CHANGELOG.md
 - The offline gate passed 4,820 tests with four existing skips. All 61
   documentation checks passed.
 
-## 2026-12-23 — Issue 280 T17 — Scriptmix tests against App
+### 2026-12-23 — Issue 280 T17 — Scriptmix tests against App
 
 - Updated Qt doubles and selection fixtures. Tests now check the shared
   footer, active tabs, delayed previews, named refusals in tooltips and
@@ -121,7 +123,7 @@ this_file: CHANGELOG.md
 - The offline gate against App `df5367d5` passed 4,811 tests. The Nastaliq
   Reload guidance and generated Spacing Studio hash checks remain open.
 
-## 2026-12-23 — Issue 280 T10 — Studio menus and script windows
+### 2026-12-23 — Issue 280 T10 — Studio menus and script windows
 
 - Added eight studio launchers across Anchors, Components, Masters and Proof.
   The menu now has 174 tools. Existing commands remain available.
@@ -134,7 +136,7 @@ this_file: CHANGELOG.md
   Layer Cleanup keeps separate masks of locked foregrounds, and Copy
   Outline To Mask checks shared backgrounds through App.
 
-## 2026-12-23 — Background history and deletion previews
+### 2026-12-23 — Background history and deletion previews
 
 - Selection To All Backgrounds and Copy Outline To Mask include embedded
   mask owners in Undo notifications even when a batch stops partway.
@@ -143,7 +145,7 @@ this_file: CHANGELOG.md
   auxiliary layer marked for deletion. Restore Backup Layer warns when
   deleting a backup also deletes its mask.
 
-## 2026-12-23 — Issue 280 T14b — Embedded masks and protected layers
+### 2026-12-23 — Issue 280 T14b — Embedded masks and protected layers
 
 - Start From Scratch and Layer Cleanup clear embedded backgrounds without
   removing their foregrounds. Use Layer As Master and Restore Backup Layer
@@ -153,7 +155,7 @@ this_file: CHANGELOG.md
 - The menu requires App 1.2.44. The [mask audit](WORK.md) covers all 21
   matching scripts. The source suite passed 4,759 tests with four skips.
 
-## 2026-12-23 — Issue 280 T14a — Demo scripts
+### 2026-12-23 — Issue 280 T14a — Demo scripts
 
 Scriptmix now has 166 tools in 14 categories. These 31 launchers moved to
 [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). The two image viewers share a destination. Its standalone window
@@ -197,14 +199,27 @@ validates move records and earlier names, including Glyph Browser’s four alias
 Both Guides tools remain. They create named guides across selected glyphs
 and masters. Metric Reference Lines also supports offsets.
 
-## 2026-11-18 — Issue 271 installer source alignment
+### Source and documentation verification
 
-The generated installer matches the reviewed Instamix 1.0.18 template: it requires
-conflict preflight support, selects compatible local wheels and reports completed
-work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. No repository-specific installer test was selected.
-Consumer integration, released archives and native execution remain separate checks.
+- Checked all 47 catalogue source hashes and immutable links against the
+  committed source and HTML. The catalogue rebuilds were recorded in
+  `77b40461`, `f0afdb87`, `6f8d1e24`, `a5d360db`, `96e8b6c6` and `81679e5a`.
+- Removed the obsolete lint suppressions for six retired Kerning scripts
+  (`1a8be4f2`, `a1af9be0`). Recorded ten remaining test findings (`45c7dca7`).
+- Adopted Proof Studio for Context Proof and Font Audit for the former
+  reports. Routed both Bracket Layers and Components actions through
+  Component Audit (`25c95ead`, `623a5f64`, `98521eb8`).
+  Original workflow parity and native checks remain open.
+- Shared the embedded-mask check between background tools (`904edba6`).
+  Updated the Align and Nudge guidance after the App fix (`6b1393ee`).
+  Updated tests for the background guard, one selection scan per Apply and
+  Check before Build (`33d9c2af`, `70479882`).
+- Left unrelated background names alone during Use Layer As Master
+  (`292128d6`).
+- Documented macOS links to the downloaded folder and the need to rerun the
+  installer when the menu changes (`6f8e86c3`).
 
-## Unreleased
+### Menu manifest and isolated catalogue tests
 
 - Issue 280 T02 replaces seven JSON ledgers with `menu.toml`. Check the 197
   scripts, their headers and their 118 covered paths with `python3 menu_layout.py`
@@ -214,6 +229,15 @@ Consumer integration, released archives and native execution remain separate che
 - Issue 254 isolates catalogue generation in the runtime tests. The prepared
   suite passed 5,004 tests with four skips and left tracked pages untouched.
   A separate strict rebuild passed all 62 documentation tests in scratch.
+
+## 2026-11-18 — Issue 271 installer source alignment
+
+The generated installer matches the reviewed Instamix 1.0.18 template: it requires
+conflict preflight support, selects compatible local wheels and reports completed
+work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. No repository-specific installer test was selected.
+Consumer integration, released archives and native execution remain separate checks.
+
+## Unreleased
 
 - Documentation now uses fly-january 0.4.0 or later (remote theme assets).
 

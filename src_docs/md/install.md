@@ -20,8 +20,9 @@ your own scripts and any file you changed.
 If you also use [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples), update Scriptmix first and Examples second. Some
 scripts moved from Scriptmix to Examples. In the wrong order the Examples
 installer stops and changes none of these scripts. A new Instamix then asks
-you to update Scriptmix. The installer keeps an Instamix you already have if it
-is version 1.0.13 or later. An older one shows the message "refusing to
+you to update Scriptmix. The installer reuses a compatible Instamix with the
+required installer functions. A standard release must be 1.0.13 or later.
+An older Examples installer may show the message "refusing to
 overwrite install conflicts" and tells you to move the files. Do not move them:
 update Scriptmix, then run the Examples installer again.
 
@@ -35,11 +36,13 @@ See [Where did my script go?](moved.md) for the new locations of merged tools.
 
 ## What the tools need
 
-The scripts use FontLab's own Python 3.11. They need FontLab App 1.2.44 or
-later and a matching `fontlab-fly` package. Feature editors also need App's
-`fontedit` extra and the `fontpr` module of FontLab. **Metrics > Spacing
+The scripts use FontLab's own Python 3.11. The installer declares FontLab
+App 1.2.44 or later, Fly 1.2.0 or later, `fontTools` for trial copies and
+`glyphsLib` for Font Audit. Font Audit also uses Glyport. Feature editors
+need App's `fontedit` extra and FontLab's `fontpr` module. **Metrics > Spacing
 Studio > Strings** needs an App version with `fontlabapp.fontui.tmetrics` and
-App's `fontport` extra.
+App's `fontport` extra. Start From Scratch needs a newer App build with the
+sticker tools to preview and clear stickers.
 
 ## Copy the scripts by hand
 

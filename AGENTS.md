@@ -2,11 +2,11 @@
 this_file: AGENTS.md
 ---
 
-## Current scope — 2026-11-05
+## Current scope
 
-Issue 230 documentation reconciliation is current. Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts describe their original source and acceptance surface only.
+Issue 123 remains paused. The qualified Issue 207 isolated candidate is separate from canonical source, installed artifacts, native acceptance and publication. Reconcile that candidate with later work before integration. Issue 210 specifies future architecture; Issue 211 retains unfinished follow-up checks. Retained dated receipts, including the Issue 230 documentation reconciliation, describe their original source and acceptance surface only.
 
-Canonical source inspected for this proposal: `852976b71613`. This is a dated source observation, not an installed or native acceptance claim.
+The Issue 230 source observation used canonical commit `852976b71613`. Installed and native acceptance require their own checks.
 
 Retain current Issue 208/M12 user tools and frozen provenance while reconciling Issue 207 cleanup and current App APIs.
 
@@ -14,9 +14,9 @@ Qualify the complete original tool denominator and owned native/history/lifetime
 
 ## Organization and checks
 
-`Scripts/` contains user actions; `tests/` checks source contracts/provenance; `docs/` and `src_docs/` hold documentation; `tests_docs/` checks its build. The seven JSON files under `provenance/` are historical records. Keep them unchanged and out of runtime, tests and builds.
+`Scripts/` contains user actions, `tests/` checks source contracts and `tests_docs/` checks the documentation build. Author pages under `src_docs/md/`. The build regenerates `src_docs/md/scripts/` and `docs/`. The seven JSON files under `provenance/` are historical records. Keep them unchanged and out of runtime, tests and builds. Preserve `provenance/menu-v1.2.17.txt` as the baseline for the retired-script list.
 
-Use README prepared arm64 Python 3.11 runtime-cohort recipe, or set `SCRIPTMIX_APP_REQUIREMENT` to a reviewed App wheel/checkout before `sh test.sh`. Add matching peers with `SCRIPTMIX_EXTRA_REQUIREMENTS`. Run docs pipeline tests with the separate Python 3.13 hash lock; legacy docs checks additionally use pytest.
+Use README's prepared arm64 Python 3.11 cohort for the full runtime suite. For isolated checks with `sh test.sh`, set `SCRIPTMIX_APP_REQUIREMENT` to a reviewed App wheel or checkout and add matching peers with `SCRIPTMIX_EXTRA_REQUIREMENTS`. Run docs pipeline tests with the separate Python 3.13 hash lock. Legacy docs checks also use pytest.
 
 # Scriptmix rules
 
@@ -58,8 +58,10 @@ Practical FontLab tools; menu scripts call shared App helpers through Fly.
   script as a runtime library.
 - Test prerequisites and the complete environment exports are in README.
   Use a prepared arm64 3.11 test `.venv`, with pytest, installed matching App
-  and Fontport packages, and App test dependencies. Only Fly uses a sibling
-  source path; leave App/Fontport source overrides unset. Do not replace the
+  and Fontport packages, and App test dependencies. Install the matching App
+  checkout as editable in the test environment so its sibling test fixtures
+  agree with the installed source. Add only Fly to `PYTHONPATH` and leave
+  App/Fontport source overrides unset. Do not replace the
   documentation `.docs-venv` (Python 3.13).
 
 ```sh
@@ -78,7 +80,7 @@ The current menu has 47 scripts in 14 categories. Add or remove a
 together. Use paths relative to `Scripts/`, including for verified replacements
 in `covers`. Preserve the module docstring, `this_file` and `FLM` headers.
 Only legacy files without an FLM header use `flm = false`. Follow README for
-`title`, `summary` and `opens`. Check with Python 3.11+ via `python3 menu_layout.py`.
+`title`, `summary` and `opens`. Check with `python3.11 menu_layout.py`.
 Keep behaviour tests and NOTICE credits when consolidating tools.
 
 Ruff 0.14.10 reports 10 existing findings in tests (2026-12-23).
@@ -144,7 +146,7 @@ installing into its user folder or publishing a site.
 
 ## Public site qualification
 
-Build the catalogue from the current menu. Keep the historical 350-script offline classification and 68-of-130 native boundary distinct from the current tool count. Source identity links and hashes must remain exact. Keep authored retained guides outside generated `docs/`. Follow README for the current exact-lock build. Independent source/privacy/legal review, actual main CI, immutable generated-output verification, settings readback and live browser checks remain required. The fly-january 0.4.0 or later (remote theme assets) build uses FontLab chrome and records 33 packages and 44 vendor assets before English-only omission; the complete transitive browser licence review remains open.
+Build the catalogue from the current menu. Keep the historical 350-script offline classification and 68-of-130 native boundary distinct from the current tool count. Source identity links and hashes must remain exact. Keep authored retained guides outside generated `docs/`. Follow README for the current exact-lock build. Independent source/privacy/legal review, actual main CI, immutable generated-output verification, settings readback and live browser checks remain required. The lock pins fly-january 0.4.0 (remote theme assets) with FontLab chrome and records 33 packages and 44 vendor assets before English-only omission. The complete transitive browser licence review remains open.
 
 ## Integration rounds
 

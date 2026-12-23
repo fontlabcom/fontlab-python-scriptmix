@@ -4,10 +4,9 @@ this_file: src_docs/md/backlog.md
 
 # Porting backlog
 
-# Porting backlog
-
 The current menu is listed in `menu.toml`. This backlog tracks earlier ports
-and their native acceptance separately.
+and their native acceptance separately. For current menu locations, see
+[Where did my script go?](moved.md).
 
 These 61 archived launchers were removed from `Scripts`, not completed. Every
 original has a historical path/hash identity in the external archive described
@@ -213,7 +212,7 @@ each identity; NOTICE holds the credits and licences. Original bodies are not co
 | `pedroarilla/glyphs-scripts/Paths/Make zero handles selected nodes.py`                         | `96eba1b2fb939b225bc792621780089edce1208ef8dd11cacba319b1f67e6cd8` | Ported                                    | Contours/Retract Handles.py                       | Handles of the selected nodes                                                                                                                                                                                                                                                                                                                                                                 |
 | `pedroarilla/glyphs-scripts/Paths/Simplify selection.py`                                       | `6c784fc646dd94b012b9b6172e3074232e43fd0af31100cdd4e2523ec88ea8a4` | Ported                                    | Contours/Simplify Selected Nodes.py               | Alternate-node removal from selected polygon nodes                                                                                                                                                                                                                                                                                                                                            |
 
-## Issue 123: Smallcap Consistency
+## Smallcap Consistency
 
 | Source                                                           | SHA-256                                                            | Destination                     | Disposition                                                                                                                                                                                                                         |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -228,7 +227,7 @@ installed origins, repeat refresh and report destruction still need owned-font
 qualification. Synchronous getters cannot be preempted; budget checks on return
 refuse partial output. This one port does not complete the wider corpus.
 
-## Issue 123: Case Coverage candidate
+## Case Coverage candidate
 
 | Source                                                                        | SHA-256                                                            | Destination              | Disposition                                                                                                                                                                            |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

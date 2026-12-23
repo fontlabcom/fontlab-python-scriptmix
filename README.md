@@ -103,11 +103,13 @@ For a JSON checklist of contour problems, see FontLab Python Examples → Tools 
 
 ## Requirements and installation
 
-Open `install.vfpy` in FontLab 9 and restart FontLab. The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second, because some scripts moved from Scriptmix to Examples. See [installation](src_docs/md/install.md) for updates from a Git clone and for copying the scripts by hand.
+Open [install.vfpy](install.vfpy) in FontLab 9 and restart FontLab. The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second. See [installation](src_docs/md/install.md) for updates and manual copying.
 
-Use FontLab App 1.2.44 or later with matching Fly, Fontport and Glyport packages and embedded Python 3.11 arm64. Trial copies require `fontTools`. Editable installation into FontLab is owner-managed.
+The installer declares App 1.2.44 or later, Fly 1.2.0 or later, `fontTools` for trial copies and `glyphsLib` for Font Audit. Use FontLab's embedded Python 3.11. For manual setup, Font Audit also needs Glyport. Feature editors need App's `fontedit` extra and FontLab's `fontpr` module. Editable installation into FontLab is owner-managed.
 
 **Metrics > Spacing Studio > Strings** needs `fontlabapp.fontui.tmetrics` and App’s Fontport extra. Kerning requires the current master. Press Return to send literal text to a matching Glyph window. Named-glyph slash text stays local. Native two-way updates still need verification.
+
+Start From Scratch needs a newer App build with the sticker tools to preview and clear stickers.
 
 Work on a copy first. Check the preview for skipped layers and the reason if Apply is disabled. Transform Studio’s angle buttons rotate immediately. See [editing and Undo](src_docs/md/use.md). Writers can report queued updates and possible date changes (FontLab issue 8537). Offline checks do not establish native Undo, save/reopen or window lifetime. The historical 350-script offline classification and 68 of 130 native checks are separate from this menu. See [porting history](PORTING-BACKLOG.md) and [provenance](provenance/).
 
@@ -117,11 +119,11 @@ Add a `Scripts/<Category>/<Tool>.py` file and one `[[tool]]` row in [menu.toml](
 
 Use paths relative to `Scripts/`. Give the menu title, a one-sentence summary and the dotted Fly module in `opens` (or `""` for a local implementation). Start with `covers = []`. When merging tools, transfer each retired path and its aliases to the replacement’s `covers`. Update [the lookup table](src_docs/md/moved.md), tests and NOTICE.
 
-For moves outside the pack use `[[moved]]`, or `[[removed]]` for retirements. Keep `path` and `covers`, add a short `reason` and verify the `destination` before deleting the source. Examples paths start with `fontlab-python-examples/Scripts/`. Run `python3.11 menu_layout.py` and regenerate the catalogue with `sh src_docs/build.sh`.
+Use `[[moved]]` for moves to Examples and `[[removed]]` for retirements. Keep `path` and `covers`, add a short `reason` and record the `destination`. Examples paths start with `fontlab-python-examples/Scripts/`. Run `python3.11 menu_layout.py` to validate the menu and `python3.11 menu_layout.py retired` to update the manual install list. Build the catalogue with the locked environment below.
 
 ## Runtime tests
 
-Prerequisites: a prepared Python 3.11 arm64 test `.venv` with pytest and the
+On macOS, use a prepared Python 3.11 arm64 test `.venv` with pytest and the
 matching App and Fontport packages installed, plus App test dependencies.
 Use the sibling Fly checkout on PYTHONPATH. Set
 `SCRIPTMIX_TEST_VENV` to that prepared environment's absolute path. It must be
@@ -135,7 +137,7 @@ Run from this repository root:
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
-export UV_CACHE_DIR=/tmp/codex-uv
+export UV_CACHE_DIR="${TMPDIR:?Set TMPDIR to a writable temporary directory}/scriptmix-uv"
 export PYTHONPATH="$(cd ../fontlab-fly/src && pwd)"
 unset SCRIPTMIX_APP_SOURCE SCRIPTMIX_FONTPORT_SOURCE
 VIRTUAL_ENV="$SCRIPTMIX_TEST_VENV" uv run --active --no-project \
@@ -143,12 +145,15 @@ VIRTUAL_ENV="$SCRIPTMIX_TEST_VENV" uv run --active --no-project \
   python -B -m pytest -q -p no:cacheprovider tests
 ```
 
-The catalogue test generates pages in a temporary directory. To provision an isolated dependency set,
-`test.sh` accepts explicit App and Fontport wheels or checkouts:
+The catalogue test generates pages in a temporary directory. For isolated checks,
+`test.sh` provisions pytest and glyphsLib and accepts explicit App and Fontport
+wheels or checkouts. Set `APP_REQUIREMENT` and `FONTPORT_REQUIREMENT` to the
+matching paths. Use a Fontport path without spaces because `test.sh` splits
+extra requirements on whitespace. Use the prepared cohort above for the full suite.
 
 ```sh
-export SCRIPTMIX_APP_REQUIREMENT="/absolute/path/to/fontlab_fontlabapp-1.2.44-py3-none-any.whl"
-export SCRIPTMIX_EXTRA_REQUIREMENTS="/absolute/path/to/fontlab_fontport-1.2.0-py3-none-any.whl"
+export SCRIPTMIX_APP_REQUIREMENT="$APP_REQUIREMENT"
+export SCRIPTMIX_EXTRA_REQUIREMENTS="$FONTPORT_REQUIREMENT"
 export SCRIPTMIX_PYTHON="cpython-3.11-macos-aarch64-none"
 sh test.sh -p no:cacheprovider
 ```
@@ -175,18 +180,18 @@ pre-consolidation commit `8022be9c`.
 
 ## Documentation tests and build
 
-The site uses fly-january 0.4.0 or later (remote theme assets) with FontLab chrome. Both the local build and CI use `src_docs/mkdocs.yml` and the Python 3.13 hash lock in `src_docs/requirements.txt`.
+The site uses fly-january 0.4.0 (remote theme assets) with FontLab chrome. Both the local build and CI use `src_docs/mkdocs.yml` and the Python 3.13 hash lock in `src_docs/requirements.txt`.
 
 ```sh
 uv venv --python 3.13 .docs-venv
 uv pip install --python .docs-venv/bin/python --require-hashes -r src_docs/requirements.txt
-PATH="$PWD/.docs-venv/bin:/opt/homebrew/bin:$PATH" sh src_docs/build.sh
+PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 .docs-venv/bin/python -m unittest discover -s tests_docs -p 'test_pipeline_*.py' -v
 ```
 
-Legacy pytest documentation checks additionally require pytest in a separate test environment. The older root `uv.lock` is retained for historical tooling; it is not the site's publication lock. Every push to `main` builds the site and verifies immutable generated output, source identity, parentage and source epoch before requesting public Pages. Configure `main:/docs` only after independent privacy, licence, build and settings qualification. A local build does not establish publication.
+Legacy pytest documentation checks also require pytest in a separate test environment. The older root `uv.lock` is retained for historical tooling. Every push to `main` builds the site and verifies generated output, source identity, parentage and source epoch. The workflow requests Pages when generated output changes or from a manual run. Configure `main:/docs` only after independent privacy, licence, build and settings qualification. Verify the live site separately.
 
-`./build.sh`, `./build.sh --offline` and `./build.sh --serve` use the same lock. Historical authored guides remain byte-exact under `source_guides/`; only generated output belongs in `docs/`.
+`./build.sh`, `./build.sh --offline` and `./build.sh --serve` use the same lock. The build regenerates the catalogue under `src_docs/md/scripts/` and writes the static site to `docs/`. Historical guides remain byte-exact under `source_guides/`.
 
 ## Licence
 

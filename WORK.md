@@ -2,6 +2,19 @@
 this_file: WORK.md
 ---
 
+## 1.2.18 release documentation — 2026-12-23
+
+- Grouped the changes since v1.2.17, checked installation and build
+  instructions, and reconciled the release checklist with the active menu.
+- The recorded full run below passed 4,204 runtime tests with four skips,
+  43 pipeline tests and 18 legacy docs tests on its stated App cohort.
+  Later commits changed the layer swap and test fixtures.
+- This documentation pass checked the menu and 160 retirement entries and
+  compared all 47 catalogue links and hashes in Markdown and HTML with the
+  linked Git blobs. The runtime suite and site build were not rerun.
+- Remaining checks include final matched artifacts, installed FontLab
+  behaviour, Windows, light-theme rendering and publication. See [TODO](TODO.md).
+
 ## Issue 280 T39 — 2026-12-23
 
 Scriptmix `01f2a438` used the supplied read-only App checkout at

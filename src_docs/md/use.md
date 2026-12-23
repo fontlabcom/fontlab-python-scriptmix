@@ -20,8 +20,8 @@ Rescan a report after switching fonts. A failed scan clears partial results.
 
 ## Editors and history
 
-Check the preview for skipped glyphs and layers. For example, Round Coordinates
-can leave a locked target alone and round the rest. If **Apply** is disabled,
+Check the preview for skipped glyphs and layers. For example, Outline Doctor’s
+Round Coordinates action can skip a locked target and round the rest. If **Apply** is disabled,
 read the status line. A message such as “Nothing to change: fractional shape
 offset, kept” explains why the editor left a shape alone. An empty preview
 adds no Undo step. Refresh after changing the selection.
@@ -33,9 +33,8 @@ enter an angle in the field instead. Use **Edit → Undo** to reverse a turn.
 **Preview again after switching to the background.** The outline tools refuse a
 preview that was made on the foreground, and change nothing.
 
-## Canvas reporters
+## Anchor overlays
 
-Open a Glyph window before you start a reporter. Set its direction or handle size
-in the panel. **Disable** or **Close** removes the overlay. Reopen the reporter
-after switching the font, master or Glyph window. These foreground adaptations
-do not implement Glyphs' background ordering or automatic tool suppression.
+Open a Glyph window and choose **Anchors > Anchor Studio > Overlays** for the
+anchor cloud and live rings. See [Where did my script go?](moved.md) for other
+former reporter commands.

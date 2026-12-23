@@ -4,21 +4,21 @@ this_file: TODO.md
 
 - [ ] Verify immediate Proof > Show All Layers rows, active and repeated slots and F1 balloons in the installed menu.
 - [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
-- [ ] Regenerate the catalogue after the merged launchers are committed and verify the immutable links for changed sources.
+- [ ] Check the installed studio controls, previews and F1 help in FontLab's light theme. Repeat visual checks on the final release.
 - [ ] Compare the installed menu with the 47 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
 - [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
 - [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
 - [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the installed Advance Widths → Marks action, placement, Undo and saved reopen.
 - [ ] WP03 native: qualify the consolidated spacing, kerning and metrics launchers in installed FontLab (complete font and history preservation, Undo/Redo, saved/reopened).
 - [ ] Verify the upstream revisions for the two mekkablue workflows identified in NOTICE against the original source archive.
-- [ ] Repeat the live smoke on the F41-1 fix SHA (App `GlyphTableTab` now hides the duplicate text pane; the table is the only visible result list), including Nodes Near Zones, Open Contours and Font Audit.
+- [ ] Repeat the F41-1 live smoke with the matching App and current launchers: Vertical Metrics → Diagram (Nodes Near Zones), Geometry Audit → Open Contours and Font Audit. Check that results appear only in the table.
 - [ ] WP05 native: qualify the ten consolidated outline tools with installed FontLab PythonQt, complete font/history preservation, actual controls, Undo/Redo and saved reopen.
 - [ ] WP05/WP11: provision the external menu archive and audit hash-verified historical recovery in a Git-less distribution before old-menu removal. Use Git for full inventory certification.
 - [ ] WP08C/WP11/WP12: verify ordinary artifacts and native FontLab behavior before acceptance or old-menu removal.
 - [ ] WP08: provision matching dependencies and run canonical matched-cohort gates.
-- [ ] WP08: review the indexed Context Proof and Font Audit candidates for adoption, adopt S27, migrate original callable-route oracles and verify replacement actions before removing old menus.
-- [ ] WP08: finish S28–S36 and S56–S58. Review the indexed S60–S64 launchers against their original contracts before retirement.
-- [ ] WP08: retain both bracket-report contracts before S58 retirement.
+- [ ] WP08: verify original Context Proof and Font Audit callable-route parity with the current Proof Studio and Font Audit, and migrate any remaining original assertions.
+- [ ] WP08: finish S28–S36 and S56–S57. Review the indexed S60–S64 launchers against their original contracts before retirement.
+- [ ] WP08: verify original parity and native behaviour for both Component Audit → Brackets actions, including report refresh/copy and the proof's captured context.
 - [ ] WP08 native: qualify actual PythonQt launchers/tabs, rendering, captured context, sort/resize/close, whole-font preservation and applicable Undo/Redo/save-reopen.
 - [ ] Implement and review later Scriptmix consolidation destinations/tabs before changing proposed acceptance or removing any old launcher; preserve existing compatibility obligations.
 - [ ] Native: qualify later consolidated tools in real FontLab PythonQt, including full-font/history/Undo/Redo/save-reopen and installed origins; WP01 host tests do not close these checks.
@@ -52,6 +52,7 @@ this_file: TODO.md
 - [ ] Consolidate the five contour spans helpers (Make Compatible, Comb, Straighten All Curves, Superaligner, Curve All Straights) in App.
 - [ ] Replace glyph_records in Unicode Ranges and Codepages and Glyph Order Preview and Export with a metadata-safe shared App catalogue read. Verify glyph notes before and after opening Vertical Metrics, including read-only reports.
 - [ ] Qualify final App backup naming and restore helpers in the five layer tools plus both outline-copy tools: custom suffixes, legacy and overlapping names, active selection, contour names, notes, flags, complete Undo/Redo and saved/reopened fonts.
+- [ ] Qualify Use Layer As Master with legacy names, a locked layer that would collide with a new backup after `@` truncation, embedded and separate masks, and a swap failure after the preliminary rename. Check refusal, status, Undo/Redo and saved reopen.
 - [ ] Qualify Background Tools → Selection to all glyphs on masks with components: retained shape/data/builder ownership, contour/component read-back diagnostics, complete-font history and save/reopen.
 - [ ] Qualify the seven fact-reusing panels in FontLab: control changes, reselect/Refresh, stale-font refusal, fresh Apply facts, painting and Close.
 - [ ] Complete native milestone cases: rounding preference read-back; glyph-to-layer mark propagation; retained component history; in-place versus repaired-clone transforms; base-of-auto metadata state; \_\_smart_selected persistence.
@@ -69,7 +70,7 @@ this_file: TODO.md
 - [ ] Review deferred App lifecycle details: overlay detach after timer-stop errors, owned-menu lookup, menu failure while inside a slot, duplicated master/history traversal, warning output and notice wording.
 - [ ] Audit older public source comments and notices for stale status or unmeasured Undo claims; retain source identity and licence bytes.
 - [ ] Keep Examples destination hashes current after Scriptmix changes; repeat the cross-repository pin check at final delivery.
-- [ ] Owner-level: the Ruff E402/E741 findings on six historical Kerning paths (Missing Pairs, Pair List Browser, Text Preview, Classes Browser, Compare Masters, Remove Small Pairs) are suppressed, not fixed. Next check: owner decision, then App/Examples parity tests (`_kerning_tools_originals.py`, `_smx_anchors.py`, `test_issue122_R1b.py`).
+- [ ] Review App/Examples parity for the six retired Kerning scripts using the original-route tests.
 - [ ] Reconcile the fly-january 0.4.0 or later (remote theme assets) requirement with the two committed CSS hashes and inventories, then run the hash-locked Python 3.13 strict build and verify the generated site. Audit transitive browser assets, full primary-source notices and source availability for the current fly-january payload. Independently review the public-site candidate and verify actual main CI, generated output, Pages settings and live routes.
 - [ ] Qualify TMetrics Window with installed App, the `fontport` extra and matching Fly/Fontport. Verify lifetime, history, save/reopen and exact-source publication.
 - [ ] Verify Issue 241 live round trips for outlines, advance/sidebearings, kerning and accessible Glyph-window text in both directions, including master/layer switching, Undo/Redo, saved reopen and timer/signal cleanup under native PythonQt.

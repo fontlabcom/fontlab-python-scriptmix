@@ -18,19 +18,16 @@ The source configuration is `src_docs/mkdocs.yml`. Authored pages are in
 ```
 
 The first build needs network access to install the packages pinned in `src_docs/requirements.txt`.
-Use `--offline` after those packages are cached. The build needs Python 3.12 or
-later and `uv`. It does not start FontLab or execute the scripts shown on a page.
+Use `--offline` after those packages are cached. The build uses Python 3.13
+and `uv`. It does not start FontLab or execute the scripts shown on a page.
 
-**Serve** starts a local preview. Live Edit is available only in that preview;
-it saves changes to the authored Markdown. The static site has no editing server.
-Edit generated catalogue pages through their source generator, because the next
-build replaces them.
+Use `--serve` for a local preview. Edit authored pages in `src_docs/md`. To
+update the description of a menu tool, edit its script docstring. The build
+regenerates the pages under `src_docs/md/scripts`.
 
 ## Include source and shared text
 
 Keep usage and setup in the script docstring. The generator publishes descriptions, exact hashes and immutable source links; it keeps implementation snapshots outside the public site.
-Use mkdocstrings with Python inspection disabled when documenting an importable
-module. Menu scripts and archived host scripts are displayed as source instead.
 
 ## Writing rules
 
@@ -39,8 +36,7 @@ Put prerequisites before the action. Keep exact API identifiers and interface
 labels. State a host limitation beside the operation that it affects. This is
 ASD-STE100-inspired writing; it is not a claim of controlled-language certification.
 
-Use page tags and categories to connect related tasks. The navigation follows
-`.nav.yml`. Use the print page for a combined printable copy.
+Use page tags and categories to connect related tasks.
 
 ## Test status
 
@@ -50,7 +46,7 @@ The Near misses report has source, package and standalone Qt checks. It still
 needs a check in FontLab. It is an additional tool and does not count towards
 the 130 native checks.
 
-After you change `covers` or `[[moved]]` in `menu.toml`, run
+After you change `covers`, `[[moved]]` or `[[removed]]` in `menu.toml`, run
 `python3.11 menu_layout.py retired`. Put its output in `install.md` and update
 the tables in `moved.md`. The tests compare both pages with the menu.
 
@@ -59,5 +55,5 @@ the tables in `moved.md`. The tests compare both pages with the menu.
 This section documents the source-only build helper for contributors.
 
 Add or remove a script and its `[[tool]]` row in `menu.toml` together.
-Run `python3 menu_layout.py` with Python 3.11 or later. The generator checks
+Run `python3.11 menu_layout.py`. The generator checks
 the menu and computes hashes from source files without importing the scripts.
