@@ -36,13 +36,15 @@ Why this design:
     - The panel works only on the current master. Other masters keep their
       backgrounds.
     - Glyphs with an automatic layer, glyphs that are a base of one (also
-      through manual composites), glyphs with a locked master layer and glyphs
-      without a layer for the current master are skipped and counted. An
+      through manual composites), glyphs with a locked master layer or mask
+      and glyphs without a layer for the current master are skipped and counted. An
       automatic layer must never be notified: it would rebuild every automatic
       glyph. In a font with many recipes, most base letters are skipped.
     - FontLab clone() drops shape notes and names and the raw state and name of
       nodes. The script copies them back, except selection bits.
     - Only contours move. Components in the selection are not copied.
+
+Setup: App>=1.2.44 via Fly.
 
 How to use:
     Open a Glyph window. Select the contours. Run the script. Read the summary.
@@ -211,6 +213,7 @@ def plan_for(
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import ap
+    from fly.ap.masters.background.mask import find
 
     if layer.isMaskLayer or layer.isService:
         raise ValueError("Select contours on a body layer, not on a background.")
@@ -253,7 +256,11 @@ def plan_for(
         ):
             skipped.append(str(record.name))
             continue
-        if _valid(target.getMaskLayer(False)):
+        mask = find(target)
+        if mask is not None and mask.isLocked:
+            skipped.append(str(record.name))
+            continue
+        if mask is not None:
             replaced += 1
         else:
             created += 1

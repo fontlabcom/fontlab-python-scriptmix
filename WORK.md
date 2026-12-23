@@ -2,6 +2,52 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14b — 2026-12-23
+
+Checked all 166 menu scripts for `getMaskLayer`, `removeLayer` and
+`isMaskLayer`. The table covers all 21 matches in the original scripts.
+A FontLab 9.2 embedded view compares equal to its owner and shares its ID
+and name. Removing the view as a layer has no effect. Its automatic flag
+is false even when the owner is automatic.
+
+| Script | Result |
+| --- | --- |
+| Cleanup / Start From Scratch | Fixed. Clear embedded masks through App, keep owners in history, retain components on auxiliary deletion and invalidate Preview when mask identities change. |
+| Masters / Use Layer As Master | Fixed. Rename only separate masks, including ones hidden by an embedded mask. Refuse read-only targets. |
+| Masters / Layer Cleanup | Fixed. List embedded masks separately, distinguish ticks by kind and keep the owner when only its mask is ticked. |
+| Masters / Transform Background | Fixed. Request editable selection, check owner and mask flags, transform the view and notify the owner. |
+| Masters / Restore Backup Layer | Fixed. Count an embedded mask with the backup and retain its components for Undo. |
+| Masters / Copy Outline To Mask | Fixed. Skip a locked separate mask as well as a locked foreground. |
+| Masters / Selection To All Backgrounds | Fixed. Exclude locked separate masks during planning and recheck before replacement. |
+| Cleanup / Empty Layers | Correct. A nonempty mask keeps the auxiliary layer out of the deletion plan. Added a regression test. |
+| Anchors / Auto Cursive Attachment Get Sample | Correct. Refuses mask and service layers as samples. |
+| Components / Decompose Named Components | Correct. Excludes mask and service targets. |
+| Components / Set Component Locations | Correct. Excludes mask and service targets. |
+| Masters / Deliver Glyphs | Correct. Rejects mask and service layers. |
+| Masters / Display Next Layer | Correct. Cycles through foreground layers only. |
+| Masters / Display Previous Layer | Correct. Cycles through foreground layers only. |
+| Masters / Duplicate Current Layer | Correct. Clones the foreground with its embedded mask and excludes separate masks. |
+| Masters / Master Twins | Correct. Rejects mask sources and targets. |
+| Masters / Reorder Shapes | Correct. Filters mask and service layers from the foreground list. |
+| Masters / Selection Layer Navigator | Correct. Navigates foreground layers only. |
+| Masters / Set Intermediate Layer | Correct. Excludes masks from the layer scan. |
+| Masters / Show All Layers | Correct. Opens foreground layers only. |
+| Utilities / Magic Remover | Correct. Rejects mask sources and excludes masks from compatible masters. |
+
+Outside the menu, `varia/HT-Letterspacer-FL/src/htls_fontlab/service.py`
+uses `removeLayer` for rollback of real layers paired with clones. Correct
+for this audit.
+
+The four-part Scriptmix gate ran against App `84b21de` in a temporary
+copy with that App as its sibling. The baseline had 4,562 passes, 170
+failures from stale selection doubles and four skips. Updating those
+doubles for `editing`, `names_only` and `glyph_names` restored the earlier
+4,732 passes. The final run passed 4,759 tests with four skips.
+`python3.11 menu_layout.py` and Ruff 0.14.10 on changed Python files passed.
+The installer requires App 1.2.44. The test used its editable development
+build. Native history, save and reopen remain unverified. T06 reported a
+separate Redo naming problem even without a mask.
+
 ## Issue 280 T14a — 2026-12-23
 
 The [path table](CHANGELOG.md) covers all 31 moves. Of 28 same-path

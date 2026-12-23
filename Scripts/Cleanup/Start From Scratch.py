@@ -16,6 +16,7 @@ Use: Select glyphs, choose the scope and data, Preview, then Clear chosen data.
 Benefit: Several cleanup operations are recorded as one Undo step. Automatic
 layers and their bases are refused. Shared background mappings also refuse.
 Font-level guides stay; the guide option clears only guides on scoped layers.
+Setup: App>=1.2.44 via Fly.
 
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
@@ -27,6 +28,7 @@ from typing import Any
 
 import fly.ap.glyphs.catalog.model as catalog
 import fly.ap.core.history.glyphs as history  # noqa: PLR0402
+import fly.ap.masters.background.mask as masks
 import fly.ap.masters.inspect.model as masters  # noqa: PLR0402
 import fly.ap.core.scripting as scripting  # noqa: PLR0402
 
@@ -91,6 +93,13 @@ def fingerprint(package: Any, jobs: list[Job], options: set[str]) -> tuple:
                 str(glyph.name),
                 int(layer.id),
                 tuple(int(s.id) for s in layer.shapes),
+                tuple(
+                    (int(mask.id), tuple(int(s.id) for s in mask.shapes))
+                    for mask in (masks.embedded(layer), masks.separate(layer))
+                    if mask is not None
+                )
+                if "backgrounds" in options
+                else (),
                 len(layer.anchors),
                 len(layer.guidelines),
             )
@@ -116,19 +125,25 @@ def clean(
     sticker_type = sticker_kind() if "stickers" in options else None
     glyphs = list({str(glyph.name): glyph for glyph, _ in jobs}.values())
     doomed: dict[int, Job] = {}
+    embedded: list[Job] = []
     affected = {int(layer.id): layer for _, layer in jobs}
     for glyph, layer in jobs:
         if layer.autoLayer or layer.isLocked:
             raise ValueError(f"{glyph.name} · {layer.name}: automatic or locked layer.")
         if "auxiliary" in options and str(layer.name) not in package.masters:
             doomed[int(layer.id)] = (glyph, layer)
+        if "backgrounds" in options or int(layer.id) in doomed:
+            view = masks.embedded(layer)
+            if view is not None:
+                # The view shares its owner's id, so it cannot go in doomed.
+                embedded.append((glyph, view))
         for key, getter in (
-            ("backgrounds", layer.getMaskLayer),
-            ("images", layer.getImgLayer),
+            ("backgrounds", masks.separate),
+            ("images", lambda item: item.getImgLayer(False)),
         ):
             if key not in options:
                 continue
-            mapped = getter(False)
+            mapped = getter(layer)
             if mapped is None or mapped.isNull:
                 continue
             if mapped.autoLayer or mapped.isLocked:
@@ -138,11 +153,7 @@ def clean(
             for other in glyph.layers:
                 if other.isMaskLayer or other.isService or int(other.id) in affected:
                     continue
-                sibling = (
-                    other.getMaskLayer(False)
-                    if key == "backgrounds"
-                    else other.getImgLayer(False)
-                )
+                sibling = getter(other)
                 if (
                     sibling is not None
                     and not sibling.isNull
@@ -172,7 +183,7 @@ def clean(
         carriers.extend(edited or kept[:1])
     retained = [
         obj
-        for _, layer in [*jobs, *doomed.values()]
+        for _, layer in [*jobs, *doomed.values(), *embedded]
         for shape in layer.shapes
         for obj in history.component_history(shape)
     ]
@@ -208,6 +219,9 @@ def clean(
         if "groups" in options:
             package.checkInitHistoryState(0)
             package.kerningContainer().checkInitHistoryState(0)
+        for glyph, view in embedded:
+            if int(view.id) not in doomed:
+                masks.remove(glyph, view)
         for glyph, layer in jobs:
             if int(layer.id) in doomed:
                 continue
@@ -241,7 +255,10 @@ def clean(
             for name, value in changes.items():
                 package.kerning(master).groups[name] = value
         for glyph, layer in doomed.values():
-            glyph.removeLayer(layer)
+            if layer.isMaskLayer:
+                masks.remove(glyph, layer)
+            else:
+                glyph.removeLayer(layer)
 
     def read_back() -> list[str]:
         missed = []
@@ -249,7 +266,9 @@ def clean(
             if int(layer.id) in doomed:
                 continue
             bad = (
-                "anchors" in options
+                "backgrounds" in options
+                and masks.find(layer) is not None
+                or "anchors" in options
                 and bool(layer.anchors)
                 or "guides" in options
                 and bool(layer.guidelines)

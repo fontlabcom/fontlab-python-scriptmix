@@ -4,8 +4,8 @@
 
 What it does:
     Fonts collect masks, backups, alternates and experiment layers. The
-    panel lists every non-master layer of the selected glyphs with its kind
-    and contour count. Tick rows one by one, or tick a whole kind with one
+    panel lists extra layers and embedded masks with their kind and contour
+    count. Tick rows one by one, or tick a whole kind with one
     button. "Delete Ticked" removes the ticked layers.
 
 How it works:
@@ -19,8 +19,8 @@ How it works:
     runs in one Undo step through the shared module fly.ap.core.history.glyphs. FontLab
     records the step only for layers plus their glyph, so the notification
     holds a layer that stays: the body layer of a deleted mask, else the
-    first master layer. The script then checks by layer id that every
-    ticked layer is gone.
+    first master layer. The script then checks that each ticked layer is
+    gone and each ticked embedded mask has cleared.
 
 Why this design:
     - Nothing is ticked at the start. A delete is explicit.
@@ -31,8 +31,8 @@ Why this design:
       through manual composites) are listed but cannot be ticked. A
       notification there makes FontLab rebuild the automatic glyphs, and
       Undo does not restore them.
-    - A deleted body layer leaves its mask. The mask has its own row: tick
-      both to remove both.
+    - Deleting a layer removes its embedded mask too. A separate mask
+      stays unless you tick its row. Ticking only a mask keeps its layer.
     - The components of the deleted layers (shape, shape data, builder) are
       read before the edit and retained in the notification. The deletion
       is recorded as one Undo step. Edit > Undo of removed components depends
@@ -42,6 +42,8 @@ Why this design:
       font mapping first. This panel is for mixed cleanup of a selection.
     - Delete discloses queued ids and their possible date changes. The panel
       binds to the font that was current when it opened.
+
+Setup: App>=1.2.44 via Fly.
 
 How to use:
     Select glyphs in the Font window (Select All for the whole font). Run
@@ -119,6 +121,7 @@ def survey(
     layer, the shown layer.
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
+    import fly.ap.masters.background.mask as masks
 
     entries: list[Entry] = []
     for name in names:
@@ -129,15 +132,21 @@ def survey(
         active = glyph.updateActiveLayer(False)
         shown = int(active.id) if active is not None and not active.isNull else None
         for layer in glyph.layers:
-            what = kind(layer, masters)
-            if what is None:
-                continue
             note = ""
             if reason:
                 note = f"{reason} (kept)"
             elif layer.isLocked:
                 note = "locked layer (kept)"
-            elif int(layer.id) == shown:
+            view = masks.embedded(layer)
+            if view is not None and not str(layer.name).startswith(TEMP_PREFIX):
+                label = f"mask.{layer.name}"
+                if masks.separate(layer) is not None:
+                    label += " (embedded)"
+                entries.append(Entry(glyph, view, label, "mask", _contours(view), note))
+            what = kind(layer, masters)
+            if what is None:
+                continue
+            if not note and int(layer.id) == shown:
                 note = "shown layer (kept)"
             entries.append(
                 Entry(glyph, layer, str(layer.name), what, _contours(layer), note)
@@ -153,12 +162,14 @@ def undo_layers(glyph: Any, doomed: set[int], masters: Sequence[str]) -> list[An
     else the first master layer that stays. ``doomed`` holds layer ids.
     Raise ValueError when no such layer is left.
     """
+    import fly.ap.masters.background.mask as masks
+
     found = []
     for layer in glyph.layers:
         if int(layer.id) in doomed or layer.isMaskLayer or layer.autoLayer:
             continue
-        mask = layer.getMaskLayer(False)
-        if mask is not None and not mask.isNull and int(mask.id) in doomed:
+        mask = masks.separate(layer)
+        if mask is not None and int(mask.id) in doomed:
             found.append(layer)
     if not found:
         for master in masters:
@@ -185,6 +196,7 @@ def delete_layers(
     ``{"layers", "glyphs", "deleted", "mismatches"}``.
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
+    import fly.ap.masters.background.mask as masks
 
     kept = [f"{e.glyph.name}/{e.name}: {e.note}" for e in entries if e.note]
     if kept:
@@ -199,33 +211,45 @@ def delete_layers(
             "mismatches": [],
         }
     glyphs = list({str(e.glyph.name): e.glyph for e in entries}.values())
-    doomed = {int(e.layer.id) for e in entries}
-    carriers = [
-        layer for glyph in glyphs for layer in undo_layers(glyph, doomed, masters)
+    whole = [e for e in entries if not masks.is_view(e.layer)]
+    doomed = {int(e.layer.id) for e in whole}
+    # A deleted owner takes its embedded mask with it.
+    inside = [
+        e for e in entries if masks.is_view(e.layer) and int(e.layer.id) not in doomed
     ]
+    carriers = {int(e.layer.id): masks.owner(e.layer) for e in inside}
+    for glyph in {str(e.glyph.name): e.glyph for e in whole}.values():
+        for layer in undo_layers(glyph, doomed, masters):
+            carriers[int(layer.id)] = layer
     # Read before any removal: a builder read after detachment can be too late (fl#7641).
     retain = [
         obj
-        for e in entries
-        for shape in e.layer.shapes
+        for e in [*whole, *inside]
+        for shape in [*e.layer.shapes, *masks.embedded_shapes(e.layer)]
         for obj in history.component_history(shape)
     ]
     labels = [f"{e.glyph.name}/{e.name}" for e in entries]  # read before the layers go
 
     def mutate() -> None:
-        for entry in entries:
+        for entry in inside:
+            masks.remove(entry.glyph, entry.layer)
+        for entry in whole:
             entry.glyph.removeLayer(entry.layer)
 
     def read_back() -> list[str]:
         return [
             f"{e.glyph.name}: layer '{e.name}' is still there"
-            for e in entries
+            for e in whole
             if int(e.layer.id) in {int(x.id) for x in e.glyph.layers}
+        ] + [
+            f"{e.glyph.name}: '{e.name}' is still there"
+            for e in inside
+            if masks.embedded(masks.owner(e.layer)) is not None
         ]
 
     done = history.commit(
         TITLE,
-        carriers,
+        list(carriers.values()),
         glyphs,
         mutate,
         operation="geometry",
@@ -427,12 +451,13 @@ def panel_type() -> type:
             """Delete the ticked layers, read from a fresh survey. One Undo step."""
             import fly.ap.core.edit_guards as result_guards
 
-            wanted = {(int(e.glyph.id), int(e.layer.id)) for e in self.ticked()}
+            # A mask view and its owner have the same id.
+            wanted = {(int(e.glyph.id), int(e.layer.id), e.kind) for e in self.ticked()}
             try:
                 fresh = [
                     e
                     for e in self.plan()
-                    if (int(e.glyph.id), int(e.layer.id)) in wanted
+                    if (int(e.glyph.id), int(e.layer.id), e.kind) in wanted
                 ]
                 if len(fresh) != len(wanted):
                     raise ValueError(

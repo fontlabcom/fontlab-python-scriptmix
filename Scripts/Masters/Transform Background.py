@@ -10,12 +10,11 @@ What it does:
 
 How it works:
     The background of a FontLab layer is its mask layer. The script finds it
-    with getMaskLayer(False), so it never creates a background. Layers without
-    one are skipped. It then applies one transform to the mask layer: contours,
-    components and anchors move together. Metrics and guides of the mask stay.
-    FontLab rounds the result as set in the preferences. One notification
-    covers
-    all backgrounds: one Undo step per click.
+    through App and skips layers without a background. The transform moves
+    contours, components and any anchors belonging to a separate mask.
+    Foreground anchors, metrics and guides stay put. Locked and automatic
+    layers are refused. FontLab rounds the result as set in the preferences.
+    One Undo step covers all backgrounds changed by a click.
 
 Why this design:
     - One panel replaces the two Glyphs scripts. It stays open, so you can
@@ -31,6 +30,8 @@ Why this design:
       one-step write.
     - Zero, negative, empty and non-finite scale values are refused. A scale of
       0 would destroy the background; a negative scale would mirror it.
+
+Setup: App>=1.2.44 via Fly.
 
 How to use:
     Select glyphs in the Font window, or open a Glyph window. Type a number.
@@ -93,10 +94,11 @@ def transform_backgrounds(
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import qt
+    from fly.ap.masters.background.mask import find, owner
     from fly.ap.masters.layers.selection import capture
     from fly.ap.core.scripting import current_package
 
-    selection = capture(monotonic() + DEADLINE_SECONDS)
+    selection = capture(monotonic() + DEADLINE_SECONDS, editing=True)
     package = current_package()
     if package is None or not selection.occurrences:
         raise ValueError("Select a glyph first.")
@@ -104,12 +106,21 @@ def transform_backgrounds(
     owners: dict[int, Any] = {}
     for item in selection.occurrences:
         layer = item.layer
-        if layer.isMaskLayer or layer.isService or layer.autoLayer:
+        if layer.isMaskLayer or layer.isService:
             raise ValueError(
                 f"Layer '{item.layer_name}' of '{item.glyph_name}' is not a body layer."
             )
-        mask = layer.getMaskLayer(False)
-        if mask is None or mask.isNull or not mask.isValid:
+        mask = find(layer)
+        if (
+            layer.isLocked
+            or layer.autoLayer
+            or (mask is not None and (mask.isLocked or mask.autoLayer))
+        ):
+            raise ValueError(
+                f"Layer '{item.layer_name}' of '{item.glyph_name}' or its background "
+                "is locked or automatic."
+            )
+        if mask is None:
             continue
         masks.setdefault(int(mask.id), mask)
         owners.setdefault(item.glyph_id, item.glyph)
@@ -127,7 +138,7 @@ def transform_backgrounds(
 
     _done = history.commit(
         f"{action} background",
-        list(masks.values()),
+        [owner(mask) for mask in masks.values()],
         list(owners.values()),
         mutate,
         operation="geometry",

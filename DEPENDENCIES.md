@@ -8,10 +8,9 @@ Only conditional installer requirements use `packaging==26.3` in an external uv-
 
 ## Current source requirements
 
-Current scripts require `fontlab-fontlabapp>=1.2.0` because they import the
-domain module layout introduced in App 1.2.0. Use matching 1.2.0 package-set
-artifacts and the current README installation and testing instructions. Native
-qualification remains separate. The per-feature version labels, old setup
+The menu requires `fontlab-fontlabapp>=1.2.44` for embedded masks and
+editable layer selection. Follow the README for installation and tests.
+Native qualification remains separate. The per-feature version labels, old setup
 recipes and release acceptance records below are historical; they are not
 installation instructions or acceptance for the current menu.
 

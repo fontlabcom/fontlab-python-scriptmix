@@ -12,7 +12,6 @@ planning numbers, the refusal paths, the clone repair and the Undo shape (one
 notified list, no auto layer). They do not prove native FontLab behaviour.
 """
 
-from conftest import app_names_used, app_namespace, check_real_app_names
 import ast
 import dataclasses
 import importlib.util
@@ -24,6 +23,8 @@ from types import SimpleNamespace as NS
 from typing import Any, ClassVar
 
 import pytest
+from _embedded_masks import embed
+from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = {
@@ -740,6 +741,7 @@ def world(monkeypatch: pytest.MonkeyPatch, real_app: Any) -> World:
             "guides",
             "history",
             "masters",
+            "masters.background.mask",
             "edit_guards",
             "metrics_panel",
             "selection_panel",
@@ -988,6 +990,14 @@ def test_mask_survey_when_mask_holds_component_then_counted_and_shown(
     assert (row.mask_now, row.mask_components, row.mask_after) == (1, 1, 1)
     panel = module.panel_type()(None)
     assert panel.table.texts(0) == ["g · Light", "1", "1 + 1 component", "1"]
+
+
+def test_mask_survey_when_separate_mask_locked_then_skips(world: World) -> None:
+    module = load("Copy Outline To Mask")
+    package = mask_font(world)
+    package.findName("a").layer("mask.Light").isLocked = True
+    (row,) = module.survey(package, ["a"], ["Light"], True, world.facts())
+    assert "locked" in row.note
 
 
 def test_mask_survey_when_locked_or_missing_then_note(world: World) -> None:
@@ -1518,6 +1528,23 @@ def test_restore_when_applied_and_delete_then_master_restored_backup_and_its_mas
     assert removed == ["mask." + stamp, stamp], "mask first, then the backup"
 
 
+def test_restore_when_mask_embedded_then_delete_once_and_retain_components(
+    world: World,
+) -> None:
+    module = load("Restore Backup Layer")
+    package = backup_font(world)
+    glyph = package.findName("n")
+    stamp = "Light@ 10:00:00, 21/10/26"
+    glyph.layers.remove(glyph.layer("mask." + stamp))
+    accent = Shape(component="grave")
+    embed(glyph, glyph.layer(stamp), [accent])
+    facts = world.facts()
+    result = module.restore(module.survey(package, ["n"], stamp, facts), True, facts)
+    assert result["deleted"] == 1 and not result["mismatches"]
+    assert [layer.name for layer in glyph.layers] == ["Light", "Bold"]
+    assert world.notifications()[0][1][0] is accent
+
+
 def test_restore_when_backup_is_shown_then_kept_and_counted(world: World) -> None:
     module = load("Restore Backup Layer")
     package = backup_font(world)
@@ -1666,6 +1693,82 @@ def test_cleanup_survey_when_listed_then_kinds_counts_notes_exact(world: World) 
         ("b", "Bold@ x", "backup", 0, "shown layer (kept)"),
         ("c", "Old", "other", 0, "base of auto ccedilla (kept)"),
     ]
+
+
+def test_cleanup_when_masks_ticked_then_only_views_clear(world: World) -> None:
+    glyph = Glyph("a", {"Light": {}, "Light@ 1": {}, "Sketch": {"locked": True}})
+    auto = Glyph("b", {"Light": {"auto": True}})
+    world.use([glyph, auto])
+    for owner in [*glyph.layers, *auto.layers]:
+        embed(owner.glyph, owner, [Shape([square(0, 0, 1, 1)])])
+    panel = load("Layer Cleanup").panel_type()()
+    assert panel.table.all_texts() == [
+        ["a", "mask.Light", "mask", "1"],
+        ["a", "mask.Light@ 1", "mask", "1"],
+        ["a", "Light@ 1", "backup", "0"],
+        ["a", "mask.Sketch", "mask", "locked layer (kept)"],
+        ["a", "Sketch", "other", "locked layer (kept)"],
+        ["b", "mask.Light", "mask", "has auto layers (kept)"],
+    ]
+    panel.kind_buttons["mask"].press()
+    panel.apply_button.press()
+    assert panel.last_result["deleted"] == ["a/mask.Light", "a/mask.Light@ 1"]
+    assert panel.last_result["mismatches"] == []
+    assert [layer.hasEmbeddedMask for layer in glyph.layers] == [False, False, True]
+    assert auto.active.hasEmbeddedMask
+    assert all(
+        x is y
+        for x, y in zip(world.history[0][1], [*glyph.layers[:2], glyph], strict=True)
+    )
+
+
+def test_cleanup_when_masks_coexist_then_distinct_rows_and_one_carrier(
+    world: World,
+) -> None:
+    glyph = Glyph("a", {"Light": {}, "Bold": {}, "mask.Bold": {}})
+    world.use([glyph])
+    owner = glyph.layer("Bold")
+    glyph.layer("mask.Bold").getMaskLayer = lambda create: owner
+    embed(glyph, owner, [Shape()])
+    panel = load("Layer Cleanup").panel_type()()
+    assert [row.name for row in panel.entries] == ["mask.Bold (embedded)", "mask.Bold"]
+    panel.kind_buttons["mask"].press()
+    panel.apply_button.press()
+    assert panel.last_result["mismatches"] == []
+    assert [x.name for x in glyph.layers] == ["Light", "Bold"]
+    assert not owner.hasEmbeddedMask and notified_names(world) == [["Bold", "a"]]
+
+
+def test_cleanup_when_mask_disappears_then_tick_never_deletes_owner(
+    world: World,
+) -> None:
+    glyph = Glyph("a", {"Light": {}, "Sketch": {}})
+    world.use([glyph])
+    owner = glyph.layer("Sketch")
+    embed(glyph, owner, [Shape()])
+    panel = load("Layer Cleanup").panel_type()()
+    panel.kind_buttons["mask"].press()
+    owner.clearMask()
+    panel.apply_button.press()
+    assert "layers changed" in panel.status.text
+    assert glyph.layer("Sketch") is owner and not world.history
+
+
+@pytest.mark.parametrize("both", [False, True])
+def test_cleanup_when_backup_deleted_then_mask_component_retained_once(
+    world: World, both: bool
+) -> None:
+    module = load("Layer Cleanup")
+    glyph = Glyph("a", {"Light": {}, "Light@ 1": {}})
+    package = world.use([glyph])
+    embed(glyph, glyph.layer("Light@ 1"), [Shape(component="b")])
+    entries = module.survey(package, ["a"], package.masters, world.facts())
+    assert [e.kind for e in entries] == ["mask", "backup"]
+    result = module.delete_layers(
+        entries if both else entries[1:], package.masters, world.facts()
+    )
+    assert result["mismatches"] == [] and glyph.layers == [glyph.active]
+    assert notified_names(world) == [["shape:b", "data:b", "builder:b", "Light", "a"]]
 
 
 def test_delete_layers_when_applied_then_one_step_and_ids_gone(world: World) -> None:
@@ -1930,6 +2033,15 @@ def test_is_empty_auxiliary_when_mask_holds_data_then_layer_kept(
     )
     jobs, _ = module.plan(package, ["a"], world.facts())
     assert [x.name for _, x in jobs] == ["Light@ 1"]
+
+
+def test_empty_layers_keeps_auxiliary_with_embedded_shapes(world: World) -> None:
+    module = load("Empty Layers")
+    package = empty_font(world)
+    glyph = package.findName("a")
+    embed(glyph, glyph.layer("Spare"), [Shape(component="b")])
+    jobs, _ = module.plan(package, ["a"], world.facts())
+    assert [layer.name for _, layer in jobs] == ["Light@ 1"]
 
 
 def test_plan_when_selection_then_jobs_and_skips_exact(world: World) -> None:

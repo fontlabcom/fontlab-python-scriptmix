@@ -46,17 +46,32 @@ def test_backlog_when_a_port_exists_then_its_row_is_not_unported():
                 assert not status.startswith("Unported"), menu
 
 
-def test_app_floor_when_installed_then_installer_minimum_is_satisfied():
-    from importlib.metadata import version
+def test_app_floor_matches_mask_scripts_and_installed_app():
+    import json
+    from importlib.metadata import distribution
 
     from packaging.requirements import Requirement
+    from packaging.version import Version
 
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())
     dependencies = project["tool"]["fontlab-install"]["dependencies"]
     (app,) = [
         Requirement(dep) for dep in dependencies if dep.startswith("fontlab-fontlabapp")
     ]
-    assert version(app.name) in app.specifier
+    assert str(app.specifier) == ">=1.2.44"
+    dist = distribution(app.name)
+    installed = Version(dist.version)
+    # Test the matching editable source before its first release.
+    if installed.is_devrelease and installed.release == (1, 2, 44):
+        origin = json.loads(dist.read_text("direct_url.json") or "{}")
+        assert origin.get("dir_info", {}).get("editable")
+    else:
+        assert installed in app.specifier
+    for path in (ROOT / "Scripts").rglob("*.py"):
+        source = path.read_text()
+        if "fly.ap.masters.background.mask" in source:
+            doc = ast.get_docstring(ast.parse(source)) or ""
+            assert f"Setup: App{app.specifier}" in doc, path
 
 
 PROCESS_WORDS = (

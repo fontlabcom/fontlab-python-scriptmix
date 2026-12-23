@@ -2,6 +2,16 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14b — Embedded masks and protected layers
+
+- Start From Scratch and Layer Cleanup clear embedded backgrounds without
+  removing their foregrounds. Use Layer As Master and Restore Backup Layer
+  keep embedded masks with their owners.
+- Transform Background refuses read-only selections. Copy Outline To Mask
+  and Selection To All Backgrounds skip locked separate masks.
+- The menu requires App 1.2.44. The [mask audit](WORK.md) covers all 21
+  matching scripts. The source suite passed 4,759 tests with four skips.
+
 ## 2026-12-23 — Issue 280 T14a — Demo scripts
 
 Scriptmix now has 166 tools in 14 categories. These 31 launchers moved to

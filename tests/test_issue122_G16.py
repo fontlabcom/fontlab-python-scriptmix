@@ -770,7 +770,8 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Install selected-layer capture over the local native fakes."""
     import fly.ap.masters.layers.selection as selection
 
-    def capture(deadline: float) -> Any:
+    def capture(deadline: float, *, editing: bool) -> Any:
+        assert editing is True
         rows = [
             NS(
                 package=native_world.package,
@@ -1127,7 +1128,7 @@ def test_auxiliary_editor_layer_uses_exact_selected_occurrence(
     monkeypatch.setattr(
         selection,
         "capture",
-        lambda deadline: NS(
+        lambda deadline, *, editing: NS(
             occurrences=(NS(package=world.package, glyph=glyph, layer=layer),)
         ),
     )
@@ -1172,7 +1173,9 @@ def test_mixed_editor_layers_do_not_edit_cross_product(
         )
         for name, master in (("A", "Light"), ("B", "Bold"))
     )
-    monkeypatch.setattr(selection, "capture", lambda deadline: NS(occurrences=rows))
+    monkeypatch.setattr(
+        selection, "capture", lambda deadline, *, editing: NS(occurrences=rows)
+    )
     panel = load("Reflect Horizontally")["main"]()
     press(panel)
     assert world.notifications()[0][2] == ["A/Light", "B/Bold", "A", "B"]
@@ -1236,7 +1239,7 @@ def test_overlap_auxiliary_own_master_angle(
     monkeypatch.setattr(
         selection,
         "capture",
-        lambda deadline: NS(
+        lambda deadline, *, editing: NS(
             occurrences=(NS(package=world.package, glyph=glyph, layer=layer),)
         ),
     )
@@ -1260,7 +1263,7 @@ def test_overlap_unassociated_layer_is_refused(
     monkeypatch.setattr(
         selection,
         "capture",
-        lambda deadline: NS(
+        lambda deadline, *, editing: NS(
             occurrences=(NS(package=world.package, glyph=glyph, layer=layer),)
         ),
     )

@@ -43,6 +43,8 @@ Why this design:
       The restore is recorded as one Undo step. Edit > Undo of removed
       components depends on FontLab (fl#7641).
 
+Setup: App>=1.2.44 via Fly.
+
 How to use:
     Make backups with "Duplicate Current Layer". Later select the glyphs in
     the Font window. Run the script, choose the backup, tick "Delete the
@@ -78,7 +80,7 @@ class Job:
     """One glyph: its backup layer, its master layer and the plan.
 
     ``note`` is empty for a glyph that will be restored; else it says why
-    the glyph is skipped. ``mask`` is the mask layer of the backup, or None.
+    the glyph is skipped. ``mask`` is the separate mask of the backup, or None.
     """
 
     glyph: Any
@@ -188,10 +190,11 @@ def has_metrics_link(layer: Any) -> bool:
 
 def _plan(glyph: Any, backup: Any, masters: Sequence[str], reason: str) -> Job:
     """Plan one glyph. ``reason`` is the geometry refusal of the glyph, or ""."""
+    from fly.ap.masters.background.mask import separate
+
     master = backup_master(str(backup.name), masters) or ""
     target = glyph.findLayer(master) if master else None
-    mask = backup.getMaskLayer(False)
-    mask = mask if _valid(mask) else None
+    mask = separate(backup)
     if not _valid(target):
         return Job(
             glyph, backup, master, None, mask, 0, 0, 0, 0, note="no master layer"
@@ -281,6 +284,7 @@ def restore(jobs: Sequence[Job], delete: bool, facts: Any) -> dict[str, Any]:
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import qt
+    from fly.ap.masters.background.mask import embedded_shapes
 
     todo = [j for j in jobs if not j.note]
     if not todo:
@@ -312,7 +316,7 @@ def restore(jobs: Sequence[Job], delete: bool, facts: Any) -> dict[str, Any]:
     retain = [
         obj
         for _, layer, _ in doomed
-        for shape in layer.shapes
+        for shape in [*layer.shapes, *embedded_shapes(layer)]
         for obj in history.component_history(shape)
     ]
 

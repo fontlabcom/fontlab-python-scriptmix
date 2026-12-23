@@ -120,7 +120,7 @@ def host(monkeypatch: Any) -> Any:
     stub(
         monkeypatch,
         "fly.ap.masters.layers.selection",
-        capture=lambda deadline: selection,
+        capture=lambda deadline, *, editing=False, names_only=False: selection,
     )
     stub(
         monkeypatch,

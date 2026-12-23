@@ -18,6 +18,7 @@ from types import SimpleNamespace as NS
 from typing import Any, ClassVar
 
 import pytest
+from _embedded_masks import embed
 from _figure_settings_support import settings_factory
 from _wp05_outline_routes import route_path
 from _message_box_support import assert_owned_message, message_box_type
@@ -1521,7 +1522,10 @@ def test_reset_groups_keeps_feature_classes(components: Any) -> None:
     assert len(w.notifications()) == 1 and w.notifications()[0][4] == (True,)
 
 
-def test_reset_auxiliary_removal_keeps_master_carrier(components: Any) -> None:
+@pytest.mark.parametrize("with_view", [False, True])
+def test_reset_auxiliary_removal_keeps_master_carrier(
+    components: Any, with_view: bool
+) -> None:
     w = components
     glyph = add_glyph(w, "A")
     auxiliary = glyph.findLayerCreate("Light@ backup")
@@ -1529,12 +1533,90 @@ def test_reset_auxiliary_removal_keeps_master_carrier(components: Any) -> None:
     auxiliary.isMaskLayer = auxiliary.isService = auxiliary.isLocked = False
     auxiliary.getMaskLayer = auxiliary.getImgLayer = lambda create: None
     glyph.removeLayer = lambda layer: glyph.by_master.pop(layer.name)
+    if with_view:
+        component = Shape(w, "a")
+        embed(glyph, auxiliary, [component])
     ns = load(PATHS[0])
     jobs = ns["scope"](w.package, ["A"], False, True)
     assert len(jobs) == 2
     ns["clean"](w.package, jobs, {"auxiliary"})
     assert glyph.findLayer("Light@ backup") is None
-    assert w.notifications()[0][3] == [glyph.layers[0], glyph]
+    objects = w.notifications()[0][3]
+    assert objects[-2:] == [glyph.layers[0], glyph]
+    if with_view:
+        assert objects[0] is component
+    else:
+        assert len(objects) == 2
+
+
+def test_reset_when_mask_added_after_preview_then_plan_changes(components: Any) -> None:
+    w = components
+    glyph = add_glyph(w, "A")
+    layer = glyph.layers[0]
+    fingerprint = load(PATHS[0])["fingerprint"]
+    args = w.package, [(glyph, layer)], {"backgrounds"}
+    before = fingerprint(*args)
+    embed(glyph, layer, [Shape(w)])
+    assert fingerprint(*args) != before
+
+
+@pytest.mark.parametrize("single", [True, False])
+def test_reset_embedded_background_keeps_owner(components: Any, single: bool) -> None:
+    w = components
+    glyph = add_glyph(w, "A")
+    if single:
+        del glyph.by_master["Bold"]
+    layer = glyph.layers[0]
+    layer.anchors = ["top"]
+    outline = layer.add(Shape(w))
+    component = Shape(w, "a")
+    embed(glyph, layer, [component])
+    clean = load(PATHS[0])["clean"]
+    assert clean(w.package, [(glyph, layer)], {"backgrounds"}) == 1
+    assert layer.getMaskLayer(False) is None
+    assert glyph.layers[0] is layer
+    assert layer.shapes == [outline] and layer.anchors == ["top"]
+    assert len(w.notifications()) == 1
+    objects = w.notifications()[0][3]
+    assert component in objects and objects[-2] is layer and objects[-1] is glyph
+
+
+@pytest.mark.parametrize("flag", ["autoLayer", "isLocked"])
+def test_reset_embedded_background_refuses_protected_owner(
+    components: Any, flag: str
+) -> None:
+    w = components
+    glyph = add_glyph(w, "A")
+    for layer in glyph.layers:
+        embed(glyph, layer)
+    setattr(glyph.layers[-1], flag, True)
+    jobs = [(glyph, layer) for layer in glyph.layers]
+    with pytest.raises(ValueError, match="automatic or locked"):
+        load(PATHS[0])["clean"](w.package, jobs, {"backgrounds"})
+    assert all(layer.hasEmbeddedMask for layer in glyph.layers)
+    assert not w.notifications()
+
+
+@pytest.mark.parametrize("with_view", [False, True])
+def test_reset_separate_background_removes_only_masks(
+    components: Any, with_view: bool
+) -> None:
+    w = components
+    glyph = add_glyph(w, "A")
+    layer = glyph.layers[0]
+    mask = glyph.findLayerCreate("mask.Light")
+    mask.id, mask.isLocked = id(mask), False
+    mask.isMaskLayer = mask.isService = True
+    layer.getMaskLayer = lambda create: glyph.findLayer(mask.name)
+    glyph.removeLayer = lambda item: glyph.by_master.pop(item.name)
+    if with_view:
+        layer.glyph = glyph
+        mask.getMaskLayer = lambda create: layer
+        embed(glyph, layer, [Shape(w)])
+    load(PATHS[0])["clean"](w.package, [(glyph, layer)], {"backgrounds"})
+    assert layer.getMaskLayer(False) is None
+    assert glyph.layers[0] is layer
+    assert w.notifications()[0][3] == [layer, glyph]
 
 
 def test_reset_shared_mask_scope_refuses(components: Any) -> None:

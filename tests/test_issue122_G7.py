@@ -361,7 +361,9 @@ def world(monkeypatch: Any, real_app: Any) -> Any:
     def dependency_values(package: Any) -> tuple:
         return state.records
 
-    def capture(deadline: float) -> Any:
+    def capture(
+        deadline: float, *, editing: bool = False, names_only: bool = False
+    ) -> Any:
         return NS(context=state.context, occurrences=state.occurrences)
 
     for mod, name, fake in [

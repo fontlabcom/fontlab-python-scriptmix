@@ -39,6 +39,8 @@ Why this design:
     - Apply discloses queued ids and their possible date changes. The panel
       binds to the font that was current when it opened.
 
+Setup: App>=1.2.44 via Fly.
+
 How to use:
     Select glyphs in the Font window. Run the script. Choose the current
     master or all masters, and the mode. Check the table. Press Copy. The
@@ -147,6 +149,7 @@ def survey(
     geometry policy refuses, locked layer, no outline.
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
+    from fly.ap.masters.background.mask import find
 
     rows: list[Row] = []
     for name in names:
@@ -166,7 +169,7 @@ def survey(
                 note = "auto layer (skipped)"
             elif reason:
                 note = f"{reason} (skipped)"
-            elif layer.isLocked:
+            elif layer.isLocked or getattr(find(layer), "isLocked", False):
                 note = "locked layer (skipped)"
             outline = contours_in(outline_shapes(layer)) if not note else 0
             if not note and not outline:

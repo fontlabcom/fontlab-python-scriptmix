@@ -26,9 +26,13 @@ def fake_catalog(*, deadline: float | None = None) -> Any:
     return fake_catalog.result
 
 
-def fake_selection(deadline: float) -> LayerSelection:
+def fake_selection(
+    deadline: float, *, editing: bool = False, names_only: bool = False
+) -> LayerSelection:
     """Require the native selection deadline instead of hiding missing arguments."""
-    fake_selection.calls.append(((), {"deadline": deadline}))
+    fake_selection.calls.append(
+        ((), {"deadline": deadline, "editing": editing, "names_only": names_only})
+    )
     return fake_selection.result
 
 
@@ -74,7 +78,10 @@ def install_captures(
     import fly.ap.masters.layers.selection as selection  # noqa: PLR0402 - native facade
 
     fake_catalog.result, fake_catalog.calls = NS(rows=rows), []
-    fake_selection.result, fake_selection.calls = NS(occurrences=occurrences), []
+    fake_selection.result = LayerSelection(
+        (), occurrences, glyph_names=tuple(row.glyph_name for row in occurrences)
+    )
+    fake_selection.calls = []
     for module, fake in ((catalog, fake_catalog), (selection, fake_selection)):
         assert inspect.signature(module.capture) == inspect.signature(fake), (
             "Keep App call contracts"
@@ -182,7 +189,11 @@ def test_capture_current_font_and_selection(monkeypatch: pytest.MonkeyPatch) -> 
         "Give every capture a deadline"
     )
     assert fake_catalog.calls[0][1]["deadline"] == 12.0, "Fresh first catalog budget"
-    assert fake_selection.calls[0][1]["deadline"] == 13.0, "Fresh selection budget"
+    assert fake_selection.calls[0][1] == {
+        "deadline": 13.0,
+        "editing": False,
+        "names_only": True,
+    }
     assert fake_catalog.calls[1][1]["deadline"] == 14.0, "Fresh second catalog budget"
 
 
@@ -342,7 +353,7 @@ def test_panel_preview_save_error_and_close(
     assert chooser.flags == 0x42003 and chooser.events[-2:] == ["flags", "show"]
     assert len(panel._connections) == 4, "Three buttons and one owned file chooser"
     if clear_selection:
-        fake_selection.result = NS(occurrences=())
+        fake_selection.result = LayerSelection((), ())
     selection_reads = len(fake_selection.calls)
     chooser.file_slot(str(tmp_path / "full.enc"))
     assert len(fake_selection.calls) == selection_reads, (

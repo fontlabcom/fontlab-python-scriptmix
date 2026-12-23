@@ -255,7 +255,15 @@ class World:
         selection = ModuleType("fly.ap.masters.layers.selection")
         self.capture_error: Exception | None = None
 
-        def capture(deadline: float) -> Any:
+        def capture(
+            deadline: float, *, editing: bool = False, names_only: bool = False
+        ) -> Any:
+            if editing and any(
+                getattr(row, "read_only", False) for row in self.occurrences
+            ):
+                raise ValueError(
+                    "The displayed layer is an instance, locked or automatic."
+                )
             if self.capture_error is not None:
                 raise self.capture_error
             return NS(
@@ -329,7 +337,14 @@ SCRIPTING_FAKES = (
     "close_script_dialog",
     "show_script_dialog",
 )
-APP_MODULES = ("guides", "history", "masters", "edit_guards", "contour_copy")
+APP_MODULES = (
+    "guides",
+    "history",
+    "masters",
+    "edit_guards",
+    "contour_copy",
+    "masters.background.mask",
+)
 
 
 @pytest.fixture
@@ -743,6 +758,33 @@ def test_run_when_promoting_then_names_swap_masks_follow_and_one_notification(
     assert glyph.history == [0] and master.history == [0]
 
 
+@pytest.mark.parametrize("with_masks", [False, True])
+def test_run_when_masks_embedded_then_only_real_layers_are_renamed(
+    world: World, with_masks: bool
+) -> None:
+    from _embedded_masks import embed
+
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, master, chosen = master_glyph(world, with_masks=with_masks)
+    for layer in (master, chosen):
+        if with_masks:
+            layer.masks[True].masks[True] = layer
+        embed(glyph, layer)
+
+    module.run()
+
+    expected = [f"Regular@ {STAMP}", "Regular"]
+    if with_masks:
+        expected += [f"mask.Regular@ {STAMP}", "mask.Regular"]
+    assert [layer.name for layer in glyph.layers] == expected
+    for layer in (master, chosen):
+        view = layer.getMaskLayer(False)
+        assert view.ownerLayer is layer and view.name == layer.name and view.shapes
+    ((_, objects),) = world.notifier.calls
+    assert {id(obj) for obj in objects} == {id(obj) for obj in [*glyph.layers, glyph]}
+
+
 def test_run_when_rename_fails_midway_then_old_names_restored(world: World) -> None:
     module = load("Use Layer As Master")
     fixed_clock(module)
@@ -783,6 +825,8 @@ def test_run_when_fontlab_keeps_old_name_then_runtime_error_and_restore(
             "locked",
         ),
         (lambda g, m, c: setattr(m, "autoLayer", True), "locked, automatic"),
+        (lambda g, m, c: setattr(m.masks[True], "isLocked", True), "locked"),
+        (lambda g, m, c: setattr(c.masks[True], "autoLayer", True), "automatic"),
         (
             lambda g, m, c: setattr(c, "image", NS(isNull=False, isValid=True)),
             "image layer",
@@ -804,6 +848,15 @@ def test_run_when_unsafe_then_refused_before_any_rename(
     with pytest.raises(ValueError, match=message):
         module.run()
     assert [x.name for x in glyph.layers] == names and world.notifier.calls == []
+
+
+def test_run_when_master_candidate_is_read_only_then_no_rename(world: World) -> None:
+    glyph, _, _ = master_glyph(world, with_masks=False)
+    world.occurrences[0].read_only = True
+    with pytest.raises(ValueError, match="locked"):
+        load("Use Layer As Master").run()
+    assert [layer.name for layer in glyph.layers] == ["Regular", "Regular@ a"]
+    assert not world.notifier.calls
 
 
 def test_run_when_already_master_or_no_master_or_twice_then_value_error(
@@ -862,6 +915,49 @@ def with_backgrounds(
         world.occupy(glyph, "Regular")
         glyphs.append(glyph)
     return glyphs
+
+
+@pytest.mark.parametrize("flag", ["read_only", "isLocked", "autoLayer"])
+def test_transform_when_owner_protected_then_refuses_before_history(
+    world: World, flag: str
+) -> None:
+    from _embedded_masks import embed
+
+    module = load("Transform Background")
+    (glyph,) = with_backgrounds(world, (), ("a",))
+    layer = glyph.layer("Regular")
+    setattr(world.occurrences[0] if flag == "read_only" else layer, flag, True)
+    view = embed(glyph, layer)
+    assert view == layer and not view.autoLayer
+    glyph.removeLayer(view)
+    assert glyph.layers[0] is layer and layer.getMaskLayer(False) is view
+    with pytest.raises(ValueError, match="locked|automatic"):
+        module.transform_backgrounds("Shift", module.shift_matrix(5))
+    assert not layer.calls and not world.notifier.calls
+
+
+def test_transform_embedded_mask_edits_view_and_notifies_owner(world: World) -> None:
+    from _embedded_masks import embed
+    from unittest.mock import Mock
+
+    module = load("Transform Background")
+    (glyph,) = with_backgrounds(world, (), ("a",))
+    layer = glyph.layer("Regular")
+    view = embed(glyph, layer)
+    view.applyTransform = Mock()
+    module.transform_backgrounds("Shift", module.shift_matrix(5))
+    view.applyTransform.assert_called_once()
+    assert world.notifier.calls[0][1][0] is layer
+    assert layer.calls == ["changed", "update"]
+
+
+def test_transform_when_separate_mask_locked_then_refuses(world: World) -> None:
+    module = load("Transform Background")
+    (glyph,) = with_backgrounds(world, ("a",))
+    glyph.layer("mask.Regular").isLocked = True
+    with pytest.raises(ValueError, match="locked"):
+        module.transform_backgrounds("Shift", module.shift_matrix(5))
+    assert not world.notifier.calls
 
 
 def test_transform_backgrounds_when_selected_then_mask_transformed_and_one_step(
@@ -1053,6 +1149,13 @@ def in_font_window(world: World, glyphs: dict[str, Glyph]) -> None:
         for contour in shape.contours:
             for node in contour.nodes():
                 node.selected = False
+
+
+def test_make_plan_when_separate_background_locked_then_skips(world: World) -> None:
+    glyphs = font_world(world)
+    glyphs["c"].layer("mask.Regular").isLocked = True
+    plan = load("Selection To All Backgrounds").make_plan()
+    assert "c" in plan.skipped_names and all(g.name != "c" for g, _ in plan.targets)
 
 
 def test_make_plan_when_selection_then_counts_and_skips_exact(world: World) -> None:
@@ -1640,6 +1743,7 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
     assert set(names) == {
         "fly.ap.core.history.glyphs",
         "fly.ap.masters.inspect.model",
+        "fly.ap.masters.background.mask",
         "fly.ap.masters.layers.selection",
         "fly.ap.qt.safe",
         "fly.ap.core.scripting",

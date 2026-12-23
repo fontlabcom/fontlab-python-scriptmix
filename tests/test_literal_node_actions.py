@@ -51,7 +51,12 @@ def boundary(monkeypatch):
         monkeypatch.setattr(
             api, "_native", lambda name: native if name == "fontlab" else qt
         )
-        monkeypatch.setattr(capture, "selected_layers", provider)
+
+        def selected_layers(deadline: float, *, editing: bool):
+            assert editing is True
+            return provider(deadline)
+
+        monkeypatch.setattr(capture, "selected_layers", selected_layers)
         return owned, native, qt, notifications, contour, selected
 
     prepare.host = fixtures.host

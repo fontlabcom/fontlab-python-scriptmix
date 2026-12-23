@@ -12,9 +12,9 @@ How it works:
     FontLab decides by layer name which layer is the master layer of a master
     (see "Display Next Layer"). So the script only renames. It renames the old
     master layer to the backup name, then the chosen layer to the master name,
-    and renames their mask layers to match the FontLab mask-name rule
+    and renames separate mask layers to match the FontLab mask-name rule
     ("mask.<layer name>", or plain "mask" for the layer of a single-master
-    font).
+    font). Embedded masks stay with their layers.
     Shapes, anchors, guides and metrics stay in the layer objects. Nothing is
     cloned, so nothing is lost. One notification covers all layers: one Undo
     step.
@@ -38,6 +38,8 @@ How to use:
 
 Benefit:
     Restore an earlier state of a master in one step and keep the current one.
+
+Setup: App>=1.2.44 via Fly.
 
 Credit:
     Behaviour after Pedro Arilla's Glyphs script "Use layer as master"
@@ -118,13 +120,14 @@ def _valid(layer: Any) -> bool:
 
 
 def _mask_of(layer: Any, masters: Sequence[str]) -> Any | None:
-    """Return the mask layer of a body layer, or None. Never create one.
+    """Only a separate mask needs its own rename, even when an embedded one hides it."""
+    from fly.ap.masters.background.mask import separate
 
-    Raise ValueError if the mask name does not follow the FontLab rule.
-    """
-    mask = layer.getMaskLayer(False)
-    if not _valid(mask):
+    mask = separate(layer)
+    if mask is None:
         return None
+    if mask.isLocked or mask.autoLayer:
+        raise ValueError(f"The background of '{layer.name}' is locked or automatic.")
     expected = mask_name_for(str(layer.name), masters)
     if str(mask.name).lower() != expected.lower():
         raise ValueError(
@@ -139,7 +142,7 @@ def plan() -> list[dict[str, Any]]:
     from fly.ap.masters.inspect.model import associated_master
     from fly.ap.core.scripting import current_package
 
-    selection = capture(monotonic() + DEADLINE_SECONDS)
+    selection = capture(monotonic() + DEADLINE_SECONDS, editing=True)
     package = current_package()
     if package is None or not selection.occurrences:
         raise ValueError("Select a glyph first.")

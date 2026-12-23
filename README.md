@@ -45,8 +45,8 @@ to FontLab. Some tools use the App `fontui` extra. Trial Font Maker needs the
 public `fontTools` package; FontLab's private namespace does not supply it.
 Glyport supplies Glyphs-specific compatibility and category metadata where used.
 
-The base App floor is `fontlab-fontlabapp>=1.2.0` for its domain module
-layout. TMetrics Window additionally requires a build providing
+The menu requires `fontlab-fontlabapp>=1.2.44` for embedded masks and
+editable layer selection. TMetrics Window additionally requires a build providing
 `fontlabapp.fontui.tmetrics`, App's `fontport` extra and matching Fly and Fontport
 packages. Its minimum version and native workflow still need verification.
 The three original Node Duplicator actions call App's guarded
@@ -187,7 +187,7 @@ The catalogue test generates pages in a temporary directory. To provision an iso
 `test.sh` accepts explicit App and Fontport wheels or checkouts:
 
 ```sh
-export SCRIPTMIX_APP_REQUIREMENT="/absolute/path/to/fontlab_fontlabapp-1.2.0-py3-none-any.whl"
+export SCRIPTMIX_APP_REQUIREMENT="/absolute/path/to/fontlab_fontlabapp-1.2.44-py3-none-any.whl"
 export SCRIPTMIX_EXTRA_REQUIREMENTS="/absolute/path/to/fontlab_fontport-1.2.0-py3-none-any.whl"
 export SCRIPTMIX_PYTHON="cpython-3.11-macos-aarch64-none"
 sh test.sh -p no:cacheprovider

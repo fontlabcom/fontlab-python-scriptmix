@@ -930,7 +930,8 @@ def world(monkeypatch: pytest.MonkeyPatch, native_world: Any) -> Any:
     )
     import fly.ap.masters.layers.selection as selection
 
-    def capture(deadline: float) -> Any:
+    def capture(deadline: float, *, editing: bool) -> Any:
+        assert editing is True
         assert isinstance(deadline, float) and deadline > monotonic()
         w.captures.append(deadline)
         rows = [
@@ -1186,7 +1187,8 @@ def test_duplicate_current_auxiliary_layer_and_per_glyph_reference(
     glyph.by_master["Sketch"] = aux
     namespace = load("Node Duplicator")
 
-    def capture_aux(deadline: float) -> Any:
+    def capture_aux(deadline: float, *, editing: bool) -> Any:
+        assert editing is True
         assert isinstance(deadline, float) and deadline > monotonic()
         return NS(occurrences=[NS(glyph=glyph, layer=aux)])
 
@@ -1255,7 +1257,8 @@ def test_capture_failure_reaches_panel_status(
     ns = load("Node Duplicator")
     ui = ns["main"]()
 
-    def failure(deadline: float) -> Any:
+    def failure(deadline: float, *, editing: bool) -> Any:
+        assert editing is True
         assert isinstance(deadline, float) and deadline > monotonic()
         raise error_type("capture cannot settle")
 
