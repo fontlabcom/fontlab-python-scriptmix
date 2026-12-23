@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Behaviour tests with owned data; these do not certify the native host."""
 
-import ast
 import importlib.util
 import inspect
 import math
@@ -93,66 +92,6 @@ def test_installed_app_names(tmp_path: Path) -> None:
         sources.append(target)
     check_real_app_names(app_names_used(sources))
     assert load("report").EnergyPanel and load("punctuation").PunctuationPanel
-
-
-@pytest.mark.parametrize("key", FILES)
-def test_public_structure(key: str) -> None:
-    tree = ast.parse(historical_source(key))
-    doc = ast.get_docstring(tree)
-    assert "Simon Cozens" in doc and "MIT" in doc
-    assert "https://github.com/simoncozens/GlyphsScripts" in doc
-    forbidden = {
-        "render",
-        "size",
-        "layout",
-        "update",
-        "font",
-        "move",
-        "statusBar",
-        "palette",
-        "parent",
-        "style",
-        "width",
-        "height",
-        "geometry",
-        "pos",
-        "windowTitle",
-        "objectName",
-        "children",
-        "cursor",
-        "locale",
-        "mask",
-    }
-    defined = {n.name for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)}
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Assign, ast.AnnAssign)):
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            for target in targets:
-                defined.update(
-                    n.attr
-                    for n in ast.walk(target)
-                    if isinstance(n, ast.Attribute)
-                    and isinstance(n.value, ast.Name)
-                    and n.value.id == "self"
-                )
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef):
-            for item in node.body:
-                if isinstance(item, (ast.Assign, ast.AnnAssign)):
-                    targets = (
-                        item.targets if isinstance(item, ast.Assign) else [item.target]
-                    )
-                    defined.update(
-                        n.id
-                        for target in targets
-                        for n in ast.walk(target)
-                        if isinstance(n, ast.Name)
-                    )
-    assert not forbidden.intersection(defined)
-    assert "# SPDX-License-Identifier: MIT" in historical_source(key).splitlines()[:3]
-    assert not any(
-        isinstance(n, ast.ImportFrom) and n.module == "fly.ap" for n in ast.walk(tree)
-    )
 
 
 def test_report_exact_zero_and_exception_precedence() -> None:

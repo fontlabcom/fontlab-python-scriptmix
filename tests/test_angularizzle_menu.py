@@ -1,13 +1,11 @@
 # this_file: tests/test_angularizzle_menu.py
 """Inspect the practical entry point without executing reference or host code."""
 
-import ast
 import runpy
 import sys
 from pathlib import Path
 from types import ModuleType
 
-from conftest import menu_bytes
 
 MENU = Path(__file__).parents[1] / "Scripts/Contours/Angularizzle.py"
 
@@ -21,12 +19,6 @@ def test_angularizzle_menu_is_lazy_typed_and_dispatches_one_owned_panel(monkeypa
     helper.angularizzle_dialog_type = lambda: type("Panel", (), {"KEY": "angularizzle"})
     helper.show_script_dialog = lambda panel, key: calls.append((panel.KEY, key))
     monkeypatch.setitem(sys.modules, "fly.ap.core.scripting", helper)
-    source = menu_bytes(
-        MENU.parents[2], str(MENU.relative_to(MENU.parents[2]))
-    ).decode()
-    tree = ast.parse(source, feature_version=(3, 11))
-    main = next(node for node in tree.body if isinstance(node, ast.FunctionDef))
-    assert main.returns.value is None
     current = MENU.with_name("Shape Generators.py")
     from types import SimpleNamespace
 

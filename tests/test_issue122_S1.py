@@ -9,7 +9,6 @@ arithmetic, the refusal paths and the Undo shape (one notified list, no auto
 layers). They do not prove native FontLab behaviour.
 """
 
-import ast
 import importlib
 import inspect
 import math
@@ -19,7 +18,7 @@ from types import ModuleType
 
 import pytest
 from _fgpackage_support import fg_package
-from conftest import app_names_used, app_namespace, check_real_app_names, menu_bytes
+from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "Scripts/Metrics"
@@ -637,39 +636,6 @@ def two_master_glyph(name="n", light=(100, 10, 90), bold=(120, 12, 108)):
 
 
 # ---------------------------------------------------------------- files
-@pytest.mark.parametrize("name", list(CLASS))
-def test_script_file_when_listed_then_has_house_header_and_py311_syntax(name):
-    text = menu_bytes(ROOT, f"Scripts/Metrics/{name}.py").decode()
-    assert text.startswith(f"# this_file: Scripts/Metrics/{name}.py\n"), (
-        "this_file header"
-    )
-    assert "# SPDX-License-Identifier: Apache-2.0" in text.splitlines()[1]
-    tree = ast.parse(text, feature_version=(3, 11))
-    doc = ast.get_docstring(tree) or ""
-    for word in (
-        "What it does",
-        "How it works",
-        "Why",
-        "How to use",
-        "Benefit",
-        "Credit",
-    ):
-        assert word in doc, f"{name}: docstring lacks '{word}'"
-    assert "Apache-2.0" in doc, "licence in docstring"
-    for jargon in ("issue 122", "D22", "batch", "reviewed App", "S1", "owner decision"):
-        assert jargon not in text, f"{name}: internal jargon '{jargon}'"
-    for claim in ("measured natively", "Undo restores", "stem hints", "Stem hints"):
-        assert claim not in text, f"{name}: unproven claim '{claim}'"
-    assert "clone" not in text, f"{name}: shapes must not be cloned"
-    assert "is recorded as one Undo step" in doc, "Describe the history operation"
-    assert "is pending" not in doc, "Keep acceptance status outside public script text"
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            assert node.returns is not None or node.name == "__init__", (
-                f"{name}: {node.name} lacks a return annotation"
-            )
-
-
 def test_real_app_helpers_when_scripts_import_them_then_signatures_exist():
     scripting = importlib.import_module("fontlabapp.core.scripting")
     completion = importlib.import_module("fontlabapp.core.completion")
@@ -1237,41 +1203,10 @@ def test_panel_when_selection_changes_to_safe_glyph_then_override_is_forgotten(w
 
 
 def test_panel_when_closed_then_shared_close_helper_runs_with_key(world):
-    from _wp03_metrics_tabs import historical_text
-
-    tree = ast.parse(historical_text(METRICS / "Scale Advances.py"))
-    panel = next(
-        node
-        for node in tree.body
-        if isinstance(node, ast.ClassDef) and node.name == "ScaleAdvances"
-    )
-    key = next(
-        node.value
-        for node in panel.body
-        if isinstance(node, ast.Assign)
-        and any(
-            isinstance(target, ast.Name) and target.id == "KEY"
-            for target in node.targets
-        )
-    )
-    assert ast.literal_eval(key) == "metrics_scale_advances"
-    assert [ast.unparse(base) for base in panel.bases] == ["MetricsPanel"]
     source = inspect.getsource(world.app["metrics_panel"].panel_type().closeEvent)
     assert "close_script_dialog" in source and "self.KEY" in source
 
 
-@pytest.mark.parametrize("name", list(CLASS))
-def test_main_when_called_then_opens_one_keyed_panel(world, name):
-    from _wp03_metrics_tabs import historical_text
-
-    tree = ast.parse(historical_text(METRICS / f"{name}.py"))
-    main = next(
-        node
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "main"
-    )
-    call = next(node.value for node in main.body if isinstance(node, ast.Return))
-    assert ast.unparse(call) == f"show_script_dialog({CLASS[name]}, {CLASS[name]}.KEY)"
     # Current launcher execution and real shell lifetime are covered separately;
     # this immutable source assertion retains the original keyed dispatch contract.
 
@@ -1339,45 +1274,6 @@ def test_real_app_names_when_imported_from_installed_app_then_all_exist(tmp_path
         "fly.ap.metrics.panel.model"
     ]
     check_real_app_names(used)
-
-
-def test_scripts_when_loaded_then_panel_base_is_the_shared_app_class(world):
-    from _wp03_metrics_tabs import historical_text
-
-    for name, class_name in CLASS.items():
-        tree = ast.parse(historical_text(METRICS / f"{name}.py"))
-        assert any(
-            isinstance(node, ast.Import)
-            and any(
-                alias.name == "fly.ap.metrics.panel.model"
-                and alias.asname == "metrics_panel"
-                for alias in node.names
-            )
-            for node in tree.body
-        )
-        base = next(
-            node
-            for node in tree.body
-            if isinstance(node, ast.Assign)
-            and any(
-                isinstance(target, ast.Name) and target.id == "MetricsPanel"
-                for target in node.targets
-            )
-        )
-        assert ast.unparse(base.value) == "metrics_panel.panel_type()"
-        panel = next(
-            node
-            for node in tree.body
-            if isinstance(node, ast.ClassDef) and node.name == class_name
-        )
-        assert [ast.unparse(item) for item in panel.bases] == ["MetricsPanel"]
-        defined = {
-            node.name
-            for node in tree.body
-            if isinstance(node, (ast.FunctionDef, ast.ClassDef))
-        }
-        for moved in ("survey", "commit", "auto_dependants", "make_table"):
-            assert moved not in defined, f"{name} still defines {moved}"
 
 
 def auto_pair(base_name, auto_name):

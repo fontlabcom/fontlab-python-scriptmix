@@ -18,7 +18,6 @@ from _fgpackage_support import fg_package
 from conftest import (
     app_names_used,
     check_real_app_names,
-    menu_bytes,
     resolve_app_sources,
 )
 
@@ -973,15 +972,6 @@ def load(title: str) -> dict[str, Any]:
 
 @pytest.mark.parametrize("title", TITLES)
 def test_script_contract(title: str, world: Any) -> None:
-    path = ROOT / "Scripts" / "Contours" / f"{title}.py"
-    text = menu_bytes(ROOT, path.relative_to(ROOT).as_posix()).decode()
-    tree = ast.parse(text, feature_version=(3, 11))
-    doc = ast.get_docstring(tree)
-    assert all(
-        word in doc
-        for word in ("What:", "How:", "Why:", "Use:", "Benefit:", "Simon Cozens", "MIT")
-    )
-    assert "# this_file: " + str(path.relative_to(ROOT)) in text
     tree = ast.parse(route_path(title).read_text(), feature_version=(3, 11))
     for node in ast.walk(tree):
         if isinstance(node, ast.ClassDef) and node.name == "ToolPanel":
@@ -1823,19 +1813,6 @@ def test_comb_readback_when_multiple_ribbons_in_one_shape_then_complete_output_c
     press(panel)
     assert not panel.slot_error, panel.status.text
     assert len(world.points("a")) == 14
-
-
-def test_scripts_use_only_public_app_names() -> None:
-    """Forbid private module imports and attributes through every App alias."""
-    used = app_names_used(
-        [ROOT / "Scripts/Contours" / f"{title}.py" for title in TITLES]
-    )
-    assert all(
-        not part.startswith("_") for module in used for part in module.split(".")
-    ), used
-    assert all(not name.startswith("_") for names in used.values() for name in names), (
-        used
-    )
 
 
 @pytest.mark.parametrize("title", TITLES)

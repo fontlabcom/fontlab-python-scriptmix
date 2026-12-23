@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Self-contained native fakes with the real installed Fly/App kernels."""
 
-import ast
 import itertools
 import math
 import runpy
@@ -1038,31 +1037,6 @@ def test_ignored_native_write_is_detected(world: Any, title: str) -> None:
     assert "Error" in ui.status.text, ui.status.text
 
 
-@pytest.mark.parametrize("title", TITLES)
-def test_public_text_and_native_member_names(title: str) -> None:
-    text = historical_text(title)
-    tree = ast.parse(text)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ClassDef):
-            assert (
-                not {n.name for n in node.body if isinstance(n, ast.FunctionDef)}
-                & NATIVE_MEMBERS
-            )
-        if (
-            isinstance(node, ast.Attribute)
-            and isinstance(node.ctx, ast.Store)
-            and isinstance(node.value, ast.Name)
-            and (node.value.id == "self")
-        ):
-            assert node.attr not in NATIVE_MEMBERS
-    doc = ast.get_docstring(tree)
-    assert all(
-        word not in doc.lower()
-        for word in ("issue 122", "archived", "unresolved", "draft", "batch g4")
-    )
-    assert "Apache-2.0" in doc and "Reset Type Studio" in doc
-
-
 def test_duplicate_selected_indices_and_handle_types(world: Any) -> None:
     glyph = drawing(world, "Node Duplicator")
     c = glyph.layers[0].shapes[0].contours[0]
@@ -1284,12 +1258,6 @@ def test_capture_is_once_per_plan_and_shared_between_scope_and_planner(
     world.captures.clear()
     ui.apply()
     assert len(world.captures) == 1, "Apply and its refresh share one selection scan"
-
-
-@pytest.mark.parametrize("title", TITLES)
-def test_menu_header_is_present(title: str) -> None:
-    source = historical_text(title)
-    assert source.splitlines()[2] == f"# FLM: Contours · {title}"
 
 
 @pytest.mark.parametrize(

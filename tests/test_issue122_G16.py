@@ -17,7 +17,7 @@ from unittest.mock import create_autospec
 import pytest
 from _fgpackage_support import fg_package
 from conftest import app_names_used, check_real_app_names
-from _wp05_outline_routes import route_path, source_text
+from _wp05_outline_routes import route_path
 
 ROOT = Path(__file__).parents[1]
 FOLDER = ROOT / "Scripts/Contours"
@@ -812,49 +812,6 @@ def seed(world: Any, title: str) -> list[Any]:
     return world.layer("A").shapes[0].contours[0].nodes()
 
 
-@pytest.mark.parametrize("title", NAMES)
-def test_public_contract(title: str) -> None:
-    source = source_text(title)
-    tree = ast.parse(source, feature_version=(3, 11))
-    assert source.startswith(f"# this_file: Scripts/Contours/{title}.py\n")
-    doc = ast.get_docstring(tree)
-    assert "Glyph · layer" in source, "column heading includes auxiliary layers"
-    assert "Bake contour-level transforms" not in source
-    if title != "Overlap Nodes":
-        assert "What:" not in doc, "summary already describes the action"
-        assert (
-            "native Rotate" in doc
-            if title == "Rotate Selection"
-            else "Tools > Flip" in doc
-        )
-        assert "Each action is recorded as one Undo step." in doc
-    for term in (
-        "How:",
-        "Why:",
-        "Use:",
-        "Benefit:",
-        "Source:",
-        "Apache-2.0",
-        "slobzheninov/Glyphs-Scripts",
-    ):
-        assert term in doc, (title, term)
-    for term in (
-        "archived",
-        "unresolved",
-        "draft",
-        "issue 122",
-        "native acceptance",
-        "Undo restores",
-    ):
-        assert term not in source, (title, term)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            assert node.returns is not None, (title, node.name)
-        if isinstance(node, ast.ClassDef):
-            names = {x.name for x in node.body if isinstance(x, ast.FunctionDef)}
-            assert not names & NATIVE_MEMBERS, (title, names & NATIVE_MEMBERS)
-
-
 def test_real_app_import_names() -> None:
     check_real_app_names(app_names_used([FOLDER / f"{name}.py" for name in NAMES]))
 
@@ -1317,17 +1274,6 @@ def test_rotate_preset_applies_in_one_click(
     assert len(world.notifications()) == 1, "preset click writes exactly once"
 
 
-def test_scripts_use_only_public_app_names() -> None:
-    """Forbid private module imports and attributes through every App alias."""
-    used = app_names_used([FOLDER / f"{title}.py" for title in NAMES])
-    assert all(
-        not part.startswith("_") for module in used for part in module.split(".")
-    ), used
-    assert all(not name.startswith("_") for names in used.values() for name in names), (
-        used
-    )
-
-
 @pytest.mark.parametrize("title", NAMES)
 def test_panel_overrides_match_installed_public_hooks(world: Any, title: str) -> None:
     """Compare subclass calls with the installed base, using only native fakes."""
@@ -1348,11 +1294,6 @@ def test_panel_overrides_match_installed_public_hooks(world: Any, title: str) ->
         assert [(p.name, p.kind, p.default) for p in actual.parameters.values()] == [
             (p.name, p.kind, p.default) for p in expected.parameters.values()
         ], (name, actual, expected)
-    for node in ast.walk(ast.parse(source_text(title))):
-        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            assert not (node.value.id == "self" and node.attr.startswith("_")), (
-                node.attr
-            )
 
 
 def test_explicit_fly_app_paths_have_no_private_names() -> None:

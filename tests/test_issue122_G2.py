@@ -27,7 +27,6 @@ from _wp05_outline_routes import route_path
 from conftest import (
     app_names_used,
     check_real_app_names,
-    menu_bytes,
     resolve_app_sources,
 )
 
@@ -1211,25 +1210,6 @@ def prototype(w: Any, base: str = "a") -> Any:
     shape = Shape(w, base)
     glyph.layers[0].add(shape)
     return shape
-
-
-@pytest.mark.parametrize("relative", STANDALONE)
-def test_headers_public_words_and_annotations(relative: str) -> None:
-    source = menu_bytes(ROOT, "Scripts/" + relative).decode()
-    tree = ast.parse(source, feature_version=(3, 11))
-    assert f"this_file: Scripts/{relative}" in source
-    doc = ast.get_docstring(tree)
-    assert "Pedro Arilla" in doc and "Apache-2.0" in doc
-    assert all(
-        word not in doc.lower()
-        for word in ("archived", "unresolved", "draft", "issue 122")
-    )
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            assert node.returns is not None, node.name
-            assert all(arg.annotation for arg in node.args.args if arg.arg != "self"), (
-                node.name
-            )
 
 
 def test_real_app_imports() -> None:

@@ -18,7 +18,6 @@ from _wp07_routes import behavior_path
 from conftest import (
     app_names_used,
     check_real_app_names,
-    menu_bytes,
     resolve_app_sources,
 )
 
@@ -70,7 +69,12 @@ def test_real_app_names() -> None:
 
 
 def test_scripts_use_only_public_app_names() -> None:
-    used = app_names_used([behavior_path(p) for p in PATHS])
+    used = app_names_used(
+        [
+            resolve_app_sources() / "studios/shape_generators/myanmar.py",
+            behavior_path(PATHS[1]),
+        ]
+    )
     assert all(
         not part.startswith("_") for module in used for part in module.split(".")
     ), used
@@ -79,12 +83,9 @@ def test_scripts_use_only_public_app_names() -> None:
     )
 
 
-@pytest.mark.parametrize("index", range(2))
-def test_public_contract(index: Any) -> None:
-    tree = ast.parse(
-        menu_bytes(ROOT, str(PATHS[index].relative_to(ROOT))).decode(),
-        feature_version=(3, 11),
-    )
+def test_current_medial_keeps_public_contract() -> None:
+    current = resolve_app_sources() / "studios/shape_generators/myanmar.py"
+    tree = ast.parse(current.read_text(), feature_version=(3, 11))
     doc = ast.get_docstring(tree)
     assert "Simon Cozens" in doc and "MIT" in doc
     assert "https://github.com/simoncozens/GlyphsScripts" in doc
@@ -1312,29 +1313,14 @@ def test_all_faked_app_functions_have_installed_signatures() -> None:
 
 def test_explicit_fly_app_paths_have_no_private_names() -> None:
     """Also catch full fly.ap.module._member paths without import aliases."""
-    for path in PATHS:
-        for node in ast.walk(
-            ast.parse(menu_bytes(ROOT, str(path.relative_to(ROOT))).decode())
-        ):
-            if not isinstance(node, ast.Attribute):
-                continue
-            parts = []
-            current = node
-            while isinstance(current, ast.Attribute):
-                parts.insert(0, current.attr)
-                current = current.value
-            if (
-                isinstance(current, ast.Name)
-                and current.id == "fly"
-                and parts[0] == "ap"
-            ):
-                assert all(not part.startswith("_") for part in parts), (path, parts)
-
-
-def test_current_medial_keeps_public_safety_contract(monkeypatch):
-    current = resolve_app_sources() / "studios/shape_generators/myanmar.py"
-    monkeypatch.setitem(
-        globals(), "menu_bytes", lambda root, path: current.read_bytes()
-    )
-    test_public_contract(0)
-    test_explicit_fly_app_paths_have_no_private_names()
+    path = resolve_app_sources() / "studios/shape_generators/myanmar.py"
+    for node in ast.walk(ast.parse(path.read_text())):
+        if not isinstance(node, ast.Attribute):
+            continue
+        parts = []
+        current = node
+        while isinstance(current, ast.Attribute):
+            parts.insert(0, current.attr)
+            current = current.value
+        if isinstance(current, ast.Name) and current.id == "fly" and parts[0] == "ap":
+            assert all(not part.startswith("_") for part in parts), (path, parts)

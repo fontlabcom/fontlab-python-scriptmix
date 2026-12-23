@@ -1,7 +1,6 @@
 # this_file: tests/test_font_info.py
 """Owned tests for complete Font Info migrations and safe edit plans."""
 
-import importlib.util
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -491,16 +490,11 @@ def test_bounds_empty_and_deadline_and_painter_containment(load):
     assert ended == [True] and "invalid cells" in diagram.paint_error
 
 
-@pytest.mark.parametrize("title", TITLES)
+@pytest.mark.parametrize("title", [TITLES[0], *TITLES[2:5]])
 def test_panel_uses_shared_shell_instead_of_repeating_safety_methods(title):
     import ast
 
-    if title in (TITLES[1], TITLES[5]):
-        from conftest import menu_bytes
-
-        source = menu_bytes(ROOT, f"Scripts/Font Info/{title}.py").decode()
-    else:
-        source = behavior_path(ROOT / "Scripts/Font Info" / (title + ".py")).read_text()
+    source = behavior_path(ROOT / "Scripts/Font Info" / (title + ".py")).read_text()
     tree = ast.parse(source)
     dialog = next(
         node

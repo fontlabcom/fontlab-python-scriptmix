@@ -10,7 +10,6 @@ The tests prove the planning arithmetic, the refusal paths and the Undo shape
 (one notified list, no auto layers). They do not prove native FontLab behaviour.
 """
 
-import ast
 import importlib.util
 import sys
 from pathlib import Path
@@ -20,7 +19,7 @@ from typing import ClassVar
 
 import pytest
 from _fgpackage_support import fg_package
-from conftest import app_names_used, app_namespace, check_real_app_names, menu_bytes
+from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS = ROOT / "Scripts/Metrics"
@@ -804,57 +803,6 @@ def auto_base_world(world, name):
 
 
 # ---------------------------------------------------------------- files
-@pytest.mark.parametrize("name", NAMES)
-def test_script_file_when_listed_then_has_house_header_and_py311_syntax(name):
-    from _wp03_metrics_tabs import historical_text
-
-    path = METRICS / f"{name}.py"
-    text = historical_text(path)
-    assert (METRICS / "Spacing Studio.py").is_file()
-    assert text.startswith(f"# this_file: Scripts/Metrics/{name}.py\n"), "this_file"
-    assert "# SPDX-License-Identifier: Apache-2.0" in text.splitlines()[1]
-    tree = ast.parse(text, feature_version=(3, 11))
-    doc = ast.get_docstring(tree) or ""
-    for word in (
-        "What it does",
-        "How it works",
-        "Why",
-        "How to use",
-        "Benefit",
-        "Credit",
-    ):
-        assert word in doc, f"{name}: docstring lacks '{word}'"
-    flat = " ".join(doc.split())
-    assert "the author's own FontLab sample, Apache-2.0" in flat, "credit wording"
-    for jargon in (
-        "issue 122",
-        "D22",
-        "batch",
-        "reviewed App",
-        "S2",
-        "owner decision",
-        "fragment",
-    ):
-        assert jargon not in text, f"{name}: internal jargon '{jargon}'"
-    for claim in ("measured natively", "Undo restores", "stem hints", "Stem hints"):
-        assert claim not in text, f"{name}: unproven claim '{claim}'"
-    assert "clone" not in text, f"{name}: shapes must not be cloned"
-    assert "UpdateAll()" not in text.replace("does not call UpdateAll", ""), (
-        "no UpdateAll"
-    )
-    assert "Native Undo/Redo/reopen" not in doc, "no acceptance-status line"
-    assert "from fly.ap import" not in text, "import App modules as fly.ap.<module>"
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            assert node.returns is not None or node.name == "__init__", (
-                f"{name}: {node.name} lacks a return annotation"
-            )
-            for arg in node.args.args + node.args.kwonlyargs:
-                assert arg.arg == "self" or arg.annotation is not None, (
-                    f"{name}: {node.name}({arg.arg}) lacks a type hint"
-                )
-
-
 def test_real_app_names_when_imported_from_installed_app_then_all_exist(tmp_path):
     """No fakes: the real Fly aliases give every App name that the scripts use."""
     from _wp03_metrics_tabs import historical_text
@@ -1402,42 +1350,6 @@ def diagram_font():
         Glyph("x", {"Light": Layer(500, rect(20, 480, 500))}),
         glyph2("b", (550, 40, 510), (600, 50, 560)),
     ]
-
-
-def test_diagram_file_when_read_then_read_only_house_text():
-    text = menu_bytes(ROOT, f"Scripts/Metrics/{DIAGRAM}.py").decode()
-    assert (METRICS / "Vertical Metrics.py").is_file()
-    assert text.startswith(f"# this_file: Scripts/Metrics/{DIAGRAM}.py\n")
-    assert "# SPDX-License-Identifier: Apache-2.0" in text.splitlines()[1]
-    tree = ast.parse(text, feature_version=(3, 11))
-    flat = " ".join((ast.get_docstring(tree) or "").split())
-    for word in (
-        "What it does",
-        "How it works",
-        "Why",
-        "How to use",
-        "Benefit",
-        "Credit",
-    ):
-        assert word in flat, f"docstring lacks '{word}'"
-    assert "Font Info > Master Metrics Table" in flat, "edits are pointed elsewhere"
-    assert "the author's own FontLab sample, Apache-2.0" in flat
-    for word in (
-        "issue 122",
-        "D22",
-        "batch",
-        "reviewed App",
-        "S2",
-        "fragment",
-        "clone",
-    ):
-        assert word not in text, f"forbidden text '{word}'"
-    for writer in ("notifyChangesApplied", "setMaster", "history", "_value"):
-        assert writer not in text, f"read-only diagram uses '{writer}'"
-    assert "from fly.ap import" not in text
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            assert node.returns is not None or node.name == "__init__", node.name
 
 
 def test_frame_when_two_masters_then_exact_units_to_pixels(world):

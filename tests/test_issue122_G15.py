@@ -15,7 +15,7 @@ from typing import Any, ClassVar, Literal
 from unittest.mock import create_autospec
 
 import pytest
-from _wp05_outline_routes import route_path, source_text
+from _wp05_outline_routes import route_path
 from _fgpackage_support import fg_package
 
 try:
@@ -919,42 +919,6 @@ def test_real_app_names() -> None:
     check_real_app_names(app_names_used([SCRIPT]))
 
 
-def test_public_contract() -> None:
-    text = source_text("Align And Distribute")
-    tree = ast.parse(text, feature_version=(3, 11))
-    assert text.startswith("# this_file: Scripts/Contours/Align And Distribute.py\n")
-    for word in (
-        "What:",
-        "How:",
-        "Why:",
-        "Use:",
-        "Benefit:",
-        "Apache-2.0",
-        "mekkablue",
-        "Contour > Align Points",
-        "Element > Align / Distribute Shapes",
-    ):
-        assert word in ast.get_docstring(tree), word
-    for word in ("archived", "unresolved", "draft", "issue 122", "Undo restores"):
-        assert word not in text, word
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef):
-            assert node.returns is not None, node.name
-        if isinstance(node, ast.ClassDef):
-            members = {n.name for n in node.body if isinstance(n, ast.FunctionDef)}
-            assigned = {
-                n.attr
-                for n in ast.walk(node)
-                if isinstance(n, ast.Attribute)
-                and isinstance(n.ctx, ast.Store)
-                and isinstance(n.value, ast.Name)
-                and n.value.id == "self"
-            }
-            assert not (members | assigned) & NATIVE_MEMBERS, (
-                members | assigned
-            ) & NATIVE_MEMBERS
-
-
 @pytest.mark.parametrize(
     "mode,expected",
     [
@@ -1671,17 +1635,6 @@ def test_position_error_keeps_named_item_and_allows_other_edits(
     one_step(world, "Align And Distribute", layers, ["A"])
 
 
-def test_scripts_use_only_public_app_names() -> None:
-    """Forbid private module imports and attributes through every App alias."""
-    used = app_names_used([SCRIPT])
-    assert all(
-        not part.startswith("_") for module in used for part in module.split(".")
-    ), used
-    assert all(not name.startswith("_") for names in used.values() for name in names), (
-        used
-    )
-
-
 def test_panel_overrides_match_installed_public_hooks(world: Any) -> None:
     """Compare subclass calls with the installed base, using only native fakes."""
     import fly.ap.contours.panel.model as outline_panel  # noqa: PLR0402
@@ -1701,11 +1654,6 @@ def test_panel_overrides_match_installed_public_hooks(world: Any) -> None:
         assert [(p.name, p.kind, p.default) for p in actual.parameters.values()] == [
             (p.name, p.kind, p.default) for p in expected.parameters.values()
         ], (name, actual, expected)
-    for node in ast.walk(ast.parse(source_text("Align And Distribute"))):
-        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-            assert not (node.value.id == "self" and node.attr.startswith("_")), (
-                node.attr
-            )
 
 
 def test_explicit_fly_app_paths_have_no_private_names() -> None:

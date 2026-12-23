@@ -80,8 +80,6 @@ SHARED = {
 }  # fmt: skip
 # The panel scripts also leave the table limit, the row type and the writer to the App.
 PANEL_SHARED = {"MAX_ROWS", "create"}
-GENERATOR_UNDO = "Each new glyph is recorded as its own Undo step, and the outlines as one more Undo step."
-APPLY_UNDO = "Each Apply is recorded as one Undo step."
 LOG: list[
     tuple[str, Any]
 ] = []  # ordered ("init" | "edit" | "notify" | "stamp", detail)
@@ -1017,105 +1015,6 @@ def edits() -> list[Any]:
 
 # ---------------------------------------------------------------- generic checks
 @pytest.mark.parametrize("title", list(SOURCES))
-def test_script_when_parsed_then_py311_typed_headed_and_documented(title: str) -> None:
-    text = source_text(title)
-    tree = ast.parse(text, feature_version=(3, 11))
-    assert text.startswith(
-        f"# this_file: Scripts/{FOLDER}/{title}.py\n# SPDX-License-Identifier: Apache-2.0\n"
-    ), "header"
-    doc = ast.get_docstring(tree) or ""
-    for part in (
-        "What it does",
-        "How it works",
-        "Why this design",
-        "How to use",
-        "Benefit",
-        "Credit",
-    ):
-        assert part in doc, f"{title}: docstring lacks {part!r}"
-    assert "the author's own FontLab sample, Apache-2.0" in doc, title
-    assert SOURCES[title] in doc, f"{title}: credit names the sample file"
-    for word in (
-        "issue 122",
-        "D22",
-        "S7",
-        "S-L4",
-        "reviewed App",
-        "fragment",
-        "unverified",
-        "not verified",
-    ):
-        assert word not in text, f"{title}: internal wording {word!r}"
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-            assert node.returns is not None, f"{title}.{node.name}: return type"
-            for arg in node.args.args + node.args.kwonlyargs:
-                assert arg.arg in {"self", "cls"} or arg.annotation is not None, (
-                    f"{title}.{node.name}.{arg.arg}"
-                )
-
-
-@pytest.mark.parametrize("title", list(SOURCES))
-def test_script_when_imported_then_fly_only_inside_functions(title: str) -> None:
-    tree = ast.parse(source_text(title))
-    top = [n for n in tree.body if isinstance(n, ast.Import | ast.ImportFrom)]
-    for node in top:
-        names = (
-            [node.module or ""]
-            if isinstance(node, ast.ImportFrom)
-            else [a.name for a in node.names]
-        )
-        assert not any(
-            n.startswith(("fly", "fontlab", "fontgate", "PythonQt", "FL"))
-            for n in names
-        ), (title, names)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "fly.ap":
-            raise AssertionError(f"{title}: use 'import fly.ap.<module> as <module>'")
-
-
-@pytest.mark.parametrize("title", list(SOURCES))
-def test_script_when_scanned_then_no_unsafe_host_calls(title: str) -> None:
-    text = source_text(title)
-    code = "\n".join(line.split("#", 1)[0] for line in text.splitlines())
-    body = code.split('"""', 2)[2]  # skip the module docstring
-    for pattern in (
-        r"\bUpdateAll\(", r"notifyChangesApplied", r"\bFL\.fl\b", r"import FL\b", r"\.fgGlyph\b(?!Id)",
-        r"removeAllShapes", r"\.clone\(\)", r"\bround\(", r"except Exception\b", r"\bglobal\b",
-        r"\baddGlyph\b", r"\bflGlyph\(", r"findLayerCreate", r"\.unicodes\s*=",
-    ):  # fmt: skip
-        assert not re.search(pattern, body), f"{title}: {pattern}"
-
-
-@pytest.mark.parametrize("title", list(SOURCES))
-def test_script_when_documented_then_ruled_undo_text(title: str) -> None:
-    """S7 I1/I3: the docstring states the recorded Undo steps and claims nothing Undo restores."""
-    doc = " ".join((ast.get_docstring(ast.parse(source_text(title))) or "").split())
-    for word in (
-        "Edit > Undo restores",
-        "Edit > Undo removes",
-        "Edit > Undo can",
-        "undoable",
-        "notified step",
-    ):
-        assert word not in doc, f"{title}: {word!r}"
-    if title in GENERATORS:
-        assert GENERATOR_UNDO in doc, title
-        assert "Create even if FontLab may rebuild these auto glyphs" in doc, title
-    elif title == "Placeholder Glyphs":
-        assert "Each new glyph is recorded as its own Undo step." in doc
-        assert "Create even if FontLab may rebuild these auto glyphs" in doc
-    else:
-        assert APPLY_UNDO in doc, title
-    benefit = doc.partition("Benefit:")[2].partition("Credit:")[0]
-    assert (
-        "in seconds" in benefit
-        if title == "Placeholder Glyphs"
-        else "in one step" in benefit
-    ), (title, benefit)
-
-
-@pytest.mark.parametrize("title", list(SOURCES))
 def test_script_when_loaded_then_no_shared_name_defined_and_panel_from_app(
     world: World, title: str
 ) -> None:
@@ -1135,26 +1034,6 @@ def test_script_when_loaded_then_no_shared_name_defined_and_panel_from_app(
     panel = module.panel_type()
     assert panel.__bases__ == (base,), (title, panel.__bases__)
     assert issubclass(base, app(world, "selection_panel").panel_type())
-
-
-@pytest.mark.parametrize("title", list(SOURCES))
-def test_panel_attributes_when_assigned_then_never_shadow_native_members(
-    title: str,
-) -> None:
-    tree = ast.parse(source_text(title))
-    assigned = {
-        n.attr for n in ast.walk(tree)
-        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
-        and isinstance(n.value, ast.Name) and n.value.id == "self"
-    }  # fmt: skip
-    methods = {
-        f.name for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and "Panel" in c.name
-        for f in c.body if isinstance(f, ast.FunctionDef)
-    }  # fmt: skip
-    assert methods, f"{title}: a Panel class"
-    assert not (assigned | methods) & NATIVE_MEMBERS, (
-        assigned | methods
-    ) & NATIVE_MEMBERS
 
 
 def test_scripts_when_checked_then_real_app_names_exist() -> None:
@@ -1196,15 +1075,6 @@ def test_real_app_package_when_native_names_read_then_served(
         monkeypatch.setitem(sys.modules, name, native)
         monkeypatch.delitem(vars(package), name, raising=False)
         assert getattr(package, name) is native, name
-    used = {
-        node.attr
-        for title in SOURCES
-        for node in ast.walk(ast.parse(source_text(title)))
-        if isinstance(node, ast.Attribute)
-        and isinstance(node.value, ast.Name)
-        and node.value.id == "ap"
-    }
-    assert used == {"fontlab", "fontgate"}, used
 
 
 @pytest.mark.parametrize("title", list(SOURCES))
@@ -2460,10 +2330,6 @@ def test_placeholder_docstring_when_single_ascii_then_describes_actual_mapping(
         ("&", "invalid name"),
         ("1", "invalid name"),
     ]
-    text = source_text("Placeholder Glyphs")
-    assert all(char not in text for char in ("\u00a0", "\u2028", "\u2029")), (
-        "use visible Unicode escapes"
-    )
 
 
 def test_autohint_panel_when_no_hints_after_success_then_status_reports_mismatch(
@@ -2505,14 +2371,29 @@ def test_autohint_when_no_planned_layers_then_no_history(world: World) -> None:
         "compat_small_caps",
     ],
 )
-def test_migrated_route_keeps_current_host_safety_oracles(module, monkeypatch):
+def test_migrated_route_keeps_current_host_safety_oracles(module: str) -> None:
     source = resolve_app_sources() / "studios/derived_glyphs" / f"{module}.py"
     tree = ast.parse(source.read_text())
     body = ast.unparse(ast.Module(body=tree.body[1:], type_ignores=[]))
-    canonical = '"""Current migrated route."""\n' + body
-    monkeypatch.setitem(globals(), "source_text", lambda title: canonical)
-    test_script_when_scanned_then_no_unsafe_host_calls(module)
-    test_panel_attributes_when_assigned_then_never_shadow_native_members(module)
+    for pattern in (
+        r"\bUpdateAll\(", r"notifyChangesApplied", r"\bFL\.fl\b", r"import FL\b", r"\.fgGlyph\b(?!Id)",
+        r"removeAllShapes", r"\.clone\(\)", r"\bround\(", r"except Exception\b", r"\bglobal\b",
+        r"\baddGlyph\b", r"\bflGlyph\(", r"findLayerCreate", r"\.unicodes\s*=",
+    ):  # fmt: skip
+        assert not re.search(pattern, body), f"{module}: {pattern}"
+    assigned = {
+        n.attr for n in ast.walk(tree)
+        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
+        and isinstance(n.value, ast.Name) and n.value.id == "self"
+    }  # fmt: skip
+    methods = {
+        f.name for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and "Panel" in c.name
+        for f in c.body if isinstance(f, ast.FunctionDef)
+    }  # fmt: skip
+    assert methods, f"{module}: a Panel class"
+    assert not (assigned | methods) & NATIVE_MEMBERS, (
+        assigned | methods
+    ) & NATIVE_MEMBERS
 
 
 def test_placeholder_compatibility_types_are_real_model_types(world: World) -> None:

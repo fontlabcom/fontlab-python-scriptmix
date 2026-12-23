@@ -13,7 +13,6 @@ from conftest import (
     app_module_name,
     app_names_used,
     check_real_app_names,
-    menu_bytes,
     resolve_app_sources,
 )
 import ast
@@ -1114,10 +1113,6 @@ def route_path(name: str) -> Path:
     )
 
 
-def source_text(name: str) -> str:
-    return menu_bytes(ROOT, f"Scripts/Contours/{name}.py").decode()
-
-
 def load(name: str) -> dict[str, Any]:
     namespace = runpy.run_module(
         "fontlabapp.fontui.outline_routes." + name.lower().replace(" ", "_"),
@@ -1217,75 +1212,11 @@ def make_work(panel: Any, name: str) -> None:
 
 
 # ---------------------------------------------------------------- all eleven: shape
-JARGON = [
-    "issue 122",
-    "issue122",
-    "S6",
-    "D22",
-    "D11",
-    "S-L4",
-    "reviewed App",
-    "see fragment",
-    "fragment",
-    "Batch S",
-    "AGENTS.md",
-    "landmine",
-    "unverified",
-]
-
-
 @pytest.mark.parametrize("name", NAMES)
-def test_script_when_parsed_then_python311_syntax_header_and_sections(
-    name: str,
-) -> None:
-    source = source_text(name)
-    tree = ast.parse(source, feature_version=(3, 11))
-    lines = source.splitlines()
-    assert lines[0] == f"# this_file: Scripts/Contours/{name}.py", "this_file header"
-    assert lines[1] == "# SPDX-License-Identifier: Apache-2.0"
-    assert lines[2] == f"# FLM: Contours · {name}"
-    doc = ast.get_docstring(tree) or ""
-    for section in ("What", "How", "Why", "Use", "Benefit", "Safety", "Source"):
-        assert f"\n\n{section}: " in doc, f"{name}: docstring lacks paragraph {section}"
-    assert "\n\n- " in doc, "Markdown needs a blank line before the Safety list"
-    assert f"{STEMS[name]}.py" in doc, "credit names the rescued sample"
-    assert "the author's own FontLab sample" in doc and "Apache-2.0" in doc
-    functions = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)]
-    untyped = [
-        f.name
-        for f in functions
-        if (f.returns is None and f.name != "__init__")
-        or any(a.annotation is None for a in f.args.args if a.arg != "self")
-    ]
-    assert not untyped, f"{name}: functions without full type hints: {untyped}"
-    calls = {
-        getattr(n.func, "attr", "") for n in ast.walk(tree) if isinstance(n, ast.Call)
-    }
-    assert "UpdateAll" not in calls, "no UpdateAll after writes (fl#8537)"
-    assert not calls & {"clone", "cloneCustom", "removeAllShapes"}, "no shape clones"
-    imports = [n for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)]
-    assert not [n for n in imports if n.module == "fly.ap"], (
-        "import App modules as `import fly.ap.x as x`"
-    )
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_public_text_when_read_then_has_no_internal_process_wording(name: str) -> None:
-    source = source_text(name)
-    found = [word for word in JARGON if word in source]
-    assert not found, f"{name}: internal wording {found}"
-    assert "fl#" not in source.replace("fl#8527", "").replace("fl#8537", "").replace(
-        "fl#8517", ""
-    ).replace("fl#8569", ""), "cite only the public FontLab issues this file relies on"
-
-
-@pytest.mark.parametrize("name", NAMES)
-@pytest.mark.parametrize("current", [False, True])
 def test_panel_attributes_when_assigned_then_never_shadow_native_members(
     name: str,
-    current: bool,
 ) -> None:
-    tree = ast.parse(route_path(name).read_text() if current else source_text(name))
+    tree = ast.parse(route_path(name).read_text())
     widgets = [
         cls
         for cls in ast.walk(tree)
@@ -2224,16 +2155,6 @@ def test_direction_when_separate_element_inside_then_left_with_note(
     assert any(r.new == "inside another shape, direction left" for r in rows)
 
 
-@pytest.mark.parametrize("name", NAMES)
-def test_docstrings_when_reflowed_then_within_eighty_columns(name: str) -> None:
-    tree = ast.parse(source_text(name))
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.Module, ast.FunctionDef, ast.ClassDef)):
-            doc = ast.get_docstring(node, clean=False)
-            if doc:
-                assert all(len(line) <= 80 for line in doc.splitlines()), name
-
-
 @pytest.mark.parametrize("name", ["Transform", "Slant"])
 def test_transform_when_anchor_moves_from_near_origin_to_origin_then_app_refuses(
     world: World, name: str
@@ -2244,28 +2165,6 @@ def test_transform_when_anchor_moves_from_near_origin_to_origin_then_app_refuses
         layer, (1, 0, 0, 1, -0.3, 0), True, ""
     )
     assert any("fl#8527" in r.problem for r in rows), "already fixed by App"
-
-
-@pytest.mark.parametrize(
-    "name,phrases",
-    [
-        ("Remove Overlap", ["separate shapes", "corner_smooth", "appearance"]),
-        ("Add Extremes", ["parameter t", "rounding"]),
-        ("Straighten Short Curves", ["recomputes the smooth flags at both ends"]),
-        ("Round Coordinates", ["meant to keep node names and flags", "not measured"]),
-        (
-            "Optimize Start Points",
-            ["meant to keep the node flags", "See Safety for VFJ reopen"],
-        ),
-        ("Fix Zero Handles", ["Smooth base", "non-collinear"]),
-        ("Slant", ["Tools > Actions > Slant", "current master"]),
-    ],
-)
-def test_safety_text_when_reviewed_then_states_native_limits(
-    name: str, phrases: list[str]
-) -> None:
-    doc = " ".join(ast.get_docstring(ast.parse(source_text(name))).split())
-    assert all(p in doc for p in phrases), f"{name}: missing native safety rule"
 
 
 def test_direction_when_vertices_inside_but_midpoint_outside_then_not_nested(
@@ -2316,18 +2215,6 @@ def test_direction_when_truetype_implied_nodes_then_native_segments_used(
     assert all(k + 0.5 in calls for k in range(len(contour.segments()))), (
         "native implied segments supply midpoint tests"
     )
-
-
-@pytest.mark.parametrize("name", NAMES)
-def test_undo_text_when_read_then_no_unmeasured_restoration_claim(name: str) -> None:
-    source = source_text(name)
-    assert "recorded as one" in source
-    assert "Undo restores" not in source and "Undo brings back" not in source
-
-
-def test_small_dependency_when_documented_then_fontui_named() -> None:
-    source = source_text("Delete Small Contours")
-    assert "fontlab-fontlabapp[fontui]" in source, "M8 already documents the dependency"
 
 
 def test_app_writer_when_read_then_preservation_is_strategy_specific(

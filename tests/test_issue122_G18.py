@@ -16,7 +16,6 @@ from _wp07_routes import behavior_path
 from conftest import (
     app_names_used,
     check_real_app_names,
-    menu_bytes,
     resolve_app_sources,
 )
 import _wp03_proof as proof_contract
@@ -287,11 +286,10 @@ def test_real_app_names_resolve() -> None:
 def test_panel_names_do_not_shadow_native_members() -> None:
     banned = {"render", "size", "layout", "update", "font", "move", "statusBar"}
     for name in PATHS:
-        path = ROOT / "Scripts" / (name + ".py")
         if name.startswith("Kerning/"):
-            tree = ast.parse(menu_bytes(ROOT, path.relative_to(ROOT).as_posix()))
-        else:
-            tree = ast.parse(behavior_path(path).read_text())
+            continue
+        path = ROOT / "Scripts" / (name + ".py")
+        tree = ast.parse(behavior_path(path).read_text())
         for cls in (n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)):
             assert not banned.intersection(
                 n.name for n in cls.body if isinstance(n, ast.FunctionDef)

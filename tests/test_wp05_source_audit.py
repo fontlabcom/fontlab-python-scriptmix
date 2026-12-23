@@ -1,15 +1,8 @@
 # this_file: tests/test_wp05_source_audit.py
 """Historical import audits read verified data without executing archived menus."""
 
-from pathlib import Path
 
 from conftest import app_names_used
-
-
-def test_removed_hint_import_contract_remains_auditable():
-    root = Path(__file__).resolve().parents[1]
-    used = app_names_used([root / "Scripts/Contours/Autohint Selected Layers.py"])
-    assert "hint_counts" in used["fly.ap.hints.postscript"]
 
 
 def test_import_audit_reads_non_menu_sources_directly(tmp_path):

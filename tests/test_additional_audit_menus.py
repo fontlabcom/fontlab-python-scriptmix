@@ -9,7 +9,7 @@ from types import ModuleType
 from types import SimpleNamespace as NS
 
 import pytest
-from conftest import app_source_path, menu_bytes, resolve_app_sources
+from conftest import app_source_path, resolve_app_sources
 from test_proof import Color, Signal, Widget
 
 CASES = [
@@ -22,14 +22,6 @@ CASES = [
         "compare_open_font_revisions",
     ),
 ]
-
-
-def test_persistence_audit_headers_and_one_category_depth():
-    path = "Scripts/Kerning/Persistence Audit.py"
-    lines = menu_bytes(Path(__file__).resolve().parents[1], path).decode().splitlines()
-    assert lines[0].replace("#FLM:", "# FLM:") == "# FLM: Kerning · Persistence Audit"
-    assert f"# this_file: {path}" in lines[:5]
-    assert len(Path(path).parts) == 3
 
 
 @pytest.fixture
