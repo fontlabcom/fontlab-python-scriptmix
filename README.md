@@ -4,18 +4,24 @@ this_file: README.md
 
 # FontLab practical scripts
 
-Inspect, proof and edit fonts with 176 tools in 14 categories in FontLab 9.
+Inspect, proof and edit fonts with 109 tools in 14 categories in FontLab 9.
 Browse [the menu](menu.toml) for a one-sentence description of each tool.
+[Find a former script](src_docs/md/moved.md) by name to see its tool, tab and button.
 
-The following tools need a matching App build that includes these studios.
+These tools require a matching App build. The [lookup table](src_docs/md/moved.md) describes the actions available in App `03cce5e`.
 
 | Menu | Tools |
 | --- | --- |
 | Anchors | Anchor Studio, Anchor Transfer, Mark Attachment |
 | Components | Component Studio, Component Audit |
+| Features | Feature Authoring |
 | Guides | Guide Studio |
+| Kerning | Kerning Studio |
 | Masters | Background Tools, Interpolation Doctor, Layer Manager |
-| Proof | Proof Studio |
+| Metrics | Advance Widths, Spacing Studio, Vertical Metrics |
+| Names | Character Consistency |
+| Proof | Highest & Lowest Glyphs, Proof Studio |
+| Reports | Font Audit, Font Revision Comparison, Geometry Audit |
 
 Looking for Font UI Lab or another demo? Find all 31 moved scripts in
 [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). The [path table](CHANGELOG.md)
@@ -36,7 +42,7 @@ New ports require native acceptance. Source tests do not establish correct
 FontLab Undo/Redo, saved font state or panel lifetime. Historical sample
 acceptance remains 68 of 130; the Italic Angle candidate and later ports retain
 their separate checks. Menu counts describe available source files.
-Writers disclose queued native glyph ids and the possible modification-date changes
+Writers warn about queued glyph updates and possible modification-date changes
 (FontLab issue 8537). They never clear the queue or normalise unrelated dates.
 
 ## Requirements and installation
@@ -106,15 +112,15 @@ FontLab qualification; no installed-version floor is inferred.
 - **Masters > Duplicate Current Layer**: back up the current master or all
   masters of selected glyphs with a custom suffix. Existing backups appear in
   an inventory. Names use `<master> backup <suffix>` with collision numbering.
-- **Masters > Copy Layer Between Masters**: select the source and tick target
+- **Masters > Layer Manager > Copy > Between masters**: select the source and tick target
   masters. Changing the source selects all other masters again.
 - **Contours > Outline Doctor > Round Coordinates**: round nodes, component offsets and, by
   default, anchors. Untick Anchors to keep their coordinates. Duplicate-anchor
   layers and an anchor move to the origin are kept with a diagnosis.
 - **Names > Glyph Identity > Duplicate Unicodes**: scan the whole font, choose assignments to
   keep or remove, close Glyph editors and activate the Font window before Apply.
-- **Proof > Text Filter**: simplify text with persistent input/output and regex
-  fields. Reset keeps input; New Tab uses the font captured when the tool opened.
+- **Proof > Proof Studio > Text > Text filter**: simplify text with persistent input/output and regex
+  fields. Reset keeps input. Open in a new tab uses the opening font.
 
 Read-only tools can change selection, open tabs or show panels. Source getters
 also need native preservation checks. Writer history descriptions state the
@@ -159,7 +165,8 @@ have `flm = false` in their rows.
 Use paths relative to `Scripts/` for both `path` and `covers`. Use the menu title,
 a one-sentence summary for a type designer, and the dotted Fly module in `opens`
 (or `""` for a script with its own implementation). Start with `covers = []`.
-List an old path only after the replacement action has been verified.
+When merging tools, transfer each retired path and all its earlier aliases
+to the verified replacement’s `covers`. Update [the lookup table](src_docs/md/moved.md).
 
 When a tool leaves Scriptmix, replace its row with `[[moved]]` or `[[removed]]`.
 Keep `path` and `covers`, add a short `reason` and set `destination` to
@@ -209,7 +216,7 @@ validating changed dependencies. Cached builds with the same development
 version can be stale. These tests do not modify the live FontLab installation.
 
 Ruff 0.14.10 reports 18 existing findings in tests (2026-12-23).
-Lint checks existing source without rewriting it. Eight scripts have explicit
+Lint checks existing source without rewriting it. Seven scripts have explicit
 E402/E741 exceptions in `pyproject.toml`. Update the matching entry if you
 move, fix or remove one of those scripts.
 

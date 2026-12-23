@@ -1,54 +1,33 @@
 # this_file: tests/test_issue122_G10.py
 # SPDX-License-Identifier: Apache-2.0
-"""Retain both master-menu source/import contracts after shared App extraction.
-
-Common Glyphs behavioral/capture/lifecycle cases now live in App's expanded
-common_glyphs tests; thin menu and actual metadata tests are in
- test_common_glyphs_menu.py. Source assertions below retain their original scope.
-"""
+"""Preserve public imports and both MasterBlaster and CommonGlyphs credits."""
 
 import ast
-import importlib.util
 from pathlib import Path
-from types import ModuleType
-from typing import Any
-import pytest
+
 from conftest import app_names_used, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLES = ("Master Text Comparison", "Common Glyphs")
-
-
-def load(title: str) -> ModuleType:
-    """Load a menu without running its entry point."""
-    spec = importlib.util.spec_from_file_location(
-        title, ROOT / "Scripts/Masters" / f"{title}.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None, "A source loader is required"
-    spec.loader.exec_module(module)
-    return module
-
-
-@pytest.fixture
-def menus() -> tuple[ModuleType, ModuleType]:
-    return tuple(load(title) for title in TITLES)
+MENUS = (
+    ROOT / "Scripts/Proof/Proof Studio.py",
+    ROOT / "Scripts/Names/Character Consistency.py",
+)
 
 
 def test_real_app_imports_use_installed_distribution() -> None:
-    check_real_app_names(
-        app_names_used([ROOT / "Scripts/Masters" / f"{title}.py" for title in TITLES])
-    )
+    check_real_app_names(app_names_used(MENUS))
 
 
-def test_public_files_are_python311_and_read_only(menus: Any) -> None:
-    for title, module in zip(TITLES, menus, strict=True):
-        path = ROOT / "Scripts/Masters" / f"{title}.py"
+def test_both_original_credits_are_retained() -> None:
+    notice = (ROOT / "NOTICE").read_text()
+    assert "Luke Prowse" in notice and "MIT" in notice
+    assert "MasterBlaster/MasterBlaster.py" in notice and "CommonGlyphs.py" in notice
+
+
+def test_public_files_are_python311_and_do_not_directly_write_history() -> None:
+    for path in MENUS:
         text = path.read_text()
         ast.parse(text, feature_version=(3, 11))
-        assert "Independent rewrite" in module.__doc__ and "MIT" in module.__doc__, (
-            "Credit source behaviour"
-        )
         assert not any(
             word in text.lower()
             for word in ("archived", "unresolved", "issue 122", "batch g10")
@@ -65,9 +44,7 @@ def test_public_files_are_python311_and_read_only(menus: Any) -> None:
 
 
 def test_scripts_use_only_public_app_attributes() -> None:
-    used = app_names_used(
-        [ROOT / "Scripts/Masters" / f"{title}.py" for title in TITLES]
-    )
+    used = app_names_used(MENUS)
     assert all(
         not part.startswith("_") for module in used for part in module.split(".")
     ), used
@@ -78,7 +55,7 @@ def test_scripts_use_only_public_app_attributes() -> None:
 
 def test_explicit_fly_app_paths_have_no_private_names() -> None:
     """Also catch full fly.ap.module._member paths without import aliases."""
-    for path in [ROOT / "Scripts/Masters" / f"{title}.py" for title in TITLES]:
+    for path in MENUS:
         for node in ast.walk(ast.parse(path.read_text())):
             if not isinstance(node, ast.Attribute):
                 continue

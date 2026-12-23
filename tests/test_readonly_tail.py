@@ -2,19 +2,19 @@
 # SPDX-License-Identifier: Apache-2.0
 """Complete remaining static read-only panels."""
 
-from conftest import app_module_name, app_source_path, register_app_module
 import importlib.util
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
+from conftest import app_module_name, app_source_path, register_app_module
 from test_anchors import AnchorRect, anchors, components, masters  # noqa: F401
+from test_masters import master_font, studio_host  # noqa: F401
 from test_proof import Widget
 
 ROOT = Path(__file__).parents[1]
 TOOLS = [
-    ("Cleanup/Select Unreferenced Glyphs", "Dialog"),
     ("Masters/Interpolation Preview", "Interpolation"),
 ]
 
@@ -66,7 +66,6 @@ def reviews(anchors, monkeypatch, app_sources):  # noqa: F811
     anchors.qt.QtCore.Qt.DashLine = 1
     anchors.qt.QtCore.Qt.RoundCap = 2
     for name in [
-        "unreferenced",
         "interpolation",
         "_review_dialog",
         "_interpolation_view",
@@ -79,33 +78,12 @@ def reviews(anchors, monkeypatch, app_sources):  # noqa: F811
         spec.loader.exec_module(module)
         anchors.modules[name] = module
 
-    class Groups(dict):
-        def getAsClassRecords(self):
-            return []
-
-    class Features:
-        def get_prefix(self):
-            return anchors.state.review_feature_text
-
-        def __iter__(self):
-            return iter(())
-
-        def keys(self):
-            return []
-
-    native = anchors.modules["scripting"]._native("fontlab")
-    anchors.state.review_feature_text = ""
-    native.CurrentFont = lambda: NS(
-        glyphs=anchors.state.glyphs, features=Features(), groups=Groups()
-    )
     previous_font = anchors.font
 
     def font():
         package, layers = previous_font()
         for glyph in anchors.state.glyphs:
             glyph.layers = list(layers[glyph.name].values())
-            if glyph.name == "n":
-                glyph.unicodes = []
             for master, layer in layers[glyph.name].items():
                 layer.name, layer.recipe = master, ""
         return package, layers
@@ -144,26 +122,19 @@ def test_readonly_tail_bound_values_and_visible_controls_after_late_binding(
     reviews.font()
     dialog = getattr(reviews.module(path), klass)()
     assert dialog._snapshot_valid, dialog.last_error
-    if klass == "Dialog":
-        assert dialog.rows == [("n", "")]
-        assert dialog.table.rowCount == 1 and dialog.apply_button.enabled
-        dialog.apply_button.clicked.emit()
-        assert reviews.state.selected == {2}
-        assert dialog.last_result == {"selected": 1}
-    else:
-        assert dialog.glyph_combo.items == ["H", "O", "n"]
-        assert dialog.first.items == dialog.second.items == ["Bold", "Light"]
-        assert dialog.second.currentText == "Light"
-        assert dialog.slider.range == (0, 100) and dialog.slider.value == 50
-        assert dialog.percent.text == "50 %"
-        assert dialog.mix[0] == [
-            (0, 0, True),
-            (15, 0, True),
-            (15, 15, True),
-            (0, 15, True),
-        ]
-        dialog.slider.setValue(25)
-        assert dialog.percent.text == "25 %" and dialog.mix[0][1][0] == 17.5
+    assert dialog.glyph_combo.items == ["H", "O", "n"]
+    assert dialog.first.items == dialog.second.items == ["Bold", "Light"]
+    assert dialog.second.currentText == "Light"
+    assert dialog.slider.range == (0, 100) and dialog.slider.value == 50
+    assert dialog.percent.text == "50 %"
+    assert dialog.mix[0] == [
+        (0, 0, True),
+        (15, 0, True),
+        (15, 15, True),
+        (0, 15, True),
+    ]
+    dialog.slider.setValue(25)
+    assert dialog.percent.text == "25 %" and dialog.mix[0][1][0] == 17.5
 
 
 @pytest.mark.parametrize("path,klass", TOOLS)
@@ -184,29 +155,21 @@ def test_readonly_tail_actual_slots_refuse_stale_source_before_action_or_blend(
         package.master = "Light"
     elif change == "membership":
         reviews.state.glyphs.reverse()
-    elif klass == "Dialog":
-        reviews.state.review_feature_text = "n"
     else:
         layers["H"]["Bold"].advanceWidth += 1
-    if klass == "Dialog":
-        dialog.apply_button.clicked.emit()
-    else:
-        dialog.slider.setValue(25)
+    dialog.slider.setValue(25)
     assert not dialog._snapshot_valid and dialog.package is None
     assert dialog._source is None and not dialog.rows
     assert dialog.last_error and "Error:" in dialog.status.text
     assert reviews.state.selected == selected
-    if klass == "Dialog":
-        assert not dialog.apply_button.enabled
-    else:
-        assert (
-            not dialog.mix
-            and not dialog.view.a
-            and not dialog.view.b
-            and not dialog.view.mix
-        )
-        dialog.slider.setValue(50)
-        assert not dialog._snapshot_valid and not dialog.mix
+    assert (
+        not dialog.mix
+        and not dialog.view.a
+        and not dialog.view.b
+        and not dialog.view.mix
+    )
+    dialog.slider.setValue(50)
+    assert not dialog._snapshot_valid and not dialog.mix
 
 
 @pytest.mark.parametrize("path,klass", TOOLS)
@@ -214,7 +177,7 @@ def test_readonly_tail_initial_source_read_failure_leaves_empty_diagnosed_closab
     reviews, monkeypatch, path, klass
 ):
     reviews.font()
-    data = reviews.modules["unreferenced" if klass == "Dialog" else "components"]
+    data = reviews.modules["components"]
 
     def broken(*args, **kwargs):
         raise RuntimeError("owned review source read failure")
@@ -261,12 +224,8 @@ def test_readonly_tail_cached_result_corruption_cannot_be_silently_replaced(
 ):
     reviews.font()
     dialog = getattr(reviews.module(path), klass)()
-    if klass == "Dialog":
-        dialog.rows.append(("not-a-candidate", ""))
-        dialog.apply_button.clicked.emit()
-    else:
-        dialog.mix[0][1] = (999, 999, True)
-        dialog.slider.setValue(25)
+    dialog.mix[0][1] = (999, 999, True)
+    dialog.slider.setValue(25)
     assert not dialog._snapshot_valid and dialog.package is None
     assert not dialog.rows and not dialog.mix
     assert "results changed" in dialog.last_error.lower()
@@ -283,9 +242,101 @@ def test_readonly_tail_blocked_slider_change_is_refused_before_cached_paint(revi
     assert "options changed without refresh" in dialog.view._paint_error
 
 
+def test_readonly_tail_complete_menu_exists():
+    assert (ROOT / "Scripts/Masters/Interpolation Preview.py").is_file()
+
+
+@pytest.fixture
+def unreferenced(studio_host, monkeypatch):  # noqa: F811
+    from fontlabapp import fontui
+    from fontlabapp.glyphs import unreferenced as backend
+    from fontlabapp.studios.font_audit.session import Studio
+    from fontlabapp.studios.font_audit.tabs import UnreferencedTab
+
+    package, layers = master_font()
+    studio_host.package = package
+    for glyph in package.glyphs:
+        glyph.layers = list(layers[glyph.name].values())
+        for master, layer in layers[glyph.name].items():
+            layer.name, layer.recipe = master, ""
+    package.findName("n").unicodes = []
+
+    class Groups(dict):
+        def getAsClassRecords(self):
+            return []
+
+    features = NS(get_prefix=lambda: "", keys=list)
+    font = NS(features=features, groups=Groups())
+    monkeypatch.setattr(backend, "_native", lambda name: NS(CurrentFont=lambda: font))
+    monkeypatch.setattr(
+        backend, "font_glyph_names", lambda: [g.name for g in package.glyphs]
+    )
+    monkeypatch.setattr(
+        backend,
+        "names_font_glyphs",
+        lambda: [(g.name, g.unicodes) for g in package.glyphs],
+    )
+    selected = []
+    shell = fontui.app_shell(
+        "Font Audit", "tmetrics", package=lambda: studio_host.package
+    )
+    studio_host.qt.owned.append(shell)
+    studio = Studio(
+        shell,
+        package=lambda: studio_host.package,
+        read=lambda pkg: pkg,
+        backends=lambda: NS(unreferenced=backend),
+        select=lambda names, package_id: selected.extend(names) or names,
+    )
+    tab = UnreferencedTab(studio)
+    studio.reload()
+    return NS(
+        tab=tab, package=package, selected=selected, features=features, host=studio_host
+    )
+
+
+def test_unreferenced_selects_only_candidates(unreferenced):
+    tab = unreferenced.tab
+    assert tab.rows == [("n", "")]
+    assert len(tab.view.rows) == 1 and tab.select_button.isEnabled()
+    tab.select_button.click()
+    assert unreferenced.selected == ["n"] and tab.last_result == {"selected": 1}
+
+
 @pytest.mark.parametrize(
-    "path",
-    ["Cleanup/Select Unreferenced Glyphs.py", "Masters/Interpolation Preview.py"],
+    "change", ["font", "closed", "master", "membership", "source", "cache"]
 )
-def test_readonly_tail_complete_menu_exists(path):
-    assert (ROOT / "Scripts" / path).is_file(), f"Missing complete tool: {path}"
+def test_unreferenced_refuses_stale_selection(unreferenced, change):
+    package, tab = unreferenced.package, unreferenced.tab
+    assert tab.rows == [("n", "")]
+    if change == "font":
+        unreferenced.host.package = NS(id=8)
+        package.findName = lambda name: pytest.fail("Read a stale glyph")
+    elif change == "closed":
+        unreferenced.host.package = None
+    elif change == "master":
+        package.master = "Light"
+    elif change == "membership":
+        package.glyphs.reverse()
+    elif change == "source":
+        unreferenced.features.get_prefix = lambda: "n"
+    else:
+        tab.rows.append(("not-a-candidate", ""))
+    with pytest.raises(ValueError):
+        tab.apply()
+    assert not unreferenced.selected
+
+
+def test_unreferenced_read_failure_disables_selection(unreferenced):
+    tab = unreferenced.tab
+
+    def broken():
+        raise RuntimeError("owned review source read failure")
+
+    unreferenced.features.get_prefix = broken
+    tab.refresh()
+    assert not tab.rows and not tab.select_button.isEnabled()
+    assert "owned review source read failure" in tab.subtitle.text()
+    unreferenced.host.package = None
+    tab.studio.reload()
+    assert "Open a font" in tab.subtitle.text() and not tab.select_button.isEnabled()

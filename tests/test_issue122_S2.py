@@ -15,6 +15,7 @@ import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
+from types import SimpleNamespace as NS
 from typing import ClassVar
 
 import pytest
@@ -449,6 +450,9 @@ def fake_qt():
         setattr(gui, name, Consts())
     gui.QTransform = FakeTransform
     gui.QPainterPath = FakePath
+    gui.QFontMetrics = lambda font: NS(
+        boundingRect=lambda text: NS(width=lambda: len(text) * 7)
+    )
     gui.QPainter = Painter
     gui.QWidget = QWidgetFake
     gui.QPen = lambda *a: ("pen", a)
@@ -516,6 +520,7 @@ class Shape:
 
 class Layer:
     isNull = False
+    isLocked = False
     isMasterLayer = True
 
     def __init__(self, width, points=(), auto=False):
@@ -1092,6 +1097,7 @@ def test_panel_when_glyph_is_base_of_auto_composite_then_refused_until_ticked(
 @pytest.mark.parametrize("name", NAMES)
 def test_main_when_called_then_opens_one_keyed_panel(world, name):
     import runpy
+
     import fontlabapp.studios.spacing_studio as app
 
     calls = []
@@ -1372,8 +1378,6 @@ def test_copy_when_width_mode_and_offset_then_centred_and_master_gap_listed(worl
 # ---------------------------------------------------------------- Vertical Metrics Diagram
 def diagram_panel(world):
     """Run the real DiagramPanel read/paint lifecycle with owned controls for its new Nodes tab."""
-    from types import SimpleNamespace as NS
-
     module = load(DIAGRAM)
     panel = object.__new__(module.DiagramPanel)
     panel.tool = NS(
@@ -1384,7 +1388,8 @@ def diagram_panel(world):
     panel.grid = NS(set_rows=lambda rows: None)
     panel.select_button = NS(setEnabled=lambda value: None)
     # Nodes Near Zones is separately covered by App tests; these retained oracles cover Diagram.
-    panel.rescan = lambda: None
+    panel.preview_id = None
+    panel.rescan = lambda package: None
     panel.diagram = module.Diagram(panel)
     panel.reload_view()
     return panel
@@ -1479,8 +1484,6 @@ def test_collect_when_glyph_or_layer_missing_then_notes_not_errors(world):
 
 
 def test_diagram_panel_when_opened_then_reads_each_master_without_switching(world):
-    from types import SimpleNamespace as NS
-
     from fontlabapp.studios.vertical_metrics import register_tabs, table
 
     world.package = Package(diagram_font())
@@ -1504,7 +1507,7 @@ def test_diagram_panel_when_opened_then_reads_each_master_without_switching(worl
     assert painter.ended and panel.diagram.paint_error == ""
     names = [name for name, _ in painter.calls]
     assert names.count("drawPath") == 5, "3 Light + 2 Bold sample outlines"
-    assert names.count("drawLine") == 10, "5 lines (baseline + 4 metrics) x 2 masters"
+    assert names.count("drawLine") == 20, "5 guides and 5 label connectors per master"
 
 
 def test_diagram_paint_when_drawing_fails_then_contained_and_painter_ended(world):
@@ -1547,6 +1550,7 @@ def test_diagram_panel_when_metrics_unreadable_then_error_and_reload_recovers(wo
 
 def test_diagram_main_when_called_then_one_keyed_panel_and_close_helper(world):
     import runpy
+
     from fontlabapp.studios.vertical_metrics import app
 
     calls = []

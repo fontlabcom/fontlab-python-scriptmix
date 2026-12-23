@@ -9,8 +9,9 @@ categories: ["Reports"]
 Font Audit: a check on glyph coverage, names and character codes.
 What: Look for empty glyphs, gaps in case pairs and unexpected Unicode
 assignments. Review categories and compare letters in the preview.
-How: Each report reads the font you had open when you started the audit.
-Refresh after editing that font. Open another audit to check a different one.
+In Coverage, check small caps. Use Unreferenced to find glyphs that
+other glyphs and features do not use.
+How: Refresh after editing or switching fonts to read the active font.
 Use: Start with the overview, then inspect the glyph list. Check the
 uppercase and lowercase pairs in a proof before adding missing letters.
 You can export results as CSV or copy category XML for a UFO file.
@@ -24,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `0648711c1236c2835421e5cbc675c7dbce49df6c147fa4cdfa76bc943228816c`
+SHA256: `c8b0065646dfa5c9f82352053402380acf9697668754e213fbd18c2bb5f9cbc5`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Font%20Audit.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

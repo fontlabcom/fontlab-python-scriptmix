@@ -26,4 +26,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `4aec96cbe7b110bb4235392586e4f90ccdf8682b43d18a427983f8fa7c74024f`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Kerning/Kerning%20Browser.py)
+[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Kerning/Kerning%20Browser.py)

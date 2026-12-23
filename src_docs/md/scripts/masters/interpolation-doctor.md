@@ -9,6 +9,9 @@ categories: ["Masters"]
 Interpolation Doctor: a closer look at why two masters fail to blend.
 What: Find differences in outlines, anchors and components. Compare
 node counts across layers and see a blend over the original drawing.
+Select mismatches in Check, or use Master node report and Explain
+incompatibility. In Node counts, choose Point report for foreground
+layers or Master point report for masters alone.
 How: Check lists compatibility problems. Node counts helps you spot
 an extra point or a missing contour. Preview shows a blend or the
 second master as an overlay. These three views leave the font alone.
@@ -24,6 +27,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `9859a1148fc744126a3e7fbd78b2ce0625d92a5436458c4c2ab271ea7002a609`
+SHA256: `4db4da125ecccfbcc48b96734fcaa9d5e71b56de9dd081eb3bf3e5e6eb6de8bb`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Interpolation%20Doctor.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

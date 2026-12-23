@@ -137,17 +137,22 @@ def launch(env):
     import runpy
     from pathlib import Path
 
-    calls = []
-    env.patch.setitem(
-        sys.modules,
-        "fly.ap.studios.kerning_proof",
-        NS(show=lambda: calls.append(env.open("Text Preview"))),
-    )
+    from fontlabapp.studios import kerning_studio
+
+    def show(*, consolidated):
+        shell = kerning_studio.show(
+            package=lambda: env.package, font=lambda: None, consolidated=consolidated
+        )
+        env.shells.append(shell)
+        return shell
+
+    env.patch.setitem(sys.modules, "fly.ap.studios.kerning_studio", NS(show=show))
     runpy.run_path(
-        str(Path(__file__).parents[1] / "Scripts/Kerning/Kerning Proof.py"),
+        str(Path(__file__).parents[1] / "Scripts/Kerning/Kerning Studio.py"),
         run_name="__main__",
     )
-    assert len(calls) == 1 and env.shell.kerning_proof_tabs["Text"] is calls[0]
+    (shell,) = env.shells
+    assert set(shell.kerning_proof_tabs) == {"Pairs", "Text", "Symmetry"}
 
 
 def snapshot_refusal(env, change):
@@ -240,10 +245,10 @@ def postwrite_ticks(env):
     written = []
     original = panel.ticked
 
-    def ticks():
+    def ticks(*, visible_only=True):
         if written:
             raise RuntimeError("postwrite check state failed")
-        return original()
+        return original(visible_only=visible_only)
 
     panel.ticked = ticks
 

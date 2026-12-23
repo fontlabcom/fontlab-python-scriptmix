@@ -74,4 +74,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `0951b33443d039453f7d7d4daa0292a031e853ead7bb1355b2a0425f67973297`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Selection%20To%20All%20Backgrounds.py)
+[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Masters/Selection%20To%20All%20Backgrounds.py)

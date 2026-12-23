@@ -1,15 +1,10 @@
 # this_file: tests/test_context_proof_menus.py
-"""Exercise all eight lazy proof menu entrypoints without executing references."""
+"""Check the signed-off context proof modes and single-attempt opening."""
 
-import ast
-import runpy
-import sys
-from pathlib import Path
-from types import ModuleType
+from unittest.mock import Mock
 
 import pytest
 
-ROOT = Path(__file__).parents[1]
 MENUS = (
     ("Glyphs Between Lowercase", "lowercase"),
     ("Glyphs Between Uppercase", "uppercase"),
@@ -24,38 +19,16 @@ MENUS = (
 
 @pytest.mark.parametrize("title,mode", MENUS)
 @pytest.mark.parametrize("failure", [False, True])
-def test_menu_defers_all_host_work_and_runs_one_complete_source_mode(
-    monkeypatch, title, mode, failure
-):
-    for name in ("fly", "fly.ap"):
-        module = ModuleType(name)
-        module.__path__ = []
-        monkeypatch.setitem(sys.modules, name, module)
-    module = ModuleType("fly.ap.proof.context")
-    calls = []
+def test_pattern_opens_original_mode_once(monkeypatch, title, mode, failure):
+    from fontlabapp.studios.proof_studio.generators import _context, for_tab
 
-    def run(value):
-        calls.append(value)
-        if failure:
-            raise ValueError("owned source failure")
-
-    module.run = run
-    monkeypatch.setitem(sys.modules, module.__name__, module)
-    path = ROOT / "Scripts/Proof" / f"{title}.py"
-    namespace = runpy.run_path(str(path), run_name="inspection")
-    assert calls == []
+    (generator,) = (g for g in for_tab("Patterns") if g.scripts.get(mode) == title)
+    assert mode in dict(generator.choices).values()
+    run = Mock(side_effect=ValueError("owned source failure") if failure else None)
+    monkeypatch.setattr(_context.context_proof_api(), "run", run)
     if failure:
         with pytest.raises(ValueError, match="owned source"):
-            namespace["main"]()
+            generator.open(mode)
     else:
-        namespace["main"]()
-        assert calls == [mode]
-        calls.clear()
-        runpy.run_path(str(path), run_name="__main__")
-    assert calls == [mode]
-    main = next(
-        n
-        for n in ast.parse(path.read_text(), feature_version=(3, 11)).body
-        if isinstance(n, ast.FunctionDef)
-    )
-    assert main.returns.value is None
+        generator.open(mode)
+    run.assert_called_once_with(mode)

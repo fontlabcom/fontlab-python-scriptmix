@@ -1,35 +1,10 @@
 # this_file: tests/test_layer_compatibility.py
 """Run only first-party menu/core code; source originals remain read-only."""
 
-import ast
 import importlib.util
-import runpy
 import sys
-from pathlib import Path
-from types import ModuleType
 
 from conftest import resolve_app_sources
-
-ROOT = Path(__file__).resolve().parents[1]
-MENU = ROOT / "Scripts/Reports/Why You Not Compatible.py"
-
-
-def test_menu_when_imported_then_lazy_and_exact_shared_dispatch(monkeypatch):
-    calls = []
-    for name in ("fly", "fly.ap", "fly.ap.masters.layers.compatibility.model"):
-        mod = ModuleType(name)
-        monkeypatch.setitem(sys.modules, name, mod)
-    sys.modules["fly.ap.masters.layers.compatibility.model"].show = lambda: (
-        calls.append("show")
-    )
-    ns = runpy.run_path(str(MENU), run_name="inspection")
-    assert not calls
-    ns["main"]()
-    runpy.run_path(str(MENU), run_name="__main__")
-    assert calls == ["show", "show"]
-    tree = ast.parse(MENU.read_text(), feature_version=(3, 11))
-    main = next(n for n in tree.body if isinstance(n, ast.FunctionDef))
-    assert main.returns.value is None
 
 
 def test_actual_core_when_later_path_differs_after_anchors_then_full_report(

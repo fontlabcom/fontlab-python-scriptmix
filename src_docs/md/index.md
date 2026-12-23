@@ -12,26 +12,31 @@ Scriptmix contains small scripts for FontLab's Scripts menu. Use the reports to
 inspect an open font. Use the editors to preview a change before you apply it.
 Canvas reporters draw on the Glyph window without changing the font.
 
-Start with [installation](install.md). The [script catalogue](scripts/index.md)
+Start with [installation](install.md). [Find a former script](moved.md) by its old name. The [script catalogue](scripts/index.md)
 contains the purpose, full usage description, source hash and, for committed scripts, an immutable source link.
 
 The [working with scripts](use.md) page explains font selection, previews and
 window cleanup. The [documentation guide](contribute.md) explains how to rebuild
 this site from the checked-out source.
 
-The following tools need a matching App build that includes these studios.
+These tools require a matching App build. The [lookup table](moved.md) describes the actions available in App `03cce5e`.
 
 | Menu | Tools |
 | --- | --- |
 | Anchors | Anchor Studio, Anchor Transfer, Mark Attachment |
 | Components | Component Studio, Component Audit |
+| Features | Feature Authoring |
 | Guides | Guide Studio |
+| Kerning | Kerning Studio |
 | Masters | Background Tools, Interpolation Doctor, Layer Manager |
-| Proof | Proof Studio |
+| Metrics | Advance Widths, Spacing Studio, Vertical Metrics |
+| Names | Character Consistency |
+| Proof | Highest & Lowest Glyphs, Proof Studio |
+| Reports | Font Audit, Font Revision Comparison, Geometry Audit |
 
 ## Catalogue and acceptance scope
 
-The catalogue lists 176 tools in 14 categories. The 31 demonstrations, including
+The catalogue lists 109 tools in 14 categories. The 31 demonstrations, including
 the entire Font UI Lab category, moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts).
 Look up an old path in the `[[moved]]` entries of [menu.toml](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/main/menu.toml).
 Under **Tools** in Examples, look for **Find Font Source Files** and **Font Reference Image Viewer**.

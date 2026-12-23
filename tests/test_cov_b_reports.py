@@ -7,6 +7,7 @@ from types import SimpleNamespace as NS
 
 import pytest
 from _cov_b_support import (
+    METRICS,
     ROOT,
     Contour,
     Glyph,
@@ -18,6 +19,7 @@ from _cov_b_support import (
     Shape,
     check_clean,
     make_package,
+    make_report_package,
     square,
 )
 
@@ -184,247 +186,6 @@ def test_empty_glyphs_core_when_names_and_codes_given_then_whitespace_is_recogni
         Layer(100, [Shape([square()])])
     ), (
         "expected: module.is_empty(Layer(100)) and (not module.is_empty(Layer(100, [Sh..."
-    )
-
-
-# ---------------------------------------------------------------- Font Overview
-def test_overview_when_opened_then_cards_and_master_rows_describe_the_font(env):
-    dialog = env.open("Reports", "Font Overview", "Overview")
-    check_clean(dialog)
-    assert {k: v.text for k, v in dialog.card_values.items()} == {
-        "Glyphs": "10",
-        "Encoded glyphs": "8",
-        "Code points": "9",
-        "Masters": "2",
-        "Composites": "2",
-        "Empty on Bold": "5",
-        "Marked": "3",
-        "With notes": "1",
-    }, "a blank note must not count as a note"
-    assert dialog.table.texts() == [
-        ["Regular", "750", "700", "500", "-200", "0"],
-        ["Bold", "760", "710", "510", "-210", "1"],
-    ], dialog.table.texts()
-    assert (
-        dialog.subtitle.text == "Sample Sans · 1000 units per em · current master Bold"
-    ), (
-        "expected: dialog.subtitle.text == 'Sample Sans · 1000 units per em · current ..."
-    )
-    assert dialog.grid.count() == 8, "one card per figure"
-
-
-def test_overview_when_master_changes_then_cards_are_rebuilt(env):
-    dialog = env.open("Reports", "Font Overview", "Overview")
-    old_cards = list(dialog.grid.items)
-    env.package.master = "Regular"
-    dialog.refresh_button.clicked.emit()
-    check_clean(dialog)
-    assert (
-        "Empty on Regular" in dialog.card_values
-        and "Empty on Bold" not in dialog.card_values
-    ), (
-        "expected: 'Empty on Regular' in dialog.card_values and 'Empty on Bold' not in..."
-    )
-    assert dialog.card_values["Empty on Regular"].text == "4", (
-        "acute is drawn on Regular, so four glyphs are empty there"
-    )
-    assert dialog.grid.count() == 8 and dialog.grid.items != old_cards, (
-        "expected: dialog.grid.count() == 8 and dialog.grid.items != old_cards"
-    )
-    assert all(card.deleted for card in old_cards), (
-        "replaced cards are scheduled for deletion"
-    )
-
-
-def test_overview_when_font_closes_then_cards_reset_and_status_says_so(env):
-    dialog = env.open("Reports", "Font Overview", "Overview")
-    env.package = None
-    dialog.refresh_button.clicked.emit()
-    assert (
-        dialog.status.text == "No font open."
-        and dialog.subtitle.text == "Open a font first."
-    ), (
-        "expected: dialog.status.text == 'No font open.' and dialog.subtitle.text == '..."
-    )
-    assert {v.text for v in dialog.card_values.values()} == {"–"}, "cards show a dash"
-    assert dialog.table.rowCount == 0 and dialog.rows == [], (
-        "expected: dialog.table.rowCount == 0 and dialog.rows == []"
-    )
-
-
-def test_overview_when_opened_without_font_then_no_cards_exist(no_font):
-    dialog = no_font.open("Reports", "Font Overview", "Overview")
-    assert dialog.status.text == "No font open." and dialog.card_values == {}, (
-        "expected: dialog.status.text == 'No font open.' and dialog.card_values == {}"
-    )
-
-
-def test_overview_core_when_component_has_no_data_then_it_is_ignored(env):
-    module = env.load("Reports", "Font Overview")
-    layer = Layer(100, [Shape([square()]), Shape(base="A")])
-    assert module.component_names(layer) == ["A"], "only real components are named"
-
-
-# ---------------------------------------------------------------- Glyph Table CSV
-def test_csv_when_opened_then_all_glyphs_are_tabulated(env):
-    dialog = env.open("Reports", "Glyph Table CSV", "GlyphTable")
-    check_clean(dialog)
-    assert dialog.scope.items == ["All glyphs", "Selected glyphs (0)"], (
-        "expected: dialog.scope.items == ['All glyphs', 'Selected glyphs (0)']"
-    )
-    assert dialog.header == [
-        "glyph",
-        "unicode",
-        "width Regular",
-        "width Bold",
-        "contours",
-        "components",
-    ], (
-        "expected: dialog.header == ['glyph', 'unicode', 'width Regular', 'width Bold'..."
-    )
-    assert dialog.table.texts()[6] == [
-        "Aacute",
-        "00C1",
-        "600",
-        "600",
-        "2",
-        "A acute",
-    ], dialog.table.texts()[6]
-    assert dialog.table.texts()[8][1] == "20AC 20000", "all code points are listed"
-    assert dialog.table.texts()[4][2:4] == ["600", "620"], "widths come per master"
-    assert dialog.subtitle.text.startswith("10 glyphs · widths for 2 masters"), (
-        "expected: dialog.subtitle.text.startswith('10 glyphs · widths for 2 masters')"
-    )
-    assert dialog.status.text == "Choose a file to export, or copy the CSV.", (
-        "expected: dialog.status.text == 'Choose a file to export, or copy the CSV.'"
-    )
-    assert dialog.copy_button.enabled and not dialog.export_button.enabled, (
-        "expected: dialog.copy_button.enabled and (not dialog.export_button.enabled)"
-    )
-
-
-def test_csv_when_path_given_then_export_writes_bom_utf8_with_lf(env, tmp_path):
-    dialog = env.open("Reports", "Glyph Table CSV", "GlyphTable")
-    target = tmp_path / "glyphs.csv"
-    dialog.path.setText(str(target))
-    assert dialog.export_button.enabled, "a path enables Export"
-    dialog.export_button.clicked.emit()
-    check_clean(dialog)
-    data = target.read_bytes()
-    assert data.startswith(b"\xef\xbb\xbfglyph,unicode,width Regular"), data[:40]
-    assert b"\r" not in data and data.endswith(b"zero.zero,200B,0,0,0,\n"), data[-40:]
-    assert dialog.status.text == "Wrote 10 rows to glyphs.csv", dialog.status.text
-    assert dialog.last_result == {
-        "path": str(target),
-        "rows": 10,
-        "bytes": len(data),
-    }, (
-        "expected: dialog.last_result == {'path': str(target), 'rows': 10, 'bytes': le..."
-    )
-    other = tmp_path / "other.csv"
-    assert dialog.export(str(other)) == str(other) and other.exists(), (
-        "expected: dialog.export(str(other)) == str(other) and other.exists()"
-    )
-    dialog.path.setText("  ")
-    assert not dialog.export_button.enabled, "a blank path disables Export"
-
-
-def test_csv_when_copy_clicked_then_clipboard_holds_the_whole_table(env):
-    dialog = env.open("Reports", "Glyph Table CSV", "GlyphTable")
-    dialog.copy_button.clicked.emit()
-    text = env.qt.QtGui.QApplication.clipboard().copied[-1]
-    assert text.startswith(
-        "glyph,unicode,width Regular,width Bold,contours,components\n"
-    ), (
-        "expected: text.startswith('glyph,unicode,width Regular,width Bold,contours,co..."
-    )
-    assert text.count("\n") == 11, "a header plus ten glyph rows"
-    assert "Euro,20AC 20000,550,550,1,\n" in text, (
-        "expected: 'Euro,20AC 20000,550,550,1,\\n' in text"
-    )
-    assert dialog.status.text == "Copied 10 rows", (
-        "expected: dialog.status.text == 'Copied 10 rows'"
-    )
-
-
-def test_csv_when_glyphs_selected_then_scope_defaults_to_the_selection(env):
-    env.select("A", "x")
-    dialog = env.open("Reports", "Glyph Table CSV", "GlyphTable")
-    assert (
-        dialog.scope.currentIndex == 1
-        and dialog.scope.items[1] == "Selected glyphs (2)"
-    ), (
-        "expected: dialog.scope.currentIndex == 1 and dialog.scope.items[1] == 'Select..."
-    )
-    assert [row[0] for row in dialog.table.texts()] == ["A", "x"], dialog.table.texts()
-    dialog.scope.setCurrentIndex(0)
-    assert len(dialog.table.texts()) == 10, "switching scope rebuilds the table"
-
-
-def test_csv_when_choose_clicked_then_chosen_file_lands_in_the_path_field(
-    env, tmp_path
-):
-    dialog = env.open("Reports", "Glyph Table CSV", "GlyphTable")
-    dialog.choose_button.clicked.emit()
-    first = dialog.chooser
-    assert first.opened == 1 and first.init_args[1:] == (
-        "Export glyph table",
-        "glyphs.csv",
-        "CSV files (*.csv)",
-    ), first.init_args
-    first.fileSelected.emit(str(tmp_path / "chosen.csv"))
-    assert (
-        dialog.path.text == str(tmp_path / "chosen.csv")
-        and dialog.export_button.enabled
-    ), (
-        "expected: dialog.path.text == str(tmp_path / 'chosen.csv') and dialog.export_..."
-    )
-    dialog.choose_button.clicked.emit()
-    assert dialog.chooser is not first and not first.visible, (
-        "the old chooser is closed"
-    )
-    dialog.close_button.clicked.emit()
-    assert dialog.chooser is None and dialog.deleted, "Close releases the chooser"
-
-
-def test_csv_when_font_missing_then_nothing_can_be_exported(no_font):
-    dialog = no_font.open("Reports", "Glyph Table CSV", "GlyphTable")
-    assert dialog.subtitle.text == "Open a font first.", dialog.subtitle.text
-    assert not dialog.copy_button.enabled and not dialog.export_button.enabled, (
-        "expected: not dialog.copy_button.enabled and (not dialog.export_button.enabled)"
-    )
-    assert dialog.rows == [] and dialog.package_id is None, (
-        "expected: dialog.rows == [] and dialog.package_id is None"
-    )
-
-
-def test_csv_when_scan_fails_then_exports_are_disabled(env):
-    dialog = env.open("Reports", "Glyph Table CSV", "GlyphTable")
-    fail_font(env)
-    with pytest.raises(RuntimeError, match="native read failed"):
-        dialog.refresh()
-    assert dialog.rows == [] and not dialog.copy_button.enabled, (
-        "expected: dialog.rows == [] and (not dialog.copy_button.enabled)"
-    )
-    assert dialog.table.rowCount == 0 and dialog.package_id is None, (
-        "expected: dialog.table.rowCount == 0 and dialog.package_id is None"
-    )
-
-
-def test_csv_core_when_selection_unreadable_then_it_is_empty_and_unknown_names_skipped(
-    env,
-):
-    module = env.load("Reports", "Glyph Table CSV")
-    assert module.selected_names() == [], "nothing selected yet"
-    del env.FL.fl.font
-    assert module.selected_names() == [], "an unreadable Font window yields no names"
-    header, rows = module.table(env.package, ["nope", "A"])
-    assert [row[0] for row in rows] == ["A"] and header[0] == "glyph", (
-        "expected: [row[0] for row in rows] == ['A'] and header[0] == 'glyph'"
-    )
-    env.package.glyphs["A"].layers.pop("Regular")
-    assert module.table(env.package, ["A"])[1][0][2] == "", (
-        "a missing layer leaves a blank width"
     )
 
 
@@ -691,215 +452,6 @@ def test_live_core_when_layer_is_empty_or_missing_then_rows_follow(env):
     assert info[:4] == ["300", "–", "–", "empty"], info
 
 
-# ---------------------------------------------------------------- Nodes Near Zones
-def test_zones_when_glyph_selected_then_near_misses_are_listed_per_master(env):
-    env.select("x")
-    dialog = env.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    check_clean(dialog)
-    assert dialog.table.texts() == [
-        ["x · Regular", "baseline 0", "10, 3", "3", "+3"],
-        ["x · Regular", "x-height 500", "20, 497", "497", "-3"],
-        ["x · Bold", "baseline 0", "10, 3", "3", "+3"],
-        ["x · Bold", "x-height 510", "50, 506", "506", "-4"],
-    ], "on-curve nodes only; the off-curve 503 and the component are ignored"
-    assert dialog.status.text == "4 near misses in 1 glyph", dialog.status.text
-    assert (
-        dialog.scope.items[0] == "Selected glyphs (1)"
-        and dialog.scope.currentIndex == 0
-    ), (
-        "expected: dialog.scope.items[0] == 'Selected glyphs (1)' and dialog.scope.cur..."
-    )
-    assert "1–4 units off baseline" in dialog.subtitle.text, (
-        "expected: '1–4 units off baseline' in dialog.subtitle.text"
-    )
-
-
-def test_zones_when_tolerance_changes_then_rows_follow(env):
-    env.select("x")
-    dialog = env.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    dialog.tolerance.setValue(3)
-    assert dialog.status.text == "3 near misses in 1 glyph", dialog.status.text
-    dialog.tolerance.setValue(1)
-    assert (
-        dialog.status.text == "0 near misses in 0 glyphs"
-        and not dialog.select_button.enabled
-    ), (
-        "expected: dialog.status.text == '0 near misses in 0 glyphs' and (not dialog.s..."
-    )
-    assert dialog.table.rowCount == 0, "expected: dialog.table.rowCount == 0"
-    dialog.tolerance.setValue(3)
-    dialog.table.selected_rows = [0]
-    dialog.select_button.clicked.emit()
-    check_clean(dialog)
-    assert selected_names(env) == ["x"] and dialog.status.text == "Selected 1 glyph", (
-        "expected: selected_names(env) == ['x'] and dialog.status.text == 'Selected 1 ..."
-    )
-
-
-def test_zones_when_nothing_selected_then_all_glyphs_are_scanned(env):
-    dialog = env.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    assert dialog.scope.currentIndex == 1, "an empty selection falls back to all glyphs"
-    assert dialog.status.text == "4 near misses in 1 glyph", dialog.status.text
-    assert dialog.subtitle.text.startswith("10 glyphs × 2 masters checked"), (
-        "expected: dialog.subtitle.text.startswith('10 glyphs × 2 masters checked')"
-    )
-    dialog.table.cellDoubleClicked.emit(2, 0)
-    assert selected_names(env) == ["x"], "expected: selected_names(env) == ['x']"
-    dialog.select_button.clicked.emit()
-    assert selected_names(env) == ["x"], "all rows name the same glyph"
-    dialog.table.cellDoubleClicked.emit(40, 0)
-    assert selected_names(env) == [], "an out-of-range row selects nothing"
-
-
-def test_zones_when_single_near_miss_then_status_is_singular(env):
-    env.package.glyphs["x"].layers["Bold"] = Layer(
-        500, [Shape([Contour([Node(0, 2)])])], (0, 2, 0, 0)
-    )
-    env.package.glyphs["x"].layers["Regular"] = Layer(500)
-    dialog = env.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    assert dialog.status.text == "1 near miss in 1 glyph", dialog.status.text
-
-
-def test_zones_when_font_replaced_then_selection_is_refused(env):
-    dialog = env.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    replace_font(env)
-    dialog.select_button.clicked.emit()
-    assert "stale font" in dialog.slot_error, dialog.slot_error
-    assert selected_names(env) == [], "expected: selected_names(env) == []"
-
-
-def test_zones_when_no_font_then_open_font_first(no_font):
-    dialog = no_font.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    assert (
-        dialog.subtitle.text == "Open a font first."
-        and not dialog.select_button.enabled
-    ), (
-        "expected: dialog.subtitle.text == 'Open a font first.' and (not dialog.select..."
-    )
-    with pytest.raises(ValueError, match="Refresh the report"):
-        dialog.select_rows()
-
-
-def test_zones_when_scan_fails_then_results_are_cleared(env):
-    dialog = env.open("Reports", "Nodes Near Zones", "NodesNearZones")
-    fail_font(env)
-    with pytest.raises(RuntimeError, match="native read failed"):
-        dialog.rescan()
-    assert (
-        dialog.rows == [] and dialog.package_id is None and dialog.table.rowCount == 0
-    ), (
-        "expected: dialog.rows == [] and dialog.package_id is None and (dialog.table.r..."
-    )
-
-
-def test_zones_core_when_points_and_metrics_given_then_only_near_misses_remain(env):
-    module = env.load("Reports", "Nodes Near Zones")
-    hits = module.near_misses(
-        [(0, 0), (1, 3.5), (2, 10), (3, -4)], [("baseline", 0.0)], 4
-    )
-    assert hits == [("baseline", 0.0, 1, 3.5), ("baseline", 0.0, 3, -4)], hits
-    layer = Layer(
-        100,
-        [
-            Shape([Contour([Node(1, 2), Node(3, 4, on=False)])], dx=10),
-            Shape([Contour([Node(9, 9)])], base="acute"),
-        ],
-    )
-    assert module.on_curve_points(layer) == [(11, 2)], (
-        "the transform is applied and off-curve nodes and components are skipped"
-    )
-    metrics = module.master_metrics(env.package, "Bold")
-    assert metrics[1:3] == [("x-height", 510), ("cap height", 710)], metrics
-    assert module.selected_names() == [], "expected: module.selected_names() == []"
-
-
-# ---------------------------------------------------------------- Open Contours
-def test_open_contours_when_opened_then_gap_between_end_nodes_is_reported(env):
-    dialog = env.open("Reports", "Open Contours", "OpenContours")
-    check_clean(dialog)
-    assert dialog.table.texts() == [["A", "Bold", "#2", "4", "100.0"]], (
-        dialog.table.texts()
-    )
-    assert dialog.subtitle.text == "1 open contour in 1 glyph across 2 masters.", (
-        "expected: dialog.subtitle.text == '1 open contour in 1 glyph across 2 masters.'"
-    )
-    assert dialog.status.text == "Double-click a row to select that glyph.", (
-        "expected: dialog.status.text == 'Double-click a row to select that glyph.'"
-    )
-    assert dialog.table.item(0, 4).foreground is not None, "a real gap is highlighted"
-    dialog.select_button.clicked.emit()
-    assert selected_names(env) == ["A"] and dialog.status.text == "Selected 1 glyph", (
-        "expected: selected_names(env) == ['A'] and dialog.status.text == 'Selected 1 ..."
-    )
-    dialog.table.cellDoubleClicked.emit(0, 0)
-    assert selected_names(env) == ["A"], "expected: selected_names(env) == ['A']"
-
-
-def test_open_contours_when_all_closed_then_report_says_none(env):
-    for contour in env.package.glyphs["A"].layers["Bold"].shapes[0].getContours():
-        contour.closed = True
-    dialog = env.open("Reports", "Open Contours", "OpenContours")
-    assert dialog.subtitle.text == "No open contours on any of 2 masters.", (
-        "expected: dialog.subtitle.text == 'No open contours on any of 2 masters.'"
-    )
-    assert dialog.status.text == "" and not dialog.select_button.enabled, (
-        "expected: dialog.status.text == '' and (not dialog.select_button.enabled)"
-    )
-
-
-def test_open_contours_when_contour_has_one_node_then_gap_is_zero(env):
-    env.package.glyphs["x"].layers["Bold"] = Layer(
-        500, [Shape([Contour([Node(5, 5)], closed=False)])]
-    )
-    dialog = env.open("Reports", "Open Contours", "OpenContours")
-    assert ["x", "Bold", "#1", "1", "0.0"] in dialog.table.texts(), dialog.table.texts()
-    assert dialog.subtitle.text == "2 open contours in 2 glyphs across 2 masters.", (
-        "expected: dialog.subtitle.text == '2 open contours in 2 glyphs across 2 maste..."
-    )
-
-
-def test_open_contours_when_layer_missing_then_master_is_skipped(env):
-    del env.package.glyphs["A"].layers["Bold"]
-    dialog = env.open("Reports", "Open Contours", "OpenContours")
-    assert dialog.table.texts() == [] and dialog.subtitle.text.startswith(
-        "No open contours"
-    ), (
-        "expected: dialog.table.texts() == [] and dialog.subtitle.text.startswith('No ..."
-    )
-
-
-def test_open_contours_when_font_replaced_then_selection_is_refused(env):
-    dialog = env.open("Reports", "Open Contours", "OpenContours")
-    replace_font(env)
-    dialog.select_button.clicked.emit()
-    assert "no longer current" in dialog.slot_error, dialog.slot_error
-    assert selected_names(env) == [], "expected: selected_names(env) == []"
-
-
-def test_open_contours_when_no_font_then_open_font_first(no_font):
-    dialog = no_font.open("Reports", "Open Contours", "OpenContours")
-    assert (
-        dialog.status.text == "No font open."
-        and dialog.subtitle.text == "Open a font first."
-    ), (
-        "expected: dialog.status.text == 'No font open.' and dialog.subtitle.text == '..."
-    )
-    with pytest.raises(ValueError, match="Refresh the report"):
-        dialog.select_rows()
-
-
-def test_open_contours_when_scan_fails_then_results_are_cleared(env):
-    dialog = env.open("Reports", "Open Contours", "OpenContours")
-    fail_font(env)
-    with pytest.raises(RuntimeError, match="native read failed"):
-        dialog.rescan()
-    assert (
-        dialog.rows == [] and dialog.package_id is None and dialog.table.rowCount == 0
-    ), (
-        "expected: dialog.rows == [] and dialog.package_id is None and (dialog.table.r..."
-    )
-
-
 # ---------------------------------------------------------------- Unicode Coverage
 def test_coverage_when_opened_then_blocks_touched_by_the_font_are_listed(env):
     dialog = env.open("Reports", "Unicode Coverage", "Coverage")
@@ -1040,12 +592,8 @@ def test_coverage_core_when_codes_given_then_blocks_and_outliers_are_split(env):
 # ---------------------------------------------------------------- shared lifecycle
 REPORTS = [
     "Empty Glyphs",
-    "Font Overview",
-    "Glyph Table CSV",
     "Label Statistics",
     "Live Glyph Info",
-    "Nodes Near Zones",
-    "Open Contours",
     "Unicode Coverage",
 ]
 
@@ -1068,3 +616,297 @@ def test_reports_when_run_as_script_then_main_opens_the_dialog(env, title):
     assert namespace["KEY"] in sys._fontlab_samples, (
         "running as a script opens the report"
     )
+
+
+@pytest.fixture
+def audit(offscreen_panel):
+    """Use the App's actual tab widgets with the same ten-glyph report font."""
+    import fontlab
+    from fontlabapp.studios.font_audit import session, tabs
+
+    state = NS(package=make_report_package(), selected=[], statuses=[], copied=[])
+    fontlab.CurrentFont = lambda: NS(glyphs=list(state.package.glyphs.values()))
+    fontlab.FontMetrics = lambda package, master: METRICS[master]
+
+    def select(names, *, package_id, add=False):
+        assert package_id == state.package.id
+        state.selected = list(dict.fromkeys((state.selected if add else []) + names))
+        return state.selected
+
+    shell = NS(embed=lambda table: table.widget, set_status=state.statuses.append)
+    state.studio = session.Studio(
+        shell,
+        package=lambda: state.package,
+        select=select,
+        selection=lambda: state.selected,
+    )
+
+    tabs_opened = []
+
+    def open_tab(name):
+        options = {"clipboard": state.copied.append} if name == "Glyph table" else {}
+        tab = tabs.TAB_CLASSES[name](state.studio, **options)
+        tabs_opened.append(tab)
+        state.studio.reload()
+        return tab
+
+    state.open = open_tab
+    yield state
+    for tab in tabs_opened:
+        tab.widget.close()
+
+
+def test_overview_when_master_changes_then_refresh_counts_and_metrics(audit):
+    tab = audit.open("Overview")
+    assert tab.cards == {
+        "Glyphs": 10,
+        "Encoded glyphs": 8,
+        "Code points": 9,
+        "Masters": 2,
+        "Composites": 2,
+        "Empty on Bold": 5,
+        "Marked": 3,
+        "With notes": 1,
+    }
+    assert tab.metrics.rows == [
+        ("Regular", None, ("750", "700", "500", "-200", 0)),
+        ("Bold", None, ("760", "710", "510", "-210", 1)),
+    ]
+    audit.package.master = "Regular"
+    tab.rescan()
+    assert tab.cards["Empty on Regular"] == 4 and "Empty on Bold" not in tab.cards
+
+    audit.package = None
+    tab.rescan()
+    assert not tab.cards and not tab.metrics.rows
+
+
+def test_csv_when_exported_then_order_values_and_encoding_preserved(audit, tmp_path):
+    import csv
+
+    tab = audit.open("Glyph table")
+    assert tab.rows[6] == ["Aacute", "00C1", 600, 600, 2, "A acute"]
+    assert tab.rows[8][1] == "20AC 20000"
+    assert tab.rows[4][2:4] == [600, 620]
+    tab.copy_button.click()
+    assert audit.copied[0].startswith(
+        "glyph,unicode,width Regular,width Bold,contours,components\n"
+    )
+    assert audit.copied[0].count("\n") == 11
+    target = tmp_path / "glyphs.csv"
+    tab.path.setText(str(target))
+    assert tab.export_button.isEnabled()
+    tab.export_button.click()
+    data = target.read_bytes()
+    assert data == audit.copied[0].encode("utf-8-sig") and b"\r" not in data
+    assert tab.last_result == {"path": str(target), "rows": 10, "bytes": len(data)}
+    tab.path.setText("  ")
+    assert not tab.export_button.isEnabled()
+    audit.package = ReportPackage(
+        [
+            Glyph(
+                'A,"é',
+                [0x10400],
+                {"Bold": Layer(500, [Shape([square()], base="acute")])},
+            )
+        ]
+    )
+    audit.studio.reload()
+    tab.export(str(target))
+    with target.open(encoding="utf-8-sig", newline="") as handle:
+        saved = list(csv.reader(handle))
+    assert saved[1] == ['A,"é', "10400", "", "500.0", "1", "acute"]
+
+
+@pytest.mark.parametrize("failure", ["closed", "scan", "display"])
+def test_csv_when_report_invalidated_then_selection_and_export_refused(
+    audit, failure, monkeypatch
+):
+    tab = audit.open("Glyph table")
+    assert tab.package_id == 11
+    audit.package.id = 12
+    with pytest.raises(ValueError, match="original font"):
+        tab.copy()
+
+    def fail(*args):
+        raise RuntimeError("native read failed")
+
+    if failure == "closed":
+        audit.package = None
+    if failure == "scan":
+        monkeypatch.setattr(audit.studio, "read", fail)
+    if failure == "display":
+        display = tab.view.set_rows
+
+        def fail_partial(rows):
+            display(rows[:1])
+            if rows:
+                raise RuntimeError("partial table")
+
+        monkeypatch.setattr(tab.view, "set_rows", fail_partial)
+    tab.rescan()
+    assert tab.package_id is None
+    assert not tab.rows and not tab.view.rows and tab.view.model.rowCount() == 0
+    assert (
+        not tab.header
+        and not tab.copy_button.isEnabled()
+        and not tab.export_button.isEnabled()
+    )
+    with pytest.raises(ValueError, match="Refresh"):
+        tab.copy()
+    assert not audit.selected and not audit.copied
+
+
+def test_table_when_component_data_or_glyph_missing_then_ignored(audit):
+    from fontlabapp.studios import _records
+    from fontlabapp.studios.font_audit import model
+
+    assert _records.component_names(
+        Layer(100, [Shape([square()]), Shape(base="A")])
+    ) == ["A"]
+    assert model.table(audit.studio.reload(), ["unknown", "A"])[1][0][0] == "A"
+
+
+@pytest.mark.parametrize("failure", ["scan", "display"])
+def test_open_contours_when_report_fails_then_clear_partial_table(
+    audit, monkeypatch, failure
+):
+    from fontlabapp.core import scripting
+    from fontlabapp.fontui.open_contours import OpenContoursTab, routes
+
+    monkeypatch.setattr(scripting, "current_package", lambda: audit.package)
+    shell = NS(
+        widget=None, set_actions=lambda *a, **k: None, set_status=audit.statuses.append
+    )
+    tab = OpenContoursTab(shell, *routes()[0])
+    try:
+        tab.refresh()
+        assert (
+            tab.report and tab.table.rowCount() == 1 and tab.select_button.isEnabled()
+        )
+
+        def fail(*args):
+            raise RuntimeError("broken table")
+
+        if failure == "scan":
+            monkeypatch.setattr(tab, "_capture", fail)
+        else:
+            monkeypatch.setattr(tab.table, "setItem", fail)
+        tab.refresh()
+        assert tab.report is None and not tab.select_button.isEnabled()
+        assert tab.table.rowCount() == 0 and not tab.output.toPlainText()
+        tab.select()
+        assert "Refresh" in audit.statuses[-1]
+    finally:
+        tab.close()
+
+
+def test_open_contours_when_layers_change_then_gaps_counts_and_missing_layers(audit):
+    import fontlab
+    from fontlabapp.contours.open_contours import model
+
+    def scan():
+        return model.scan(fontlab.CurrentFont(), audit.package)
+
+    assert scan() == (("A", "Bold", 1, 4, 100.0),)
+    audit.package.glyphs["x"].layers["Bold"] = Layer(
+        500, [Shape([Contour([Node(5, 5)], closed=False)])]
+    )
+    assert ("x", "Bold", 0, 1, 0.0) in scan()
+    assert (
+        model.summary(model.OpenContoursReport(11, 2, scan()))
+        == "2 open contours in 2 glyphs across 2 masters."
+    )
+    del audit.package.glyphs["A"].layers["Bold"]
+    audit.package.glyphs["x"].layers["Bold"].getContours()[0].closed = True
+    assert scan() == ()
+    assert (
+        model.summary(model.OpenContoursReport(11, 2, scan()))
+        == "No open contours on any of 2 masters."
+    )
+
+
+def test_nodes_when_tolerance_changes_then_rescan_current_selection(audit, monkeypatch):
+    from fontlabapp.studios.vertical_metrics import diagram
+
+    monkeypatch.setattr(diagram, "current_package", lambda: audit.package)
+    monkeypatch.setattr(diagram, "names_font_window_selection", lambda: audit.selected)
+    monkeypatch.setattr(diagram, "select_glyphs", audit.studio._select)
+    tool = NS(
+        package=audit.package,
+        preview=None,
+        views=[],
+        app="Vertical Metrics",
+        say=audit.statuses.append,
+        shell=NS(
+            connect=lambda signal, slot: signal.connect(slot),
+            set_actions=lambda *a, **k: None,
+        ),
+    )
+    assert diagram.near_misses(
+        [(0, 0), (1, 3.5), (2, 10), (3, -4)], [("baseline", 0.0)], 4
+    ) == [("baseline", 0.0, 1, 3.5), ("baseline", 0.0, 3, -4)]
+    panel = diagram.DiagramPanel(tool)
+    try:
+        assert len(panel.names()) == 10
+        panel.rescan(audit.package)
+        assert panel.rows == [
+            ("x", "Regular", "baseline", 0, 10, 3),
+            ("x", "Regular", "x-height", 500, 20, 497),
+            ("x", "Bold", "baseline", 0, 10, 3),
+            ("x", "Bold", "x-height", 510, 50, 506),
+        ]
+        panel.select_hit(2, 0)
+        assert audit.selected == ["x"]
+        panel.tolerance.setValue(1)
+        assert not panel.rows and not panel.select_button.isEnabled()
+        panel.tolerance.setValue(3)
+        assert len(panel.rows) == 3
+        audit.package.glyphs["x"].layers["Bold"] = Layer(
+            500, [Shape([Contour([Node(0, 2)])])]
+        )
+        audit.package.glyphs["x"].layers["Regular"] = Layer(500)
+        panel.rescan()
+        assert panel.status.text().endswith("1 near miss in 1 glyph")
+
+        def broken(*args):
+            raise RuntimeError("native read failed")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(diagram, "scan", broken)
+            with pytest.raises(RuntimeError, match="native read failed"):
+                panel.rescan()
+            assert (
+                not panel.rows
+                and panel.package_id is None
+                and not panel.select_button.isEnabled()
+            )
+        display = panel.grid.set_rows
+
+        def fail_partial(rows, **kwargs):
+            display(rows, **kwargs)
+            if rows:
+                raise RuntimeError("partial diagram")
+
+        panel.rescan(audit.package)
+        with monkeypatch.context() as patch:
+            patch.setattr(panel.grid, "set_rows", fail_partial)
+            panel.tolerance.setValue(4)
+            assert "partial diagram" in panel.subtitle.text()
+            assert (
+                not panel.rows
+                and panel.package_id is None
+                and not panel.select_button.isEnabled()
+            )
+            assert panel.grid.view.rowCount() == 0
+        panel.rescan(audit.package)
+        audit.package.id = 12
+        with pytest.raises(ValueError, match="changed"):
+            panel.select_rows()
+        audit.package = None
+        panel.rescan()
+        assert not panel.rows and not panel.select_button.isEnabled()
+        with pytest.raises(ValueError, match="Refresh"):
+            panel.select_rows()
+    finally:
+        panel.widget.close()

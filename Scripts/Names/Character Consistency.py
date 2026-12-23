@@ -4,6 +4,8 @@
 """Character Consistency: find the characters your font lacks.
 What: Compare the font with a sample text, find upper- and lowercase
 partners or check the style links between exportable instances.
+Choose Common Glyphs in Coverage to copy the characters shared by open
+fonts or the full comparison report.
 How: Coverage lists missing characters and those the font encodes
 but your text leaves out. It ignores spaces and unencoded alternates.
 In Case Pairs, look up partners for glyphs selected in the Font window.

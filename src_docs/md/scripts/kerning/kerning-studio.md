@@ -10,6 +10,7 @@ Kerning Studio: pair adjustments you can compare across masters.
 What: Set kerning for a pair in several masters, tighten a pair or
 match the spacing of the next pair. You can also delete pairs and
 work on punctuation kerning. Check the result in the text preview.
+In Pair Editor, use Task to choose Pairs from text, Text proof or Symmetry.
 How: In the pair editor each master has its own column. You can enter
 several values and check them together before writing to the font.
 Deleting a pair removes its own value. Class kerning may still apply.
@@ -24,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `2dfa0c091631ee98b6ed82d3e821590990de8d651463ad240390a6d81b9c3146`
+SHA256: `0e8319ecdf6d5d864bcc8bfdf165c4672ba05ec1829f5a21d9c2924cfcb2d142`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Kerning/Kerning%20Studio.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

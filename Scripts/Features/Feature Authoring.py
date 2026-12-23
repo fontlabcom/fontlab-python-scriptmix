@@ -4,6 +4,7 @@
 """Feature Authoring: write OpenType rules for alternate glyphs.
 What: Pair glyphs by suffix or generate contextual substitutions.
 Browse the font’s classes and read the code for an existing feature.
+In Explorer, preview alternates, filter ligatures or copy a list of suffixes.
 How: A suffix such as .ss01 pairs a with a.ss01 if both glyphs exist.
 In Random alternates, the seed controls how the rules are generated.
 The rules give the same result each time you type the same text.

@@ -27,4 +27,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `e2dd4efe82fd51e241d0436f7cf2f222ec476c98ac2350e03dffbe4f04abeda5`
 
-This source is not committed at `569714940b58`; no immutable link is offered.
+[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Guides/Guide%20Studio.py)

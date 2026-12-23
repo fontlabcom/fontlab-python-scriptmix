@@ -1,6 +1,13 @@
 # this_file: tests/test_proof.py
 """Portable tests of the actual Proof menu interfaces and shared outlines."""
 
+import importlib.util
+import sys
+from pathlib import Path
+from types import SimpleNamespace as NS
+from typing import ClassVar
+
+import pytest
 from conftest import (
     app_module_name,
     app_namespace,
@@ -8,22 +15,13 @@ from conftest import (
     original_source,
     register_app_module,
 )
-import importlib.util
-import sys
-from types import SimpleNamespace as NS
-from pathlib import Path
-from typing import ClassVar
-
-import pytest
 
 ROOT = Path(__file__).parents[1]
-TITLES = ["Glyph Grid", "Text By Master", "Waterfall", "Word Finder"]
 
 
-@pytest.mark.parametrize("title", TITLES)
-def test_actual_proof_completion_runs_existing_full_cleanup(load, monkeypatch, title):
+def test_actual_proof_completion_runs_existing_full_cleanup(load, monkeypatch):
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    module = load.module(title)
+    module = load.module("Glyph Grid")
     dialog = module.main()
     dialog.finished.emit()
     assert dialog.deleted and not dialog._connections, (
@@ -35,7 +33,7 @@ def test_actual_proof_completion_runs_existing_full_cleanup(load, monkeypatch, t
     assert not sys._fontlab_samples, "Remove only the completed owner"
 
 
-@pytest.mark.parametrize("title", TITLES)
+@pytest.mark.parametrize("title", ["Glyph Grid", "Proof Studio"])
 def test_requested_proof_menu_exists(title):
     assert (ROOT / "Scripts/Proof" / (title + ".py")).is_file(), (
         "Complete Proof menu missing"
@@ -266,6 +264,8 @@ def load(monkeypatch, app_sources):
     monkeypatch.setitem(
         sys.modules, "fly.ap.ui", importlib.import_module("fontlabapp.ui")
     )
+    # Load clear_canvas before registering child test modules under this package.
+    importlib.import_module("fontlabapp.proof.inspect")
     modules = {}
     for name in [
         "scripting",
@@ -331,36 +331,24 @@ def load(monkeypatch, app_sources):
     )
 
 
-@pytest.mark.parametrize(
-    "title,cls",
-    [
-        ("Glyph Grid", "GlyphGrid"),
-        ("Text By Master", "TextByMaster"),
-        ("Waterfall", "Waterfall"),
-        ("Word Finder", "WordFinder"),
-    ],
-)
 def test_actual_constructor_preserves_no_font_controls_owned_close_and_registry(
-    load, monkeypatch, title, cls
+    load, monkeypatch
 ):
-    module = load.module(title)
-    dialog = getattr(module, cls)()
+    module = load.module("Glyph Grid")
+    dialog = module.GlyphGrid()
     assert "Open a font" in dialog.subtitle.text
     assert dialog._connections, "Original controls must connect guarded real callbacks"
     monkeypatch.setattr(sys, "_fontlab_samples", {module.KEY: dialog}, raising=False)
     dialog.close_button.clicked.emit()
     assert not dialog._connections and dialog.deleted and dialog.closed
     assert sys._fontlab_samples == {}
-    for name in ["grid", "view"]:
-        if hasattr(dialog, name):
-            assert getattr(dialog, name).on_error is None
-            assert getattr(dialog, name).before_draw is None
+    assert dialog.grid.on_error is None and dialog.grid.before_draw is None
 
 
 def test_grid_help_and_empty_state_without_a_font(offscreen_panel, monkeypatch):
-    from PySide6.QtWidgets import QLabel
     from fly.ap.proof.inspect.views import Grid
     from fly.ap.ui import missing_help
+    from PySide6.QtWidgets import QLabel
 
     # PythonQt exposes the drawing widget's dimensions and palette as values.
     for field in ("width", "height", "palette"):
@@ -399,95 +387,161 @@ def test_grid_selection_font_order_fallback_zoom_reload_and_common_frame(load):
     assert dialog.grid.cells == [] and "Select glyphs" in dialog.subtitle.text
 
 
-def test_text_masters_use_exact_advances_slash_slots_and_size_controls(load):
-    load.font()
-    module = load.module("Text By Master")
-    dialog = module.TextByMaster()
-    assert dialog.text.text == "Hamburgefonstiv"
-    assert dialog.size_slider.range == (12, 160) and dialog.size_slider.value == 48
-    dialog.text.setText("AA/alternate Ł")
-    assert [(m, w) for m, _, w in dialog.rows] == [("Light", 1800), ("Bold", 2350)]
-    assert dialog.rows[0][1][-1] == (None, 500)
-    dialog.size_slider.setValue(28)
-    assert dialog.view.px_size == 28 and dialog.size_label.text == "28 px"
-    assert dialog.package.master == "Bold", "Read-only proof must not set active master"
+@pytest.fixture
+def studio_tab(offscreen_panel, monkeypatch):
+    from fontlabapp.proof.inspect import model
+    from fontlabapp.proof.inspect.views import MasterRows, WaterfallView
+    from fontlabapp.studios.proof_studio.generators import Facts, generators
+    from fontlabapp.studios.proof_studio.session import Studio
+    from fontlabapp.studios.proof_studio.tabs import GeneratorTab
+    from PySide6.QtWidgets import QLabel
 
+    for view in (MasterRows, WaterfallView):
+        monkeypatch.setattr(view, "width", property(view.width))
+    monkeypatch.setattr(model, "layer_path", lambda layer: layer.path)
+    widths = {"A": (500, 700), "alternate": (300, 450)}
+    masters = ("Light", "Bold")
 
-def test_waterfall_master_missing_boxes_sizes_and_advance_only_line(load):
-    load.font()
-    dialog = load.module("Waterfall").Waterfall()
-    assert dialog.master.currentText == "Bold"
-    assert dialog.text.text == "Hamburgefonstiv 0123"
-    assert dialog.sizes.text == "10 12 14 18 24 32 48 64 96"
-    dialog.text.setText("AA/alternate Ł")
-    assert dialog.glyph_names == ["A", "A", "alternate", None]
-    assert dialog.view.width_units == 2350
-    dialog.master.setCurrentIndex(0)
-    assert dialog.view.width_units == 1800
-    dialog.sizes.setText("4 16, 400 nan 401 3")
-    assert dialog.view.sizes == [4, 16, 400]
-    assert dialog.package.master == "Bold"
+    def glyph(name):
+        return NS(
+            isNull=False,
+            findLayer=lambda master: NS(
+                isNull=False,
+                path=object(),
+                advanceWidth=widths[name][masters.index(master)],
+            ),
+        )
 
-
-def test_word_finder_exact_filters_case_controls_and_host_free_copy(load):
-    load.font()
-    load.state.glyphs[:] = [
-        NS(name="letters", unicodes=list(range(65, 91)) + list(range(97, 123)))
-    ]
-    module = load.module("Word Finder")
-    dialog = module.WordFinder()
-    assert dialog.min_len.range == (1, 20) and dialog.min_len.value == 3
-    assert dialog.max_len.range == (1, 20) and dialog.max_len.value == 12
-    assert dialog.result_view.readonly
-    dialog.must.setText("z")
-    assert dialog.words and all("z" in word for word in dialog.words)
-    dialog.must.setText("")
-    dialog.only.setText("hamburgefonstiv")
-    assert len(dialog.words) > 5 and all(
-        set(w) <= set("hamburgefonstiv") for w in dialog.words
+    state = NS(
+        package=NS(
+            id=7,
+            masters=masters,
+            master="Bold",
+            upm=1000,
+            descender_value=-200,
+            ascender_value=800,
+            findName=glyph,
+        ),
+        copied=[],
     )
-    dialog.case.setCurrentIndex(2)
-    assert all(w == w.upper() for w in dialog.words)
-    dialog.copy_button.clicked.emit()
-    assert load.state.copied == [" ".join(dialog.words)]
-    dialog.min_len.setValue(20)
-    dialog.max_len.setValue(1)
-    assert dialog.words == [] and not dialog.copy_button.enabled
+    status = QLabel()
+    shell = NS(status=status, set_status=status.setText)
+    state.facts = Facts({65: "A"}, frozenset(widths), masters, "Bold")
+    studio = Studio(shell, package=lambda: state.package, facts=lambda: state.facts)
+    tabs = []
+
+    def build(key):
+        (generator,) = (g for g in generators() if g.key == key)
+        tab = GeneratorTab(
+            studio,
+            generator.tab,
+            generators=(generator,),
+            clipboard=state.copied.append,
+        )
+        tabs.append(tab)
+        return tab
+
+    state.studio = studio
+    state.build = build
+    yield state
+    for tab in tabs:
+        tab.close()
+        for view in tab.canvases.values():
+            assert view.before_draw is None and view.on_error is None
+        tab.widget.close()
 
 
-@pytest.mark.parametrize(
-    "title,cls,signal",
-    [
-        ("Glyph Grid", "GlyphGrid", "zoom"),
-        ("Text By Master", "TextByMaster", "size_slider"),
-        ("Waterfall", "Waterfall", "text"),
-        ("Word Finder", "WordFinder", "must"),
-    ],
-)
+def test_text_masters_use_exact_advances_slash_slots_and_size_controls(studio_tab):
+    tab = studio_tab.build("text-by-master")
+    fields = tab.inputs["text-by-master"]
+    view = tab.canvases["text-by-master"]
+    assert fields["text"].text() == "Hamburgefonstiv"
+    size = fields["size"]
+    assert (size.minimum(), size.maximum(), size.value()) == (12, 160, 48)
+    fields["text"].setText("AA/alternate Ł")
+    assert [(m, w) for m, _, w in view.rows] == [("Light", 1800), ("Bold", 2350)], (
+        tab.status
+    )
+    assert view.rows[0][1][-1] == (None, 500)
+    size.setValue(28)
+    assert view.px_size == 28 and studio_tab.package.master == "Bold"
+
+
+def test_waterfall_master_missing_boxes_sizes_and_advance_only_line(studio_tab):
+    tab = studio_tab.build("waterfall")
+    fields = tab.inputs["waterfall"]
+    view = tab.canvases["waterfall"]
+    assert fields["master"].currentText() == "Bold"
+    assert fields["text"].text() == "Hamburgefonstiv 0123"
+    assert fields["sizes"].text() == "10 12 14 18 24 32 48 64 96"
+    fields["text"].setText("AA/alternate Ł")
+    assert tab.proof.canvas[0] == ("A", "A", "alternate", None)
+    assert view.width_units == 2350
+    fields["master"].setCurrentIndex(0)
+    assert view.width_units == 1800
+    fields["sizes"].setText("4 16, 400 nan 401 3")
+    assert view.sizes == [4, 16, 400]
+    assert studio_tab.package.master == "Bold"
+
+
+def test_word_finder_exact_filters_case_controls_and_host_free_copy(studio_tab):
+    from dataclasses import replace
+
+    studio_tab.facts = replace(
+        studio_tab.facts, cmap={i: chr(i) for i in [*range(65, 91), *range(97, 123)]}
+    )
+    tab = studio_tab.build("word-finder")
+    fields = tab.inputs["word-finder"]
+    for key, default in [("min_len", 3), ("max_len", 12)]:
+        spin = fields[key]
+        assert (spin.minimum(), spin.maximum(), spin.value()) == (1, 20, default)
+    assert tab.text.isReadOnly()
+    fields["must"].setText("z")
+    words = tab.text.toPlainText().split()
+    assert words and all("z" in word for word in words)
+    fields["must"].setText("")
+    fields["only"].setText("hamburgefonstiv")
+    words = tab.text.toPlainText().split()
+    assert len(words) > 5 and all(set(w) <= set("hamburgefonstiv") for w in words)
+    tab.choice.setCurrentIndex(2)
+    assert tab.text.toPlainText() == " ".join(words).upper()
+    tab.copy()
+    assert studio_tab.copied == [tab.text.toPlainText()]
+    fields["min_len"].setValue(20)
+    fields["max_len"].setValue(1)
+    assert not tab.text.toPlainText() and tab.copy() is None
+    assert len(studio_tab.copied) == 1
+
+
+@pytest.mark.parametrize("key", ["text-by-master", "waterfall", "word-finder"])
+@pytest.mark.parametrize("closed", [False, True])
+def test_refresh_rejects_switched_or_closed_font_before_read(studio_tab, key, closed):
+    tab = studio_tab.build(key)
+    studio_tab.package.findName = lambda name: pytest.fail("Dereferenced stale font")
+    studio_tab.package = None if closed else NS(id=8)
+    tab.studio.facts = lambda: pytest.fail("Read stale font")
+    tab.regenerate()
+    assert "font changed" in tab.status
+    assert tab.proof is None and tab.copy() is None and not studio_tab.copied
+    if key in tab.canvases:
+        view = tab.canvases[key]
+        assert not getattr(view, "rows", []) and not getattr(view, "run", [])
+
+
 @pytest.mark.parametrize("closed", [False, True])
 def test_actual_refresh_callback_rejects_switched_closed_before_wrapper_read(
-    load, title, cls, signal, closed
+    load, closed
 ):
     package = load.font()
     load.state.selected = {0}
-    dialog = getattr(load.module(title), cls)()
+    dialog = load.module("Glyph Grid").GlyphGrid()
     load.state.package = None if closed else NS(id=8, isNull=False)
     # Any dereference of a stale wrapper must fail this test independently.
     package.findName = lambda name: pytest.fail("Dereferenced stale font")
-    getattr(dialog, signal).setText("A") if signal in ["text", "must"] else getattr(
-        dialog, signal
-    ).setValue(24)
+    dialog.zoom.setValue(24)
     assert "original font" in dialog.slot_error
     assert not dialog._snapshot_valid
-    if hasattr(dialog, "view"):
-        assert (
-            getattr(dialog.view, "rows", []) == []
-            and getattr(dialog.view, "run", []) == []
-        )
-    if hasattr(dialog, "grid"):
-        assert dialog.grid.cells == []
-    if hasattr(dialog, "words"):
-        assert dialog.words == [] and not dialog.copy_button.enabled
+    assert not dialog.grid.cells
     assert load.state.copied == []
 
 
@@ -506,41 +560,35 @@ def test_grid_explicit_reload_rebinds_font_or_clears_for_no_font(load):
     assert "Open a font" in dialog.subtitle.text
 
 
-def test_partial_outline_scan_failure_clears_existing_preview_and_can_retry(load):
-    package = load.font()
-    dialog = load.module("Text By Master").TextByMaster()
-    dialog.text.setText("A")
-    assert dialog.view.rows
-    actual = package.findName
-    package.findName = lambda name: (_ for _ in ()).throw(
+def test_partial_outline_scan_failure_clears_existing_preview_and_can_retry(studio_tab):
+    tab = studio_tab.build("text-by-master")
+    view = tab.canvases["text-by-master"]
+    tab.inputs["text-by-master"]["text"].setText("A")
+    assert view.rows
+    actual = studio_tab.package.findName
+    studio_tab.package.findName = lambda name: (_ for _ in ()).throw(
         RuntimeError("native read failed")
     )
-    dialog.size_slider.setValue(40)
-    assert "native read failed" in dialog.slot_error
-    assert dialog.rows == [] and dialog.view.rows == []
-    package.findName = actual
-    dialog.size_slider.setValue(48)
-    assert dialog.rows and dialog._snapshot_valid
+    tab.regenerate()
+    assert "native read failed" in tab.status and not view.rows
+    studio_tab.package.findName = actual
+    tab.regenerate()
+    assert view.rows
 
 
-@pytest.mark.parametrize(
-    "title,cls,view",
-    [
-        ("Glyph Grid", "GlyphGrid", "grid"),
-        ("Text By Master", "TextByMaster", "view"),
-        ("Waterfall", "Waterfall", "view"),
-    ],
-)
-def test_actual_views_draw_real_cached_paths_and_finalize_painter(
-    load, title, cls, view
-):
-    load.font()
+@pytest.mark.parametrize("title", ["Glyph Grid", "MasterRows", "WaterfallView"])
+def test_actual_views_draw_real_cached_paths_and_finalize_painter(load, title):
+    from fontlabapp.studios.proof_studio.session import paint_canvas
+
+    package = load.font()
     load.state.selected = {0}
     load.qt.QtGui.QPainter.Antialiasing = 1
-    dialog = getattr(load.module(title), cls)()
-    if hasattr(getattr(dialog, "text", None), "setText"):
-        dialog.text.setText("AŁ")
-    canvas = getattr(dialog, view)
+    if title == "Glyph Grid":
+        canvas = load.module(title).GlyphGrid().grid
+    else:
+        canvas = getattr(load.modules["_proof_views"], title)()
+        sizes = (48,) if title == "MasterRows" else ((12, 48), "Bold")
+        paint_canvas(canvas, package, (("A", None), *sizes))
     canvas.paintEvent(None)
     assert canvas.paint_error == ""
     fills = [args[0] for name, args in load.painter.calls if name == "fillPath"]
@@ -577,66 +625,62 @@ def test_paint_boundary_contains_draw_hook_constructor_and_end_failures(load, fa
         assert view.cells == [] and not dialog._snapshot_valid
 
 
-def test_stale_paint_and_copy_never_access_font_or_clipboard(load):
-    load.font()
-    dialog = load.module("Waterfall").Waterfall()
-    dialog.text.setText("A")
-    load.state.package = None
-    dialog.view.paintEvent(None)
-    assert "original font" in dialog.view.paint_error and dialog.view.run == []
-    assert load.painter.calls == [], "Stale paint must fail before a painter is created"
-    load.font()
-    word = load.module("Word Finder").WordFinder()
-    load.state.package = NS(id=9, isNull=False)
-    word.copy_button.clicked.emit()
-    assert "original font" in word.slot_error and load.state.copied == []
+def test_stale_paint_never_accesses_font_or_painter(studio_tab):
+    tab = studio_tab.build("waterfall")
+    view = tab.canvases["waterfall"]
+    assert view.run
+    studio_tab.package = None
+    view.paintEvent(None)
+    assert "font changed" in view.paint_error and not view.run
+
+
+@pytest.mark.parametrize("key", ["waterfall", "word-finder", "text-by-master"])
+def test_opening_read_failure_keeps_closable_panel_and_recovers(studio_tab, key):
+    facts = studio_tab.facts
+    studio_tab.facts = None
+    tab = studio_tab.build(key)
+    assert "Open a font" in tab.status and tab.copy() is None
+    studio_tab.facts = facts
+    assert tab.regenerate() is not None
+    assert not studio_tab.copied
+
+
+@pytest.mark.parametrize("key", ["waterfall", "word-finder", "text-by-master"])
+@pytest.mark.parametrize("switch", [True, False])
+def test_failed_initial_read_keeps_binding_and_close_never_retries(
+    studio_tab, key, switch
+):
+    from unittest.mock import Mock
+
+    read = Mock(side_effect=RuntimeError("initial read failed"))
+    studio_tab.studio.facts = read
+    tab = studio_tab.build(key)
+    assert "initial read failed" in tab.status and tab.proof is None
+    attempts = read.call_count
+    if switch:
+        studio_tab.package = NS(id=99)
+        assert tab.regenerate() is None and "font changed" in tab.status
+    tab.close()
+    assert attempts and attempts == read.call_count
+    assert not studio_tab.copied
 
 
 def test_scenario_globals_and_shared_lifecycle_remain_real_interfaces(load):
-    for title, cls in zip(
-        TITLES, ["GlyphGrid", "TextByMaster", "Waterfall", "WordFinder"]
-    ):
-        module = load.module(title)
-        klass = getattr(module, cls)
-        assert klass._connect is load.modules["_names_dialog"].NamesDialog._connect
-        assert klass.closeEvent is load.modules["_proof_dialog"].ProofDialog.closeEvent
-        global_name = "WORDS" if title == "Word Finder" else "layer_path"
-        assert global_name in klass.__init__.__globals__
-        assert (
-            module.KEY
-            == "proof_"
-            + {
-                "Glyph Grid": "glyph_grid",
-                "Text By Master": "text_by_master",
-                "Waterfall": "waterfall",
-                "Word Finder": "word_finder",
-            }[title]
-        )
-
-
-def test_opening_read_failure_keeps_closable_empty_diagnosed_panel(load):
-    load.font()
-    module = load.module("Text By Master")
-    module.glyph_run = lambda *args: (_ for _ in ()).throw(
-        RuntimeError("opening scan failed")
+    module = load.module("Glyph Grid")
+    assert (
+        module.GlyphGrid._connect is load.modules["_names_dialog"].NamesDialog._connect
     )
-    dialog = module.TextByMaster()
-    assert "opening scan failed" in dialog.status.text
-    assert dialog.rows == [] and dialog.view.rows == [] and not dialog._snapshot_valid
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections
-
-
-def test_no_font_copy_is_refused_even_if_called_directly(load):
-    dialog = load.module("Word Finder").WordFinder()
-    with pytest.raises(ValueError, match="incomplete"):
-        dialog.copy()
-    assert load.state.copied == [] and not dialog.copy_button.enabled
+    assert (
+        module.GlyphGrid.closeEvent
+        is load.modules["_proof_dialog"].ProofDialog.closeEvent
+    )
+    assert "layer_path" in module.GlyphGrid.__init__.__globals__
+    assert module.KEY == "proof_glyph_grid"
 
 
 def test_real_main_replaces_registry_entry_and_shows_owned_dialog(load, monkeypatch):
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    module = load.module("Waterfall")
+    module = load.module("Glyph Grid")
     first = module.main()
     second = module.main()
     assert first.closed and first.deleted
@@ -646,19 +690,17 @@ def test_real_main_replaces_registry_entry_and_shows_owned_dialog(load, monkeypa
     assert sys._fontlab_samples == {}
 
 
-def test_font_switch_during_scan_clears_complete_looking_results(load):
-    package = load.font()
-    dialog = load.module("Text By Master").TextByMaster()
-    actual = package.findName
+def test_font_switch_during_scan_clears_complete_looking_results(studio_tab):
+    tab = studio_tab.build("text-by-master")
+    actual = studio_tab.package.findName
 
     def switch(name):
-        load.state.package = NS(id=9, isNull=False)
+        studio_tab.package = NS(id=9)
         return actual(name)
 
-    package.findName = switch
-    dialog.text.setText("A")
-    assert "original font" in dialog.slot_error
-    assert not dialog._snapshot_valid and dialog.rows == [] and dialog.view.rows == []
+    studio_tab.package.findName = switch
+    tab.inputs["text-by-master"]["text"].setText("A")
+    assert "font changed" in tab.status and not tab.canvases["text-by-master"].rows
 
 
 def test_original_embedded_words_and_public_defaults_match_strict_sources(
@@ -669,8 +711,10 @@ def test_original_embedded_words_and_public_defaults_match_strict_sources(
         pytest.skip("Original source-byte audit requires --original-source-root")
     import ast
 
-    for title, stem in zip(
-        TITLES,
+    from fontlabapp.studios.proof_studio.generators import text_by_master, waterfall
+
+    for module, stem in zip(
+        [load.module("Glyph Grid"), text_by_master, waterfall, load.modules["proof"]],
         [
             "proof_glyph_grid",
             "proof_text_by_master",
@@ -685,11 +729,9 @@ def test_original_embedded_words_and_public_defaults_match_strict_sources(
             + ".py",
         )
         tree = ast.parse(source.read_text())
-        module = load.module(title)
         for node in tree.body:
             if isinstance(node, ast.Assign) and node.targets[0].id in {
-                "TITLE",
-                "KEY",
+                *({"TITLE", "KEY"} if stem == "proof_glyph_grid" else set()),
                 "DEFAULT_TEXT",
                 "DEFAULT_SIZES",
                 "ENGLISH",
@@ -716,34 +758,17 @@ def test_painter_refuses_inactive_device_and_failed_end(load, failure):
     assert dialog.grid.cells == [] and not dialog._snapshot_valid
 
 
-EARLY_READS = [
-    (title, klass, stage)
-    for title, klass in zip(
-        TITLES, ["GlyphGrid", "TextByMaster", "Waterfall", "WordFinder"]
-    )
-    for stage in ["binding", "identity"]
-] + [
-    ("Glyph Grid", "GlyphGrid", "selection"),
-    ("Glyph Grid", "GlyphGrid", "masters"),
-    ("Text By Master", "TextByMaster", "maps"),
-    ("Waterfall", "Waterfall", "maps"),
-    ("Waterfall", "Waterfall", "masters"),
-    ("Waterfall", "Waterfall", "active-master"),
-    ("Word Finder", "WordFinder", "characters"),
-]
-
-
-@pytest.mark.parametrize("title,klass,stage", EARLY_READS)
+@pytest.mark.parametrize("stage", ["binding", "identity", "selection", "masters"])
 def test_complete_constructor_contains_early_reads_then_recovers_and_closes(
-    load, monkeypatch, title, klass, stage
+    load, monkeypatch, stage
 ):
     package = load.font()
     load.state.selected = {0}
-    module = load.module(title)
+    module = load.module("Glyph Grid")
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
 
     def fail(*args):
-        panels = [w for w in Widget.instances if isinstance(w, getattr(module, klass))]
+        panels = [w for w in Widget.instances if isinstance(w, module.GlyphGrid)]
         assert panels and hasattr(panels[-1], "close_button"), (
             "Native read ran before Close exists"
         )
@@ -755,123 +780,71 @@ def test_complete_constructor_contains_early_reads_then_recovers_and_closes(
             field = {
                 "identity": "id",
                 "masters": "masters",
-                "active-master": "master",
             }.get(stage)
             return fail() if name == field else getattr(package, name)
 
     with monkeypatch.context() as broken:
         if stage == "binding":
             broken.setattr(load.modules["_proof_dialog"], "current_package", fail)
-        elif stage in {"identity", "masters", "active-master"}:
+        elif stage in {"identity", "masters"}:
             load.state.package = BrokenPackage()
         else:
-            field = {
-                "selection": "selected_glyphs",
-                "maps": "font_maps",
-                "characters": "font_chars",
-            }[stage]
-            broken.setattr(module, field, fail)
+            broken.setattr(module, "selected_glyphs", fail)
         dialog = module.main()  # Real constructor + real registry publication.
         assert sys._fontlab_samples[module.KEY] is dialog
         assert "early " + stage + " read failed" in dialog.status.text
         assert not dialog._snapshot_valid
         assert dialog._connections and dialog.close_button
-        if hasattr(dialog, "grid"):
-            assert dialog.grid.cells == []
-        if hasattr(dialog, "view"):
-            assert (
-                getattr(dialog.view, "rows", []) == []
-                and getattr(dialog.view, "run", []) == []
-            )
-        if hasattr(dialog, "copy_button"):
-            assert not dialog.copy_button.enabled and dialog.words == []
+        assert not dialog.grid.cells
         assert load.state.copied == []
     load.state.package = package
-    control = {
-        "Glyph Grid": "zoom",
-        "Text By Master": "size_slider",
-        "Waterfall": "text",
-        "Word Finder": "must",
-    }[title]
-    if control in {"text", "must"}:
-        getattr(dialog, control).setText("A" if control == "text" else "")
-    else:
-        getattr(dialog, control).setValue(40)
+    dialog.zoom.setValue(40)
     assert dialog._snapshot_valid, (
         "Original bound font must recover through the actual guarded control"
     )
-    if title == "Waterfall":
-        assert dialog.master.items == ["Light", "Bold"]
-        assert dialog.master.currentText == "Bold", (
-            "Recovery lost original active-master default"
-        )
     dialog.close_button.clicked.emit()
     assert dialog.deleted and dialog.closed and not dialog._connections
     assert sys._fontlab_samples == {}
     assert load.state.copied == []
 
 
-@pytest.mark.parametrize(
-    "title,klass,read",
-    [
-        ("Glyph Grid", "GlyphGrid", "selected_glyphs"),
-        ("Text By Master", "TextByMaster", "font_maps"),
-        ("Waterfall", "Waterfall", "font_maps"),
-        ("Word Finder", "WordFinder", "font_chars"),
-    ],
-)
-def test_early_read_failed_panel_closes_without_retrying_native_read(
-    load, monkeypatch, title, klass, read
-):
+def test_early_read_failed_panel_closes_without_retrying_native_read(load, monkeypatch):
     load.font()
-    module = load.module(title)
+    module = load.module("Glyph Grid")
     calls = []
 
     def failed(*args):
         calls.append("read")
         raise RuntimeError("initial read failed")
 
-    monkeypatch.setattr(module, read, failed)
+    monkeypatch.setattr(module, "selected_glyphs", failed)
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
     dialog = module.main()
-    assert isinstance(dialog, getattr(module, klass))
+    assert isinstance(dialog, module.GlyphGrid)
     assert "initial read failed" in dialog.status.text and not dialog._snapshot_valid
     dialog.close_button.clicked.emit()
     assert calls == ["read"], "Close must not retry a failed native scan"
     assert dialog.deleted and not dialog._connections and sys._fontlab_samples == {}
 
 
-@pytest.mark.parametrize(
-    "title,klass,read,control",
-    [
-        ("Glyph Grid", "GlyphGrid", "selected_glyphs", "zoom"),
-        ("Text By Master", "TextByMaster", "font_maps", "size_slider"),
-        ("Waterfall", "Waterfall", "font_maps", "text"),
-        ("Word Finder", "WordFinder", "font_chars", "must"),
-    ],
-)
 def test_failed_initial_scan_retains_known_binding_before_automatic_retry(
-    load, monkeypatch, title, klass, read, control
+    load, monkeypatch
 ):
     load.font()
-    module = load.module(title)
+    module = load.module("Glyph Grid")
     with monkeypatch.context() as broken:
         broken.setattr(
             module,
-            read,
+            "selected_glyphs",
             lambda *args: (_ for _ in ()).throw(RuntimeError("initial read failed")),
         )
-        dialog = getattr(module, klass)()
+        dialog = module.GlyphGrid()
     load.state.package = NS(id=99, isNull=False)
-    if control in {"text", "must"}:
-        getattr(dialog, control).setText("A")
-    else:
-        getattr(dialog, control).setValue(30)
+    dialog.zoom.setValue(30)
     assert "original font" in dialog.slot_error and not dialog._snapshot_valid
     assert dialog._bound_id == 7 and dialog.package is None
-    if title == "Glyph Grid":
-        load.font().id = 99
-        dialog.reload_button.clicked.emit()
-        assert dialog._snapshot_valid and dialog._bound_id == 99
+    load.font().id = 99
+    dialog.reload_button.clicked.emit()
+    assert dialog._snapshot_valid and dialog._bound_id == 99
     dialog.close_button.clicked.emit()
     assert dialog.deleted

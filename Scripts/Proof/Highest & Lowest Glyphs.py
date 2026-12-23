@@ -4,7 +4,8 @@
 
 What: A new Glyph tab shows the two layers side by side. The report lists
 their glyph and layer names and the top and bottom positions in font units.
-How: The tool checks all masters and auxiliary layers, including empty
+Tick Current master only to restrict the search before you run it.
+How: By default the tool checks all masters and auxiliary layers, including empty
 layers, and skips backgrounds. The first match in font order wins a tie.
 If one layer reaches both extremes, it appears twice in the tab.
 Use: Open a font and choose Proof > Highest & Lowest Glyphs. No selection
@@ -26,7 +27,7 @@ def main() -> Any:
     window.resize(540, 184)
     frameless(window.output)
     window.subtitle.setText(
-        "Compare all masters and auxiliary layers. Double-click a row to open its layer."
+        "Choose the scope, then run the comparison. Double-click a row to open its layer."
     )
     window.output.setPlaceholderText("Open a font with glyphs, then click Run again.")
     window.refresh_button.setText("Run again")

@@ -1,5 +1,5 @@
 # this_file: tests/test_wp08_geometry_audit_menu.py
-"""The S60 launcher opens the shared App shell lazily; the original menus are untouched."""
+"""The S60 launcher opens the shared App shell lazily."""
 
 import runpy
 import sys
@@ -10,12 +10,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "Scripts/Reports/Geometry Audit.py"
-ORIGINALS = [
-    "Close But No Cigar",
-    "Dangerous Offcurves",
-    "Point Counter (Master Layers)",
-    "Point Counter",
-]
 
 
 def stub(monkeypatch):
@@ -48,7 +42,3 @@ def test_main_when_app_refuses_then_error_propagates(monkeypatch):
     )
     with pytest.raises(RuntimeError, match="main UI thread"):
         runpy.run_path(str(SCRIPT), run_name="inspection")["main"]()
-
-
-def test_original_menus_when_launcher_added_then_still_exist():
-    assert all((ROOT / "Scripts/Reports" / (n + ".py")).is_file() for n in ORIGINALS)

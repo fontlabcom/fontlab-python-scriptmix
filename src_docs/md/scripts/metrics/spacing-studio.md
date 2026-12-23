@@ -10,6 +10,8 @@ Spacing Studio: sidebearings you can judge in unkerned text.
 What: Balance the space on either side of a glyph, copy spacing from
 a reference glyph or adjust the spacing of an italic. Use Strings to
 check the rhythm of a line without kerning getting in the way.
+In Reference, sync sidebearings across masters using the same values
+or scale them in proportion to the width of the ink.
 How: Work on one master or all masters. When you move a base glyph,
 a composite that uses the moving base is left alone so the drawing
 does not receive the same adjustment twice.
@@ -25,6 +27,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `1a261a96b0fce35e423861048246b05d08e8fdabaf06594a065ef938628596b7`
+SHA256: `ca8ee270e742d882827d62362c64d8ca08ade8c4f380da5d812e4c0e40322dbf`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Metrics/Spacing%20Studio.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

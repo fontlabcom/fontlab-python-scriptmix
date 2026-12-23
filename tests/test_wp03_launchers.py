@@ -21,14 +21,12 @@ ROUTES = {
     "Masters/Layer Manager": ("layer_manager", "show", {}),
     "Masters/Interpolation Doctor": ("interpolation_doctor", "show", {}),
     "Proof/Proof Studio": ("proof_studio", "show", {}),
-    "Font Info/Font Metrics": ("vertical_metrics.app", "show_font_metrics", {}),
     "Metrics/Spacing Studio": ("spacing_studio", "show", {}),
     "Metrics/Advance Widths": ("advance_widths", "show", {}),
     "Metrics/Vertical Metrics": ("vertical_metrics.app", "show_vertical_metrics", {}),
     "Kerning/Kerning Studio": ("kerning_studio", "show", {"consolidated": True}),
     "Kerning/Kerning Batch": ("kerning_batch", "show", {"consolidated": True}),
     "Kerning/Kerning Browser": ("kerning_browser", "show", {"consolidated": True}),
-    "Kerning/Kerning Proof": ("kerning_proof", "show", {}),
 }
 
 

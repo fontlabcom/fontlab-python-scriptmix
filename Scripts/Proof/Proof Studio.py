@@ -5,6 +5,8 @@
 What: Surround a glyph with control letters, make kerning strings,
 find words or try passages in English and Spanish. Compare the same
 text in different masters or see it at several sizes in a waterfall.
+In Text, generate random words, nontext or numbers, or filter pasted
+text. In By master, compare custom text or a preset across masters.
 How: Each generator makes a sample from its own settings. The preview
 shows the text in the current font. You can open the result in FontLab
 for a closer look without changing outlines, spacing or kerning.

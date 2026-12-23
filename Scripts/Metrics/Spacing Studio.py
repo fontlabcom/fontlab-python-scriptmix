@@ -5,6 +5,8 @@
 What: Balance the space on either side of a glyph, copy spacing from
 a reference glyph or adjust the spacing of an italic. Use Strings to
 check the rhythm of a line without kerning getting in the way.
+In Reference, sync sidebearings across masters using the same values
+or scale them in proportion to the width of the ink.
 How: Work on one master or all masters. When you move a base glyph,
 a composite that uses the moving base is left alone so the drawing
 does not receive the same adjustment twice.

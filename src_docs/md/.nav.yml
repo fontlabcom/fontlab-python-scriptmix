@@ -2,6 +2,7 @@ nav:
   - index.md
   - install.md
   - use.md
+  - moved.md
   - Scripts: scripts
   - Clear Backgrounds: background-cleaning.md
   - Close But No Cigar: near-miss-report.md

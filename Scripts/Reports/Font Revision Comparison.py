@@ -5,6 +5,8 @@
 What: Find glyphs missing from a revision and compare the way composite
 glyphs are built. Each report compares the current font with the other
 open fonts. You can read the results without changing either design.
+Choose Compare Open Font Revisions to pick both fonts and masters,
+filter differences and inspect a single row.
 How: The glyph set report checks which glyphs each font contains.
 The composite report helps you spot differences in the parts of a glyph.
 Use: Open two revisions and make the one you want to check active.

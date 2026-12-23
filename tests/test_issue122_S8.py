@@ -1,9 +1,6 @@
 # this_file: tests/test_issue122_S8.py
 # SPDX-License-Identifier: Apache-2.0
-"""Six layer and master scripts, tested against owned fakes and the real App helpers.
-
-Scripts: Masters/Copy Outline To Mask, Copy Layer Between Masters, Restore Backup
-Layer, Layer Cleanup, Sync Sidebearings and Cleanup/Empty Layers.
+"""Copy Outline To Mask and the App Layer Manager and Spacing Studio actions.
 
 The fakes replace FontLab layers, shapes, the `fontlab` module and Qt widgets.
 The real App modules (`history`, `masters`, `metrics_panel`, `edit_guards`)
@@ -27,20 +24,13 @@ from _embedded_masks import embed
 from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = {
-    "Copy Outline To Mask": "Masters",
-    "Copy Layer Between Masters": "Masters",
-    "Restore Backup Layer": "Masters",
-    "Layer Cleanup": "Masters",
-    "Sync Sidebearings": "Masters",
-    "Empty Layers": "Cleanup",
+SCRIPTS = {"Copy Outline To Mask": "Masters"}
+LAYERS = {
+    "Copy Layer Between Masters": "copy_masters",
+    "Restore Backup Layer": "_restore",
+    "Layer Cleanup": "cleanup",
+    "Empty Layers": "_empty",
 }
-PANELS = [
-    "Copy Outline To Mask",
-    "Copy Layer Between Masters",
-    "Restore Backup Layer",
-    "Layer Cleanup",
-]
 LOG: list[
     tuple[str, Any]
 ] = []  # ordered ("init" | "edit" | "notify" | "stamp", detail)
@@ -54,7 +44,11 @@ def path_of(title: str) -> Path:
 
 
 def load(title: str) -> ModuleType:
-    """Execute one script file as a fresh module; leave no .pyc and no sys.modules entry."""
+    """Use the App tab implementation for each consolidated script."""
+    if title in LAYERS:
+        return importlib.import_module(
+            "fontlabapp.studios.layer_manager." + LAYERS[title]
+        )
     spec = importlib.util.spec_from_file_location(
         "s8_" + title.replace(" ", "_"), path_of(title)
     )
@@ -756,7 +750,46 @@ def world(monkeypatch: pytest.MonkeyPatch, real_app: Any) -> World:
         state.app["guides"], "dependency_values", lambda package: package.records()
     )
     app_namespace(ap, scripting=state.app["scripting"])
+    state.tool = layer_tool(state, monkeypatch)
     return state
+
+
+def layer_tool(world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
+    """Run App panels over our host doubles and the real AppShell history."""
+    from fontlabapp.fontui.appshell import AppShell
+    from fontlabapp.studios._kerning import Tool
+
+    class Grid:
+        def __init__(self, columns: list[str], parent: Any) -> None:
+            self.row_selected = Signal()
+            self.view = NS(currentIndex=lambda: NS(isValid=lambda: False))
+            self.proxy = NS(rowCount=lambda: len(self.rows))
+            self.rows = []
+
+        def set_rows(self, rows: list) -> None:
+            self.rows = list(rows)
+
+    monkeypatch.setattr(importlib.import_module("fontlabapp.fontui"), "glyph_table", Grid)
+    status = Label()
+    shell = NS(
+        package=lambda: world.package,
+        status=status,
+        set_status=status.setText,
+        embed=lambda grid: Widget(),
+    )
+
+    def history(*args: Any, **kwargs: Any) -> Any:
+        world.commit = AppShell.history(shell, *args, **kwargs)
+        return world.commit
+
+    shell.history = history
+    return Tool(shell, "Layer Manager", font=lambda: None)
+
+
+def tab(world: World, panel_type: type) -> Any:
+    panel = panel_type(world.tool)
+    world.tool.reload()
+    return panel
 
 
 def label(obj: Any) -> str:
@@ -810,7 +843,7 @@ def test_script_when_parsed_then_py311_typed_headed_and_documented(title: str) -
 
 
 @pytest.mark.parametrize("title", list(SCRIPTS))
-def test_script_when_imported_then_no_fly_at_module_level_except_metrics_panel(
+def test_script_when_imported_then_no_fly_at_module_level(
     title: str,
 ) -> None:
     tree = ast.parse(path_of(title).read_text())
@@ -820,10 +853,7 @@ def test_script_when_imported_then_no_fly_at_module_level_except_metrics_panel(
         if (isinstance(n, ast.ImportFrom) and (n.module or "").startswith("fly"))
         or (isinstance(n, ast.Import) and any(a.name.startswith("fly") for a in n.names))
     ]  # fmt: skip
-    if title == "Sync Sidebearings":
-        assert flies, "the metrics panel subclass binds fly at import"
-    else:
-        assert not flies, f"{title}: fly import must stay inside functions"
+    assert not flies, f"{title}: fly import must stay inside functions"
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and node.module == "fly.ap":
             raise AssertionError(f"{title}: use 'import fly.ap.<module> as <module>'")
@@ -840,8 +870,7 @@ def test_panel_attributes_when_assigned_then_never_shadow_native_members(
         and isinstance(n.value, ast.Name) and n.value.id == "self"
     }  # fmt: skip
     methods = {
-        f.name for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and "Panel" in c.name or (
-            isinstance(c, ast.ClassDef) and c.name == "SyncSidebearings")
+        f.name for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and "Panel" in c.name
         for f in getattr(c, "body", []) if isinstance(f, ast.FunctionDef)
     }  # fmt: skip
     assert not (assigned | methods) & NATIVE_MEMBERS, (
@@ -850,20 +879,24 @@ def test_panel_attributes_when_assigned_then_never_shadow_native_members(
 
 
 def test_scripts_when_checked_then_real_app_names_exist() -> None:
-    used = app_names_used([path_of(t) for t in SCRIPTS])
+    used = app_names_used(
+        [
+            path_of("Copy Outline To Mask"),
+            ROOT / "Scripts/Masters/Layer Manager.py",
+            ROOT / "Scripts/Metrics/Spacing Studio.py",
+        ]
+    )
     assert (
         "fly.ap.core.history.glyphs" in used
         and {"commit", "scan_auto_facts", "refusal"}
         <= used["fly.ap.core.history.glyphs"]
     )
-    assert "associated_master" in used["fly.ap.masters.inspect.model"]
-    assert {"panel_type", "survey", "make_plan", "unit", "ink_edges"} <= used[
-        "fly.ap.metrics.panel.model"
-    ]
+    assert "show" in used["fly.ap.studios.layer_manager"]
+    assert "show" in used["fly.ap.studios.spacing_studio"]
     check_real_app_names(used)
 
 
-@pytest.mark.parametrize("title", list(SCRIPTS))
+@pytest.mark.parametrize("title", [*SCRIPTS, *LAYERS])
 def test_import_when_loaded_then_nothing_opens_and_no_write(
     world: World, title: str
 ) -> None:
@@ -1344,7 +1377,7 @@ def test_copy_layer_when_applied_then_outline_replaced_anchor_width_one_step(
     package = layer_font(world)
     facts = world.facts()
     pairs = module.survey(package, ["n"], "Light", ["Bold"], True, True, facts)
-    result = module.copy_pairs(pairs, facts)
+    result = module.copy_pairs(world.tool, pairs)
     bold = package.findName("n").layer("Bold")
     assert result == {
         "pending_note": "",
@@ -1381,7 +1414,7 @@ def test_copy_layer_when_width_rejected_then_mismatch(world: World) -> None:
     package.findName("n").layer("Bold").stubborn = True
     facts = world.facts()
     pairs = module.survey(package, ["n"], "Light", ["Bold"], True, True, facts)
-    result = module.copy_pairs(pairs, facts)
+    result = module.copy_pairs(world.tool, pairs)
     assert result["mismatches"] == [
         "n · Bold: 0 contours, planned 1",
         "n · Bold: width 120, planned 100",
@@ -1396,8 +1429,8 @@ def test_copy_layer_when_base_forced_into_commit_then_value_error_and_no_history
     facts = world.facts()
     pair = module.survey(package, ["acute"], "Light", ["Bold"], True, True, facts)[0]
     forced = dataclasses.replace(pair, note="")
-    with pytest.raises(ValueError, match="Refused"):
-        module.copy_pairs([forced], facts)
+    assert module.copy_pairs(world.tool, [forced]) is None
+    assert "Refused" in world.tool.shell.status.text
     assert LOG == []
 
 
@@ -1405,17 +1438,17 @@ def test_copy_layer_panel_when_opened_then_targets_and_copy(world: World) -> Non
     module = load("Copy Layer Between Masters")
     layer_font(world)
     world.selection = ["n"]
-    panel = module.panel_type()(None)
+    panel = tab(world, module.CopyMastersPanel)
     assert panel.source.items == ["Light", "Bold", "Black"]
     assert panel.chosen_targets() == ["Bold", "Black"]
-    assert panel.table.texts(0) == ["n · Bold", "2", "1", "120", "100"]
-    assert panel.table.texts(1) == ["n · Black", "metrics link or expression (skipped)"]
+    assert panel.grid.rows[0] == ("n", "Bold", ("Bold", 2, 1, "120", "100", ""))
+    assert panel.grid.rows[1][-1][-1] == "metrics link or expression (skipped)"
     panel.source.pick(1)
     assert panel.chosen_targets() == ["Light", "Black"]
     panel.source.pick(0)
     panel.target_checks["Black"].setChecked(False)
     panel.refresh()
-    assert len(panel.table.all_texts()) == 1
+    assert len(panel.grid.rows) == 1
     panel.apply_button.press()
     assert panel.status.text.startswith("Replaced 1 layer in 1 glyph")
     assert "bottom" in panel.status.text
@@ -1522,7 +1555,7 @@ def test_restore_when_applied_and_delete_then_master_restored_backup_and_its_mas
     facts = world.facts()
     stamp = "Light@ 10:00:00, 21/10/26"
     jobs = module.survey(package, ["n"], stamp, facts)
-    result = module.restore(jobs, True, facts)
+    result = module.restore(world.tool, jobs, True)
     n = package.findName("n")
     assert result == {
         "pending_note": "",
@@ -1556,7 +1589,9 @@ def test_restore_when_mask_embedded_then_delete_once_and_retain_components(
     accent = Shape(component="grave")
     embed(glyph, glyph.layer(stamp), [accent])
     facts = world.facts()
-    result = module.restore(module.survey(package, ["n"], stamp, facts), True, facts)
+    result = module.restore(
+        world.tool, module.survey(package, ["n"], stamp, facts), True
+    )
     assert result["deleted"] == 1 and not result["mismatches"]
     assert [layer.name for layer in glyph.layers] == ["Light", "Bold"]
     assert world.notifications()[0][1][0] is accent
@@ -1569,7 +1604,9 @@ def test_restore_when_backup_is_shown_then_kept_and_counted(world: World) -> Non
     n = package.findName("n")
     n.active = n.layer(stamp)
     facts = world.facts()
-    result = module.restore(module.survey(package, ["n"], stamp, facts), True, facts)
+    result = module.restore(
+        world.tool, module.survey(package, ["n"], stamp, facts), True
+    )
     assert (result["deleted"], result["kept"]) == (0, 1)
     assert stamp in [x.name for x in n.layers]
 
@@ -1584,7 +1621,9 @@ def test_restore_when_backup_or_its_mask_locked_then_kept_and_counted(
     n = package.findName("n")
     n.layer(stamp if locked == "backup" else "mask." + stamp).isLocked = True
     facts = world.facts()
-    result = module.restore(module.survey(package, ["n"], stamp, facts), True, facts)
+    result = module.restore(
+        world.tool, module.survey(package, ["n"], stamp, facts), True
+    )
     assert (result["layers"], result["deleted"], result["kept"]) == (1, 0, 1)
     assert {stamp, "mask." + stamp} <= {x.name for x in n.layers}
 
@@ -1599,7 +1638,9 @@ def test_restore_when_deleted_backup_holds_component_then_retained_first_and_dee
     accent = Shape(component="grave")
     n.layer(stamp).shapes.append(accent)
     facts = world.facts()
-    result = module.restore(module.survey(package, ["n"], stamp, facts), True, facts)
+    result = module.restore(
+        world.tool, module.survey(package, ["n"], stamp, facts), True
+    )
     assert result["deleted"] == 2 and result["mismatches"] == []
     assert notified_names(world) == [
         ["shape:grave", "data:grave", "builder:grave", "Light", "n"]
@@ -1616,7 +1657,9 @@ def test_restore_when_removal_ignored_then_mismatch(world: World) -> None:
     package.findName("n").remove_fails = True
     facts = world.facts()
     stamp = "Light@ 10:00:00, 21/10/26"
-    result = module.restore(module.survey(package, ["n"], stamp, facts), True, facts)
+    result = module.restore(
+        world.tool, module.survey(package, ["n"], stamp, facts), True
+    )
     assert result["mismatches"] == [
         f"n: layer '{stamp}' is still there",
         f"n: layer 'mask.{stamp}' is still there",
@@ -1628,10 +1671,10 @@ def test_restore_panel_when_opened_then_backups_listed_and_restore_runs(
 ) -> None:
     module = load("Restore Backup Layer")
     backup_font(world)
-    panel = module.panel_type()(None)
+    panel = tab(world, module.RestorePanel)
     assert panel.backup.items == ["Bold@ old", "Light@ 10:00:00, 21/10/26"]
     panel.backup.pick(1)
-    assert panel.table.texts(0) == ["n", "Light", "1 → 2", "300 → 320"]
+    assert panel.grid.rows[0] == ("n", "Light", ("Light", "1 → 2", "300 → 320", ""))
     panel.delete_after.tick(True)
     panel.apply_button.press()
     assert panel.status.text.startswith(
@@ -1653,7 +1696,7 @@ def test_restore_preview_warns_about_mask_when_delete_ticked(
         mask = glyph.layer("mask." + stamp)
         glyph.layers.remove(mask)
         embed(glyph, glyph.layer(stamp), mask.shapes)
-    panel = load("Restore Backup Layer").panel_type()()
+    panel = tab(world, load("Restore Backup Layer").RestorePanel)
     panel.backup.pick(1)
     assert "mask" not in panel.status.text
     panel.delete_after.tick(True)
@@ -1666,10 +1709,9 @@ def test_restore_preview_warns_about_mask_when_delete_ticked(
 def test_restore_panel_when_no_backup_then_hint(world: World) -> None:
     module = load("Restore Backup Layer")
     world.use([Glyph("x", {"Light": {}, "Bold": {}})])
-    panel = module.panel_type()(None)
+    panel = tab(world, module.RestorePanel)
     assert (
-        "Duplicate Current Layer" in panel.status.text
-        and not panel.apply_button.isEnabled()
+        "Backups > Back up" in panel.status.text and not panel.apply_button.isEnabled()
     )
 
 
@@ -1739,8 +1781,8 @@ def test_cleanup_when_masks_ticked_then_only_views_clear(world: World) -> None:
     world.use([glyph, auto])
     for owner in [*glyph.layers, *auto.layers]:
         embed(owner.glyph, owner, [Shape([square(0, 0, 1, 1)])])
-    panel = load("Layer Cleanup").panel_type()()
-    assert panel.table.all_texts() == [
+    panel = tab(world, load("Layer Cleanup").TickPanel)
+    assert [[g, *map(str, cells[:-1])] for g, _, cells in panel.grid.rows] == [
         ["a", "mask.Light", "mask", "1"],
         ["a", "mask.Light@ 1", "mask", "1"],
         ["a", "Light@ 1", "backup", "0"],
@@ -1750,8 +1792,8 @@ def test_cleanup_when_masks_ticked_then_only_views_clear(world: World) -> None:
     ]
     panel.kind_buttons["mask"].press()
     panel.apply_button.press()
-    assert panel.last_result["deleted"] == ["a/mask.Light", "a/mask.Light@ 1"]
-    assert panel.last_result["mismatches"] == []
+    assert panel.status.text == "Deleted 2 layers from 1 glyph"
+    assert "did not match" not in panel.status.text
     assert [layer.hasEmbeddedMask for layer in glyph.layers] == [False, False, True]
     assert auto.active.hasEmbeddedMask
     assert all(
@@ -1765,12 +1807,13 @@ def test_cleanup_when_foreground_locked_after_tick_then_keeps_and_names_mask(
 ) -> None:
     glyph = Glyph("a", {"Light": {}, "mask.Light": {}})
     world.use([glyph])
-    panel = load("Layer Cleanup").panel_type()()
+    panel = tab(world, load("Layer Cleanup").TickPanel)
     panel.kind_buttons["mask"].press()
     glyph.layer("Light").isLocked = True
     panel.apply_button.press()
-    assert "a/mask.Light" in panel.status.text and "locked" in panel.status.text
-    assert "Light" in panel.entries[0].note and not panel.ticked()
+    assert "layers changed" in panel.status.text
+    assert panel.items[0].name == "mask.Light" and "locked" in panel.items[0].note
+    assert "Light" in panel.items[0].note and not panel.ticked()
     assert glyph.layer("mask.Light") is not None and not world.history
 
 
@@ -1782,11 +1825,11 @@ def test_cleanup_when_masks_coexist_then_distinct_rows_and_one_carrier(
     owner = glyph.layer("Bold")
     glyph.layer("mask.Bold").getMaskLayer = lambda create: owner
     embed(glyph, owner, [Shape()])
-    panel = load("Layer Cleanup").panel_type()()
-    assert [row.name for row in panel.entries] == ["mask.Bold (embedded)", "mask.Bold"]
+    panel = tab(world, load("Layer Cleanup").TickPanel)
+    assert [row.name for row in panel.items] == ["mask.Bold (embedded)", "mask.Bold"]
     panel.kind_buttons["mask"].press()
     panel.apply_button.press()
-    assert panel.last_result["mismatches"] == []
+    assert "did not match" not in panel.status.text
     assert [x.name for x in glyph.layers] == ["Light", "Bold"]
     assert not owner.hasEmbeddedMask and notified_names(world) == [["Bold", "a"]]
 
@@ -1798,7 +1841,7 @@ def test_cleanup_when_mask_disappears_then_tick_never_deletes_owner(
     world.use([glyph])
     owner = glyph.layer("Sketch")
     embed(glyph, owner, [Shape()])
-    panel = load("Layer Cleanup").panel_type()()
+    panel = tab(world, load("Layer Cleanup").TickPanel)
     panel.kind_buttons["mask"].press()
     owner.clearMask()
     panel.apply_button.press()
@@ -1817,7 +1860,7 @@ def test_cleanup_when_backup_deleted_then_mask_component_retained_once(
     entries = module.survey(package, ["a"], package.masters, world.facts())
     assert [e.kind for e in entries] == ["mask", "backup"]
     result = module.delete_layers(
-        entries if both else entries[1:], package.masters, world.facts()
+        world.tool, entries if both else entries[1:], package.masters
     )
     assert result["mismatches"] == [] and glyph.layers == [glyph.active]
     assert notified_names(world) == [["shape:b", "data:b", "builder:b", "Light", "a"]]
@@ -1829,7 +1872,7 @@ def test_delete_layers_when_applied_then_one_step_and_ids_gone(world: World) -> 
     facts = world.facts()
     entries = module.survey(package, ["a"], package.masters, facts)
     doomed = [e for e in entries if e.kind in {"mask", "backup"}]
-    result = module.delete_layers(doomed, package.masters, facts)
+    result = module.delete_layers(world.tool, doomed, package.masters)
     assert result == {
         "pending_note": "",
         "pending_updates": (),
@@ -1880,7 +1923,7 @@ def test_delete_layers_when_a_kept_row_is_given_then_value_error_before_history(
     facts = world.facts()
     entries = module.survey(package, ["b"], package.masters, facts)
     with pytest.raises(ValueError, match="shown layer"):
-        module.delete_layers(entries, package.masters, facts)
+        module.delete_layers(world.tool, entries, package.masters)
     assert LOG == []
 
 
@@ -1898,7 +1941,7 @@ def test_delete_layers_when_deleted_layer_holds_component_then_retained_first_an
         for e in module.survey(package, ["a"], package.masters, facts)
         if e.kind == "backup"
     ]
-    result = module.delete_layers(entries, package.masters, facts)
+    result = module.delete_layers(world.tool, entries, package.masters)
     assert result["deleted"] == ["a/Light@ 1"] and result["mismatches"] == []
     assert notified_names(world) == [["shape:b", "data:b", "builder:b", "Light", "a"]]
     assert world.notifications()[0][1][0] is accent and world.flags == [(True,)]
@@ -1914,23 +1957,27 @@ def test_delete_layers_when_removal_ignored_then_mismatch(world: World) -> None:
         for e in module.survey(package, ["a"], package.masters, facts)
         if e.kind == "mask"
     ]
-    result = module.delete_layers(entries, package.masters, facts)
+    result = module.delete_layers(world.tool, entries, package.masters)
     assert result["mismatches"] == ["a: layer 'mask.Light' is still there"]
 
 
 def test_cleanup_panel_when_kind_ticked_then_delete_ticked_only(world: World) -> None:
     module = load("Layer Cleanup")
     package = cleanup_font(world)
-    panel = module.panel_type()(None)
-    assert panel.table.texts(0) == ["a", "mask.Light", "mask", "1"]
-    assert panel.table.texts(2) == ["a", "Sketch", "other", "locked layer (kept)"]
+    panel = tab(world, module.TickPanel)
+    assert panel.grid.rows[0] == ("a", "mask.Light", ("mask.Light", "mask", 1, ""))
+    assert panel.grid.rows[2] == (
+        "a",
+        "Sketch",
+        ("Sketch", "other", "locked layer (kept)", ""),
+    )
     assert not panel.apply_button.isEnabled()
     panel.kind_buttons["backup"].press()
     assert panel.status.text.startswith("6 extra layers · 1 ticked")
     panel.apply_button.press()
     assert "Light@ 1" not in [x.name for x in package.findName("a").layers]
     assert panel.status.text.startswith("Deleted 1 layer from 1 glyph")
-    panel.kind_buttons["none"].press()
+    panel.none_button.press()
     assert not panel.apply_button.isEnabled()
 
 
@@ -1938,12 +1985,25 @@ def test_cleanup_panel_when_kind_ticked_then_delete_ticked_only(world: World) ->
 def test_target_sidebearings_when_proportional_or_same_then_exact_half_up(
     world: World,
 ) -> None:
-    module = load("Sync Sidebearings")
-    assert module.target_sidebearings((100, 500), 600, (80, 680), True) == (150, 150)
-    assert module.target_sidebearings((100, 500), 600, (80, 680), False) == (100, 100)
-    assert module.target_sidebearings((35, 435), 470, (0, 600), True) == (53, 53), (
-        "52.5 rounds half up"
-    )
+    from fontlabapp.studios.spacing_studio.model import measure, synced
+
+    before = measure((80, 680), 700)
+    reference = measure((100, 500), 600)
+    scaled = synced(before, reference, True)
+    fixed = synced(before, reference, False)
+    rounded = synced(measure((0, 600), 600), measure((35, 435), 470), True)
+    assert (scaled.lsb, scaled.rsb) == (150, 150)
+    assert (fixed.lsb, fixed.rsb) == (100, 100)
+    assert (rounded.lsb, rounded.rsb) == (53, 53), "52.5 rounds half up"
+
+
+def sync_studio(world: World) -> Any:
+    from fontlabapp.studios.spacing_studio.session import Studio
+
+    studio = Studio(world.tool.shell, font=lambda: None)
+    studio.reload()
+    studio.use_selection()
+    return studio
 
 
 def sync_font(world: World) -> Package:
@@ -1965,28 +2025,35 @@ def sync_font(world: World) -> Package:
     return world.use([n, e, o])
 
 
-def test_sync_panel_when_opened_then_all_other_masters_and_exact_preview(
-    world: World,
-) -> None:
-    module = load("Sync Sidebearings")
+def test_sync_when_all_other_masters_then_exact_preview(world: World) -> None:
     sync_font(world)
-    panel = module.SyncSidebearings(None)
-    assert panel.reference.items == ["Light", "Bold"] and panel.scope.currentIndex == 1
-    assert panel.table.all_texts() == [
-        ["n · Bold", "80", "20", "150", "150"],
-        ["e · Bold", "Skipped"],
-        ["o · Bold", "0", "0", "53", "53"],
+    studio = sync_studio(world)
+    targets = studio.sync_targets("Light", True)
+    assert studio.masters == ["Light", "Bold"] and targets == ["Bold"]
+    rows = studio.plan(studio.sync_planner("Light", True), masters=targets)
+    assert [
+        (r.glyph, r.master, r.before.lsb, r.before.rsb, r.plan.lsb, r.plan.rsb)
+        for r in rows
+        if r.plan
+    ] == [
+        ("n", "Bold", 80, 20, 150, 150),
+        ("o", "Bold", 0, 0, 53, 53),
     ]
-    assert panel.table.cells[1, 1].toolTip == "reference has no outline"
-    panel.rule.pick(1)
-    assert panel.table.texts(0) == ["n · Bold", "80", "20", "100", "100"]
+    assert [(row.glyph, row.note) for row in rows if not row.plan] == [
+        ("e", "reference has no outline")
+    ]
+    same = studio.plan(studio.sync_planner("Light", False), ["n"], masters=targets)
+    assert same[0].plan[2:4] == (100, 100)
 
 
-def test_sync_panel_when_applied_then_shift_and_width_one_step(world: World) -> None:
-    module = load("Sync Sidebearings")
+def test_sync_when_applied_then_shift_and_width_one_step(world: World) -> None:
     package = sync_font(world)
-    panel = module.SyncSidebearings(None)
-    panel.apply_button.press()
+    studio = sync_studio(world)
+    assert studio.apply(
+        "sync sidebearings",
+        studio.sync_planner("Light", True),
+        masters=studio.sync_targets("Light", True),
+    )
     n, o = package.findName("n").layer("Bold"), package.findName("o").layer("Bold")
     assert (n.boundingBox.x(), n.advanceWidth) == (150, 900)
     assert (o.boundingBox.x(), o.advanceWidth) == (53, 706)
@@ -1994,35 +2061,28 @@ def test_sync_panel_when_applied_then_shift_and_width_one_step(world: World) -> 
     assert package.findName("n").layer("Light").advanceWidth == 600, (
         "the reference stays"
     )
-    assert panel.status.text.startswith("Changed 2 layers in 2 glyphs")
+    assert "2 glyphs" in studio.shell_status()
 
 
-def test_sync_panel_when_reference_is_the_only_target_then_nothing_to_change(
+def test_sync_when_reference_is_only_target_then_nothing_to_change(
     world: World,
 ) -> None:
-    module = load("Sync Sidebearings")
     sync_font(world)
-    panel = module.SyncSidebearings(None)
-    panel.scope.pick(0)
-    assert (
-        "reference" in panel.subtitle.text.lower()
-        and not panel.apply_button.isEnabled()
-    )
+    studio = sync_studio(world)
+    with pytest.raises(ValueError, match="reference"):
+        studio.sync_targets("Light", False)
+    assert not world.history
 
 
-def test_sync_panel_when_reference_layer_missing_then_note(world: World) -> None:
-    module = load("Sync Sidebearings")
+def test_sync_when_reference_layer_missing_then_note(world: World) -> None:
     world.use([Glyph("z", {"Bold": {"shapes": [Shape([square(0, 0, 10, 10)])]}})])
-    panel = module.SyncSidebearings(None)
-    assert panel.table.all_texts() == [["z · Bold", "Skipped"]]
-    assert panel.table.cells[0, 1].toolTip == "no layer in the reference master"
-
-
-def test_sync_main_when_called_then_registry_gets_panel(world: World) -> None:
-    module = load("Sync Sidebearings")
-    sync_font(world)
-    module.main()
-    assert world.shown[0][0] == "masters_sync_metrics"
+    studio = sync_studio(world)
+    rows = studio.plan(
+        studio.sync_planner("Light", True), masters=studio.sync_targets("Light", True)
+    )
+    assert [(r.glyph, r.master, r.plan, r.note) for r in rows] == [
+        ("z", "Bold", None, "no layer in the reference master")
+    ]
 
 
 # ---------------------------------------------------------------- Empty Layers
@@ -2114,7 +2174,9 @@ def test_run_when_called_then_one_step_and_message(world: World) -> None:
     module = load("Empty Layers")
     package = empty_font(world)
     world.selection = ["a", "c"]
-    text = module.run()
+    panel = tab(world, module.EmptyPanel)
+    panel.apply_button.press()
+    text = panel.status.text
     assert (
         text
         == "Deleted 2 empty layers from 1 glyph: a/Spare, a/Light@ 1. Skipped 1: c: base of auto ccedilla."
@@ -2151,7 +2213,7 @@ def test_remove_when_layer_has_empty_mask_then_mask_first_and_read_back(
     assert [x.name for _, x in jobs] == ["Spare", "Light@ 1"], (
         "the empty mask is not a job of its own"
     )
-    assert module.remove(jobs, package.masters, facts) == []
+    assert module.remove(world.tool, jobs, package.masters)["mismatches"] == []
     removed = [e[1][1] for e in LOG if e[0] == "edit" and e[1][0] == "removeLayer"]
     assert removed == ["mask.Spare", "Spare", "Light@ 1"]
     assert not {"mask.Spare", "Spare", "Light@ 1"} & {x.name for x in a.layers}
@@ -2161,7 +2223,7 @@ def test_remove_when_layer_has_empty_mask_then_mask_first_and_read_back(
     package.glyphs["b2"] = b
     facts = world.facts()
     jobs, _ = module.plan(package, ["b2"], facts)
-    assert module.remove(jobs, package.masters, facts) == [
+    assert module.remove(world.tool, jobs, package.masters)["mismatches"] == [
         "b2: layer 'mask.Spare' is still there",
         "b2: layer 'Spare' is still there",
     ]
@@ -2171,51 +2233,47 @@ def test_run_when_many_deleted_then_first_ten_named(world: World) -> None:
     module = load("Empty Layers")
     names = [f"X{i:02}" for i in range(12)]
     world.use([Glyph("q", {"Light": {}, "Bold": {}, **{n: {} for n in names}})])
-    text = module.run()
+    panel = tab(world, module.EmptyPanel)
+    panel.apply_button.press()
+    text = panel.status.text
     shown = ", ".join(f"q/{n}" for n in names[:10])
     assert text == f"Deleted 12 empty layers from 1 glyph: {shown} and 2 more."
 
 
-def test_run_when_nothing_or_no_font_then_value_error_and_main_prints(
-    world: World, capsys: Any
+def test_empty_tab_when_nothing_or_no_font_then_refusal_and_no_notification(
+    world: World,
 ) -> None:
-    module = load("Empty Layers")
-    with pytest.raises(ValueError, match="Open a font"):
-        module.run()
+    panel = tab(world, load("Empty Layers").EmptyPanel)
+    assert "Open a font" in panel.subtitle.text and not panel.apply_button.isEnabled()
     world.use([Glyph("x", {"Light": {}, "Bold": {}})], selection=[])
-    with pytest.raises(ValueError, match="Select glyphs"):
-        module.run()
+    world.tool.reload()
+    assert "Select glyphs" in panel.subtitle.text and not panel.apply_button.isEnabled()
     world.selection = ["x"]
-    with pytest.raises(ValueError, match="No empty layer"):
-        module.run()
-    module.main()
-    assert (
-        capsys.readouterr().out
-        == "Empty Layers: No empty layer in the selected glyphs.\n"
-    )
+    panel.reselect()
+    assert "No empty layer" in panel.status.text and not panel.apply_button.isEnabled()
     assert world.notifications() == []
 
 
-def test_run_when_pending_updates_then_writes_and_keeps_queue(
-    world: World, capsys
+def test_empty_tab_when_pending_updates_then_writes_and_keeps_queue(
+    world: World,
 ) -> None:
-    module = load("Empty Layers")
     empty_font(world)
     world.selection = ["a"]
     world.updates = [3]
-    module.run()
+    panel = tab(world, load("Empty Layers").EmptyPanel)
+    panel.apply_button.press()
     assert world.updates == [3] and LOG
-    output = capsys.readouterr().out
+    output = panel.status.text
+    assert world.commit.pending_updates == (3,)
     assert (
-        "(3,)" in output
-        and "Queued glyph ids:" in output
+        "queued updates" in output
         and "8537" in output
         and "modification dates" in output
     )
 
 
 # ---------------------------------------------------------------- main entries
-@pytest.mark.parametrize("title", PANELS)
+@pytest.mark.parametrize("title", list(SCRIPTS))
 def test_main_when_called_then_panel_shown_under_key(world: World, title: str) -> None:
     module = load(title)
     world.use([Glyph("x", {"Light": {}, "Bold": {}})])
@@ -2239,13 +2297,13 @@ def test_copy_checked_subset_when_selected_then_one_transaction(world: World) ->
         ]
     )
     package.masters = ["Light", "Medium", "Bold", "Black"]
-    panel = module.panel_type()()
+    panel = tab(world, module.CopyMastersPanel)
     panel.target_checks["Medium"].setChecked(True)
-    panel.target_checks["Bold"].setChecked(False)
+    panel.target_checks["Bold"].tick(False)
     panel.target_checks["Black"].setChecked(True)
     assert panel.chosen_targets() == ["Medium", "Black"]
     panel.apply()
-    assert panel.last_result["layers"] == 2
+    assert panel.status.text.startswith("Replaced 2 layers")
     assert len(world.notifications()) == 1
 
 
@@ -2307,13 +2365,14 @@ def test_backup_panel_when_opened_then_scope_suffix_inventory_and_refused_rows(
 def test_copy_checked_subset_when_empty_then_no_write(world: World) -> None:
     module = load("Copy Layer Between Masters")
     layer_font(world)
-    panel = module.panel_type()(None)
+    panel = tab(world, module.CopyMastersPanel)
     for check in panel.target_checks.values():
         check.setChecked(False)
     panel.refresh()
     assert not panel.apply_button.isEnabled()
+    assert panel.status.text == "Nothing to copy"
     panel.apply()
-    assert panel.last_result["layers"] == 0
+    assert panel.status.text.startswith("Replaced 0 layers")
     assert world.notifications() == []
 
 
@@ -2329,7 +2388,7 @@ def test_legacy_backup_when_discovered_then_restore_and_read_back(world: World) 
     package = world.use([glyph])
     assert module.backup_names([glyph], package.masters) == ["Light before"]
     jobs = module.survey(package, ["n"], "Light before", world.facts())
-    result = module.restore(jobs, False, world.facts())
+    result = module.restore(world.tool, jobs, False)
     assert result["mismatches"] == [] and glyph.layer("Light").advanceWidth == 200
     assert len(world.notifications()) == 1
 

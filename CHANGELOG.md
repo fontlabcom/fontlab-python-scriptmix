@@ -2,6 +2,18 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14b — Merged menu tools
+
+- Moved 67 standalone entries into 13 existing tools. The menu now has
+  109 scripts in 14 categories. The [A–Z lookup](src_docs/md/moved.md)
+  gives the tool, tab and action for each old name. Earlier aliases remain
+  searchable in the menu manifest.
+- Kept eight proposed removals where the studio still loses functionality
+  or safeguards. See the [category counts and test migration](WORK.md#issue-280-t14b--2026-12-23).
+- Preserved attribution in NOTICE, rebuilt the catalogue and verified
+  109 source hashes. The menu check, 4,531 offline tests and 61 documentation
+  checks passed. Four runtime checks skipped. Native verification remains open.
+
 ## 2026-12-23 — Issue 280 T17fix1 — Guide Studio and Background Tools
 
 - Added Guide Studio under Guides and Background Tools under Masters.

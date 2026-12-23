@@ -26,4 +26,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `d6ebcfa315cf15e136453e445a5f36c1130fd6ef10aa0b36e418c4985efe37fc`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Contours/Align%20and%20Nudge.py)
+[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Contours/Align%20and%20Nudge.py)

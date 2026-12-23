@@ -7,7 +7,6 @@
 - [Auto Cursive Attachment Get Sample](auto-cursive-attachment-get-sample.md)
 - [Center Horizontally](center-horizontally.md)
 - [Cloud View](cloud-view.md)
-- [Compatibility Report](compatibility-report.md)
 - [Copy Anchors Between Fonts](copy-anchors-between-fonts.md)
 - [Copy Anchors From Glyph](copy-anchors-from-glyph.md)
 - [Copy Myanmar Anchors](copy-myanmar-anchors.md)

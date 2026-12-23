@@ -5,6 +5,7 @@
 What: Set kerning for a pair in several masters, tighten a pair or
 match the spacing of the next pair. You can also delete pairs and
 work on punctuation kerning. Check the result in the text preview.
+In Pair Editor, use Task to choose Pairs from text, Text proof or Symmetry.
 How: In the pair editor each master has its own column. You can enter
 several values and check them together before writing to the font.
 Deleting a pair removes its own value. Class kerning may still apply.

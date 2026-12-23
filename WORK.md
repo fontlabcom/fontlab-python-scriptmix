@@ -2,6 +2,135 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14b — 2026-12-23
+
+Reviewed the scripts at `0eb48efb` and their destination code at App
+`03cce5e871681ad0c9b7ec79e8c4ca022f6c7840`. Group b contributed 24 removals
+and 10 retained tools (five marked KEEP and five exceptions). Group c
+contributed 43 removals and three exceptions. Each of the 67 removals has
+a launcher, a `covers` entry and a [tool, tab and action](src_docs/md/moved.md).
+Feature Authoring, Kerning Studio and Vertical Metrics inherited eight
+earlier aliases from Feature Explorer, Kerning Proof and Font Metrics.
+
+| Category | Before | After |
+| --- | ---: | ---: |
+| Anchors | 24 | 23 |
+| Cleanup | 6 | 4 |
+| Components | 20 | 19 |
+| Contours | 10 | 10 |
+| Features | 3 | 2 |
+| Font Info | 3 | 2 |
+| Guides | 9 | 9 |
+| Kerning | 4 | 3 |
+| Masters | 29 | 17 |
+| Metrics | 4 | 3 |
+| Names | 3 | 3 |
+| Proof | 32 | 5 |
+| Reports | 28 | 8 |
+| Utilities | 1 | 1 |
+| **Total** | **176** | **109** |
+
+### KEEP despite REMOVE
+
+| Script | What the replacement still needs |
+| --- | --- |
+| Guides → Suggest Zones From Overshoots | Preserve both the successful write and the failed reload warning. Vertical Metrics overwrites the reload error with success in `zones.py`. See `test_issue122_Z1.py`. |
+| Masters → Duplicate Current Layer | Duplicate the displayed non-master layer, including backup slots such as `Regular@ old`. Layer Manager's duplicate plan only handles masters. See `test_issue122_G1.py`. |
+| Masters → Master Twins | Reuse the glyph catalogue and automatic-layer facts on master changes. The studio scans again on redraw, which matters on large fonts. See `test_issue122_G9.py`. |
+| Masters → Set Intermediate Layer | Reuse automatic-layer facts on control changes. The same redraw path rescans the font. See `test_panel_fact_reuse.py`. |
+| Masters → Interpolation Preview | Reject a stale blend after a blocked slider signal or a corrupted cache before repainting. The studio rechecks geometry only. See `test_readonly_tail.py`. |
+| Reports → Empty Glyphs | Clear partial results on display failure. Font Audit left “period” visible in the offscreen check. |
+| Reports → Label Statistics | Clear partial results on display failure. Font Audit left “Unmarked” visible. |
+| Reports → Unicode Coverage | Clear partial results on display failure. Font Audit left “Basic Latin” visible. |
+
+The three report checks forced a failure after drawing one row and allowed an
+empty redraw. Selection was disabled but the row remained. The original checks
+remain in `test_reports.py`, `test_report_batch2.py` and `test_cov_b_reports.py`.
+
+The five TSV KEEP decisions stand. Outline Compatibility has Contour Order
+View and sortable counts. Display Next Layer and Display Previous Layer cycle
+independent slots. Reorder Shapes supports a permutation. Use Layer As Master
+keeps per-slot choices for duplicates and masks.
+
+### Test migration
+
+Removed 12 files that checked retired menu entries or thin launcher dispatch.
+Under `tests/` these were `test_crossfont_reports.py` and the
+`test_*_menu.py` files for `dangerous_offcurves`, `kerning_symmetry`,
+`master_point_counts`, `near_miss`, `point_counts`, `vertical_metrics`,
+`wp08_master_structure_audit`, `wp08_metric_reports`, `wp08_nodes_near_zones`
+and `wp08_open_contours`, plus `test_report_pair_menus.py`. Mixed suites
+dropped obsolete presence, launcher syntax and dispatch expectations.
+
+The following checks now use App providers or panels. Named App tests are
+existing counterparts at the pin, identified by source inspection. The run
+below covers Scriptmix's suites.
+
+- `test_masters`, `test_anchors`, `test_components`, `test_master_angles`,
+  `test_layer_compatibility`, `test_issue122_S1/S2` and `test_readonly_tail`
+  exercise Interpolation Doctor, Vertical Metrics, Advance Widths and Font
+  Audit. They cover stale selection, heights, marks, angles, both chart modes,
+  repeated paint failure, recovery and close. App's `test_studio_interpolation_doctor.py`
+  includes `test_select_when_filtered_then_only_visible_results_and_double_click`,
+  `test_reports_when_repeated_then_preserved_and_independently_refreshable`,
+  `test_report_node_when_b_and_e_then_literal_text`,
+  `test_report_why_when_foreground_layers_then_adjacent_pairs_literal`,
+  `test_report_points_when_extra_layers_then_stored_foreground_literal` and
+  `test_report_master_points_when_extra_layers_then_master_layers_only`.
+  See also `test_studio_vertical_metrics.py::test_reporter_when_compared_then_reads_every_open_font_and_writes_nothing`
+  and `test_studio_vertical_overview.py::test_overview_when_source_changes_then_double_click_clears_and_refuses`.
+- `test_issue122_S8/C5/G9` exercise Layer Manager's CopyMastersPanel,
+  RestorePanel, TickPanel and EmptyPanel, backup discovery, shell history,
+  Spacing Studio reference sync and DeliverGlyphsPanel. App checks include
+  `test_fontui_appshell.py::test_shell_when_tabs_built_then_titled_and_closed_with_shell`,
+  `test_shell_when_disconnect_refused_then_close_button_can_retry`,
+  `test_studio_layer_manager.py::test_show_when_opened_then_five_task_tabs_about_preview_and_masters`
+  and `test_studio_spacing_studio.py::test_reference_tab_when_copy_and_sync_then_reference_excluded_and_labels`.
+- `test_proof`, the context, kerning and random proof suites,
+  `test_issue122_G3/G10`, `test_master_text_menu`, `test_text_filter` and
+  `test_layer_extrema` check mode, order, text, settings, refusals, paint
+  recovery and scope through the surviving tools. App also has
+  `test_extrema_dialog.py::test_scope_before_first_scan_and_on_repeat_keeps_exact_coordinates`
+  and `test_studio_proof_studio_part2.py::test_tab_when_closed_then_context_cancelled`.
+- The report suites, case coverage, smallcap consistency, common glyphs,
+  additional audits and WP08 now target Font Audit, Geometry Audit,
+  Diagram, Character Consistency and the revision tab factory. See App's
+  `test_studio_font_audit.py::test_glyph_table_tab_when_selection_then_default_scope_copy_and_export`,
+  `test_wp08_open_contours.py::test_display_failure_clears_rows_and_disables_selection`,
+  `test_wp08_snapshot_audit.py::test_geometry_tabs_help_selection_and_opening_one_handle_layer`
+  and `test_wp08_revision_metrics.py::test_revision_routes_when_built_then_each_tab_binds_its_own_owner_pair_and_status`.
+- WP03, WP07, `test_font_info` and `test_cov_a_fontinfo` use the current
+  launchers and dialogs. The proof fixture opens Kerning Studio's Pair
+  Editor for all three tasks. App has `test_studio_kerning_proof.py::test_studio_pair_editor_routes_proof_tasks_with_six_tabs`.
+  Updated fixtures for lock fields, package identity, bounds, visible rows
+  and diagram connections. The optional master provenance check reads the
+  four original blobs via `menu_bytes` at `8022be9c`, identical to `0eb48efb`.
+
+### Credits and verification
+
+Checked the removed headers and docstrings against NOTICE. Added Rainer Erich
+Scheichelbauer's two mekkablue workflow credits, clarified Luke Prowse's
+MasterBlaster fallback values and retained both licence notices. Recorded
+the combined reports' Fernando Díaz and Reset Type Studio, Simon Cozens and
+Pedro Arilla credits. Retained Alex Slobzheninov, Jens Kutilek, Reza Bohloul
+(independent implementation, no declared source licence), rsztype, sample
+and proof-text credits. Full licence texts and frozen provenance remain intact.
+The source and generated NOTICE downloads match NOTICE byte for byte.
+
+- Four-part Python 3.11 offline suite with pinned App source and existing
+  environments passed 4,531 tests. Four skips cover three optional original
+  source audits and one inapplicable Spacing Preview selection check.
+  The coverage repeat passed with all 118 statements and 34 branches covered
+  across the 13 changed launchers.
+- `python menu_layout.py` passed. `sh src_docs/build.sh` regenerated the site.
+  All 43 pipeline and 18 legacy docs tests passed. Checked every moved route,
+  the old aliases, removed pages and all 109 script hashes in Markdown and HTML.
+- The checkout disallowed creating `.git/index.lock`. Used `git rm` with a
+  temporary index. The final deletions are unstaged. No commit, push or tag.
+- No FontLab session, installation or publication. Vertical Metrics reads
+  `flGlyph.fgGlyph.unicodes` when opening Calculate, which may clear the
+  note mirror. Check note preservation on a copy before native acceptance.
+
 ## Issue 280 T17fix1 — 2026-12-23
 
 The four-part Scriptmix gate passed 4,820 tests with four existing skips,

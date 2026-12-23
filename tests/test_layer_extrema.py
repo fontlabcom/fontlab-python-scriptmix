@@ -9,22 +9,17 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import MagicMock
 
-import pytest
 from conftest import resolve_app_sources
 
 ROOT = Path(__file__).resolve().parents[1]
-MENUS = {"current": "Tallest and Shortest.py", "all": "Highest & Lowest Glyphs.py"}
+MENU = "Highest & Lowest Glyphs.py"
 
 
-@pytest.mark.parametrize("mode", ["current", "all"])
-def test_each_menu_uses_its_complete_shared_scope_without_eager_host_access(
-    monkeypatch, mode
-):
+def test_scope_chooser_dispatches_lazily(monkeypatch):
     calls = []
     fly, ap, helper = (
         ModuleType(name) for name in ("fly", "fly.ap", "fly.ap.proof.extrema.model")
     )
-    helper.run = lambda mode: calls.append(mode)
 
     def show_all():
         calls.append("all")
@@ -34,23 +29,24 @@ def test_each_menu_uses_its_complete_shared_scope_without_eager_host_access(
     monkeypatch.setitem(sys.modules, "fly.ap.ui", MagicMock())
     for module in (fly, ap, helper):
         monkeypatch.setitem(sys.modules, module.__name__, module)
-    path = ROOT / "Scripts/Proof" / MENUS[mode]
+    path = ROOT / "Scripts/Proof" / MENU
     imported = runpy.run_path(str(path), run_name="inspection")
     assert calls == []
     imported["main"]()
     runpy.run_path(str(path), run_name="__main__")
-    assert calls == [mode, mode]
+    assert calls == ["all", "all"]
     assert len(ast.parse(path.read_text()).body) < 6
 
 
 def test_highest_lowest_help_and_empty_state_without_a_font(offscreen_panel):
-    from PySide6.QtWidgets import QLabel
     from fly.ap.ui import missing_help
+    from PySide6.QtWidgets import QLabel
 
-    root = offscreen_panel("Proof/" + MENUS["all"])
+    root = offscreen_panel("Proof/" + MENU)
     assert missing_help(root) == []
     assert all(label.statusTip() for label in root.findChildren(QLabel))
     assert root.refresh_button.text() == "Run again" and root.refresh_button.isDefault()
+    root.current_only.setChecked(True)
     root.refresh_button.click()
     assert "Open a font" in root.status.text()
     assert "Run again" in root.output.placeholderText()

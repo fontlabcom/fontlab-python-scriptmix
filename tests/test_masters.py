@@ -1,16 +1,17 @@
 # this_file: tests/test_masters.py
-"""Source-first checks of the four full Masters menus."""
+"""Masters checks on the studio tabs and their shared App views."""
 
 import importlib.util
-import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
 from _fgpackage_support import fg_package
+from _wp03_studio_support import studio_host  # noqa: F401
 from conftest import (
     app_module_name,
     app_source_path,
+    menu_bytes,
     original_source,
     register_app_module,
 )
@@ -24,13 +25,6 @@ TOOLS = [
     ("Glyph Weight Chart", "WeightChart"),
     ("Compatibility Check", "Compatibility"),
 ]
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_complete_masters_menu_exists(title, klass):
-    assert (ROOT / "Scripts/Masters" / (title + ".py")).is_file(), (
-        "Missing complete Masters menu"
-    )
 
 
 class MasterWidget(Widget):
@@ -184,58 +178,9 @@ def masters(monkeypatch, app_sources):
         spec.loader.exec_module(module)
         base.modules[name] = module
 
-    def module(title):
-        spec = importlib.util.spec_from_file_location(
-            title, ROOT / "Scripts/Masters" / (title + ".py")
-        )
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-
-    base.module = module
-
     def font():
-        layers = {}
-        for name in ["H", "O", "n"]:
-            layers[name] = {}
-            for master, size in [("Bold", 20), ("Light", 10)]:
-                pts = [(0, 0), (size, 0), (size, size), (0, size)]
-                contour = NS(
-                    nodes=lambda pts=pts: [
-                        NS(x=x, y=y, isOn=lambda: True) for x, y in pts
-                    ]
-                )
-                shape = NS(
-                    isComponent=False,
-                    contours=[contour],
-                    transform=NS(isIdentity=lambda: True),
-                )
-                layers[name][master] = NS(
-                    isNull=False,
-                    autoLayer=False,
-                    advanceWidth=size * 10,
-                    shapes=[shape],
-                    anchors=[NS(name="top")],
-                )
-        glyphs = {
-            name: NS(name=name, isNull=False, unicodes=[ord(name)], findLayer=rows.get)
-            for name, rows in layers.items()
-        }
-        base.state.glyphs[:] = list(glyphs.values())
-        package = NS(
-            id=7,
-            isNull=False,
-            masters=["Bold", "Light"],
-            master="Bold",
-            axes=[NS(shortName="Weight", tag="wght", name="Weight")],
-            findName=glyphs.get,
-            fgPackage=fg_package(glyphs),
-            location=lambda m: {"Weight": 0 if m == "Light" else 1},
-        )
-        for glyph in glyphs.values():
-            glyph.package = package  # a real flGlyph knows its owner package
-        package.setMaster = lambda name, *a: setattr(package, "master", name)
-        package.italicAngle_value = -10
+        package, layers = master_font()
+        base.state.glyphs[:] = package.glyphs
         base.modules["scripting"]._native("fontlab").FontMetrics = lambda p, m: NS(
             ascender=800, capsHeight=700, xHeight=500, descender=-200
         )
@@ -247,139 +192,258 @@ def masters(monkeypatch, app_sources):
     return base
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_actual_full_constructor_no_font_close_registry(
-    masters, monkeypatch, title, klass
-):
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    module = masters.module(title)
-    dialog = module.main()
-    assert isinstance(dialog, getattr(module, klass))
-    assert "Open a font" in dialog.subtitle.text
-    assert dialog._connections and not dialog._snapshot_valid
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and dialog.closed and not dialog._connections
-    assert sys._fontlab_samples == {} and dialog.package is None
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_complete_bound_data_and_current_master_restoration(masters, title, klass):
-    package, layers = masters.font()
-    dialog = getattr(masters.module(title), klass)()
-    assert not dialog.last_error and dialog._snapshot_valid, dialog.last_error
-    assert package.master == "Bold"
-    if title == "Overview":
-        assert [r[0] for r in dialog.rows] == ["Bold", "Light"]
-        assert (
-            dialog.table.rowCount == 2 and "(current)" in dialog.table.item(0, 0).text()
-        )
-        dialog.make_current(1)
-        assert package.master == "Light"
-    elif title == "Width Chart":
-        assert dialog.chart.masters == ["Light", "Bold"]
-        assert dialog.data["H"] == [("Light", 100.0), ("Bold", 200.0)]
-    elif title == "Glyph Weight Chart":
-        assert dialog.areas["O"] == [100.0, 400.0]
-        assert dialog.table.headers == ["Glyph", "Light (units²)", "Bold (units²)"]
-    else:
-        assert dialog.results == dict.fromkeys(["H", "O", "n"], True)
-        layers["H"]["Bold"].anchors = []
-        dialog.refresh()
-        assert dialog.failing == ["H"]
-        dialog.apply()
-        assert masters.state.selected == {0}
-        assert dialog.tree.children[0].texts[5].startswith("✗")
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-@pytest.mark.parametrize(
-    "stage", ["binding", "identity", "selection", "masters", "master", "scan"]
-)
-def test_early_failure_occurs_after_status_close_then_recovers(
-    masters, monkeypatch, title, klass, stage
-):
-    package, _ = masters.font()
-    mod = masters.module(title)
-
-    def fail(*args):
-        panel = [w for w in Widget.instances if isinstance(w, getattr(mod, klass))][-1]
-        assert hasattr(panel, "status") and hasattr(panel, "close_button")
-        raise RuntimeError("early " + stage)
-
-    class Broken:
-        def __getattr__(self, name):
-            return fail() if name == stage else getattr(package, name)
-
-    with monkeypatch.context() as broken:
-        if stage == "binding":
-            broken.setattr(masters.modules["_proof_dialog"], "current_package", fail)
-        elif stage == "selection":
-            broken.setattr(masters.modules["_masters_dialog"], "selected_names", fail)
-        elif stage in ["masters", "master"]:
-            masters.state.package = Broken()
-        elif stage == "identity":
-
-            class BadId:
-                @property
-                def id(self):
-                    return fail()
-
-                isNull = False
-
-            masters.state.package = BadId()
-        else:
-            broken.setattr(
-                mod,
-                {
-                    "Overview": "overview",
-                    "Width Chart": "widths",
-                    "Glyph Weight Chart": "ink_area",
-                    "Compatibility Check": "check_glyph",
-                }[title],
-                fail,
+def master_font():
+    layers = {}
+    for name in ["H", "O", "n"]:
+        layers[name] = {}
+        for master, size in [("Bold", 20), ("Light", 10)]:
+            pts = [(0, 0), (size, 0), (size, size), (0, size)]
+            contour = NS(
+                closed=True,
+                nodes=lambda pts=pts: [NS(x=x, y=y, isOn=lambda: True) for x, y in pts],
             )
-        dialog = getattr(mod, klass)()
-        assert "early " + stage in dialog.status.text
-        assert not dialog._snapshot_valid and dialog.package is None
-    masters.state.package = package
-    dialog.refresh()
-    assert dialog._snapshot_valid and not dialog.last_error
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections
+            shape = NS(
+                isComponent=False,
+                contours=[contour],
+                transform=NS(isIdentity=lambda: True),
+            )
+            layers[name][master] = NS(
+                isNull=False,
+                autoLayer=False,
+                advanceWidth=size * 10,
+                shapes=[shape],
+                anchors=[NS(name="top")],
+            )
+    glyphs = {
+        name: NS(name=name, isNull=False, unicodes=[ord(name)], findLayer=rows.get)
+        for name, rows in layers.items()
+    }
+
+    package = NS(
+        id=7,
+        glyphs=list(glyphs.values()),
+        isNull=False,
+        masters=["Bold", "Light"],
+        master="Bold",
+        axes=[NS(shortName="Weight", tag="wght", name="Weight")],
+        findName=glyphs.get,
+        fgPackage=fg_package(glyphs),
+        location=lambda m: {"Weight": 0 if m == "Light" else 1},
+    )
+    for glyph_id, glyph in enumerate(glyphs.values()):
+        glyph.id = glyph_id
+        glyph.package = package  # a real flGlyph knows its owner package
+    package.setMaster = lambda name, *a: setattr(package, "master", name)
+    package.italicAngle_value = -10
+    return package, layers
 
 
-@pytest.mark.parametrize("title,klass", TOOLS)
-@pytest.mark.parametrize("closed", [True, False])
-def test_refresh_never_adopts_another_font_or_dereferences_closed_handles(
-    masters, title, klass, closed
-):
-    package, _ = masters.font()
-    dialog = getattr(masters.module(title), klass)()
-    masters.state.package = None if closed else NS(isNull=False, id=9)
-    package.findName = lambda name: pytest.fail("Read stale wrapper")
-    with pytest.raises(ValueError, match="original font"):
-        dialog.refresh()
-    assert dialog.package is None and not dialog._snapshot_valid
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted
+@pytest.fixture
+def doctor(studio_host, monkeypatch):  # noqa: F811
+    from fontlabapp import fontui
+    from fontlabapp.studios.interpolation_doctor.session import Doctor
+    from fontlabapp.studios.interpolation_doctor.tabs import CheckTab
+
+    package, layers = master_font()
+    studio_host.package = package
+    shell = fontui.app_shell(
+        "Interpolation Doctor", "tglyph", package=lambda: studio_host.package
+    )
+    studio_host.qt.owned.append(shell)
+    selected = []
+    studio = Doctor(
+        shell,
+        selection=lambda: [g.name for g in package.glyphs],
+        select=lambda pkg, names: selected.extend(names) or names,
+    )
+    monkeypatch.setattr(studio.audit, "selected_slots", lambda deadline: None)
+    tab = CheckTab(studio)
+    studio.reload()
+    tab.use_selection()
+    return NS(
+        tab=tab, package=package, layers=layers, selected=selected, host=studio_host
+    )
 
 
-@pytest.mark.parametrize("change", ["structure", "master", "masters"])
-def test_selection_refuses_stale_displayed_source(masters, change):
-    package, layers = masters.font()
-    dialog = masters.module("Compatibility Check").Compatibility()
-    layers["H"]["Bold"].anchors = []
-    dialog.refresh()
-    if change == "structure":
-        layers["H"]["Bold"].anchors = [NS(name="new")]
+@pytest.mark.parametrize("kind", [0, 1, 2])
+@pytest.mark.parametrize(
+    "change",
+    [
+        "font",
+        "closed",
+        "master",
+        "append",
+        "delete",
+        "reorder",
+        "structure",
+        "membership",
+    ],
+)
+def test_check_refuses_stale_selection(doctor, kind, change):
+    tab, package = doctor.tab, doctor.package
+    tab.check_box.setCurrentIndex(kind)
+    tab.whole_font.setChecked(True)
+    layer = doctor.layers["H"]["Bold"]
+    layer.anchors = []
+    base = NS(componentGlyph="O")
+    layer.shapes.append(NS(isComponent=True, shapeData=base))
+    assert tab.run_check().flagged == ["H"]
+    if change == "font":
+        doctor.host.package = NS(id=8)
+        package.findName = lambda name: pytest.fail("Read a stale glyph")
+    elif change == "closed":
+        doctor.host.package = None
     elif change == "master":
         package.master = "Light"
-    else:
+    elif change == "append":
+        package.masters.append("New")
+    elif change == "delete":
+        package.masters.pop()
+    elif change == "reorder":
         package.masters.reverse()
-    before = masters.state.selected.copy()
+    elif change == "membership":
+        package.glyphs.reverse()
+    else:
+        layer.anchors = [NS(name="new")]
+        base.componentGlyph = "n"
+    with pytest.raises(ValueError):
+        tab.select_bad()
+    assert not doctor.selected and not tab.records and tab.found is None
+
+
+@pytest.mark.parametrize("change", ["insert", "delete", "reorder"])
+def test_whole_font_membership_requires_recheck(doctor, change):
+    tab, package = doctor.tab, doctor.package
+    doctor.layers["H"]["Bold"].anchors = []
+    tab.whole_font.setChecked(True)
+    tab.run_check()
+    if change == "insert":
+        package.glyphs.append(NS(id=8, name="New", findLayer=lambda master: None))
+    elif change == "delete":
+        package.glyphs.pop()
+    else:
+        package.glyphs.reverse()
+    package.findName = {g.name: g for g in package.glyphs}.get
     with pytest.raises(ValueError, match="changed"):
-        dialog.apply()
-    assert before == masters.state.selected and not dialog._snapshot_valid
+        tab.select_bad()
+    assert not doctor.selected
+    found = tab.run_check()
+    assert [g for g, m, _ in found.records if m is None] == [
+        g.name for g in package.glyphs
+    ]
+    assert tab.select_bad() == found.flagged
+
+
+def test_compatibility_whole_font_auto_and_missing_rows(doctor):
+    tab = doctor.tab
+    doctor.layers["O"]["Light"].autoLayer = True
+    doctor.layers["n"].pop("Light")
+    tab.targets.load(["H"])
+    assert not tab.run_check().flagged
+    tab.whole_font.setChecked(True)
+    found = tab.run_check()
+    assert found.flagged == ["n"]
+    rows = {(g, m): values for g, m, values in found.records}
+    assert rows["O", "Light"][1] == "auto layer · not compared"
+    assert "missing layer" in rows["n", None][-1]
+
+
+def test_overview_restores_current_and_rechecks_before_switch(studio_host, monkeypatch):  # noqa: F811
+    from fontlabapp import fontui
+    from fontlabapp.masters.inspect import model
+    from fontlabapp.studios._kerning import Tool
+    from fontlabapp.studios.vertical_metrics import overview
+
+    package, _ = master_font()
+    native = NS(
+        FontMetrics=lambda pkg, name: NS(
+            ascender=800, capsHeight=700, xHeight=500, descender=-200
+        ),
+        UpdateAll=lambda: None,
+    )
+    monkeypatch.setattr(overview, "fontlab", native)
+    monkeypatch.setattr(model, "_native", lambda name: native)
+    shell = fontui.app_shell("Vertical Metrics", "tmetrics", package=lambda: package)
+    studio_host.qt.owned.append(shell)
+    tool = Tool(shell, "Vertical Metrics")
+    panel = overview.OverviewPanel(tool)
+    tool.reload()
+    assert package.master == "Bold" and panel.view.rowCount() == 2, tool.status
+    assert "(current)" in panel.view.item(0, 0).text()
+    package.italicAngle_value = -11
+    with pytest.raises(ValueError, match="changed"):
+        panel.make_current(1, 0)
+    assert package.master == "Bold"
+    panel.refresh()
+    panel.view.cellDoubleClicked.emit(1, 0)
+    assert package.master == "Light"
+
+
+@pytest.mark.parametrize("ink,limit", [(False, 12), (True, 10)])
+def test_original_glyph_limits_and_missing_layer_values(
+    studio_host, ink, limit, monkeypatch  # noqa: F811
+):
+    from fontlabapp import fontui
+    from fontlabapp.studios._kerning import Tool
+    from fontlabapp.studios._kerning_app import bind_actions, capture_source
+    from fontlabapp.studios.advance_widths.chart import ChartPanel
+
+    package, layers = master_font()
+    names = [f"g{i}" for i in range(limit + 2)]
+    package.findName = {
+        name: NS(name=name, isNull=False, findLayer=layers["H"].get) for name in names
+    }.get
+    studio_host.package = package
+    shell = fontui.app_shell(
+        "Advance Widths",
+        "tmetrics",
+        package=capture_source(lambda: studio_host.package),
+    )
+    studio_host.qt.owned.append(shell)
+    tool = Tool(shell, "Advance Widths")
+    tool.selected_names = lambda: names
+    panel = ChartPanel(tool)
+    shell.add_tab(NS(title="Chart", build=lambda owner: panel.widget))
+    bind_actions(shell, tool)
+    tool.reload()
+    panel.ink.setChecked(ink)
+    assert list(panel.data) == names[:limit], panel.subtitle.text()
+    assert panel.data["g0"] == ([100, 400] if ink else [("Light", 100), ("Bold", 200)])
+    layers["H"].pop("Light")
+    panel.refresh()
+    assert panel.data["g0"] == ([0, 400] if ink else [("Light", None), ("Bold", 200)])
+    assert f"first {limit} glyphs shown" in panel.status.text()
+    chart = panel.bars if ink else panel.chart
+    for changed in (NS(id=99), None):
+        studio_host.package = changed
+        chart.grab()
+        assert "original font" in chart.paint_error and not panel.data
+        studio_host.package = package
+        shell.refresh_button.click()
+        chart.grab()
+        assert panel.data and not chart.paint_error
+
+    def fail(painter):
+        raise RuntimeError("persistent failure")
+
+    updates = []
+    with monkeypatch.context() as broken:
+        broken.setattr(chart, "draw", fail)
+        broken.setattr(chart, "update", lambda: updates.append(True))
+        for _ in range(5):
+            chart.grab()
+        assert len(updates) == 1, "Failed paints must not keep scheduling more paints"
+        assert not panel.data and "persistent failure" in panel.status.text()
+    shell.refresh_button.click()
+    chart.grab()
+    assert panel.data and not chart.paint_error
+    released = []
+    chart.destroyed.connect(lambda: released.append(True))
+    shell.close_button.click()
+    assert shell._close_complete and not shell.connections
+    qt = studio_host.qt.QtCore
+    qt.QCoreApplication.sendPostedEvents(None, qt.QEvent.DeferredDelete)
+    assert released == [True]
 
 
 @pytest.mark.parametrize(
@@ -393,8 +457,10 @@ def test_actual_original_chart_draws_lines_bars_and_contains_failures(
     masters, title, klass, failure
 ):
     masters.font()
-    dialog = getattr(masters.module(title), klass)()
-    chart = dialog.chart
+    views = masters.modules["_masters_views"]
+    chart = views.LineChart() if klass == "WidthChart" else views.BarChart()
+    chart.masters = ["Light", "Bold"]
+    chart.series = chart.groups = [("H", [100, 200])]
     masters.qt.QtGui.QPainter.Antialiasing = 1
     if failure in ["draw", "hook"]:
         chart.draw = lambda p: (_ for _ in ()).throw(RuntimeError("draw failed"))
@@ -432,9 +498,11 @@ def test_external_original_defaults_and_signals_when_requested_then_match(reques
         pytest.skip("Original source-byte audit requires --original-source-root")
     for title, klass in TOOLS:
         filename = f"masters_{title.lower().replace(' ', '_')}.py"
-        original = "fontlab-python-examples/_old/part4/fontlab-samples/samples/" + filename
+        original = (
+            "fontlab-python-examples/_old/part4/fontlab-samples/samples/" + filename
+        )
         before = ast.parse(original_source(source_root, original).read_text())
-        after = ast.parse((ROOT / "Scripts/Masters" / f"{title}.py").read_text())
+        after = ast.parse(menu_bytes(ROOT, f"Scripts/Masters/{title}.py"))
 
         def constants(tree):
             return {
@@ -462,252 +530,6 @@ def test_external_original_defaults_and_signals_when_requested_then_match(reques
             ]
 
         assert connections(before) == connections(after)
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_initial_failure_remains_closable_while_read_still_fails(
-    masters, monkeypatch, title, klass
-):
-    masters.font()
-    module = masters.module(title)
-    calls = []
-
-    def failed():
-        calls.append("read")
-        raise RuntimeError("binding unavailable")
-
-    monkeypatch.setattr(masters.modules["_proof_dialog"], "current_package", failed)
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    dialog = module.main()
-    assert "binding unavailable" in dialog.last_error and not dialog._snapshot_valid
-    dialog.close_button.clicked.emit()
-    assert calls == ["read"] and dialog.deleted and not dialog._connections
-    assert sys._fontlab_samples == {} and dialog.package is None
-
-
-@pytest.mark.parametrize("title,klass", TOOLS)
-def test_failed_known_font_does_not_adopt_current_on_retry(
-    masters, monkeypatch, title, klass
-):
-    _package, _ = masters.font()
-    module = masters.module(title)
-    with monkeypatch.context() as broken:
-        broken.setattr(
-            masters.modules["_masters_dialog"],
-            "selected_names",
-            lambda: (_ for _ in ()).throw(RuntimeError("selection unavailable")),
-        )
-        dialog = getattr(module, klass)()
-    assert dialog._bound_id == 7
-    masters.state.package = NS(isNull=False, id=9)
-    with pytest.raises(ValueError, match="original font"):
-        dialog.refresh()
-    assert dialog.package is None and dialog._bound_id == 7
-
-
-@pytest.mark.parametrize(
-    "title,klass,limit",
-    [("Width Chart", "WidthChart", 12), ("Glyph Weight Chart", "WeightChart", 10)],
-)
-def test_original_glyph_limits_and_missing_layer_values(masters, title, klass, limit):
-    package, layers = masters.font()
-    original = masters.state.glyphs[0]
-    masters.state.glyphs[:] = [
-        NS(name=f"g{i}", isNull=False, unicodes=[], findLayer=original.findLayer)
-        for i in range(limit + 2)
-    ]
-    package.findName = {g.name: g for g in masters.state.glyphs}.get
-    masters.state.selected.update(range(limit + 2))
-    layers["H"].pop("Light")
-    dialog = getattr(masters.module(title), klass)()
-    values = dialog.data if title == "Width Chart" else dialog.areas
-    assert len(values) == limit and list(values) == [f"g{i}" for i in range(limit)]
-    if title == "Width Chart":
-        assert dialog.data["g0"] == [("Light", None), ("Bold", 200.0)]
-        assert "first 12 glyphs shown" in dialog.status.text
-    else:
-        assert dialog.areas["g0"] == [0.0, 400.0]
-
-
-def test_compatibility_whole_font_auto_and_missing_rows(masters):
-    _package, layers = masters.font()
-    masters.state.selected = {0}
-    layers["O"]["Light"].autoLayer = True
-    layers["n"].pop("Light")
-    dialog = masters.module("Compatibility Check").Compatibility()
-    assert list(dialog.results) == ["H"]
-    dialog.source.setCurrentIndex(1)
-    assert dialog.results == {"H": True, "O": True, "n": False}
-    assert dialog.tree.children[1].children[1].texts[1] == "auto layer · not compared"
-    assert "missing layer" in dialog.tree.children[2].texts[5]
-    assert dialog.source.items == ["Selected glyphs (1)", "Whole font"]
-
-
-def test_overview_metadata_changed_and_master_switch_refuse_explicit_action(masters):
-    package, _ = masters.font()
-    dialog = masters.module("Overview").Overview()
-    package.italicAngle_value = -11
-    with pytest.raises(ValueError, match="Source changed"):
-        dialog.make_current(1)
-    assert package.master == "Bold" and not dialog._snapshot_valid
-
-
-@pytest.mark.parametrize(
-    "title,klass",
-    [("Width Chart", "WidthChart"), ("Glyph Weight Chart", "WeightChart")],
-)
-def test_chart_binding_failure_precedes_painter_and_recovery_closes_callbacks(
-    masters, title, klass
-):
-    package, _ = masters.font()
-    dialog = getattr(masters.module(title), klass)()
-    chart = dialog.chart
-    masters.state.package = NS(isNull=False, id=9)
-    chart.paintEvent(None)
-    assert "original font" in chart._paint_error and not masters.painter.calls
-    assert not dialog._snapshot_valid and dialog.package is None
-    masters.state.package = package
-    dialog.refresh()
-    masters.qt.QtGui.QPainter.Antialiasing = 1
-    chart.paintEvent(None)
-    assert not chart._paint_error
-    dialog.close_button.clicked.emit()
-    assert chart.before_draw is chart.report is chart.on_error is None
-    assert dialog.deleted and not dialog._connections
-
-
-@pytest.mark.parametrize("change", ["append", "delete", "reorder"])
-def test_review_master_change_before_scope_refresh_uses_actual_order(masters, change):
-    package, layers = masters.font()
-    layers["H"]["Bold"].anchors = []
-    dialog = masters.module("Compatibility Check").Compatibility()
-    if change == "append":
-        package.masters.append("New")
-    elif change == "delete":
-        package.masters.remove("Light")
-    else:
-        package.masters.reverse()
-    dialog.source.setCurrentIndex(1)
-    want = {
-        g.name: masters.modules["masters"].check_glyph(g, package.masters)[1]
-        for g in masters.state.glyphs
-    }
-    assert dialog.masters == package.masters, "Refresh retained the old master domain"
-    assert dialog.results == want, (
-        "Published results disagree with current-domain checks"
-    )
-    assert dialog._display_masters == tuple(package.masters)
-    dialog.apply()
-    assert {masters.state.glyphs[i].name for i in masters.state.selected} == {
-        name for name, ok in want.items() if not ok
-    }
-
-
-@pytest.mark.parametrize("change", ["insert", "delete", "reorder"])
-def test_review_whole_font_membership_change_refuses_until_complete_refresh(
-    masters, change
-):
-    package, layers = masters.font()
-    layers["H"]["Bold"].anchors = []
-    dialog = masters.module("Compatibility Check").Compatibility()
-    dialog.source.setCurrentIndex(1)
-    if change == "insert":
-        masters.state.glyphs.append(
-            NS(
-                name="NewGlyph",
-                unicodes=[],
-                isNull=False,
-                findLayer=lambda name: layers["H"]["Bold"] if name == "Bold" else None,
-            )
-        )
-    elif change == "delete":
-        masters.state.glyphs.pop()
-    else:
-        masters.state.glyphs.reverse()
-    package.findName = {g.name: g for g in masters.state.glyphs}.get
-    selected = masters.state.selected.copy()
-    with pytest.raises(ValueError, match="changed"):
-        dialog.apply()
-    assert masters.state.selected == selected and not dialog._snapshot_valid
-    dialog.refresh()
-    assert list(dialog.results) == [g.name for g in masters.state.glyphs]
-    dialog.apply()
-    assert {masters.state.glyphs[i].name for i in masters.state.selected} == set(
-        dialog.failing
-    )
-
-
-def test_review_selected_scope_preserves_captured_names_when_whole_domain_grows(
-    masters,
-):
-    package, layers = masters.font()
-    masters.state.selected = {0}
-    layers["H"]["Bold"].anchors = []
-    dialog = masters.module("Compatibility Check").Compatibility()
-    masters.state.glyphs.append(
-        NS(
-            name="NewGlyph",
-            unicodes=[],
-            isNull=False,
-            findLayer=lambda name: layers["H"]["Bold"] if name == "Bold" else None,
-        )
-    )
-    package.findName = {g.name: g for g in masters.state.glyphs}.get
-    dialog.apply()
-    assert dialog.failing == ["H"] and masters.state.selected == {0}
-
-
-@pytest.mark.parametrize(
-    "title,klass",
-    [("Width Chart", "WidthChart"), ("Glyph Weight Chart", "WeightChart")],
-)
-@pytest.mark.parametrize("fault", ["switched", "closed", "create", "draw", "end"])
-def test_review_persistent_paint_fault_drains_queue_then_explicit_refresh_recovers(
-    masters, monkeypatch, title, klass, fault
-):
-    package, _ = masters.font()
-    dialog = getattr(masters.module(title), klass)()
-    chart, pending, frames = dialog.chart, [True], []
-    chart.update = lambda: pending.append(True)
-    masters.qt.QtGui.QPainter.Antialiasing = 1
-    with monkeypatch.context() as broken:
-        if fault == "switched":
-            masters.state.package = NS(isNull=False, id=9)
-        elif fault == "closed":
-            masters.state.package = None
-        elif fault == "create":
-            broken.setattr(
-                masters.qt.QtGui,
-                "QPainter",
-                lambda owner: (_ for _ in ()).throw(RuntimeError("persistent create")),
-            )
-        elif fault == "draw":
-            broken.setattr(
-                chart,
-                "draw",
-                lambda painter: (_ for _ in ()).throw(RuntimeError("persistent draw")),
-            )
-        else:
-            broken.setattr(
-                masters.painter,
-                "end",
-                lambda: (_ for _ in ()).throw(RuntimeError("persistent end")),
-            )
-        while pending and len(frames) < 5:
-            pending.pop()
-            frames.append(True)
-            chart.paintEvent(None)
-        assert not pending and len(frames) <= 2, (
-            "Invalidation keeps scheduling failed paints"
-        )
-        assert not dialog._snapshot_valid and dialog.package is None
-        assert dialog.last_error, "Persistent failure lost its visible diagnosis"
-    masters.state.package = package
-    dialog.refresh()
-    chart.paintEvent(None)
-    assert dialog._snapshot_valid and not chart._paint_error
-    dialog.close_button.clicked.emit()
-    assert dialog.deleted and not dialog._connections
 
 
 @pytest.mark.parametrize(

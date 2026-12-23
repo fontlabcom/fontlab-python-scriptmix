@@ -36,7 +36,12 @@ def pair_env(studio_host, monkeypatch):
         app = studio_host.open("kerning_studio")
         env.shell, env.tool = app.shell, app.tool
         panel = app.panels["PairEditorPanel"]
-        env.shell.tabs.setCurrentWidget(panel.widget)
+        # Edit pairs is now the default task inside the Pair Editor tab.
+        tabs = env.shell.tabs
+        tabs.setCurrentIndex(
+            next(i for i in range(tabs.count()) if tabs.tabText(i) == "Pair Editor")
+        )
+        assert env.shell.apply_button.text() == panel.ACTION
         return panel
 
     env.open = open_panel

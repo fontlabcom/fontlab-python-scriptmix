@@ -2,7 +2,6 @@
 
 - [Align By Anchor](align-by-anchor.md)
 - [Build From Recipes](build-from-recipes.md)
-- [Compatibility](compatibility.md)
 - [Component Audit](component-audit.md)
 - [Component Graph](component-graph.md)
 - [Component Studio](component-studio.md)

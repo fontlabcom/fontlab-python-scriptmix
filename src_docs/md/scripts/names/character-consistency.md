@@ -9,6 +9,8 @@ categories: ["Names"]
 Character Consistency: find the characters your font lacks.
 What: Compare the font with a sample text, find upper- and lowercase
 partners or check the style links between exportable instances.
+Choose Common Glyphs in Coverage to copy the characters shared by open
+fonts or the full comparison report.
 How: Coverage lists missing characters and those the font encodes
 but your text leaves out. It ignores spaces and unencoded alternates.
 In Case Pairs, look up partners for glyphs selected in the Font window.
@@ -25,6 +27,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `bba2ba98eb8179f83042ce2b2e414159a0d09faefb9b562af7a9c1c2eacfbd49`
+SHA256: `ceb240ac79fd87404c986dcef6bff364a8cca032d715d1e77dfe3a368023f8d2`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Names/Character%20Consistency.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

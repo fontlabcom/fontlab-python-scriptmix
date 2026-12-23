@@ -20,6 +20,7 @@ def width_env(proof_env):  # noqa: F811
                 advanceWidth=width,
                 shapes=[],
                 autoLayer=False,
+                isLocked=False,
                 boundingBox=NS(x=lambda: 0, width=lambda: 20, height=lambda: 20),
                 metricsLeft="",
                 metricsRight="",

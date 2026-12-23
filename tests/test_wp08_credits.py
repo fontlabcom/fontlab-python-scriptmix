@@ -12,7 +12,6 @@ EXPECTED = {
         "MIT",
         "Copyright (c) 2017",
     ),
-    "Reports/Metric Reports.py": ("Pedro Arilla", "Apache-2.0"),
     "Reports/Geometry Audit.py": (
         "Simon Cozens",
         "Alex Slobzheninov",
@@ -20,13 +19,6 @@ EXPECTED = {
         "independent implementation inspired by",
         "no code copied",
     ),
-    "Reports/Master Structure Audit.py": (
-        "Fernando Diaz",
-        "Reset Type Studio",
-        "Simon Cozens",
-    ),
-    "Reports/Open Contours App.py": ("Original workflow",),
-    "Reports/Nodes Near Zones App.py": ("Original workflow",),
 }
 
 
@@ -60,3 +52,16 @@ def test_notice_when_kutilek_adaptations_ship_then_upstream_mit_notice_is_retain
         "Permission is hereby granted, free of charge"
         in notice[notice.index("Jens Kutilek (Glyphs-Scripts)") :]
     )
+
+
+def test_merged_report_credits_stay_in_notice():
+    notice = " ".join((ROOT.parent / "NOTICE").read_text().split())
+    for credit in (
+        "Fernando Díaz & Reset Type Studio’s Master Node Compatibility Report (Apache-2.0, 2025)",
+        "Simon Cozens’ Why You Not Compatible (MIT)",
+        "Pedro Arilla’s Vertical Metrics Reporter (Apache-2.0)",
+        "Open Contours App in Geometry Audit and Nodes Near Zones App in Vertical Metrics",
+        "Glyph Names, Notes and Unicode/Casefolding Report.py",
+        "Smallcaps/Check Smallcap Consistency.py",
+    ):
+        assert credit in notice

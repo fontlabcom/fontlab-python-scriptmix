@@ -10,7 +10,8 @@ Highest & Lowest Glyphs: see which layers reach furthest above and below.
 
 What: A new Glyph tab shows the two layers side by side. The report lists
 their glyph and layer names and the top and bottom positions in font units.
-How: The tool checks all masters and auxiliary layers, including empty
+Tick Current master only to restrict the search before you run it.
+How: By default the tool checks all masters and auxiliary layers, including empty
 layers, and skips backgrounds. The first match in font order wins a tie.
 If one layer reaches both extremes, it appears twice in the tab.
 Use: Open a font and choose Proof > Highest & Lowest Glyphs. No selection
@@ -25,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `520a701c9746dd0ffd309f74ebdc42bfde94e9f9903c1f4795c6d93b17cb7d8a`
+SHA256: `ade64110d14cb66a6fc68dfde834a392c0dbbd7340741337bf552aeebeda5211`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Highest%20%26%20Lowest%20Glyphs.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

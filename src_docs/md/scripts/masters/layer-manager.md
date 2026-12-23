@@ -10,6 +10,7 @@ Layer Manager: backups and copies of glyph layers across masters.
 What: Keep a spare drawing before a redraw, restore an earlier version
 or copy layers between masters. You can also add intermediate layers,
 clean up unused layers and send glyphs to another open font.
+In Clean-up, delete empty layers or tick individual layers to remove.
 How: A list shows the layers that will change. Pick a row to inspect
 the drawing and check the master. If the font changes after you make
 the list, preview again before applying the changes.
@@ -24,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `8b0dfc9ebdbf324b3cd1863458d1036707cc5864517a538073073e012d04d490`
+SHA256: `7ed08f1d5236b0020d0437c82d5066f2d2b6bba482a8d03d090f346bbd785b1b`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Masters/Layer%20Manager.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

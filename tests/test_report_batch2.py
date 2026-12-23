@@ -1,7 +1,6 @@
 # this_file: tests/test_report_batch2.py
 """Exercise migrated report calculations and invalidation using owned doubles."""
 
-import csv
 from types import SimpleNamespace as NS
 
 import pytest
@@ -16,9 +15,7 @@ def load(monkeypatch):
 
 TITLES = [
     "Live Glyph Info",
-    "Glyph Table CSV",
     "Label Statistics",
-    "Nodes Near Zones",
     "Unicode Coverage",
 ]
 
@@ -32,7 +29,7 @@ def test_migration_when_requested_then_executable_module_exists(title):
     ).is_file(), "Requested report must exist"
 
 
-def test_calculations_when_owned_layers_then_preserve_real_values(load, tmp_path):
+def test_calculations_when_owned_layers_then_preserve_real_values(load):
     module, native, _state = load
     box = NS(x=lambda: 10, y=lambda: -20, width=lambda: 400, height=lambda: 700)
     contour = NS(nodes=lambda: [1, 2, 3])
@@ -57,22 +54,10 @@ def test_calculations_when_owned_layers_then_preserve_real_values(load, tmp_path
         "acute",
         "1",
     ]
-    csvmod = module("Glyph Table CSV")
-    header, rows = csvmod.table(package, ['A,"é'])
-    path = tmp_path / "owned.csv"
-    assert csvmod.write_csv(path, header, rows) == path.stat().st_size
-    assert path.read_bytes().startswith(b"\xef\xbb\xbf")
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        saved = list(csv.reader(handle))
-    assert saved[1] == ['A,"é', "10400", "500", "500", "1", "acute"]
     labels = module("Label Statistics")
     assert labels.statistics([("a.sc", 89), ("b.sc", 89), (".notdef", 0)])[1] == [
         (".sc", ["a.sc", "b.sc"]),
         ("", [".notdef"]),
-    ]
-    zones = module("Nodes Near Zones")
-    assert zones.near_misses([(1, 700), (2, 698), (3, 695)], [("cap", 700)], 2) == [
-        ("cap", 700, 2, 698)
     ]
     coverage = module("Unicode Coverage")
     native.CurrentFont = lambda: NS(
@@ -91,7 +76,6 @@ def test_calculations_when_owned_layers_then_preserve_real_values(load, tmp_path
     "title,cls,method",
     [
         ("Label Statistics", "LabelStatistics", "select_group"),
-        ("Nodes Near Zones", "NodesNearZones", "select_rows"),
         ("Unicode Coverage", "Coverage", "select_block"),
     ],
 )
@@ -110,9 +94,7 @@ def test_selection_when_snapshot_missing_or_font_changed_then_refused(
     with pytest.raises(ValueError, match="stale font"):
         getattr(obj, method)(
             [("x", ["A"])], 0
-        ) if method == "select_group" else getattr(obj, method)(
-            [0] if method == "select_rows" else 0
-        )
+        ) if method == "select_group" else getattr(obj, method)(0)
 
 
 class Widget:
@@ -147,9 +129,7 @@ class Widget:
 
 CASES = [
     ("Live Glyph Info", "GlyphInfoLive", "refresh"),
-    ("Glyph Table CSV", "GlyphTable", "refresh"),
     ("Label Statistics", "LabelStatistics", "refresh"),
-    ("Nodes Near Zones", "NodesNearZones", "rescan"),
     ("Unicode Coverage", "Coverage", "refresh"),
 ]
 
@@ -170,12 +150,6 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
         "status",
         "glyph_label",
         "context",
-        "scope",
-        "tolerance",
-        "select_button",
-        "copy_button",
-        "export_button",
-        "path",
         "show_all",
     ]:
         setattr(obj, name, Widget())
@@ -222,9 +196,7 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
         monkeypatch.setattr(mod, "focused_name", lambda: "A")
     calculations = {
         "Live Glyph Info": ("glyph_info", [("Regular", ["500"] * 8)]),
-        "Glyph Table CSV": ("table", (["glyph"], [["A"]])),
         "Label Statistics": ("statistics", ([(89, ["A"])], [("", ["A"])])),
-        "Nodes Near Zones": ("scan", [("A", "Regular", "cap", 700, 0, 698)]),
         "Unicode Coverage": ("coverage", ([(0, 127, "Basic Latin", 1, 128)], [])),
     }
     calc, result = calculations[title]
@@ -282,25 +254,20 @@ def test_close_when_owned_signals_then_disconnects_and_stops_timer(
     mod = module(title)
     obj = getattr(mod, cls).__new__(getattr(mod, cls))
     obj.timer = object()
-    obj.chooser = object() if title == "Glyph Table CSV" else None
-    chooser = obj.chooser
     obj.closeEvent(None)
     dialog, event, key, owned = state.lifecycle
     assert (dialog, event, key) == (obj, None, mod.KEY), "Delegate this owned dialog"
     expected = {}
     if title == "Live Glyph Info":
         expected["timers"] = (obj.timer,)
-    if title == "Glyph Table CSV":
-        expected["children"] = (chooser,)
-        assert obj.chooser is None, "Release the chooser reference"
     assert owned == expected, "Pass only resources owned by this report"
 
 
-def test_zone_scan_when_transformed_oncurves_then_checks_all_masters(load):
-    module, native, _state = load
-    mod = module("Nodes Near Zones")
-    mod.QtCore = NS(QPointF=lambda x, y: NS(x=lambda: x, y=lambda: y))
-    native.FontMetrics = lambda package, master: NS(
+def test_zone_scan_when_transformed_oncurves_then_checks_all_masters(offscreen_panel):
+    import fontlab
+    from fontlabapp.studios.vertical_metrics import diagram as mod
+
+    fontlab.FontMetrics = lambda package, master: NS(
         xHeight=500, capsHeight=700, ascender=800, descender=-200
     )
     transform = NS(map=lambda p: NS(x=lambda: p.x() + 10, y=lambda: p.y() + 2))

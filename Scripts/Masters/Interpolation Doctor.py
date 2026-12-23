@@ -4,6 +4,9 @@
 """Interpolation Doctor: a closer look at why two masters fail to blend.
 What: Find differences in outlines, anchors and components. Compare
 node counts across layers and see a blend over the original drawing.
+Select mismatches in Check, or use Master node report and Explain
+incompatibility. In Node counts, choose Point report for foreground
+layers or Master point report for masters alone.
 How: Check lists compatibility problems. Node counts helps you spot
 an extra point or a missing contour. Preview shows a blend or the
 second master as an overlay. These three views leave the font alone.

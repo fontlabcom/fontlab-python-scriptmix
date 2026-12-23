@@ -20,7 +20,7 @@ The documentation build uses a separate Python environment.
 1. Keep the category folders. FontLab supports one folder level in the Scripts menu.
 1. Open a font. Choose a script from the corresponding category in the Scripts menu.
 
-Start with **Reports > Font Overview** to inspect the font. Read the script's
+Start with **Reports > Font Audit > Overview** to inspect the font. Read the script's
 description before you run an editor. Test edits on a copy of the font.
 
 Close a script's panel with its **Close** control. The shared lifecycle code

@@ -456,6 +456,12 @@ best-effort flag rollback. Mixed non-node clearing requires a single displayed
 glyph and supported native visual kinds. No Output clearing or geometry Undo.
 Native workflows, complete selection transport and preservation remain pending.
 
+Font Audit’s Coverage tab includes independent FontLab implementations of
+two mekkablue/Glyphs-Scripts workflows by Rainer Erich Scheichelbauer
+(Apache-2.0, complete terms in LICENSE). No original body was copied.
+- Case Coverage — Glyph Names, Notes and Unicode/Casefolding Report.py
+- Smallcap Consistency — Smallcaps/Check Smallcap Consistency.py
+
 Font Audit’s Category XML tab adapts behavior from Simon
 Cozens/GlyphsScripts/Categories to XML lib key.py. Copyright (c) 2017 Simon
 Cozens. MIT licence: the complete Simon Cozens MIT terms retained above apply.
@@ -1285,8 +1291,9 @@ MIT and the README declares Apache-2.0; both notices are preserved:
 - Masters/Master Text Comparison: MasterBlaster/MasterBlaster.py.
 - Masters/Common Glyphs: CommonGlyphs.py.
 
-No source code or preset text was copied; the scripts reproduce the
-behaviour for FontLab. Source and licence SHA-256 values are in
+Only the attributed MasterBlaster fallback list values are retained as
+behavioural data. No original executable or preset file is shipped.
+Source and licence SHA-256 values are in
 additional-tools.json and PORTING-BACKLOG.md.
 
 Anchors tools after Simon Cozens
@@ -1526,3 +1533,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Consolidated Scriptmix reports
+==============================
+
+- Master Structure Audit in Interpolation Doctor combines Fernando Díaz &
+  Reset Type Studio’s Master Node Compatibility Report (Apache-2.0, 2025)
+  and Simon Cozens’ Why You Not Compatible (MIT).
+- Metric Reports in Vertical Metrics includes Pedro Arilla’s Vertical Metrics
+  Reporter (Apache-2.0).
+- Open Contours App in Geometry Audit and Nodes Near Zones App in Vertical
+  Metrics are original FontLab workflows on shared App providers (Apache-2.0).
+- The FontLab additions and adaptations of the author’s own samples are
+  Apache-2.0. The individual source credits and licence notices above apply.

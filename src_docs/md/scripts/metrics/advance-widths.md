@@ -10,6 +10,7 @@ Advance Widths: even figures and predictable spacing for marks.
 What: Compare glyph widths in a table or chart. Round or scale widths,
 check whether figures line up in columns and give combining marks a
 zero advance so they take up no extra space after a base letter.
+In Chart, tick Show ink area to compare the weight of each drawing.
 How: You can check a set of figures without changing it. For edits,
 the preview lists the layers that would change. For marks, choose
 where the drawing should sit when its advance becomes zero.
@@ -24,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `bf247512d8e2978872310c04c4f398826a2c4fb2d553fcbcdca95fee199f9ab6`
+SHA256: `228485624cbc2b13bf9486f6ba8d75f2255d5e8f3a12ce930e3a011449e1b1c3`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Metrics/Advance%20Widths.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

@@ -98,19 +98,12 @@ def test_calculations_when_multiple_masters_then_real_report_results(load):
         ("A", ["Bold"]),
         ("space", ["Regular", "Bold"]),
     ]
-    assert module("Open Contours").scan(package) == [("A", "Regular", 0, 2, 5.0)]
-    cards, rows = module("Font Overview").overview(package)
-    assert cards["Glyphs"] == 2 and cards["Empty on Regular"] == 1
-    assert cards["Marked"] == cards["With notes"] == 1
-    assert len(rows) == 2 and rows[0][-1] == 1
 
 
 @pytest.mark.parametrize(
     "title,cls,method",
     [
         ("Empty Glyphs", "EmptyGlyphs", "rescan"),
-        ("Open Contours", "OpenContours", "rescan"),
-        ("Font Overview", "Overview", "refresh"),
     ],
 )
 def test_refresh_when_font_closed_then_clears_old_results(load, title, cls, method):
@@ -120,21 +113,15 @@ def test_refresh_when_font_closed_then_clears_old_results(load, title, cls, meth
     counts = []
     label = NS(setText=lambda value: None)
     obj.rows = [("old",)]
-    obj.card_values = {"Glyphs": label}
     obj.table = NS(setRowCount=counts.append)
     obj.status = obj.subtitle = label
     obj.select_button = NS(setEnabled=lambda value: None)
     getattr(obj, method)()
     assert obj.rows == [] and counts == [0]
-    if title == "Font Overview":
-        assert obj.cards == {}
-    else:
-        assert obj.package_id is None
+    assert obj.package_id is None
 
 
-@pytest.mark.parametrize(
-    "title,cls", [("Empty Glyphs", "EmptyGlyphs"), ("Open Contours", "OpenContours")]
-)
+@pytest.mark.parametrize("title,cls", [("Empty Glyphs", "EmptyGlyphs")])
 def test_selection_when_font_changed_then_refuses_actual_module(load, title, cls):
     module, _native, state = load
     report = getattr(module(title), cls)
@@ -146,9 +133,7 @@ def test_selection_when_font_changed_then_refuses_actual_module(load, title, cls
     assert state.selections == []
 
 
-@pytest.mark.parametrize(
-    "title,cls", [("Empty Glyphs", "EmptyGlyphs"), ("Open Contours", "OpenContours")]
-)
+@pytest.mark.parametrize("title,cls", [("Empty Glyphs", "EmptyGlyphs")])
 @pytest.mark.parametrize("failure", ["scan", "table"])
 def test_refresh_when_scan_or_display_fails_then_refuses_selection(
     load, monkeypatch, title, cls, failure
@@ -196,11 +181,7 @@ def test_refresh_when_scan_or_display_fails_then_refuses_selection(
     def scan(package, *args):
         if package.id == 8 and failure == "scan":
             raise RuntimeError("owned scan failure")
-        return (
-            [("A", ["Regular"])]
-            if title == "Empty Glyphs"
-            else [("A", "Regular", 0, 2, 5.0)]
-        )
+        return [("A", ["Regular"])]
 
     monkeypatch.setattr(report_module, "scan", scan)
     state.package = NS(id=7, masters=["Regular"])
@@ -221,12 +202,8 @@ def test_refresh_when_scan_or_display_fails_then_refuses_selection(
     "title,cls",
     [
         ("Empty Glyphs", "EmptyGlyphs"),
-        ("Open Contours", "OpenContours"),
-        ("Font Overview", "Overview"),
-        ("Glyph Table CSV", "GlyphTable"),
         ("Live Glyph Info", "GlyphInfoLive"),
         ("Label Statistics", "LabelStatistics"),
-        ("Nodes Near Zones", "NodesNearZones"),
         ("Unicode Coverage", "Coverage"),
     ],
 )

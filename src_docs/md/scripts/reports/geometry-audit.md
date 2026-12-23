@@ -9,12 +9,14 @@ categories: ["Reports"]
 Geometry Audit: near misses, awkward handles and point counts.
 What: Find points that almost line up and off-curve points that may
 cause trouble. Count points or inspect the drawing as SVG path commands.
+In Open Contours, inspect the gap between endpoints and select glyphs
+with open paths across masters.
 How: Each tab shows a separate report. Use the point counts across
 master layers to spot an extra node, then compare the drawings to see
 where they differ. Equal counts alone do not guarantee a smooth blend.
 Use: Open a glyph and choose the report for the detail you want to
 check. Compare the listed positions with the outline before moving a
-point. You can copy or save the report text. The reports leave the
+point. Select report text to copy it. The reports leave the
 outlines alone.
 Source: Adapted from Simon Cozens (MIT: Close But No Cigar, Dump to SVG), Alex Slobzheninov (Apache-2.0: Dangerous Offcurves, Point Counter) and an independent implementation inspired by Reza Bohloul (no licence declared, no code copied: Point Counter (Master Layers)) on shared App report providers; FontLab additions Apache-2.0.
 
@@ -24,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `c19b7c33407fb753009d4e4553954f1fe271f803f308df332b6f308c5472d4c0`
+SHA256: `cad22af533234de0ee974f7a5bb522936f1b5c78d136f7adbc382ecba40efd17`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Reports/Geometry%20Audit.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

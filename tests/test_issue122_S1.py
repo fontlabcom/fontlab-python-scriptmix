@@ -9,11 +9,10 @@ arithmetic, the refusal paths and the Undo shape (one notified list, no auto
 layers). They do not prove native FontLab behaviour.
 """
 
-import math
 import ast
 import importlib
-import importlib.util
 import inspect
+import math
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -43,7 +42,6 @@ CLASS = {
     "Italic Sidebearings": "ItalicSidebearings",
     "Round Advances": "RoundAdvances",
     "Centre In Advance": "CentreInAdvance",
-    "Zero-Width Marks": "ZeroWidthMarks",
     "Tabular Width": "TabularWidth",
     "Scale Advances": "ScaleAdvances",
 }
@@ -410,6 +408,7 @@ class Shape:
 
 class Layer:
     isNull = False
+    isLocked = False
     isMasterLayer = True
 
     def __init__(self, width, points=(), auto=False):
@@ -622,23 +621,6 @@ def world(monkeypatch, real_app):
     return state
 
 
-def load(name: str, prefix: str = "s1"):
-    path = METRICS / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(f"{prefix}_{CLASS[name]}", path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    previous, sys.dont_write_bytecode = (
-        sys.dont_write_bytecode,
-        True,
-    )  # no .pyc in Scripts
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.dont_write_bytecode = previous
-        sys.modules.pop(spec.name, None)
-    return module
-
-
 def open_panel(world, name, glyphs, selection=None, masters=("Light", "Bold")):
     from _wp03_metrics_tabs import advance_panel
 
@@ -655,7 +637,7 @@ def two_master_glyph(name="n", light=(100, 10, 90), bold=(120, 12, 108)):
 
 
 # ---------------------------------------------------------------- files
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", list(CLASS))
 def test_script_file_when_listed_then_has_house_header_and_py311_syntax(name):
     text = menu_bytes(ROOT, f"Scripts/Metrics/{name}.py").decode()
     assert text.startswith(f"# this_file: Scripts/Metrics/{name}.py\n"), (
@@ -913,8 +895,9 @@ def test_panel_when_font_switches_then_apply_refuses(world, name):
         assert world.history == [], "switched font must not be edited"
         assert "original font" in shell.status.text, shell.status.text
         return
+    target = "acutecomb" if name == "Zero-Width Marks" else "n"
     _, panel = open_panel(
-        world, name, [two_master_glyph("n", (101, 10, 90), (121, 12, 108))]
+        world, name, [two_master_glyph(target, (101, 10, 90), (121, 12, 108))]
     )
     world.package = Package([], ident=99)
     panel.apply()
@@ -1277,7 +1260,7 @@ def test_panel_when_closed_then_shared_close_helper_runs_with_key(world):
     assert "close_script_dialog" in source and "self.KEY" in source
 
 
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", list(CLASS))
 def test_main_when_called_then_opens_one_keyed_panel(world, name):
     from _wp03_metrics_tabs import historical_text
 
@@ -1337,7 +1320,7 @@ def test_panel_when_native_read_fails_then_error_shown_and_apply_off(world):
     assert shell.apply_button._enabled is False
     shell.run("apply")
     assert world.history == [], "a failed plan never edits the font"
-    assert "accepted plan" in shell.status.text
+    assert shell.status.text == "Preview again after changing the settings or font."
 
 
 # ---------------------------------------------------------------- real App names
@@ -1346,7 +1329,7 @@ def test_real_app_names_when_imported_from_installed_app_then_all_exist(tmp_path
     from _wp03_metrics_tabs import historical_text
 
     paths = []
-    for name in NAMES:
+    for name in CLASS:
         path = tmp_path / f"{name}.py"
         path.write_text(historical_text(METRICS / f"{name}.py"))
         paths.append(path)
@@ -1361,7 +1344,7 @@ def test_real_app_names_when_imported_from_installed_app_then_all_exist(tmp_path
 def test_scripts_when_loaded_then_panel_base_is_the_shared_app_class(world):
     from _wp03_metrics_tabs import historical_text
 
-    for name in NAMES:
+    for name, class_name in CLASS.items():
         tree = ast.parse(historical_text(METRICS / f"{name}.py"))
         assert any(
             isinstance(node, ast.Import)
@@ -1385,7 +1368,7 @@ def test_scripts_when_loaded_then_panel_base_is_the_shared_app_class(world):
         panel = next(
             node
             for node in tree.body
-            if isinstance(node, ast.ClassDef) and node.name == CLASS[name]
+            if isinstance(node, ast.ClassDef) and node.name == class_name
         )
         assert [ast.unparse(item) for item in panel.bases] == ["MetricsPanel"]
         defined = {
@@ -1581,7 +1564,8 @@ def test_centred_when_edges_fractional_then_ink_uses_rounded_edges(world):
 
 
 def test_is_mark_when_category_or_name_then_true(world):
-    module = load("Zero-Width Marks")
+    from fontlabapp.studios.advance_widths import widths as module
+
     assert module.is_mark(Glyph("anything", {}), [0x0301]), "Mn"
     assert module.is_mark(Glyph("enclose", {}), [0x20DD]), "Me"
     assert module.is_mark(Glyph("multi", {}), [0x41, 0x0301]), "any code point counts"
@@ -1612,7 +1596,8 @@ def test_zero_width_marks_when_no_fgpackage_entry_then_error_names_glyph(world):
 
 
 def test_zero_planner_when_applied_then_width_is_positive_zero(world):
-    module = load("Zero-Width Marks")
+    from fontlabapp.studios.advance_widths import widths as module
+
     for placement in ("keep", "hang", "centre"):
         plan = module.zero_planner(placement)(Layer(300, rect(100, 200)), "Light")
         assert math.copysign(1, plan.width) > 0, placement

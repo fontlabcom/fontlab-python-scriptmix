@@ -1,14 +1,14 @@
 # this_file: tests/test_anchors.py
 # SPDX-License-Identifier: Apache-2.0
-"""Complete three anchor panels and native-shaped state."""
+"""Check the anchor panels and Interpolation Doctor."""
 
-from conftest import app_module_name, app_source_path, register_app_module
 import importlib.util
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
+from conftest import app_module_name, app_source_path, register_app_module
 from test_components import (  # noqa: F401
     ComponentItem,
     ComponentWidget,
@@ -16,13 +16,12 @@ from test_components import (  # noqa: F401
     components,
 )
 from test_inspectors import Combo
-from test_masters import masters  # noqa: F401
+from test_masters import doctor, masters, studio_host  # noqa: F401
 from test_proof import Signal
 
 ROOT = Path(__file__).parents[1]
 TOOLS = [
     ("Cloud View", "AnchorCloud"),
-    ("Compatibility Report", "AnchorCompatibility"),
     ("Mark Attachment Preview", "MarkPreview"),
 ]
 
@@ -69,19 +68,25 @@ def test_complete_anchor_menu_exists(title, klass):
     assert (ROOT / "Scripts/Anchors" / (title + ".py")).is_file(), title
 
 
-def test_compatibility_columns_show_every_bound_master_after_late_binding(anchors):
-    """Do not hide comparisons when controls precede native font capture."""
-    anchors.font()
-    dialog = anchors.module("Compatibility Report").AnchorCompatibility()
-    assert dialog._snapshot_valid, dialog.last_error
-    assert dialog.tree.columnCount == len(dialog.masters) + 2, (
-        "Each bound master needs its own visible comparison column"
-    )
-    assert dialog.tree.headers == ["Glyph / anchor", *dialog.masters, ""]
-    dialog.only_bad.setChecked(True)
-    dialog.rescan()
-    assert dialog.tree.columnCount == 4
-    assert dialog.tree.headers == ["Glyph / anchor", "Bold", "Light", ""]
+def test_compatibility_shows_every_master_and_preserves_captured_scope(doctor):  # noqa: F811
+    tab = doctor.tab
+    tab.check_box.setCurrentIndex(1)
+    doctor.layers["n"]["Light"].anchors.append(NS(name="bottom"))
+    found = tab.run_check()
+    assert found.flagged == ["n"]
+    assert [m for name, m, _ in found.records if name == "n"] == [None, "Bold", "Light"]
+    assert found.records[1][-1][-1] == "missing: bottom"
+    tab.only_bad.setChecked(True)
+    assert len(tab.run_check().records) == 3
+    assert tab.activate(tab.table.proxy.index(0, 0)) == ["n"]
+    tab.whole_font.setChecked(False)
+    tab.studio._selection = lambda: ["O"]
+    doctor.layers["H"]["Light"].anchors.append(NS(name="probe"))
+    with pytest.raises(ValueError, match="changed"):
+        tab.select_bad()
+    assert tab.run_check().flagged == ["H", "n"]
+    tab.use_selection()
+    assert not tab.run_check().flagged
 
 
 @pytest.fixture
@@ -158,7 +163,7 @@ def test_anchor_no_font_panel_is_complete_visible_and_close_releases_signals(
 
 @pytest.mark.parametrize("title,klass", TOOLS)
 def test_anchor_complete_original_values_choices_and_paint(anchors, title, klass):
-    _package, layers = anchors.font()
+    anchors.font()
     module = anchors.module(title)
     dialog = getattr(module, klass)()
     assert dialog.last_error is None, dialog.last_error
@@ -172,17 +177,6 @@ def test_anchor_complete_original_values_choices_and_paint(anchors, title, klass
         assert len(dialog.view.panels) == 2
         dialog.choose("_top")
         assert dialog.points["Bold"] == [("O", 20, 30)]
-    elif klass == "AnchorCompatibility":
-        assert dialog.mismatches() == ["n"]
-        assert len(dialog.rows) == 3
-        dialog.only_bad.setChecked(True)
-        dialog.open_item(dialog.tree.topLevelItem(0))
-        assert anchors.state.selected == {2}
-        layers["H"]["Light"].anchors.append(
-            NS(name="probe", point=NS(x=lambda: 10, y=lambda: 20))
-        )
-        dialog.rescan()
-        assert dialog.mismatches() == ["H", "n"]
     else:
         dialog.choose(base="H", mark="O", family="top")
         assert dialog.offsets == {"Bold": (80, 670), "Light": (80, 670)}
@@ -220,8 +214,6 @@ def test_anchor_actual_slots_refuse_stale_source_and_release_all_caches(
     selected = set(anchors.state.selected)
     if klass == "AnchorCloud":
         dialog.name.setCurrentIndex(1)
-    elif klass == "AnchorCompatibility":
-        dialog.select_button.clicked.emit()
     else:
         dialog.base.setCurrentIndex(1)
     assert dialog.last_error and "Error:" in dialog.status.text
@@ -266,22 +258,10 @@ def test_anchor_initial_faults_keep_complete_diagnosed_close(
     elif stage == "names":
         monkeypatch.setattr(anchors.modules["components"], "font_glyph_names", fail)
     elif stage == "selection":
-        name = (
-            "selected_glyphs"
-            if klass == "AnchorCloud"
-            else "exact_selected_names"
-            if klass == "AnchorCompatibility"
-            else "selected_names"
-        )
+        name = "selected_glyphs" if klass == "AnchorCloud" else "selected_names"
         monkeypatch.setattr(api, name, fail)
     else:
-        name = (
-            "anchor_names"
-            if klass == "AnchorCloud"
-            else "anchor_sets"
-            if klass == "AnchorCompatibility"
-            else "classify"
-        )
+        name = "anchor_names" if klass == "AnchorCloud" else "classify"
         monkeypatch.setattr(api, name, fail)
     dialog = getattr(anchors.module(title), klass)()
     assert dialog.last_error and "injected anchor read" in dialog.status.text
@@ -296,7 +276,7 @@ def test_anchor_initial_faults_keep_complete_diagnosed_close(
     assert dialog.deleted and not dialog._connections
 
 
-@pytest.mark.parametrize("title,klass", [TOOLS[0], TOOLS[2]])
+@pytest.mark.parametrize("title,klass", TOOLS)
 @pytest.mark.parametrize("mode", ["inactive", "end_false", "end_raises", "hook_raises"])
 def test_anchor_painter_terminal_failure_is_contained_and_empty_updates_settle(
     anchors, monkeypatch, title, klass, mode
@@ -335,7 +315,7 @@ def test_anchor_painter_terminal_failure_is_contained_and_empty_updates_settle(
     assert view.before_draw is view.on_error is view.failure_cleanup is None
 
 
-def test_anchor_falsey_current_fallback_and_exact_empty_compatibility_scope(anchors):
+def test_anchor_falsey_current_fallback(anchors):
     anchors.font()
     anchors.state.selected.clear()
 
@@ -350,12 +330,9 @@ def test_anchor_falsey_current_fallback_and_exact_empty_compatibility_scope(anch
     assert cloud.selection == ["H"] and cloud.points["Bold"] == [("H", 100, 700)]
     preview = anchors.module("Mark Attachment Preview").MarkPreview()
     assert preview.base.currentText == "H"
-    compatibility = anchors.module("Compatibility Report").AnchorCompatibility()
-    compatibility.scope.setCurrentIndex(1)
-    assert compatibility.selection == [] and compatibility.rows == []
 
 
-@pytest.mark.parametrize("title,klass", [TOOLS[0], TOOLS[2]])
+@pytest.mark.parametrize("title,klass", TOOLS)
 def test_anchor_paint_refuses_blocked_selector_changes_and_geometry_drift(
     anchors, title, klass
 ):
@@ -373,7 +350,7 @@ def test_anchor_paint_refuses_blocked_selector_changes_and_geometry_drift(
     assert other.view.error is not None and not other.view.panels
 
 
-@pytest.mark.parametrize("title,klass", [TOOLS[0], TOOLS[2]])
+@pytest.mark.parametrize("title,klass", TOOLS)
 def test_anchor_selector_cannot_adopt_changed_source_after_stale_failure(
     anchors, title, klass
 ):
@@ -389,17 +366,3 @@ def test_anchor_selector_cannot_adopt_changed_source_after_stale_failure(
     )
     fresh = getattr(anchors.module(title), klass)()
     assert fresh._snapshot_valid and fresh.last_error is None
-
-
-def test_compatibility_explicit_rescan_retains_its_original_selected_scope(anchors):
-    _package, layers = anchors.font()
-    dialog = anchors.module("Compatibility Report").AnchorCompatibility()
-    dialog.scope.setCurrentIndex(1)
-    captured = list(dialog.selection)
-    layers["H"]["Bold"].anchors[0].point.x = lambda: 100.01
-    dialog.select_button.clicked.emit()
-    assert not dialog._snapshot_valid
-    anchors.state.selected = {1}
-    dialog.rescan()
-    assert dialog._snapshot_valid and dialog.selection == captured
-    assert len(dialog.rows) == 3, "Explicit rescan retains original selected scope"

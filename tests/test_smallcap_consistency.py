@@ -1,29 +1,36 @@
 # this_file: tests/test_smallcap_consistency.py
-"""The real Fly facade routes a fresh detached report into the owned report UI."""
+"""Font Audit routes a fresh detached report into the owned report UI."""
 
-import runpy
-from pathlib import Path
+from types import SimpleNamespace as NS
 
-import pytest
-
-import fontlabapp.glyphs.smallcaps.capture as capture
 import fontlabapp.proof.reports.model as reports
+import pytest
+from fontlabapp.glyphs.smallcaps import capture
 from fontlabapp.glyphs.smallcaps.model import GlyphFact, analyze
 
-SCRIPT = Path(__file__).resolve().parents[1] / "Scripts/Reports/Smallcap Consistency.py"
+
+@pytest.fixture
+def case_tab(offscreen_panel):
+    from fontlabapp.studios.font_audit.tabs import CaseTab
+
+    backends = NS(smallcaps=capture, reports=reports)
+    tab = CaseTab(NS(views=[], backends=lambda: backends))
+    yield tab
+    tab.widget.close()
 
 
-def test_menu_when_rerun_then_refreshes_snapshot_under_same_owned_key(monkeypatch):
+def test_menu_when_rerun_then_refreshes_snapshot_under_same_owned_key(
+    monkeypatch, case_tab
+):
     calls = []
     facts = [GlyphFact("a", True, "lower", "a")]
     monkeypatch.setattr(capture, "current_report", lambda: analyze(facts))
     monkeypatch.setattr(
         reports, "show_report", lambda report, **kw: calls.append((report, kw))
     )
-    module = runpy.run_path(str(SCRIPT), run_name="smallcaps_test")
-    module["main"]()
+    case_tab.smallcaps()
     facts.append(GlyphFact("a.smcp", True, "smallcap", "a"))
-    module["main"]()
+    case_tab.smallcaps()
     assert calls[0][0]["missing_lowercase_smallcaps"] == ["a"], (
         'Expected calls[0][0]["missing_lowercase_smallcaps"] == ["a"]'
     )
@@ -42,7 +49,7 @@ def test_menu_when_rerun_then_refreshes_snapshot_under_same_owned_key(monkeypatc
     )
 
 
-def test_menu_when_no_font_or_timeout_then_does_not_open_panel(monkeypatch):
+def test_menu_when_no_font_or_timeout_then_does_not_open_panel(monkeypatch, case_tab):
     calls = []
     monkeypatch.setattr(reports, "show_report", lambda *a, **kw: calls.append(a))
     for error in (
@@ -50,10 +57,10 @@ def test_menu_when_no_font_or_timeout_then_does_not_open_panel(monkeypatch):
         TimeoutError("complete report expired"),
     ):
 
-        def refuse():
+        def refuse(error=error):
             raise error
 
         monkeypatch.setattr(capture, "current_report", refuse)
         with pytest.raises(type(error), match=str(error)):
-            runpy.run_path(str(SCRIPT), run_name="__main__")
+            case_tab.smallcaps()
     assert calls == [], "Expected calls == []"

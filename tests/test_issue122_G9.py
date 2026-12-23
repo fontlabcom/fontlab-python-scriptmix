@@ -2,13 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Behaviour checks for three Resistenza rewrites; no native acceptance claim."""
 
-from _wp07_routes import assert_house_header, behavior_path, expected_this_file
-from conftest import (
-    app_module_name,
-    app_names_used,
-    app_namespace,
-    check_real_app_names,
-)
 import ast
 import copy
 import importlib.util
@@ -20,17 +13,25 @@ from types import SimpleNamespace as NS
 from typing import Any, ClassVar
 
 import pytest
+from _wp07_routes import assert_house_header, behavior_path, expected_this_file
+from conftest import (
+    app_module_name,
+    app_names_used,
+    app_namespace,
+    check_real_app_names,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = {
     "Master Twins": ROOT / "Scripts/Masters/Master Twins.py",
-    "Deliver Glyphs": ROOT / "Scripts/Masters/Deliver Glyphs.py",
     "Style Linker": behavior_path(ROOT / "Scripts/Names/Style Linker.py"),
 }
 
 
 def load(title: str) -> Any:
-    """Load one menu without starting its UI."""
+    """Load one menu or its App implementation without starting the UI."""
+    if title == "Deliver Glyphs":
+        return importlib.import_module("fontlabapp.studios.layer_manager.deliver")
     spec = importlib.util.spec_from_file_location(
         title.replace(" ", "_"), behavior_path(PATHS[title])
     )
@@ -89,7 +90,9 @@ def test_public_contract(title: str) -> None:
 
 
 def test_real_app_names() -> None:
-    check_real_app_names(app_names_used(PATHS.values()))
+    check_real_app_names(
+        app_names_used([*PATHS.values(), ROOT / "Scripts/Masters/Layer Manager.py"])
+    )
 
 
 @pytest.mark.parametrize(
@@ -104,6 +107,7 @@ def test_real_app_names() -> None:
         (["Light"], ["Light"], "Light", [("Light", "Light", False)]),
     ],
 )
+@pytest.mark.usefixtures("world")
 def test_delivery_master_pairing(
     source: list[str], target: list[str], fallback: str, expected: list[Any]
 ) -> None:
@@ -119,6 +123,7 @@ def test_delivery_master_pairing(
         (["A"], ["B"], "X"),
     ],
 )
+@pytest.mark.usefixtures("world")
 def test_delivery_refuses_ambiguous_masters(
     source: list[str], target: list[str], fallback: str
 ) -> None:
@@ -491,7 +496,7 @@ def fake_qt() -> ModuleType:
     qt = ModuleType("fly.qt")
     gui, core = ModuleType("QtGui"), ModuleType("QtCore")
     gui.QDialog, gui.QLabel, gui.QComboBox, gui.QCheckBox = Dialog, Label, Combo, Check
-    gui.QSpinBox = gui.QDoubleSpinBox = Widget
+    gui.QWidget = gui.QSpinBox = gui.QDoubleSpinBox = Widget
     gui.QPushButton, gui.QTableWidget, gui.QTableWidgetItem = Button, Table, Item
     gui.QVBoxLayout = gui.QHBoxLayout = gui.QGridLayout = Widget
     gui.QBrush = lambda color: color
@@ -881,7 +886,10 @@ def world(native_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     """Use real App writer kernels over strict native/Qt doubles."""
     import importlib
 
+    from test_issue122_S8 import layer_tool
+
     state = native_world
+    state.tool = layer_tool(state, monkeypatch)
     for name in (
         "anchor_writer",
         "outline_writer",
@@ -1192,7 +1200,7 @@ def test_style_write_uses_real_history_and_package_value_list(world: Any) -> Non
     ]
     expected = tool.instance_state(package.instances)
     plan = tool.link_plan(package.instances)
-    assert tool.apply_links(package.fgId, expected, plan) == 2
+    assert tool.apply_links(package.id, expected, plan) == 2
     assert [(i.sgn, i.slv) for i in package.instances] == [
         ("Family", 0),
         ("Family", 2),
@@ -1202,8 +1210,7 @@ def test_style_write_uses_real_history_and_package_value_list(world: Any) -> Non
     assert world.history == [("Style Linker", [package, package._masters])] * 2
     assert ("init", "package") in fakes.LOG
     assert (
-        tool.apply_links(package.fgId, tool.instance_state(package.instances), plan)
-        == 0
+        tool.apply_links(package.id, tool.instance_state(package.instances), plan) == 0
     )
     assert len(world.history) == 2
 
@@ -1220,11 +1227,11 @@ def test_style_write_refuses_stale_switched_and_pending(world: Any) -> None:
     values[1].sgn = "changed"
     package.instances = values
     with pytest.raises(ValueError, match="Instances changed"):
-        tool.apply_links(package.fgId, expected, plan)
+        tool.apply_links(package.id, expected, plan)
     world.updates.append(1)
     report = []
     tool.apply_links(
-        package.fgId, tool.instance_state(package.instances), plan, report=report
+        package.id, tool.instance_state(package.instances), plan, report=report
     )
     assert world.updates == [1] and world.history and "8537" in report[0]
 
@@ -1267,7 +1274,7 @@ def test_delivery_new_glyph_creation_and_one_outline_action(
         return {"status": "ok", "created": True}
 
     monkeypatch.setattr(sys.modules["fly"].pr, "call", add)
-    result = tool.deliver(target, jobs, False)
+    result = tool.deliver(world.tool, target, jobs, False)
     assert result == {
         "pending_note": "",
         "created": 1,
@@ -1315,7 +1322,7 @@ def test_delivery_preserves_existing_by_default_and_replaces_explicitly(
     )
     jobs = tool.delivery_plan(source, target, ["A"], "Light", True)
     world.package = target
-    assert tool.deliver(target, jobs, False) == {
+    assert tool.deliver(world.tool, target, jobs, False) == {
         "pending_note": "",
         "created": 0,
         "glyphs": 1,
@@ -1340,7 +1347,7 @@ def test_delivery_auto_warning_requires_consent_before_creation(world: Any) -> N
     assert tool.rebuild_rows(target, jobs) == {"A.sc": ("Aacute.sc",)}
     world.package = target
     with pytest.raises(ValueError, match="Tick"):
-        tool.deliver(target, jobs, False)
+        tool.deliver(world.tool, target, jobs, False)
     assert not world.history and target.findName("A.sc") is None
 
 
@@ -1453,7 +1460,7 @@ def test_delivery_add_command_failure_has_undo_hint(
     with pytest.raises(
         RuntimeError, match="Native changes may remain; use Edit > Undo"
     ):
-        tool.deliver(target, jobs, False)
+        tool.deliver(world.tool, target, jobs, False)
 
 
 @pytest.mark.parametrize("title", PATHS)
@@ -1510,11 +1517,22 @@ def test_delivery_panel_checks_source_lifetime_and_preview_identity(
 ) -> None:
     source, _, _ = seed(world)
     monkeypatch.setattr(fakes.FakeColor, "HexArgb", 1, raising=False)
-    panel = load("Deliver Glyphs").panel_type()(None)
+    world.native.AllFonts = lambda: [NS(id=ident, path="") for ident in world.fonts]
+    monkeypatch.setattr(
+        world.app["layer_selection"],
+        "document_context",
+        lambda deadline: (source.id, "Light", "font"),
+    )
+    monkeypatch.setattr(
+        world.app["scripting"],
+        "names_font_window_selection",
+        lambda **kwargs: world.selection,
+    )
+    panel = load("Deliver Glyphs").DeliverGlyphsPanel(world.tool)
     target = target_font(world)
     world.package = target
     panel.preview_button.press()
-    assert panel.table.all_texts() == [
+    assert [[name, *cells] for name, _, cells in panel.grid.rows] == [
         ["A", "Light", "Light", "add; Unicode assigned on creation"],
         ["A", "Black", "Light", "add; Unicode assigned on creation; fallback"],
     ]
@@ -1597,9 +1615,7 @@ def test_style_keeps_automatic_base_groups_instead_of_guessing_family(
     assert "automatic" in rows[1][-1]
     assert tool.link_plan(package.instances) == []
     package.info.familyName = "Different from instance tfn"
-    assert (
-        tool.apply_links(package.fgId, tool.instance_state(package.instances), []) == 0
-    )
+    assert tool.apply_links(package.id, tool.instance_state(package.instances), []) == 0
     assert not world.history
 
 
@@ -1611,7 +1627,7 @@ def test_delivery_refuses_changed_font_and_source_equals_target(world: Any) -> N
     target = target_font(world)
     jobs = tool.delivery_plan(source, target, ["A"], "Light", False)
     with pytest.raises(ValueError, match="destination Font window"):
-        tool.deliver(target, jobs, False)
+        tool.deliver(world.tool, target, jobs, False)
     assert not world.history
 
 
@@ -1648,7 +1664,7 @@ def test_creation_never_targets_the_active_destination_glyph(
 
     monkeypatch.setattr(sys.modules["fly"].pr, "call", strict)
     monkeypatch.setitem(sys.modules, "fontpr", NS(call=strict))
-    tool.deliver(target, jobs, False)
+    tool.deliver(world.tool, target, jobs, False)
     assert calls and active.findLayer("Light").advanceWidth == 999
 
 
@@ -1754,7 +1770,7 @@ def test_delivery_unicode_collision_is_kept_while_other_glyph_copies(
     jobs = tool.delivery_plan(source, target, ["A", "B"], "Light", True)
     assert "U+0041" in jobs[0]["note"] and not jobs[1]["note"]
     world.package = target
-    result = tool.deliver(target, jobs, False)
+    result = tool.deliver(world.tool, target, jobs, False)
     assert result == {
         "pending_note": "",
         "created": 0,
@@ -1801,7 +1817,7 @@ def test_creation_checks_fontpr_status_before_filling(
         RuntimeError,
         match="did not start: creation refused No glyph was added",
     ):
-        tool.deliver(target, jobs, False)
+        tool.deliver(world.tool, target, jobs, False)
     assert not world.history and target.findName("A") is None
 
 
@@ -1864,7 +1880,7 @@ def test_style_empty_tsn_is_visible_and_per_instance_family_is_retained(
     assert "missing typographic style" in rows[2][-1]
     assert (
         tool.apply_links(
-            package.fgId,
+            package.id,
             tool.instance_state(package.instances),
             tool.link_plan(package.instances),
         )
@@ -1888,7 +1904,7 @@ def test_style_notifies_before_and_after_instance_assignment(
     monkeypatch.setattr(world.native.flItems, "notifyChangesApplied", notify)
     tool = load("Style Linker")
     tool.apply_links(
-        package.fgId,
+        package.id,
         tool.instance_state(package.instances),
         tool.link_plan(package.instances),
     )
@@ -1913,7 +1929,7 @@ def test_style_failure_retains_original_values_and_finishes_notifications(
         RuntimeError,
         match=r"^instance setter failed Some changes may remain[.] Use Edit > Undo[.]$",
     ):
-        tool.apply_links(package.fgId, before, proposals)
+        tool.apply_links(package.id, before, proposals)
     assert tool.instance_state(package.instances) == before
     assert (
         world.history == [("Style Linker", [package, package.mastersContainer()])] * 2
@@ -1955,8 +1971,8 @@ def test_delivery_partial_write_has_one_undo_hint(
             "Deliver Glyphs", [RuntimeError("write failed")]
         )
 
-    monkeypatch.setattr(world.app["outline_writer"], "apply_work", failure)
+    monkeypatch.setattr(world.app["history"], "commit", failure)
     with pytest.raises(RuntimeError) as caught:
-        tool.deliver(target, jobs, False)
+        tool.deliver(world.tool, target, jobs, False)
     assert str(caught.value).count("use Edit > Undo") == 1
     assert world.selection_window_ids == [target.id]

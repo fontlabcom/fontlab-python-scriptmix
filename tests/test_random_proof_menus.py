@@ -1,17 +1,11 @@
 # this_file: tests/test_random_proof_menus.py
-"""Check seven complete lazy proof entrypoints and fail-before-tab behavior."""
+"""Check all seven Proof Studio random modes and fail-before-tab behavior."""
 
-from conftest import app_module_name
-import ast
-import runpy
-import sys
-from pathlib import Path
-from types import ModuleType
 from types import SimpleNamespace as NS
 
 import pytest
+from fontlabapp.studios.proof_studio.generators import random_proofs
 
-ROOT = Path(__file__).parents[1]
 MENUS = (
     ("Random Numbers", "numbers"),
     ("Random Lowercase Nontext", "lowercase-nontext"),
@@ -26,16 +20,6 @@ MENUS = (
 @pytest.fixture
 def host(monkeypatch):
     state = NS(font=NS(id=7), calls=[], failure=None)
-    for name in ("fly", "fly.ap"):
-        mod = ModuleType(name)
-        mod.__path__ = []
-        monkeypatch.setitem(sys.modules, name, mod)
-    for name in ("random_proof", "scripting", "text_tab"):
-        monkeypatch.setitem(
-            sys.modules,
-            app_module_name(name).replace("fontlabapp.", "fly.ap.", 1),
-            ModuleType(app_module_name(name).replace("fontlabapp.", "fly.ap.", 1)),
-        )
 
     def generate(mode):
         state.calls.append(("generate", mode))
@@ -48,30 +32,19 @@ def host(monkeypatch):
         if state.failure == "tab":
             raise RuntimeError("owned native failure")
 
-    sys.modules["fly.ap.proof.random"].generate = generate
-    sys.modules["fly.ap.core.scripting"].current_package = lambda: state.font
-    sys.modules["fly.ap.proof.tabs.text"].open_text_tab = open_tab
+    backends = random_proofs.proof_studio_backends()
+    monkeypatch.setattr(random_proofs, "current_package", lambda: state.font)
+    monkeypatch.setattr(backends.random, "generate", generate)
+    monkeypatch.setattr(backends.text_tab, "open_text_tab", open_tab)
     return state
 
 
 @pytest.mark.parametrize("title,mode", MENUS)
-def test_lazy_main_and_menu_execution_generate_once_then_open_exact_text(
-    host, title, mode
-):
-    path = ROOT / "Scripts/Proof" / f"{title}.py"
-    mod = runpy.run_path(str(path), run_name="inspection")
-    assert not host.calls
-    mod["main"]()
+def test_open_generates_once_then_opens_exact_text(host, title, mode):
+    generator = random_proofs.GENERATOR
+    assert generator.scripts[mode] == title and mode in dict(generator.choices).values()
+    generator.open(mode)
     assert host.calls == [("generate", mode), ("tab", "Aa 🙂 ", 7)]
-    host.calls.clear()
-    runpy.run_path(str(path), run_name="__main__")
-    assert host.calls == [("generate", mode), ("tab", "Aa 🙂 ", 7)]
-    main = next(
-        n
-        for n in ast.parse(path.read_text(), feature_version=(3, 11)).body
-        if isinstance(n, ast.FunctionDef)
-    )
-    assert main.returns.value is None
 
 
 @pytest.mark.parametrize("title,mode", MENUS)
@@ -82,9 +55,8 @@ def test_failure_refuses_generation_or_tab_before_incomplete_text_can_open(
     host.failure = failure
     if failure == "no_font":
         host.font = None
-    main = runpy.run_path(str(ROOT / "Scripts/Proof" / f"{title}.py"))["main"]
     with pytest.raises((ValueError, OSError, RuntimeError)):
-        main()
+        random_proofs.GENERATOR.open(mode)
     assert host.calls == (
         []
         if failure == "no_font"

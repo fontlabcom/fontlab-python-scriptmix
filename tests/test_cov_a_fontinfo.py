@@ -949,9 +949,9 @@ def test_metrics_main_when_run_as_script_then_window_opens(host):
     from fontlabapp.studios.vertical_metrics import app
 
     calls = []
-    host.mp.setattr(app, "show_font_metrics", lambda: calls.append("Font Metrics"))
-    runpy.run_path(str(ROOT / "Scripts/Font Info/Font Metrics.py"), run_name="__main__")
-    assert calls == ["Font Metrics"]
+    host.mp.setattr(app, "show_vertical_metrics", lambda: calls.append("Vertical Metrics"))
+    runpy.run_path(str(ROOT / "Scripts/Metrics/Vertical Metrics.py"), run_name="__main__")
+    assert calls == ["Vertical Metrics"]
 
 
 # ---- Glyph Order Preview and Export ----------------------------------------------

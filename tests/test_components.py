@@ -10,12 +10,11 @@ from types import SimpleNamespace as NS
 import pytest
 from conftest import app_module_name, app_source_path, register_app_module
 from test_inspectors import Check, Combo
-from test_masters import Item, MasterWidget, masters  # noqa: F401
+from test_masters import Item, MasterWidget, doctor, masters, studio_host  # noqa: F401
 from test_proof import Box, Signal
 
 ROOT = Path(__file__).parents[1]
 TOOLS = [
-    ("Compatibility", "Compatibility"),
     ("Missing Bases", "MissingBases"),
     ("Report", "ComponentsReport"),
     ("Where Used", "WhereUsed"),
@@ -220,19 +219,7 @@ def test_complete_original_rows_trees_and_controls(components, title, klass):
     dialog = getattr(components.module(title), klass)()
     assert dialog.last_error is None, dialog.last_error
     assert dialog._snapshot_valid and dialog.masters == ["Bold", "Light"]
-    if klass == "Compatibility":
-        assert dialog.rows == [
-            ("O", {"Bold": ["H", "H"], "Light": ["H", "H"]}),
-            ("n", {"Bold": ["H"], "Light": ["O"]}),
-        ]
-        assert dialog.mismatches() == ["n"] and dialog.shown[0][0] == "n"
-        dialog.only_bad.setChecked(True)
-        assert len(dialog.shown) == 1 and dialog.table.rowCount == 1
-        dialog.open_row(0)
-        assert components.state.selected == {2}
-        dialog.scope.setCurrentIndex(1)
-        assert len(dialog.rows) == 2
-    elif klass == "MissingBases":
+    if klass == "MissingBases":
         assert dialog.groups == {} and not dialog.select_button.enabled
 
         def predicate(name, master):
@@ -276,9 +263,7 @@ def test_complete_original_rows_trees_and_controls(components, title, klass):
 
 
 def trigger(dialog, klass):
-    if klass == "Compatibility":
-        dialog.open_row(0)
-    elif klass == "MissingBases":
+    if klass == "MissingBases":
         dialog.select_affected()
     elif klass == "ComponentsReport":
         dialog.copy_csv()
@@ -405,9 +390,7 @@ def test_guarded_action_failure_is_diagnosed_and_close_disconnects(
     package, _layers = components.font()
     dialog = getattr(components.module(title), klass)()
     package.master = "Light"
-    if klass == "Compatibility":
-        dialog.only_bad.setChecked(True)
-    elif klass == "MissingBases":
+    if klass == "MissingBases":
         dialog.select_button.clicked.emit()
     elif klass == "ComponentsReport":
         dialog.copy_button.clicked.emit()
@@ -439,30 +422,45 @@ def test_explicit_rescan_preserves_domain_and_clears_simulation_on_failure(compo
     assert not dialog.groups and dialog._exists is None
 
 
-def test_scan_rechecks_source_and_domain_after_last_native_reads(
-    components, monkeypatch
+def test_component_order_checks_duplicates_filters_and_rechecks_after_read(
+    doctor, monkeypatch  # noqa: F811
 ):
-    _package, layers = components.font()
-    dialog = components.module("Compatibility").Compatibility()
-    original = components.modules["components"].component_lists
+    from fontlabapp.studios.interpolation_doctor import model
 
-    def read(*args):
-        rows = original(*args)
-        layers["O"]["Bold"].shapes[1].transform.dx = lambda: 2.25
+    tab = doctor.tab
+    tab.check_box.setCurrentIndex(2)
+    for master in doctor.package.masters:
+        for glyph, bases in [("O", "HH"), ("n", "H" if master == "Bold" else "O")]:
+            for base in bases:
+                doctor.layers[glyph][master].shapes.append(
+                    NS(isComponent=True, shapeData=NS(componentGlyph=base))
+                )
+    found = tab.run_check()
+    assert found.flagged == ["n"] and found.records[0][0] == "n"
+    assert [values[4] for g, m, values in found.records if g == "O" and m] == [
+        "H + H"
+    ] * 2
+    tab.only_bad.setChecked(True)
+    assert [g for g, m, values in tab.run_check().records] == ["n"] * 3
+    assert tab.activate(tab.table.proxy.index(0, 0)) == ["n"]
+    original = model.component_lists
+
+    def read(glyph, names):
+        rows = original(glyph, names)
+        if glyph.name == "n":
+            doctor.layers["n"]["Bold"].shapes[-1].shapeData.componentGlyph = "O"
         return rows
 
-    sys.modules.get("Compatibility")
-    # Menu helper aliases are deliberately independent of the API namespace.
-    dialog.rescan.__wrapped__.__globals__["component_lists"] = read
-    with pytest.raises(ValueError, match="changed during scan"):
-        dialog.rescan()
-    assert not dialog.rows and not dialog._snapshot_valid
+    monkeypatch.setattr(model, "component_lists", read)
+    tab.run_check()
+    with pytest.raises(ValueError, match="changed"):
+        tab.select_bad()
+    assert not tab.records and doctor.selected == ["n"]
 
 
 @pytest.mark.parametrize(
     "title,klass,alias",
     [
-        ("Compatibility", "Compatibility", "component_lists"),
         ("Missing Bases", "MissingBases", "missing"),
         ("Report", "ComponentsReport", "report"),
         ("Where Used", "WhereUsed", "usage_index"),
@@ -487,41 +485,14 @@ def test_original_scan_helper_alias_faults_are_contained_after_controls(
     assert dialog.deleted and not dialog._connections
 
 
-def test_compatibility_empty_selection_stays_empty_with_current_glyph(components):
-    components.font()
-    components.state.selected.clear()
-    assert components.state.fallback.name == "O"
-    dialog = components.module("Compatibility").Compatibility()
-    assert dialog.last_error is None
-    assert dialog.selection == []
-    assert dialog.scope.items[1] == "Selected glyphs (0)"
-    dialog.scope.setCurrentIndex(1)
-    assert dialog.rows == [] and dialog.shown == []
-
-
-class FalseyNativeGlyph:
-    """Measured native current glyph: valid/name-present, but bool returns false."""
-
-    name = "A"
-    isNull = False
-
-    def __bool__(self):
-        return False
-
-
-def test_compatibility_falsey_current_A_keeps_empty_selection(components):
-    package, _layers = components.font()
-    base = package.findName("H")
-    base.name = "A"
-    lookup = package.findName
-    package.findName = lambda name: base if name == "A" else lookup(name)
-    components.state.selected.clear()
-    components.state.fallback = FalseyNativeGlyph()
-    assert (
-        not bool(components.state.fallback)
-        and components.state.fallback.isNull is False
-    )
-    compatibility = components.module("Compatibility").Compatibility()
-    assert compatibility.selection == []
-    compatibility.scope.setCurrentIndex(1)
-    assert compatibility.rows == []
+@pytest.mark.parametrize("kind", [1, 2])
+def test_compatibility_empty_selection_stays_empty_with_current_glyph(doctor, kind):  # noqa: F811
+    tab = doctor.tab
+    tab.check_box.setCurrentIndex(kind)
+    tab.whole_font.setChecked(False)
+    tab.studio._selection = list
+    tab.use_selection()
+    assert not tab.names()
+    with pytest.raises(ValueError, match="Choose glyphs"):
+        tab.run_check()
+    assert not tab.records

@@ -216,8 +216,12 @@ def test_calculate_destination_discloses_write_when_refresh_fails(routes, host):
     host.mp.setattr(calculate, "write_font_info", write)
     panel = object.__new__(calculate.CalculatePanel)
     panel.plan = [("Regular", "openTypeHheaAscender", 800, 810)]
+    panel.current = "Regular"
+    panel.master_names = ["Regular"]
+    panel.bounds = {"Regular": (-200, 810, 1)}
+    host.mp.setattr(calculate, "scan_bounds", lambda package: panel.bounds.copy())
     panel.tool = NS(
-        package=NS(master="Regular"),
+        package=NS(master="Regular", masters=["Regular"]),
         current="Regular",
         reload=reload,
         say=messages.append,

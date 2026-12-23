@@ -10,6 +10,8 @@ Proof Studio: proof text tailored to the letters you are drawing.
 What: Surround a glyph with control letters, make kerning strings,
 find words or try passages in English and Spanish. Compare the same
 text in different masters or see it at several sizes in a waterfall.
+In Text, generate random words, nontext or numbers, or filter pasted
+text. In By master, compare custom text or a preset across masters.
 How: Each generator makes a sample from its own settings. The preview
 shows the text in the current font. You can open the result in FontLab
 for a closer look without changing outlines, spacing or kerning.
@@ -24,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `d7a22cef4ea2a0ab1fa07380c799019bff2d6a974f94b50f8da44de7772c6473`
+SHA256: `257082e19189698eda67ed8a0b589aebeada61f5f687826533f9b68ec984400d`
 
-[Python source at `569714940b58`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/569714940b58673fb94c76b7cf6bd96bf6ebb133/Scripts/Proof/Proof%20Studio.py)
+This source is not committed at `0eb48efba029`; no immutable link is offered.

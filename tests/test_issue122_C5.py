@@ -9,20 +9,22 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 from conftest import app_names_used, check_real_app_names
+from test_issue122_S8 import load as load_layer
+from test_issue122_S8 import world  # noqa: F401 - App tab fixture for usefixtures
 
 ROOT = Path(__file__).parents[1]
 TOOLS = [
     "Masters/Duplicate Current Layer",
-    "Masters/Copy Layer Between Masters",
-    "Masters/Restore Backup Layer",
+    "Masters/Layer Manager",
     "Contours/Round Coordinates",
     "Masters/Display Next Layer",
     "Masters/Display Previous Layer",
-    "Masters/Layer Cleanup",
 ]
 
 
 def load(title: str) -> ModuleType:
+    if title in {"Restore Backup Layer", "Layer Cleanup"}:
+        return load_layer(title)
     relative = (
         title
         if "/" in title
@@ -79,6 +81,7 @@ def test_backup_name_when_plain_suffix_taken_then_case_insensitive_numbering() -
         ("Light Other@ old", None),
     ],
 )
+@pytest.mark.usefixtures("world")
 def test_legacy_backup_discovery_when_space_prefix_then_longest_master(
     name: str, expected: str | None
 ) -> None:
@@ -95,6 +98,7 @@ def test_all_used_app_names_when_imported_from_installed_distribution_then_exist
 
 
 @pytest.mark.parametrize("suffix", ["Italic", "Italic draft"])
+@pytest.mark.usefixtures("world")
 def test_new_backup_when_master_names_overlap_then_resolves_to_own_master(
     suffix: str,
 ) -> None:
@@ -141,6 +145,7 @@ def test_navigation_when_new_and_legacy_backups_then_all_in_own_cycle(
 
 
 @pytest.mark.parametrize("name", ["Light backup Italic", "Light old", "Light@ old"])
+@pytest.mark.usefixtures("world")
 def test_cleanup_when_new_or_legacy_backup_then_classified_as_backup(name: str) -> None:
     layer = SimpleNamespace(
         name=name, isMaskLayer=False, isService=False, isImgLayer=False
@@ -148,6 +153,7 @@ def test_cleanup_when_new_or_legacy_backup_then_classified_as_backup(name: str) 
     assert load("Layer Cleanup").kind(layer, ["Light", "Light Italic"]) == "backup"
 
 
+@pytest.mark.usefixtures("world")
 def test_backup_rule_when_used_by_companions_then_calls_installed_app() -> None:
     for title in [
         "Duplicate Current Layer",
@@ -190,6 +196,7 @@ def test_backup_rule_when_used_by_companions_then_calls_installed_app() -> None:
         ("Bold Italic old", "Bold Italic"),
     ],
 )
+@pytest.mark.usefixtures("world")
 def test_backup_prefix_when_case_varies_then_retains_exact_master_spelling(
     title: str, name: str, expected: str | None
 ) -> None:

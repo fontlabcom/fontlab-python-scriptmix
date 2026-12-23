@@ -4,6 +4,9 @@
 """Vertical Metrics: alignment zones based on the letters you drew.
 What: Compare vertical measurements in a diagram and adjust the zones
 around the baseline, x-height and cap height for each master.
+Double-click a master in Overview to activate it. Edit heights in Metrics
+table or set the Italic angle. Use Calculate to derive values from outlines
+or compare open fonts. In Diagram, select glyphs with nodes near a zone.
 How: The overshoot suggestions compare H with O and x with o. They use
 the actual outlines, so a change to a curve can change the proposed
 zone. Check which existing zones each suggestion would replace.

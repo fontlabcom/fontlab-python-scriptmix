@@ -2,14 +2,14 @@
 this_file: TODO.md
 ---
 
-- [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Fill `covers` only after live checks.
-- [ ] Regenerate the catalogue and site after a commit contains Guide Studio and Background Tools. Verify both immutable source links.
-- [ ] Compare the installed menu with the 176 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
+- [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
+- [ ] Regenerate the catalogue after the merged launchers are committed and verify the immutable links for changed sources.
+- [ ] Compare the installed menu with the 109 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
 - [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
 - [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
-- [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the replacement action and record its coverage before retiring the old menu.
-- [ ] WP03 native: qualify the eight consolidated spacing, kerning and metrics launchers in installed FontLab (complete font and history preservation, Undo/Redo, saved/reopened).
-- [ ] Identify the exact Font Audit source script in mekkablue/Glyphs-Scripts and document its repository and Apache-2.0 licence in NOTICE with evidence.
+- [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the installed Advance Widths → Marks action, placement, Undo and saved reopen.
+- [ ] WP03 native: qualify the consolidated spacing, kerning and metrics launchers in installed FontLab (complete font and history preservation, Undo/Redo, saved/reopened).
+- [ ] Verify the upstream revisions for the two mekkablue workflows identified in NOTICE against the original source archive.
 - [ ] Repeat the live smoke on the F41-1 fix SHA (App `GlyphTableTab` now hides the duplicate text pane; the table is the only visible result list), including Nodes Near Zones, Open Contours and Font Audit.
 - [ ] WP05 native: qualify the ten consolidated outline tools with installed FontLab PythonQt, complete font/history preservation, actual controls, Undo/Redo and saved reopen.
 - [ ] WP05/WP11: provision the external menu archive and audit hash-verified historical recovery in a Git-less distribution before old-menu removal. Use Git for full inventory certification.
@@ -49,7 +49,7 @@ this_file: TODO.md
 - [ ] Regress earlier accepted workflows on the final matching installed App/Fly/Fontport combination; preserve original controls and acceptance scope.
 - [ ] Move the four contour-selection NodeEditor/selected_contours/chosen_masters scaffolds and three SelectionEditor/selection_changes planners into App; retain script-specific transforms and controls.
 - [ ] Consolidate the five contour spans helpers (Make Compatible, Comb, Straighten All Curves, Superaligner, Curve All Straights) in App.
-- [ ] Replace glyph_records in the three Font Info tools (Unicode Ranges and Codepages, Glyph Order Preview and Export, Calculate Vertical Metrics) with a metadata-safe shared App catalogue read.
+- [ ] Replace glyph_records in Unicode Ranges and Codepages, Glyph Order Preview and Export, and Vertical Metrics → Calculate with a metadata-safe shared App catalogue read. Verify glyph notes before and after opening Vertical Metrics, including read-only reports.
 - [ ] Qualify final App backup naming and restore helpers in the five layer tools plus both outline-copy tools: custom suffixes, legacy and overlapping names, active selection, contour names, notes, flags, complete Undo/Redo and saved/reopened fonts.
 - [ ] Qualify Selection To All Backgrounds on masks with components: retained shape/data/builder ownership, contour/component read-back diagnostics, complete-font history and save/reopen.
 - [ ] Qualify the seven fact-reusing panels in FontLab: control changes, reselect/Refresh, stale-font refusal, fresh Apply facts, painting and Close.

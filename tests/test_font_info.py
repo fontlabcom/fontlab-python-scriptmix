@@ -23,8 +23,10 @@ TITLES = [
 
 @pytest.mark.parametrize("title", TITLES)
 def test_requested_tool_exists(title):
-    target = "Font Metrics" if title in (TITLES[1], TITLES[5]) else title
-    assert behavior_path(ROOT / "Scripts/Font Info" / (target + ".py")).is_file(), (
+    path = ROOT / "Scripts/Font Info" / (title + ".py")
+    if title in (TITLES[1], TITLES[5]):
+        path = ROOT / "Scripts/Metrics/Vertical Metrics.py"
+    assert behavior_path(path).is_file(), (
         "Complete requested Font Info tool missing"
     )
 

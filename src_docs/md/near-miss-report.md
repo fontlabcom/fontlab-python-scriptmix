@@ -4,13 +4,13 @@ this_file: src_docs/md/near-miss-report.md
 
 # Close But No Cigar
 
-Select glyphs in a Font or Glyph window, then choose **Scripts → Reports → Close But No Cigar**. The modeless report has selectable text, **Refresh**, and **Close**. It reports suspicions; it does not move nodes or change stem values. It preserves the Output panel.
+Select glyphs in a Font or Glyph window, then choose **Scripts → Reports → Geometry Audit → Near misses → Refresh**. The modeless report has selectable text, **Refresh**, and **Close**. It reports suspicions; it does not move nodes or change stem values. It preserves the Output panel.
 
-The complete [menu source](scripts/reports/close-but-no-cigar.md) delegates lazily through `fly.ap.contours.near_miss.model` to App 1.2.0 or later. Native FontLab qualification remains pending. Python 3.11 source, ordinary archive installations, independent original-contract controls and standalone Qt checks are separate evidence.
+The [Geometry Audit launcher](scripts/reports/geometry-audit.md) requires a matching App build with Near misses. Native FontLab qualification remains pending. Python 3.11 source, ordinary archive installations, independent original-contract controls and standalone Qt checks are separate evidence.
 
 ## Selection and master scope
 
-Every selected occurrence is processed in order, including repeated parents. Each parent contributes its literal **first layer**, even when another layer is selected or active. No current-glyph fallback is used. The report resolves that layer's associated named font master and reads that master's PostScript horizontal/vertical stems, ascender, cap height, x height and descender. It never substitutes the active master's data or calls a master/selection writer.
+Every selected occurrence is processed in order, including repeated parents. A Glyph window supplies each displayed layer. For a Font window selection the report uses each glyph’s first layer. No current-glyph fallback is used. The report resolves that layer's associated named font master and reads that master's PostScript horizontal/vertical stems, ascender, cap height, x height and descender. It never substitutes the active master's data or calls a master/selection writer.
 
 FontLab associates a named layer by the part before `:`, `#` or `@`, as in its `FontMetrics` source. The report requires that name to match exactly one serialized master. Unknown or ambiguous associations refuse the whole report, rather than using FontLab's implicit key-master fallback. Components are omitted, matching the original own-path scope. Own affine element transforms map nodes into layer coordinates.
 
@@ -28,7 +28,7 @@ Line length is the endpoint distance; angle is the endpoint `atan2` in degrees. 
 
 Simon Cozens' helper overrides a cubic's inherited `angle` property with an undecorated method. The original script reads it as a number and can fail on curves. This adaptation repairs that mismatch using the helper's intended endpoint angle. Empty contours safely contribute no segment. The helper's last-to-first starting edge is retained **even on open contours**; the closing-edge suspicion therefore remains visible.
 
-TrueType contours with off-curve controls and malformed non-line/non-cubic runs refuse the complete report. Two quadratic controls must never be interpreted as cubic handles. Generated shapes, projective transforms, unreadable numbers, missing first layers, unknown master association, stale source changes and expired scans also refuse the complete report. No report prefix survives a failed Refresh; restore the source and Refresh again.
+TrueType contours with off-curve controls and malformed non-line/non-cubic runs refuse the complete report. Two quadratic controls must never be interpreted as cubic handles. Generated shapes, projective transforms, unreadable numbers, missing source layers, unknown master association, stale source changes and expired scans also refuse the complete report. No report prefix survives a failed Refresh; restore the source and Refresh again.
 
 ## Source and licence
 

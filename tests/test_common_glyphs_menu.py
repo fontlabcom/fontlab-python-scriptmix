@@ -1,31 +1,35 @@
 # this_file: tests/test_common_glyphs_menu.py
-"""Thin Fly entry and real GlyphData mappings never disguise unknown fallback."""
+"""Coverage and real GlyphData mappings never disguise unknown fallback."""
 
-from pathlib import Path
-import runpy
+from types import SimpleNamespace as NS
 from unittest.mock import Mock
+
 import pytest
-import fontlabapp.glyphs.common.controller as controller
-
-SCRIPT = Path(__file__).resolve().parents[1] / "Scripts/Masters/Common Glyphs.py"
+from fontlabapp.glyphs.identity_tools.character_consistency.common import metadata
 
 
-def test_menu_routes_complete_report_and_contains_refusals(monkeypatch, capsys):
-    show = Mock(return_value="owned panel")
+def test_coverage_routes_complete_report_and_contains_refusals(
+    monkeypatch, offscreen_panel
+):
+    from fontlabapp.glyphs.common import controller
+    from fontlabapp.glyphs.identity_tools.character_consistency import common
+    from fontlabapp.glyphs.identity_tools.character_consistency.character_set_compare import (
+        CharsetCompare,
+    )
+
+    show = Mock()
     monkeypatch.setattr(controller, "show", show)
-    menu = runpy.run_path(str(SCRIPT), run_name="test_common_menu")
-    assert menu["main"]() == "owned panel"
-    assert show.call_args.args == (menu["metadata"],)
+    tab = NS(status=Mock())
+    CharsetCompare.show_common(tab)
+    show.assert_called_once_with(common.metadata)
     for error in (
         ValueError("Open fonts"),
         RuntimeError("held native writer"),
         TimeoutError("deadline"),
     ):
         show.side_effect = error
-        assert menu["main"]() is None and str(error) in capsys.readouterr().out
-    show.side_effect = None
-    runpy.run_path(str(SCRIPT), run_name="__main__")
-    assert show.call_count == 5
+        CharsetCompare.show_common(tab)
+        tab.status.setText.assert_called_with(f"Common Glyphs: {error}")
 
 
 @pytest.mark.parametrize(
@@ -47,9 +51,8 @@ def test_menu_routes_complete_report_and_contains_refusals(monkeypatch, capsys):
 def test_actual_public_glyphdata_field_and_explicit_unknown_mapping(
     name, production, status
 ):
-    menu = runpy.run_path(str(SCRIPT), run_name="test_common_metadata")
     calls = []
-    record = menu["metadata"](name, checkpoint=lambda: calls.append(1))
+    record = metadata(name, checkpoint=lambda: calls.append(1))
     assert (record.name, record.status) == (production, status), (
         "Use verified production metadata; never silent stored-name fallback"
     )
@@ -64,8 +67,7 @@ def test_nonfinal_dotted_component_when_glyphdata_punts_then_unknown(name):
     assert glyphdata.get_glyph(name).production_name == name, (
         "Real GlyphData deliberately sanitizes this invalid nonfinal-dot derivation"
     )
-    menu = runpy.run_path(str(SCRIPT), run_name="test_common_metadata")
-    record = menu["metadata"](name)
+    record = metadata(name, checkpoint=lambda: None)
     assert (record.name, record.status) == (None, "unknown"), (
         "Known components do not prove conversion when GlyphData takes its fallback"
     )
@@ -81,25 +83,23 @@ def test_known_name_without_semantic_production_when_glyphdata_punts_then_unknow
     from glyphsLib import glyphdata
 
     assert glyphdata.get_glyph(name).production_name == fallback
-    menu = runpy.run_path(str(SCRIPT), run_name="test_common_metadata")
-    record = menu["metadata"](name)
+    record = metadata(name, checkpoint=lambda: None)
     assert (record.name, record.status) == (None, "unknown"), (
         "A known component without a production entry or AGL meaning still falls back"
     )
 
 
 def test_metadata_cancellation_and_dependency_failure_remain_explicit(monkeypatch):
-    menu = runpy.run_path(str(SCRIPT), run_name="test_common_metadata")
 
     def cancel():
         raise InterruptedError("cancelled")
 
     with pytest.raises(InterruptedError):
-        menu["metadata"]("A", checkpoint=cancel)
+        metadata("A", checkpoint=cancel)
     from glyphsLib import glyphdata
 
     monkeypatch.setattr(
         glyphdata, "get_glyph", Mock(side_effect=RuntimeError("metadata read failed"))
     )
     with pytest.raises(RuntimeError, match="metadata read failed"):
-        menu["metadata"]("A")
+        metadata("A", checkpoint=lambda: None)

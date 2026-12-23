@@ -27,4 +27,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `603b8580061dbae69e73ff005b309e472e91070f6e7c4bfec9f65e3d914107a1`
 
-This source is not committed at `569714940b58`; no immutable link is offered.
+[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Masters/Background%20Tools.py)

@@ -2,17 +2,13 @@
 # SPDX-License-Identifier: Apache-2.0
 """Complete italic-angle controls, source binding, painter boundary and Close."""
 
-from conftest import app_module_name, app_source_path, register_app_module
 import importlib.util
-import runpy
 import sys
-from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
+from conftest import app_module_name, app_source_path, register_app_module
 from test_masters import MasterWidget, masters  # noqa: F401
-
-ROOT = Path(__file__).parents[1]
 
 
 @pytest.fixture
@@ -58,11 +54,14 @@ def angles(masters, monkeypatch, app_sources):  # noqa: F811
         spec.loader.exec_module(module)
         monkeypatch.setattr(sys.modules["fontlabapp"], name, module, raising=False)
         masters.modules[name] = module
-    spec = importlib.util.spec_from_file_location(
-        "italic_angle_menu", ROOT / "Scripts/Masters/Italic Angle.py"
-    )
-    masters.menu = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(masters.menu)
+
+    def dialog(parent=None):
+        return masters.modules["_master_angles_dialog"].ItalicAngleDialog(
+            parent, "Italic Angle", "masters_italic_angle"
+        )
+
+    masters.dialog = dialog
+    masters.Gauge = masters.modules["_master_angles_views"].Gauge
 
     class Package:
         id, isNull, master = 7, False, "Regular"
@@ -115,7 +114,9 @@ def angles(masters, monkeypatch, app_sources):  # noqa: F811
 
 def test_no_font_has_complete_controls_diagnosis_and_owned_close(angles, monkeypatch):
     monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    d = angles.menu.main()
+    d = angles.modules["scripting"].show_script_dialog(
+        angles.dialog, "masters_italic_angle"
+    )
     assert not d.spins and not d.gauge.angles and not d.apply_button.enabled
     assert "Open a font" in d.subtitle.text
     d.close_button.clicked.emit()
@@ -124,7 +125,7 @@ def test_no_font_has_complete_controls_diagnosis_and_owned_close(angles, monkeyp
 
 def test_complete_original_controls_preview_apply_and_noop(angles):
     p = angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     assert not d.last_error and d._snapshot_valid, d.last_error
     assert d.saved == dict.fromkeys(p.masters, -10)
     assert list(d.spins) == p.masters and p.master == "Regular"
@@ -149,7 +150,7 @@ def test_complete_original_controls_preview_apply_and_noop(angles):
 )
 def test_stale_control_slot_clears_every_preview_and_refuses_writes(angles, drift):
     p = angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     spins = list(d.spins.values())
     if drift == "font":
         angles.state.package = NS(id=99, isNull=False)
@@ -178,7 +179,7 @@ def test_stale_control_slot_clears_every_preview_and_refuses_writes(angles, drif
 def test_failed_open_is_closable_and_disconnected(angles):
     p = angles.font()
     p.failure = True
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     assert "owned read failed" in d.last_error
     assert not d.spins and d.close_button and d.package is None
     d.close_button.clicked.emit()
@@ -187,7 +188,7 @@ def test_failed_open_is_closable_and_disconnected(angles):
 
 def test_real_gauge_draws_both_angle_signs_and_ends_painter(angles):
     angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     d.spins["Thin"].setValue(-45)
     d.spins["Regular"].setValue(45)
     d.gauge.paintEvent(None)
@@ -198,7 +199,7 @@ def test_real_gauge_draws_both_angle_signs_and_ends_painter(angles):
 
 def test_gauge_failure_ends_painter_and_invalidates_actions(angles):
     angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     d.gauge.draw = lambda painter: (_ for _ in ()).throw(
         RuntimeError("owned paint failure")
     )
@@ -209,26 +210,12 @@ def test_gauge_failure_ends_painter_and_invalidates_actions(angles):
 
 def test_original_helper_interfaces_remain_available(angles):
     p = angles.font()
-    assert angles.menu.read_angles(p, p.masters) == p.values
-    assert angles.menu.write_angles(p, {"Thin": -12}) == ["Thin"]
-    assert angles.menu.Gauge and angles.menu.SampleDialog
-
-
-def test_native_main_entry_uses_same_owned_registry_and_close(angles, monkeypatch):
-    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
-    shown = []
-    monkeypatch.setattr(
-        MasterWidget, "show", lambda self: shown.append(self), raising=False
-    )
-    runpy.run_path(str(ROOT / "Scripts/Masters/Italic Angle.py"), run_name="__main__")
-    d = sys._fontlab_samples["masters_italic_angle"]
-    assert shown == [d] and d.close_button and not d.spins
-    d.close_button.clicked.emit()
-    assert not sys._fontlab_samples and d.deleted
+    assert angles.modules["master_angles"].italic_angles(p, p.masters) == p.values
+    assert angles.modules["master_angles"].write_angles(p, {"Thin": -12}) == ["Thin"]
 
 
 def test_empty_and_upright_gauges_draw_without_division_or_slope_errors(angles):
-    gauge = angles.menu.Gauge()
+    gauge = angles.Gauge()
     gauge.paintEvent(None)
     assert not gauge._paint_error
     gauge.angles = [("Upright", 0)]
@@ -240,7 +227,7 @@ def test_failed_apply_clears_staged_rows_and_retains_a_closable_panel(
     angles, monkeypatch
 ):
     p = angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     d.spins["Thin"].setValue(-12)
 
     def fail(*args, **kwargs):
@@ -257,7 +244,7 @@ def test_failed_apply_clears_staged_rows_and_retains_a_closable_panel(
 
 def test_invalidating_after_success_clears_the_previous_result(angles):
     p = angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     d.spins["Thin"].setValue(-12)
     d.apply_button.clicked.emit()
     assert d.last_result["changed"] == ["Thin"]
@@ -268,7 +255,7 @@ def test_invalidating_after_success_clears_the_previous_result(angles):
 
 def test_empty_gauge_after_failure_preserves_the_original_diagnosis(angles):
     p = angles.font()
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     p.failure = True
     d.spins["Thin"].setValue(-12)
     diagnosis = d.last_error
@@ -282,7 +269,7 @@ def test_many_master_gauge_keeps_full_labels_accessible_in_scroll_area(angles):
     p.masters = [f"Long master label {index:02d}" for index in range(25)]
     p.master = p.masters[0]
     p.values = dict.fromkeys(p.masters, -10.0)
-    d = angles.menu.ItalicAngle()
+    d = angles.dialog()
     assert len(d.spins) == d.table.rowCount == 25 and not d.last_error
     required_slot = len(f"{p.masters[-1]}  -10°") * 7 + 24
     assert d.gauge.minimum_width >= required_slot * 25

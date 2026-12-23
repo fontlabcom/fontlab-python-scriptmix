@@ -11,7 +11,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 STUDIOS = {
     "Scripts/Features/Feature Authoring.py": "feature_authoring",
-    "Scripts/Features/Feature Explorer.py": "feature_explorer",
     "Scripts/Features/Nastaliq Connections.py": "nastaliq_connections",
     "Scripts/Font Info/Font Identity.py": "font_identity",
     "Scripts/Font Info/Encoding and Order.py": "encoding_order",

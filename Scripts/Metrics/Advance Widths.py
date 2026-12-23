@@ -5,6 +5,7 @@
 What: Compare glyph widths in a table or chart. Round or scale widths,
 check whether figures line up in columns and give combining marks a
 zero advance so they take up no extra space after a base letter.
+In Chart, tick Show ink area to compare the weight of each drawing.
 How: You can check a set of figures without changing it. For edits,
 the preview lists the layers that would change. For marks, choose
 where the drawing should sit when its advance becomes zero.
