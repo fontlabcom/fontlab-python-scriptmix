@@ -558,6 +558,8 @@ class Shape:
 
     @property
     def includesList(self) -> list["Shape"]:
+        if not self.shapeData.componentGlyph:
+            return []  # FontLab: a plain outline includes no other element
         return self.world.layer(self.shapeData.componentGlyph, self.owner.master).shapes
 
     def ejectTo(self) -> list["Shape"]:
