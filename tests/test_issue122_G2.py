@@ -1212,6 +1212,25 @@ def prototype(w: Any, base: str = "a") -> Any:
     return shape
 
 
+def test_headers_public_words_and_annotations() -> None:
+    relative = "Cleanup/Start From Scratch.py"
+    source = (ROOT / "Scripts" / relative).read_text()
+    tree = ast.parse(source, feature_version=(3, 11))
+    assert f"this_file: Scripts/{relative}" in source
+    doc = ast.get_docstring(tree)
+    assert "Pedro Arilla" in doc and "Apache-2.0" in doc
+    assert all(
+        word not in doc.lower()
+        for word in ("archived", "unresolved", "draft", "issue 122")
+    )
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef):
+            assert node.returns is not None, node.name
+            assert all(arg.annotation for arg in node.args.args if arg.arg != "self"), (
+                node.name
+            )
+
+
 def test_real_app_imports() -> None:
     """Check the real Fly aliases against the App installed by the gate."""
     check_real_app_names(

@@ -5,8 +5,9 @@
 Show the layer you want in each selected Glyph window slot, then run the
 command. The old master becomes a dated backup. Backgrounds move with their
 drawings. Check interpolation afterwards. Undo reverses the swaps together.
-Old backups with @ in the name are renamed first, in a separate Undo step,
-because FontLab cuts layer names at @ on Undo.
+Old backups with @ in the name are renamed first, in a separate step. In that
+case undo only one step: FontLab cuts layer names at @ when it undoes the
+rename. Unlock old backups with @ first.
 
 Setup: App>=1.2.44 via Fly.
 
@@ -114,19 +115,22 @@ def _mask_of(layer: Any, masters: Sequence[str]) -> Any | None:
 def _without_at(
     glyph: Any, taken: Sequence[str], masters: Sequence[str]
 ) -> list[tuple[Any, str]]:
-    """Return [(layer or mask, plain name)] for the old "@" backups of a glyph."""
+    """Return [(layer or mask, plain name)] for the old "@" backups of a glyph.
+
+    Raise ValueError for a locked "@" layer that Undo would cut to a used name.
+    """
+    from fly.ap.masters.background.mask import separate
     from fly.ap.masters.inspect.model import backup_master
 
+    present = {str(layer.name).strip().casefold() for layer in glyph.layers}
     renames, used = [], list(taken)
     for layer in glyph.layers:
         name = str(layer.name)
-        if (
-            "@" not in name
-            or layer.isMaskLayer
-            or layer.isService
-            or layer.autoLayer
-            or layer.isLocked
-        ):
+        if "@" not in name or layer.isMaskLayer or layer.isService or layer.autoLayer:
+            continue
+        if layer.isLocked:
+            if name.split("@", 1)[0].strip().casefold() in present:
+                raise ValueError(f"Unlock '{name}' first.")
             continue
         master = backup_master(name, masters)
         if master is None:
@@ -134,8 +138,11 @@ def _without_at(
         suffix = name.split("@", 1)[1].replace("@", "_").strip() or "old"
         plain = _plain_backup(master, used, suffix, masters)
         used.append(plain)
-        mask = _mask_of(layer, masters)
-        if mask is not None:
+        mask = separate(layer)
+        expected = mask_name_for(name, masters)
+        if mask is not None and str(mask.name).lower() == expected.lower():
+            if mask.isLocked or mask.autoLayer:
+                raise ValueError(f"The background of '{name}' is locked or automatic.")
             renames.append((mask, mask_name_for(plain, masters)))
         renames.append((layer, plain))
     return renames
@@ -285,7 +292,8 @@ def run(*, disclosure: dict[str, Any] | None = None) -> list[str]:
         _guards.append_note(
             f"{job['glyph'].name}: '{job['steps'][-1][1]}' is now the master layer"
             + (
-                ". Old backups with @ in the name were renamed first, in a separate Undo step"
+                ". The @ was first removed from old backup names. Undo only one step: "
+                "FontLab cuts layer names at @ when it undoes that rename"
                 if job["first"]
                 else ""
             ),

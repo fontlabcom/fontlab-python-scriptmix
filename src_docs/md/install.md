@@ -19,7 +19,11 @@ your own scripts and any file you changed.
 
 If you also use [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples), update Scriptmix first and Examples second. Some
 scripts moved from Scriptmix to Examples. In the wrong order the Examples
-installer stops and asks you to update Scriptmix.
+installer stops and changes none of these scripts. A new Instamix then asks
+you to update Scriptmix. The installer keeps an Instamix you already have if it
+is version 1.0.13 or later. An older one shows the message "refusing to
+overwrite install conflicts" and tells you to move the files. Do not move them:
+update Scriptmix, then run the Examples installer again.
 
 On macOS the Scripts menu links to the files in the folder you downloaded or
 cloned. Keep that folder where it is. After you pull changes or replace the

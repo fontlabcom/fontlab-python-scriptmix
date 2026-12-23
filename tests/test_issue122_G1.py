@@ -815,21 +815,72 @@ def test_run_when_undone_and_redone_then_one_layer_keeps_the_master_name(
         "Before Use Layer As Master",
         "Use Layer As Master",
     ]
-    assert "Regular@ a" in message and "separate Undo step" in message
+    assert "Regular@ a" in message and "Undo only one step" in message
     for state in (first, second):
         restored = [name.split("@")[0] for name in state[:3]]
         assert restored == state[:3] and restored.count("Regular") == 1
 
 
-def test_run_when_old_at_backup_is_locked_then_it_keeps_its_name(world: World) -> None:
+@pytest.mark.parametrize("name", ["Regular@ old", "Bold@ old"])
+def test_run_when_locked_at_layer_would_be_cut_to_a_used_name_then_refused(
+    world: World, name: str
+) -> None:
     module = load("Use Layer As Master")
     fixed_clock(module)
     glyph, _master, _chosen = master_glyph(world, with_masks=False)
-    glyph.layers.append(Layer("Regular@ locked", glyph))
+    glyph.layers += [Layer("Bold", glyph), Layer(name, glyph)]
+    glyph.layers[-1].isLocked = True
+    before = [x.name for x in glyph.layers]
+    with pytest.raises(ValueError, match=f"^Unlock '{name}' first\\.$"):
+        module.run()
+    assert [x.name for x in glyph.layers] == before and not world.notifier.calls
+
+
+def test_run_when_locked_at_layer_is_cut_to_a_free_name_then_it_stays(
+    world: World,
+) -> None:
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, _master, _chosen = master_glyph(world, with_masks=False)
+    glyph.layers.append(Layer("Sketch@ old", glyph))
     glyph.layers[-1].isLocked = True
     module.run()
-    assert glyph.layers[-1].name == "Regular@ locked"
-    assert len(world.notifier.calls) == 1
+    assert glyph.layers[-1].name == "Sketch@ old" and len(world.notifier.calls) == 1
+
+
+@pytest.mark.parametrize("locked", [False, True])
+def test_run_when_other_at_backup_has_odd_background_name_then_it_is_ignored(
+    world: World, locked: bool
+) -> None:
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, master, _chosen = master_glyph(world, with_masks=False)
+    other, mask = Layer("Regular@ old", glyph), Layer("mask.odd", glyph)
+    mask.isLocked, other.masks[True] = locked, mask
+    glyph.layers += [other, mask]
+    module.run()
+    assert (other.name, mask.name) == ("Regular backup old", "mask.odd")
+    assert master.name == f"Regular backup {STAMP}"
+
+
+@pytest.mark.parametrize("flag", ["", "isLocked", "autoLayer"])
+def test_run_when_other_at_backup_has_background_then_renamed_or_refused(
+    world: World, flag: str
+) -> None:
+    module = load("Use Layer As Master")
+    fixed_clock(module)
+    glyph, _master, _chosen = master_glyph(world, with_masks=False)
+    other, mask = Layer("Regular@ old", glyph), Layer("mask.Regular@ old", glyph)
+    other.masks[True] = mask
+    glyph.layers += [other, mask]
+    if not flag:
+        module.run()
+        assert mask.name == "mask.Regular backup old"
+        return
+    setattr(mask, flag, True)
+    with pytest.raises(ValueError, match="background of 'Regular@ old' is locked"):
+        module.run()
+    assert other.name == "Regular@ old" and not world.notifier.calls
 
 
 def master_glyph(world: World, with_masks: bool = True) -> tuple[Glyph, Layer, Layer]:
