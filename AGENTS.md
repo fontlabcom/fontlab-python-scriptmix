@@ -81,7 +81,7 @@ Only legacy files without an FLM header use `flm = false`. Follow README for
 `title`, `summary` and `opens`. Check with Python 3.11+ via `python3 menu_layout.py`.
 Keep behaviour tests and NOTICE credits when consolidating tools.
 
-Ruff 0.14.10 reports 18 existing findings in tests (2026-12-23).
+Ruff 0.14.10 reports 10 existing findings in tests (2026-12-23).
 Six historical Kerning paths have lint exceptions in `pyproject.toml`. Keep the paths
 in sync with moves and removals. Export an external `UV_CACHE_DIR` as in README.
 
