@@ -7,7 +7,9 @@ rename a set of anchors or remove extras from marks. Use Overlays
 to see where the same anchor falls on a group of different glyphs.
 How: Place uses the bounds of each outline. Align can centre anchors
 or snap them to font metrics. Optical alignment uses the preview
-master only. Clean-up checks every master, so review the whole list.
+master only. Align can also round coordinates to a grid. Rename & delete
+can remove anchors by name. Clean-up opens the duplicate finder across
+masters. In Overlays, open live rings to mark coincident anchors as you draw.
 Use: Select glyphs, choose a master and pick the task you need.
 For example, compare the top anchors on your lowercase letters
 before centring the ones that sit too far to one side. Preview the

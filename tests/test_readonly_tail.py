@@ -289,6 +289,8 @@ def unreferenced(studio_host, monkeypatch):  # noqa: F811
         select=lambda names, package_id: selected.extend(names) or names,
     )
     tab = UnreferencedTab(studio)
+    shell.tabs.addTab(tab.widget, "Unreferenced")
+    shell.tabs.setCurrentWidget(tab.widget)
     studio.reload()
     return NS(
         tab=tab, package=package, selected=selected, features=features, host=studio_host

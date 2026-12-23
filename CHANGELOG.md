@@ -2,6 +2,19 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T14rm2 — Anchors, components, guides and backgrounds
+
+- Consolidated 35 commands into ten tools, leaving 74 scripts in 14 categories.
+  The [lookup table](src_docs/md/moved.md) now lists 102 former commands.
+  The [review](WORK.md#issue-280-t14rm2--2026-12-23) records exceptions,
+  test migrations and recommendations for overlapping tools.
+- Start From Scratch previews whole-font background removal for master
+  layers or all foreground layers when Backgrounds is the only item ticked.
+  Both scopes use the shared App writer and one history batch.
+- Preserved credits, regenerated the site and checked all source hashes.
+  Against App `46c71bf`, 4,308 runtime tests and 61 documentation checks
+  passed. Four runtime checks skipped. Native verification remains open.
+
 ## 2026-12-23 — Issue 280 T14b — Merged menu tools
 
 - Moved 67 standalone entries into 13 existing tools. The menu now has

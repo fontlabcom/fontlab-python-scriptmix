@@ -1,6 +1,5 @@
 # Reports
 
-- [Bracket Layers and Components](bracket-layers-and-components.md)
 - [Empty Glyphs](empty-glyphs.md)
 - [Font Audit](font-audit.md)
 - [Font Revision Comparison](font-revision-comparison.md)

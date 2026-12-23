@@ -1,6 +1,6 @@
 # this_file: tests/test_issue122_S4.py
 # SPDX-License-Identifier: Apache-2.0
-"""Seven Components scripts on owned FontLab/Qt fakes.
+"""Components scripts and Mark Attachment on owned FontLab/Qt fakes.
 
 The scripts run unchanged. Only the native modules `fontlab`, `FL`,
 `PythonQt` and FontLab's data tools (`echopy.fontpr`, reached as `fly.pr`)
@@ -21,6 +21,7 @@ from typing import Any, ClassVar
 
 import pytest
 from _fgpackage_support import fg_package
+from _wp03_studio_support import studio_host  # noqa: F401
 from conftest import app_module_name, app_names_used, check_real_app_names
 
 ROOT = Path(__file__).parents[1]
@@ -28,7 +29,6 @@ ISOLATED = ("fly", "fontlabapp", "echopy")  # packages this file re-imports for 
 FOLDER = ROOT / "Scripts/Components"
 STEMS = {
     "Build From Recipes": "components_build_from_recipes",
-    "Align By Anchor": "components_align_by_anchor",
     "Decompose": "components_decompose",
     "Replace Reference": "components_replace_reference",
     "Copy Offsets Between Masters": "components_copy_offsets_between_masters",
@@ -566,6 +566,7 @@ class Shape:
 
 class Layer:
     isNull = False
+    isLocked = False
 
     def __init__(
         self, world: "World", glyph: str, master: str, advance: float, auto: bool
@@ -915,7 +916,7 @@ def retained_of(shapes: list[Any]) -> list[str]:
     return [f"{kind}-{s.id}" for s in shapes for kind in ("shape", "data", "builder")]
 
 
-# ---------------------------------------------------------------- all seven: shape
+# ---------------------------------------------------------------- menu shape
 JARGON = [
     "issue 122",
     "issue122",
@@ -1105,7 +1106,6 @@ def test_real_app_names_when_imported_from_installed_app_then_all_exist() -> Non
     assert {
         "EjectEditor",
         "MoveEditor",
-        "plain_move",
         "copy_problem",
         "Editor",
     } <= used["fly.ap.components.writer"]
@@ -1168,7 +1168,6 @@ def plan_for(name: str, ns: dict, world: World, glyph: str = "Aacute") -> Any:
     """The work list that each writer plans for the accented fixture (Light only)."""
     shapes = world.layer(glyph).shapes
     edits = {
-        "Align By Anchor": [(shapes[1].id, (150.0, 200.0))],
         "Copy Offsets Between Masters": [(shapes[1].id, (12.0, 12.0))],
         "Decompose": [shapes[0].id],
         "Nested Finder": [shapes[0].id],
@@ -1180,7 +1179,6 @@ def plan_for(name: str, ns: dict, world: World, glyph: str = "Aacute") -> Any:
 
 def editor_for(name: str, ns: dict, world: World) -> Any:
     panel_class = {
-        "Align By Anchor": "MoveEditor",
         "Copy Offsets Between Masters": "MoveEditor",
         "Decompose": "EjectEditor",
         "Nested Finder": "EjectEditor",
@@ -1289,7 +1287,7 @@ def test_panel_when_glyph_updates_are_queued_then_discloses_and_never_clears_the
     assert bool(world.history()) == bool(panel.last_result["edits"])
     assert (
         panel.last_result["pending_updates"] == (41,)
-        and "8537" in panel.status.text
+        and "modification dates of 1 other glyph" in panel.status.text
         and panel.last_result["pending_note"] in panel.status.text
     )
 
@@ -1332,17 +1330,18 @@ def test_align_changes_when_anchors_differ_then_mark_lands_on_base_anchor(
     world: World,
 ) -> None:
     accented(world)
-    ns = load("Align By Anchor")
-    rows = ns["align_changes"](world.package, world.layer("Aacute"), "Light", None)
+    from fontlabapp.studios.mark_attachment import align
+
+    rows = align.align_changes(world.package, world.layer("Aacute"), "Light", None)
     # base (0, 0) + top (250, 700) - _top (100, 500) = (150, 200)
     assert [(r.name, r.old, r.new) for r in rows] == [
         ("acute @ top", "10, 10", "150, 200")
     ]
-    bold = ns["align_changes"](
+    bold = align.align_changes(
         world.package, world.layer("Aacute", "Bold"), "Bold", "top"
     )
     assert bold[0].new == "160, 220"
-    assert ns["families"](world.package, [world.glyphs["Aacute"]], "Light") == ["top"]
+    assert align.families(world.package, [world.glyphs["Aacute"]], "Light") == ["top"]
 
 
 def test_align_changes_when_half_unit_then_rounds_half_up_and_keeps_scaled(
@@ -1352,36 +1351,64 @@ def test_align_changes_when_half_unit_then_rounds_half_up_and_keeps_scaled(
     world.layer("A").anchors[0] = NS(
         name="top", point=NS(x=lambda: 250.5, y=lambda: 700)
     )
-    ns = load("Align By Anchor")
-    rows = ns["align_changes"](world.package, world.layer("Aacute"), "Light", None)
+    from fontlabapp.studios.mark_attachment import align
+
+    rows = align.align_changes(world.package, world.layer("Aacute"), "Light", None)
     assert rows[0].new == "151, 200", "150.5 rounds half up"
     world.layer("Aacute").shapes[1]._transform = Transform(1.2, 0, 0, 1, 10, 10)
-    rows = ns["align_changes"](world.package, world.layer("Aacute"), "Light", None)
+    rows = align.align_changes(world.package, world.layer("Aacute"), "Light", None)
     assert rows[0].new == "scaled or slanted, kept" and rows[0].edit is None
-    rows = ns["align_changes"](world.package, world.layer("Aacute"), "Light", "bottom")
+    rows = align.align_changes(world.package, world.layer("Aacute"), "Light", "bottom")
     assert rows[0].new == "no matching anchors"
 
 
+@pytest.mark.parametrize("stale", [False, True])
 def test_align_panel_when_applied_then_moves_offset_only_in_one_step(
     world: World,
+    studio_host,  # noqa: F811
+    stale: bool,
 ) -> None:
+    from fontlabapp import fontui
+    from fontlabapp.studios._kerning import Tool
+    from fontlabapp.studios.mark_attachment.align import AlignPanel
+
     glyph = accented(world)
     mark = world.layer("Aacute").shapes[1]
     mark.shapeData.note = "keep me"
-    panel, _ = panel_of("Align By Anchor")
-    assert texts(panel) == [["Aacute · Light", "acute @ top", "10, 10", "150, 200"]]
-    qt = sys.modules["PythonQt"].QtCore.Qt
-    assert panel.table.cells[0, 3].alignment == qt.AlignRight | qt.AlignVCenter
-    assert panel.apply_button.enabled
-    press(panel)
-    assert panel.status.text == "Moved 1 component on 1 layer", panel.status.text
+    shell = fontui.app_shell(
+        "Mark Attachment", "tmetrics", package=lambda: world.package
+    )
+    studio_host.qt.owned.append(shell)
+    tool = Tool(shell, "Mark Attachment")
+    tool.selected_names = lambda: list(world.selected)
+    panel = AlignPanel(tool)
+    tool.reload()
+    assert panel.dry.rows == [
+        ("Aacute", "Light", ("acute @ top", "10, 10", "150, 200"))
+    ]
+    assert panel.apply_button.isEnabled()
+    if stale:
+        world.package.id = 8
+        assert not panel.apply() and not world.history()
+        assert "font changed" in tool.status
+        return
+    world.pending.append(41)
+    assert panel.apply(), tool.status
+    assert "Moved 1 component on 1 layer" in tool.status
+    assert "modification dates of 1 other glyph" in tool.status and world.pending == [
+        41
+    ]
     after = world.layer("Aacute").shapes[1]
     assert after is mark, "the original shape is edited in place, not copied"
     assert (after.transform.dx(), after.transform.dy()) == (150, 200)
     assert after.shapeData.note == "keep me"
-    one_step(world, "Align Components by Anchor", ["Aacute/Light"], [glyph.name])
-    assert texts(panel)[0][-1] == "Skipped"
-    assert panel.table.cells[0, 3].toolTip() == "in place"
+    one_step(
+        world,
+        "Mark Attachment: align components Aacute",
+        ["Aacute/Light"],
+        [glyph.name],
+    )
+    assert panel.dry.rows[0][-1][-1] == "in place"
 
 
 # ---------------------------------------------------------------- Copy Offsets
@@ -1460,6 +1487,20 @@ def test_decompose_panel_when_applied_then_parts_replace_component_in_place(
     one_step(world, "Decompose Components", ["Aacute/Light"], ["Aacute"],
              retained_of(removed))  # fmt: skip
     assert world.layer("A").shapes[0].contours[0].nodes()[1].nodeState == SMOOTH
+
+
+def test_decompose_when_one_glyph_exceeds_preview_then_one_history_step(
+    world: World,
+) -> None:
+    """A single composite cannot be split into smaller glyph selections."""
+    accented(world, select=False)
+    world.glyph("Many", shapes={"Light": [("c", "A", i, 0) for i in range(501)]})
+    panel, _ = panel_of("Decompose")
+    assert panel.apply_button.enabled and "501 component changes" in panel.status.text
+    press(panel)
+    assert panel.last_result["edits"] == 501 and len(world.notifications()) == 1
+    shapes = world.layer("Many").shapes
+    assert len(shapes) == 501 and not any(shape.isComponent for shape in shapes)
 
 
 def test_decompose_when_base_is_composite_then_one_level_and_says_press_again(
@@ -1895,6 +1936,6 @@ def test_build_panel_when_updates_are_queued_then_builds_and_discloses(
     assert world.calls and world.pending == [3]
     assert (
         panel.last_result["pending_updates"] == (3,)
-        and "8537" in panel.status.text
+        and "modification dates of 1 other glyph" in panel.status.text
         and panel.last_result["pending_note"] in panel.status.text
     )

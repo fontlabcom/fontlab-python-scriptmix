@@ -215,7 +215,7 @@ def test_failed_preview_and_stale_font_refuse_apply(load, title):
         target = module.route_host
         target.package, _ = metric_package()
         if title == TITLES[5]:
-            tool.glyph_records = lambda package: []
+            tool.glyph_records = lambda package, deadline: []
         dialog = metrics_panel(
             target,
             tool,
@@ -432,7 +432,7 @@ def test_current_master_switch_refuses_preview_apply(load, title):
 
         host = module.route_host
         host.package, _ = metric_package()
-        tool.glyph_records = lambda package: []
+        tool.glyph_records = lambda package, deadline: []
         dialog = metrics_panel(host, tool, "CalculatePanel")
         dialog.plan = [("Bold", tool.METRIC_FIELDS[3], 0, 900)]
         host.package.master = "Regular"
@@ -470,7 +470,7 @@ def test_bounds_empty_and_deadline_and_painter_containment(load):
     module, _state, _ = load
     tool = module(TITLES[5])
     package, _ = metric_package()
-    tool.glyph_records = lambda package: [("A", [65])]
+    tool.glyph_records = lambda package, deadline: [("A", [65])]
     empty = NS(isNull=False, boundingBox=NS(width=lambda: 0, height=lambda: 0))
     package.findName = lambda name: NS(findLayer=lambda master: empty)
     assert tool.scan_bounds(package) == {}

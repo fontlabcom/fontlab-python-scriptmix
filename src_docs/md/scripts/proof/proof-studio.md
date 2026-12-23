@@ -28,4 +28,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `257082e19189698eda67ed8a0b589aebeada61f5f687826533f9b68ec984400d`
 
-This source is not committed at `0eb48efba029`; no immutable link is offered.
+[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Proof/Proof%20Studio.py)

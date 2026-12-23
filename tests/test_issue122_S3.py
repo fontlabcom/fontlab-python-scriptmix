@@ -946,7 +946,7 @@ def test_apply_suffix_when_bad_input_then_value_error_before_history(
     assert (
         "(5,)" in output
         and "Queued glyph ids:" in output
-        and "8537" in output
+        and "modification dates of 1 other glyph" in output
         and "modification dates" in output
     )
 
@@ -1813,7 +1813,7 @@ def test_suffix_panel_when_apply_then_selected_glyphs_renamed_with_queued_id_dis
     assert dialog.last_result["pending_updates"] == (17,) and world.pending == [17]
     note = dialog.last_result["pending_note"]
     shown = dialog.status.setText.call_args[0][0]
-    assert "8537" in note and note in shown and shown.count("8537") == 1
+    assert "modification dates of 1 other glyph" in note and note in shown and shown.count(note) == 1
     assert world.edits(), "A queued id must allow the actual native write"
 
 
@@ -1830,7 +1830,7 @@ def test_rename_panel_when_find_replace_then_preview_and_apply_with_queued_id_di
     assert dialog.last_result["pending_updates"] == (17,) and world.pending == [17]
     note = dialog.last_result["pending_note"]
     shown = dialog.status.setText.call_args[0][0]
-    assert "8537" in note and note in shown and shown.count("8537") == 1
+    assert "modification dates of 1 other glyph" in note and note in shown and shown.count(note) == 1
     assert world.edits(), "A queued id must allow the actual native write"
 
 
@@ -1847,7 +1847,7 @@ def test_glyph_tags_panel_when_add_pressed_then_tag_written_and_reloaded_with_qu
     assert dialog.last_result["pending_updates"] == (17,) and world.pending == [17]
     note = dialog.last_result["pending_note"]
     shown = dialog.status.setText.call_args[0][0]
-    assert "8537" in note and note in shown and shown.count("8537") == 1
+    assert "modification dates of 1 other glyph" in note and note in shown and shown.count(note) == 1
     assert world.edits(), "A queued id must allow the actual native write"
 
 
@@ -1864,7 +1864,7 @@ def test_batch_notes_panel_when_apply_then_notes_written_with_queued_id_disclose
     assert dialog.last_result["pending_updates"] == (17,) and world.pending == [17]
     note = dialog.last_result["pending_note"]
     shown = dialog.status.setText.call_args[0][0]
-    assert "8537" in note and note in shown and shown.count("8537") == 1
+    assert "modification dates of 1 other glyph" in note and note in shown and shown.count(note) == 1
     assert world.edits(), "A queued id must allow the actual native write"
 
 
@@ -1879,5 +1879,5 @@ def test_unicode_panel_when_assign_then_selected_glyphs_encoded_with_queued_id_d
     assert dialog.last_result["pending_updates"] == (17,) and world.pending == [17]
     note = dialog.last_result["pending_note"]
     shown = dialog.status.setText.call_args[0][0]
-    assert "8537" in note and note in shown and shown.count("8537") == 1
+    assert "modification dates of 1 other glyph" in note and note in shown and shown.count(note) == 1
     assert world.edits(), "A queued id must allow the actual native write"

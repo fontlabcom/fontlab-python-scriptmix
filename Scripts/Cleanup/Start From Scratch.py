@@ -7,6 +7,9 @@ non-master layers, or clear metric expressions and set widths to 600 units.
 How: Choose glyphs, masters and layers. Tick only what you want to clear.
 Marks affect whole glyphs. Kerning classes change in every master.
 Use: Press Preview, check the counts, then confirm what to clear.
+For a table of whole backgrounds, choose Whole font and All masters,
+tick only Backgrounds and choose Master layers or All foreground layers.
+The latter includes unassociated layers. Preview lists protected skips.
 Edit > Undo reverses this cleanup in one step. Setup: App>=1.2.44 via Fly.
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
@@ -403,6 +406,8 @@ def panel_type() -> type:
                     self, widget.toggled, lambda *a: self.invalidate()
                 )
             box.addLayout(grid)
+            self.table = None
+            self.box = box
             self.status = gui.QLabel()
             set_help(
                 self.status,
@@ -449,6 +454,10 @@ def panel_type() -> type:
 
         def invalidate(self) -> None:
             self.preview_key = None
+            self.backgrounds = None
+            if self.table is not None:
+                self.table.hide()
+                self.table.setRowCount(0)
             self.clear_button.setEnabled(False)
             self.clear_button.setText("Clear ticked items")
             set_help(
@@ -485,8 +494,44 @@ def panel_type() -> type:
                 )
             return package, jobs, options
 
+        def background_scope(self) -> bool:
+            return bool(
+                value(self.glyph_choice, "currentIndex")
+                and value(self.master_choice, "currentIndex")
+                and {k for k, w in self.switches.items() if w.isChecked()} == {"backgrounds"}
+            )
+
+        def inspect_backgrounds(self) -> None:
+            """Use App's complete mapping, including unassociated layers and shared masks."""
+            from types import SimpleNamespace
+
+            from fly.ap.masters.background.clear.controls import render
+            from fly.ap.masters.background.clear.native import Backend
+
+            if self.package_id is None or scripting.current_package(self.package_id) is None:
+                raise ValueError("Open the original font and run this tool again.")
+            if self.table is None:
+                self.table = gui.QTableWidget(0, 4)
+                self.table.setHorizontalHeaderLabels(["Glyph", "Layer", "Background", "Action"])
+                self.table.setEditTriggers(gui.QAbstractItemView.NoEditTriggers)
+                set_help(self.table, "Backgrounds", "Each row removes the entire background.")
+                self.box.insertWidget(2, self.table)
+            backend = Backend()
+            self.backgrounds = SimpleNamespace(
+                backend=backend, facts=backend.capture(), table=self.table,
+                masters=not value(self.layer_choice, "currentIndex"),
+                apply_button=self.clear_button, status=self.status,
+            )
+            render(self.backgrounds, gui)
+            self.table.show()
+            self.clear_button.setText("Clear backgrounds")
+
         def inspect_scope(self) -> None:
+            self.invalidate()
             try:
+                if self.background_scope():
+                    self.inspect_backgrounds()
+                    return
                 package, jobs, options = self.plan()
                 self.preview_key = fingerprint(package, jobs, options)
                 labels, counts = summary(jobs, options)
@@ -501,15 +546,47 @@ def panel_type() -> type:
                 )
                 self.clear_button.setEnabled(True)
                 self.status.setText(f"{counts}.")
-            except (ValueError, RuntimeError, TimeoutError) as error:
+            except Exception as error:  # noqa: BLE001 - discard partial native previews
                 self.invalidate()
                 self.status.setText(str(error))
+
+        def confirm(self, message: str) -> bool:
+            from fly.ap.qt.dialogs import run_standard_message_box
+
+            return run_standard_message_box(
+                qt, self, TITLE, message, "Question",
+                gui.QMessageBox.StandardButtons(gui.QMessageBox.Yes | gui.QMessageBox.No),
+                gui.QMessageBox.No,
+            ) == gui.QMessageBox.Yes
+
+        def clear_backgrounds(self, disclosure: dict[str, Any]) -> None:
+            preview = self.backgrounds
+            package = scripting.current_package(self.package_id)
+            if package is None or preview is None or preview.facts is None:
+                raise ValueError("Check the original font and press Preview again.")
+            if not self.confirm(f'Clear entire backgrounds in "{package.name}"?\n{value(self.status, "text")}'):
+                return
+            if (self.backgrounds is not preview or not self.background_scope()
+                    or preview.masters == bool(value(self.layer_choice, "currentIndex"))):
+                raise ValueError("The scope changed. Press Preview again.")
+            self.invalidate()
+            result = preview.backend.apply(preview.facts, preview.masters, disclosure=disclosure)
+            from fly.ap.core.edit_guards import append_note
+            from fly.ap.masters.layers.writer import plural
+
+            count = plural(result["backgrounds"], "background")
+            layers = plural(result["layers"], "layer")
+            note = f"Removed {count} from {layers}. " + result.get("skip_note", "")
+            self.status.setText(append_note(note.strip(), disclosure))
 
         def execute(self) -> None:
             import fly.ap.core.edit_guards as result_guards
 
             disclosure = {"pending_updates": (), "pending_note": ""}
             try:
+                if self.backgrounds is not None or self.background_scope():
+                    self.clear_backgrounds(disclosure)
+                    return
                 package, jobs, options = self.plan()
                 if (
                     self.preview_key is None
@@ -519,21 +596,7 @@ def panel_type() -> type:
                         "The selection or data changed. Press Preview again."
                     )
                 labels, counts = summary(jobs, options)
-                message = f'Clear {labels} in "{package.name}"?\n{counts}.'
-                from fly.ap.qt.dialogs import run_standard_message_box
-
-                answer = run_standard_message_box(
-                    qt,
-                    self,
-                    TITLE,
-                    message,
-                    "Question",
-                    gui.QMessageBox.StandardButtons(
-                        gui.QMessageBox.Yes | gui.QMessageBox.No
-                    ),
-                    gui.QMessageBox.No,
-                )
-                if answer != gui.QMessageBox.Yes:
+                if not self.confirm(f'Clear {labels} in "{package.name}"?\n{counts}.'):
                     return
                 package, jobs, options = self.plan()
                 if fingerprint(package, jobs, options) != self.preview_key:

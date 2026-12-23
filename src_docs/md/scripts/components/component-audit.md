@@ -10,7 +10,9 @@ Component Audit: a map of the parts your composites depend on.
 What: Find every use of a base glyph, look for missing bases and spot
 components that contain other components. Check bracket layers too.
 How: Composites shows how glyphs are assembled. Where used follows a
-base in the other direction, to the glyphs that depend on it. Reading
+base in the other direction, to the glyphs that depend on it. In Composites,
+copy the filtered rows as CSV or open the component graph. In Brackets,
+read the report or open a proof of the affected glyphs. Reading
 the reports and inspecting a glyph in the preview leave the font alone.
 Use: Before replacing an accent, look it up in Where used and review
 the affected letters. Check Missing bases for broken references.
@@ -24,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `23e4e99749088ac95c9e7e92a27708ae2b8cfd032944a6d42c2b87850f8c3926`
+SHA256: `c05b10d0327fbc5b3b81f0342f37cc8021f31458e9da47448dd75c4133fdf8c6`
 
-[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Components/Component%20Audit.py)
+This source is not committed at `25c95eadea8e`; no immutable link is offered.

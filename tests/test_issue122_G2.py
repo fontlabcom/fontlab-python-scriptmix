@@ -7,6 +7,7 @@ Host-free checks do not establish FontLab Undo/Redo or saved-font behaviour.
 """
 
 import ast
+import importlib
 import inspect
 import itertools
 import math
@@ -20,9 +21,15 @@ from typing import Any, ClassVar
 import pytest
 from _embedded_masks import embed
 from _figure_settings_support import settings_factory
-from _wp05_outline_routes import route_path
 from _message_box_support import assert_owned_message, message_box_type
-from conftest import app_names_used, check_real_app_names, menu_bytes
+from _wp03_studio_support import studio_host  # noqa: F401
+from _wp05_outline_routes import route_path
+from conftest import (
+    app_names_used,
+    check_real_app_names,
+    menu_bytes,
+    resolve_app_sources,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 PATHS = [
@@ -34,6 +41,11 @@ PATHS = [
     "Contours/Simplify Selected Nodes.py",
     "Cleanup/Delete Stickers.py",
 ]
+STUDIOS = {
+    PATHS[2]: "derived_glyphs.unicase",
+    PATHS[3]: "derived_glyphs.default_figures",
+}
+STANDALONE = [path for path in PATHS if path not in STUDIOS]
 ISOLATED = ("fly", "fontlabapp", "echopy", "fontpr")
 IDS = itertools.count(1)
 SMOOTH = 0x30
@@ -994,7 +1006,13 @@ def contours_world(components_world: Any) -> Any:
 
 
 def current_path(relative: str) -> Path:
-    """Current callable source; consolidated contour routes live in App."""
+    """Resolve the current implementation for static checks."""
+    if relative in STUDIOS:
+        return (
+            resolve_app_sources()
+            / "studios"
+            / (STUDIOS[relative].replace(".", "/") + ".py")
+        )
     return (
         route_path(Path(relative).stem)
         if relative.startswith("Contours/")
@@ -1003,6 +1021,9 @@ def current_path(relative: str) -> Path:
 
 
 def load(relative: str) -> dict[str, Any]:
+    if relative in STUDIOS:
+        module = importlib.import_module("fontlabapp.studios." + STUDIOS[relative])
+        return vars(module)
     name = (
         "fontlabapp.fontui.outline_routes.g2_test"
         if relative.startswith("Contours/")
@@ -1072,6 +1093,7 @@ def components(components_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
 
     qt.QtGui.QMessageBox = message_box_type(question=question)
     qt.QtGui.QMessageBox.StandardButtons = StandardButtons
+    w.qt = qt
     import fly.ap.glyphs.catalog.model as catalog
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402
 
@@ -1108,6 +1130,51 @@ def components(components_world: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
     return w
 
 
+@pytest.fixture
+def derived(components, studio_host, monkeypatch):  # noqa: F811
+    """Exercise App's real tabs and table against G2's font and question box."""
+    from fontlabapp.studios._kerning import Tool
+    from fontlabapp.studios.derived_glyphs import _shared, default_figures, unicase
+
+    monkeypatch.setattr(_shared, "Qt", components.qt)
+
+    def open_panel(relative=PATHS[3], settings=None, *, bind=False):
+        store = (
+            settings
+            if settings is not None
+            else components.qt.QtCore.QSettings("FontLab", "ScriptDefaultFigures")
+        )
+        monkeypatch.setattr(default_figures, "settings", lambda: store)
+        shell = studio_host.qt.modules.appshell.AppShell(
+            "Derived Glyphs",
+            package=lambda: None if components.no_font else components.package,
+        )
+        studio_host.qt.owned.append(shell)
+        tool = Tool(shell, "Derived Glyphs")
+        tool.reload()
+        kind = (
+            unicase.UnicasePanel
+            if relative == PATHS[2]
+            else default_figures.DefaultFiguresPanel
+        )
+        panel = kind(tool)
+        if bind:
+            from fontlabapp.studios.derived_glyphs import outline
+
+            outline.bind(
+                shell,
+                tool,
+                panel,
+                "Unicase" if relative == PATHS[2] else "Default figures",
+            )
+        else:
+            shell.tabs.addTab(panel.widget, panel.ACTION)
+            panel.refresh()
+        return panel
+
+    return open_panel
+
+
 def add_glyph(w: Any, name: str, code: int | None = None) -> Any:
     glyph = w.glyph(name, select=False)
     glyph.isNull = False
@@ -1142,7 +1209,7 @@ def prototype(w: Any, base: str = "a") -> Any:
     return shape
 
 
-@pytest.mark.parametrize("relative", PATHS)
+@pytest.mark.parametrize("relative", STANDALONE)
 def test_headers_public_words_and_annotations(relative: str) -> None:
     source = menu_bytes(ROOT, "Scripts/" + relative).decode()
     tree = ast.parse(source, feature_version=(3, 11))
@@ -1163,7 +1230,9 @@ def test_headers_public_words_and_annotations(relative: str) -> None:
 
 def test_real_app_imports() -> None:
     """Check the real Fly aliases against the App installed by the gate."""
-    check_real_app_names(app_names_used([ROOT / "Scripts" / name for name in PATHS]))
+    check_real_app_names(
+        app_names_used([ROOT / "Scripts" / name for name in STANDALONE])
+    )
 
 
 @pytest.mark.parametrize("selected", [False, True])
@@ -1279,15 +1348,16 @@ def test_unicase_uses_unicode_instead_of_name_guess(components: Any) -> None:
     assert load(PATHS[2])["mappings"](w.package) == [("customUpper", "customLower")]
 
 
-@pytest.mark.parametrize("relative", [PATHS[2]])
-def test_group_membership_copies_both_sides(components: Any, relative: str) -> None:
+def test_group_membership_copies_both_sides(components: Any) -> None:
+    from fontlabapp.studios.derived_glyphs import _component_sets
+
     w = components
     w.groups["Light"] = {
         "base": (["a", "b"], "KernLeft"),
         "target": (["A", "B"], "KernRight"),
         "fea": (["A"], "FeaClass"),
     }
-    planned = load(relative)["group_plan"](w.package, [("A", "a")])
+    planned = _component_sets.group_plan(w.package, [("A", "a")])
     assert planned["Light"] == {
         "base": (["a", "b", "A"], "KernLeft"),
         "target": (["B"], "KernRight"),
@@ -1295,18 +1365,18 @@ def test_group_membership_copies_both_sides(components: Any, relative: str) -> N
     assert w.groups["Light"]["target"][0] == ["A", "B"], "preview must not write"
 
 
-@pytest.mark.parametrize("relative", [PATHS[2]])
-def test_component_preflight_cycles_and_autos(components: Any, relative: str) -> None:
+def test_component_preflight_cycles_and_autos(components: Any) -> None:
+    from fontlabapp.studios.derived_glyphs import _component_sets
+
     w = components
     a, upper = add_glyph(w, "a"), add_glyph(w, "A")
-    ns = load(relative)
     a.layers[0].add(Shape(w, "A"))
     with pytest.raises(ValueError, match="circular"):
-        ns["prepare"](w.package, [("A", "a")])
+        _component_sets.prepare(w.package, [("A", "a")])
     a.layers[0].shapes.clear()
     upper.layers[0].autoLayer = True
     with pytest.raises(ValueError, match="auto"):
-        ns["prepare"](w.package, [("A", "a")])
+        _component_sets.prepare(w.package, [("A", "a")])
     assert w.notifications() == []
 
 
@@ -1353,7 +1423,7 @@ def test_pending_updates_allow_component_write(
     assert (
         "(5,)" in output
         and "Queued glyph ids:" in output
-        and "8537" in output
+        and "1 other glyph" in output
         and "modification dates" in output
     )
 
@@ -1401,7 +1471,7 @@ def test_reset_refusals_before_history(components: Any, failure: str, capsys) ->
         assert (
             "(7,)" in output
             and "Queued glyph ids:" in output
-            and "8537" in output
+            and "1 other glyph" in output
             and "modification dates" in output
         )
         return
@@ -1427,8 +1497,15 @@ def test_reset_partial_failure_has_undo_hint(components: Any) -> None:
 
 @pytest.mark.parametrize("relative", PATHS[:1] + PATHS[2:4])
 def test_custom_panel_lifetime_and_native_members(
-    components: Any, relative: str
+    components: Any, relative: str, request
 ) -> None:
+    if relative in STUDIOS:
+        panel = request.getfixturevalue("derived")(relative)
+        shell = panel.tool.shell
+        assert shell.connections
+        shell.close()
+        assert shell.closed and panel.grid.closed and not shell.connections
+        return
     ns = load(relative)
     window = ns["panel_type"]()()
     assert window._connections
@@ -1673,15 +1750,20 @@ def test_outline_apply_uses_real_history_one_notification(
 
 
 @pytest.mark.parametrize("relative", PATHS[:1] + PATHS[2:4])
-def test_no_font_panel_refuses_cleanly(components: Any, relative: str) -> None:
+def test_no_font_panel_refuses_cleanly(components: Any, relative: str, request) -> None:
     components.no_font = True
+    if relative in STUDIOS:
+        panel = request.getfixturevalue("derived")(relative)
+        assert not panel.apply_button.isEnabled() and "font" in panel.subtitle.text().lower()
+        assert not components.notifications()
+        return
     window = load(relative)["panel_type"]()()
-    (window.apply if relative in PATHS[2:4] else window.execute)()
+    window.execute()
     assert "font" in window.status.text.lower()
     assert not components.notifications()
 
 
-@pytest.mark.parametrize("relative", PATHS)
+@pytest.mark.parametrize("relative", STANDALONE)
 @pytest.mark.parametrize("error_type", [ValueError, RuntimeError, TimeoutError])
 def test_main_reports_startup_failure(
     components: Any,
@@ -1709,13 +1791,12 @@ def test_main_reports_startup_failure(
     assert not components.notifications()
 
 
-@pytest.mark.parametrize("relative", [PATHS[2]])
 @pytest.mark.parametrize(
     "problem", ["missing", "locked", "base-auto", "empty", "masters"]
 )
-def test_prepare_additional_refusals(
-    components: Any, relative: str, problem: str
-) -> None:
+def test_prepare_additional_refusals(components: Any, problem: str) -> None:
+    from fontlabapp.studios.derived_glyphs import _component_sets
+
     w = components
     lower, upper = add_glyph(w, "a"), add_glyph(w, "A")
     pairs = [("A", "a")]
@@ -1732,7 +1813,7 @@ def test_prepare_additional_refusals(
     else:
         w.package.masters = []
     with pytest.raises(ValueError):
-        load(relative)["prepare"](w.package, pairs)
+        _component_sets.prepare(w.package, pairs)
     assert not w.notifications()
 
 
@@ -1945,7 +2026,7 @@ def test_unicase_duplicate_unicode_keeps_first_name(components: Any) -> None:
 
 @pytest.mark.parametrize("answer", [0, 16, -1])
 def test_unicase_preview_confirmation_and_race(
-    components: Any, monkeypatch: pytest.MonkeyPatch, answer: int
+    components: Any, derived, monkeypatch: pytest.MonkeyPatch, answer: int
 ) -> None:
     w = components
     add_glyph(w, "a", 0x61)
@@ -1954,23 +2035,23 @@ def test_unicase_preview_confirmation_and_race(
     ns = load(PATHS[2])
     calls = []
     monkeypatch.setitem(
-        ns["panel_type"].__globals__,
+        ns,
         "apply_pairs",
         lambda *a, **kw: calls.append(a) or 2,
     )
-    panel = ns["panel_type"]()()
-    assert not panel.apply_button.enabled
+    panel = derived(PATHS[2])
+    assert not panel.apply_button.isEnabled()
     panel.apply()
     assert not calls and not w.questions
     panel.preview()
     w.answers.append(answer)
     panel.apply()
-    assert_owned_message(sys.modules["PythonQt"].QtGui.QMessageBox)
+    assert_owned_message(w.qt.QtGui.QMessageBox)
     assert not calls and w.questions[-1][-1] == 0
     assert "owned font" in w.questions[-1][2] and "1 glyphs" in w.questions[-1][2]
     w.answers.append(1)
     panel.apply()
-    assert len(calls) == 1 and not panel.apply_button.enabled
+    assert len(calls) == 1 and not panel.apply_button.isEnabled()
     panel.preview()
 
     def race(*args: Any) -> int:
@@ -1978,13 +2059,13 @@ def test_unicase_preview_confirmation_and_race(
         add_glyph(w, "B", 0x42)
         return 1
 
-    sys.modules["PythonQt"].QtGui.QMessageBox.question = race
+    w.qt.QtGui.QMessageBox.question = race
     panel.apply()
-    assert len(calls) == 1 and "changed" in panel.status.text.lower()
+    assert len(calls) == 1 and "changed" in panel.status.text().lower()
 
 
 def test_figure_contour_switch_defaults_off_and_preserves_anchors(
-    components: Any, monkeypatch: pytest.MonkeyPatch
+    components: Any, derived, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     w = components
     ns = load(PATHS[3])
@@ -1994,29 +2075,18 @@ def test_figure_contour_switch_defaults_off_and_preserves_anchors(
     prototype(w, "zero.lf")
     calls = []
     monkeypatch.setitem(
-        ns["panel_type"].__globals__,
-        "apply_pairs",
-        lambda *args, **kwargs: calls.append(kwargs) or 20,
+        ns, "write_components", lambda *args, **kwargs: calls.append(kwargs) or 20
     )
-    panel = ns["panel_type"]()()
+    panel = derived()
     assert not panel.replace_contours.isChecked()
-    panel.apply()
-    assert calls == [
-        {
-            "replace_contours": False,
-            "allow_rebuild": False,
-            "report": [],
-            "disclosure": {"pending_updates": (), "pending_note": ""},
-        }
-    ]
-    panel.replace_contours.setChecked(True)
-    panel.apply()
-    assert calls[-1] == {
-        "replace_contours": True,
-        "allow_rebuild": False,
-        "report": [],
-        "disclosure": {"pending_updates": (), "pending_note": ""},
-    }
+    for enabled in (False, True):
+        panel.replace_contours.setChecked(enabled)
+        assert panel.apply()
+        assert calls[-1]["replace_contours"] is enabled
+        assert not calls[-1]["clear_anchors"] and not calls[-1]["allow_rebuild"]
+        assert calls[-1]["report"] == []
+        assert calls[-1]["disclosure"] == {"pending_updates": (), "pending_note": ""}
+    assert len(calls) == 2
 
 
 @pytest.mark.parametrize("relative", PATHS[2:4])
@@ -2239,18 +2309,11 @@ def test_new_target_groups_share_one_metadata_commit_after_add(components: Any) 
     )
 
 
-def test_figure_panel_uses_exported_undo_text_for_its_plan(components: Any) -> None:
-    w = components
-    ns = load(PATHS[3])
-    for name in ns["DIGITS"]:
-        add_glyph(w, name + ".lf")
-    panel = ns["panel_type"]()()
-    assert ns["glyph_creation"].CREATE_UNDO_TEXT in panel.intro()
-    assert ns["glyph_creation"].UNDO_TEXT not in panel.intro()
-    add_glyph(w, "zero")
-    prototype(w, "zero.lf")
-    panel.refresh()
-    assert ns["glyph_creation"].UNDO_TEXT in panel.intro()
+def test_figure_panel_explains_both_undo_steps(components: Any, derived) -> None:
+    panel = derived(bind=True)
+    button = panel.tool.shell.apply_button
+    assert "Each new glyph has its own Undo step" in button.statusTip()
+    assert "existing digits and kerning classes take one more" in button.statusTip()
 
 
 @pytest.mark.parametrize("relative", PATHS[2:4])
@@ -2416,11 +2479,9 @@ def test_confirmation_native_double_rejects_int_flags(components: Any) -> None:
 def test_figures_runs_without_file_or_sibling_dependency(components: Any) -> None:
     w = components
     add_glyph(w, "a")
-    source = (ROOT / "Scripts" / PATHS[3]).read_text()
+    source = (ROOT / "Scripts/Contours/Derived Glyphs.py").read_text()
     assert "runpy" not in source and "__file__" not in source
-    namespace = {"__name__": "g2_no_file"}
-    exec(compile(source, "stdIn", "exec"), namespace)  # noqa: S102 - execute only the owned script without a filename
-    assert namespace["apply_pairs"](w.package, [("new", "a")]) == 2
+    assert load(PATHS[3])["apply_pairs"](w.package, [("new", "a")]) == 2
 
 
 @pytest.mark.parametrize(
@@ -2462,7 +2523,7 @@ def test_new_auto_base_after_creation_is_not_declared_in_outline_commit(
 
 
 def test_figure_panel_preserves_consented_rebuild_report_for_user(
-    components: Any,
+    components: Any, derived,
 ) -> None:
     w = components
     ns = load(PATHS[3])
@@ -2473,11 +2534,11 @@ def test_figure_panel_preserves_consented_rebuild_report_for_user(
     auto.layers[0].autoLayer = True
     prototype(w, "zero.lf")
     w.after_create = lambda glyph: setattr(auto.layers[0], "advanceWidth", 777)
-    panel = ns["panel_type"]()()
+    panel = derived()
     panel.consent.setChecked(True)
     panel.apply()
-    assert "new glyphs that exist now: one" in panel.status.text
-    assert "Auto glyph onehalf · Light changed after the write" in panel.status.text
+    assert "new glyphs that exist now: one" in panel.status.text()
+    assert "Auto glyph onehalf · Light changed after the write" in panel.status.text()
     assert len(w.notifications()) == 1
     assert (
         w.package.findName("zero").layers[0].shapes[0].shapeData.componentGlyph
@@ -2502,7 +2563,7 @@ def test_selected_sticker_delete_does_not_require_whole_font_confirmation(
 
 @pytest.mark.parametrize("relative", PATHS[2:4])
 def test_component_panel_with_queued_id_writes_and_shows_one_note(
-    components: Any, relative: str
+    components: Any, relative: str, derived
 ) -> None:
     w = components
     if relative == PATHS[2]:
@@ -2514,21 +2575,21 @@ def test_component_panel_with_queued_id_writes_and_shows_one_note(
             add_glyph(w, digit)
             add_glyph(w, digit + ".lf")
         prototype(w, "zero.lf")
-    ns = load(relative)
-    panel = ns["panel_type"]()()
+    panel = derived(relative)
     w.pending = [5]
     if relative == PATHS[2]:
         panel.preview()
         w.answers.append(1)
-    panel.apply()
-    assert w.notifications() and w.pending == [5], panel.status.text
-    assert panel.last_result["pending_updates"] == (5,)
-    note = panel.last_result["pending_note"]
-    assert "8537" in note and note in panel.status.text
-    assert panel.status.text.count("8537") == 1, "The note must appear once per result"
+    assert panel.apply(), panel.status.text()
+    assert w.notifications() and w.pending == [5]
+    note = "FontLab may also update the modification dates of 1 other glyph."
+    assert panel.status.text().count(note) == 1
+    if relative == PATHS[2]:
+        assert panel.last_result["pending_updates"] == (5,)
+        assert panel.last_result["pending_note"] == note
 
 
-@pytest.mark.parametrize("relative", PATHS)
+@pytest.mark.parametrize("relative", STANDALONE)
 @pytest.mark.parametrize("stage", ["setWindowFlags", "exec", "clickedButton"])
 def test_warning_failure_deletes_box_without_font_edit(
     components: Any, monkeypatch: pytest.MonkeyPatch, relative: str, stage: str
@@ -2647,3 +2708,61 @@ def test_migrated_simplify_direct_module_entry_opens_retained_panel(
         "fontlabapp.fontui.outline_routes.simplify_selected_nodes", run_name="__main__"
     )
     assert opened == [(namespace["SimplifyPanel"], "contours_simplify_selected_nodes")]
+
+
+@pytest.mark.parametrize("master_only", [True, False])
+def test_reset_whole_font_backgrounds_preview_confirm_and_batch(
+    components, monkeypatch, master_only
+):
+    from fly.ap.masters.background.clear import model, native
+    from fly.ap.qt import dialogs
+    from PySide6 import QtCore, QtWidgets
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    qt = sys.modules["PythonQt"]
+    qt.QtCore, qt.QtGui = QtCore, QtWidgets
+    rows = tuple(
+        model.Layer(1, "A", i, name, i == 1, False, False, False, None, embedded=True)
+        for i, name in enumerate(("Regular", "unassociated"), 1)
+    )
+    facts = model.Snapshot((1,), ("Regular",), rows, ())
+    calls = []
+    monkeypatch.setattr(native.Backend, "capture", lambda self: facts)
+
+    def apply(self, source, masters, *, disclosure):
+        calls.append((source, masters))
+        return {"backgrounds": len(model.plan(source, masters)), "layers": 1}
+
+    monkeypatch.setattr(native.Backend, "apply", apply)
+    answers = iter([QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.Yes])
+    monkeypatch.setattr(dialogs, "run_standard_message_box", lambda *a: next(answers))
+    panel = load(PATHS[0])["panel_type"]()()
+    try:
+        panel.glyph_choice.setCurrentIndex(1)
+        panel.master_choice.setCurrentIndex(1)
+        panel.layer_choice.setCurrentIndex(int(not master_only))
+        panel.switches["backgrounds"].setChecked(True)
+        panel.inspect_scope()
+        assert panel.table.rowCount() == (1 if master_only else 2)
+        assert panel.clear_button.isEnabled()
+        panel.execute()
+        assert not calls
+        panel.execute()
+        assert calls == [(facts, master_only)]
+        assert not components.notifications()
+        assert not panel.clear_button.isEnabled() and panel.table.isHidden()
+        count = "1 background" if master_only else "2 backgrounds"
+        assert panel.status.text() == f"Removed {count} from 1 layer."
+
+        def change_scope(*args):
+            panel.switches["marks"].setChecked(True)
+            return QtWidgets.QMessageBox.Yes
+
+        monkeypatch.setattr(dialogs, "run_standard_message_box", change_scope)
+        panel.inspect_scope()
+        panel.execute()
+        assert calls == [(facts, master_only)] and "scope changed" in panel.status.text()
+        assert not panel.clear_button.isEnabled() and panel.table.isHidden()
+    finally:
+        panel.close()
+        app.processEvents()

@@ -4,28 +4,31 @@ this_file: src_docs/md/background-cleaning.md
 
 # Clear Backgrounds Across a Font
 
-Open **Cleanup > Clear All Layer Backgrounds** to scan every glyph and every
-physical foreground layer in the current font. **Clear Master Backgrounds**
-includes only declared master layers, including non-interpolating masters.
-Auxiliary layers with interpolatable names are not treated as declared masters.
+Open **Cleanup > Start From Scratch**. Choose **Whole font** and **All masters**,
+then tick **Backgrounds** alone. Choose the scope before pressing **Preview**.
 
-The table follows original glyph and layer order. **Clear backgrounds** removes
-the entire original background object, including outlines, anchors, guidelines,
-images and stored properties. It does not rebuild a partial copy or clear only
-contours. **Refresh** rereads the original font. Closing the window cancels
-future actions; it cannot reverse an already applied edit.
+- **All foreground layers** replaces Clear All Layer Backgrounds. It includes
+  layers without a master association.
+- **Master layers** replaces Clear Master Backgrounds. It includes declared
+  masters even when they do not interpolate. It excludes auxiliary layers.
 
-One native mask can be shared by several foreground layers. The all-layer tool
-removes it once. The master-only tool refuses a mask shared with an excluded
-auxiliary layer. Unmapped masks and ambiguous identities refuse before history;
-no layer is silently omitted. Automatic layers/dependants and pending native
-updates also prevent writing because their complete history preservation has
-not been qualified. Switching fonts invalidates the original tool.
+The table follows glyph and layer order. Review the rows and skipped layers.
+Click **Clear backgrounds** and confirm to remove entire background objects,
+including outlines, anchors, guidelines, images and stored properties.
+Press **Preview** again after editing the font. Choosing other items on the
+checklist switches back to the combined cleanup and its foreground layer counts.
+
+Several layers can share one mask. All foreground layers removes it once.
+Master layers refuses a mask shared with an excluded auxiliary layer. The
+all-layer scan refuses unmapped masks. Both scopes reject ambiguous identities,
+keep protected layers and check the preview again before writing. Pending
+FontLab updates may change the modification dates of other glyphs.
 
 An unchanged scan performs no history or date writes. A successful edit uses one
 final native notification. If a native operation fails after removal begins,
 the tool reports an explicit partial outcome and recommends **Edit > Undo**.
-It never reconstructs deleted backgrounds or claims an exception rolled back.
+The writer attempts to restore the original objects after a failure. Check
+the result before continuing.
 
 These are independent Python 3.11 FontLab implementations of Pedro Arilla's
 Apache-2.0 scripts **Clear background in all layers.py** and **Clear background
@@ -43,11 +46,8 @@ original workflow. Existing source-migration denominators remain unchanged.
 
 ## Active and Locked Background Boundary
 
-An active background cannot be removed while preserving that active layer. The
-tool refuses it before history. Locked backgrounds also refuse: the bound
-read-only resolver does not reveal whether the stored active pointer is locked.
-These cases remain part of the original required workflow and are **not accepted
-through refusal**. The complete original target list remains in the preview.
+An active background cannot be removed while preserving that active layer.
+The tool refuses it before history. Locked backgrounds are kept and reported.
 
 The scan uses `updateActiveLayer(False)`, which does not assign a replacement.
 It never reads `activeLayer` or `isActive`, whose native getters can initialize a

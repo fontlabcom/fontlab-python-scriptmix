@@ -7,7 +7,8 @@ names, create a grid or remove guides by direction and name.
 How: Copy can scale the horizontal positions and angles to suit each
 master’s advance width. Add keeps existing guides. Replace removes
 guides missing from the source. Edit lists the first selected glyph’s
-guides. Create can also draw perpendiculars from selected nodes.
+guides. Create can also draw perpendiculars from selected nodes and
+centre guides through selected components.
 Use: To carry stem guides from Light to Bold, select the glyphs in
 the Font window. In Copy, choose Light as the source, tick Bold and
 untick the other masters. Check the preview and click Copy guides.

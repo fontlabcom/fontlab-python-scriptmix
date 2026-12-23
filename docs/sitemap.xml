@@ -91,11 +91,6 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/add-anchors-from-file.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/anchor-studio.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
@@ -106,57 +101,12 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/auto-cursive-attachment-add-anchors.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/auto-cursive-attachment-get-sample.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/center-horizontally.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/cloud-view.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/copy-anchors-between-fonts.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/copy-anchors-from-glyph.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/copy-myanmar-anchors.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/delete-by-name.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/derive-anchors-from-components.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/duplicate-anchor-rings.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/duplicates-finder.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -171,52 +121,12 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/mirror-across-masters.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/optical-center.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/place-from-bounds.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/remove-extraneous-mark-anchors.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/rename-bulk.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/round-to-grid.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/anchors/snap-to-metrics.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/cleanup/index.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/cleanup/clear-all-layer-backgrounds.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/cleanup/clear-master-backgrounds.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -236,22 +146,12 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/align-by-anchor.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/build-from-recipes.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/component-audit.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/component-graph.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -281,21 +181,6 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/dump-component-recipes.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/make-lower-unicase.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/missing-bases.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/nested-finder.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
@@ -306,27 +191,12 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/report.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/set-component-locations.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/set-default-figures.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/unlock-lock.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/components/where-used.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -421,16 +291,6 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/clear-glyph-guides.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/copy-guides-between-masters.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/font-guides-panel.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
@@ -441,22 +301,12 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/guide-list-editor.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/guide-studio.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/metric-reference-lines.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/guides/perpendicular-guides.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -492,11 +342,6 @@
     </url>
     <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/masters/background-tools.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/masters/copy-outline-to-mask.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -541,17 +386,7 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/masters/select-different-colour.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/masters/selection-layer-navigator.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/masters/selection-to-all-backgrounds.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>
@@ -621,11 +456,6 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/proof/bracket-layers-and-components.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/proof/glyph-grid.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
@@ -647,11 +477,6 @@
     </url>
     <url>
         <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/reports/index.html</loc>
-        <lastmod>2026-12-23</lastmod>
-        <changefreq>daily</changefreq>
-    </url>
-    <url>
-        <loc>https://code.fontlab.com/fontlab-python-scriptmix/scripts/reports/bracket-layers-and-components.html</loc>
         <lastmod>2026-12-23</lastmod>
         <changefreq>daily</changefreq>
     </url>

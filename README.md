@@ -4,22 +4,24 @@ this_file: README.md
 
 # FontLab practical scripts
 
-Inspect, proof and edit fonts with 109 tools in 14 categories in FontLab 9.
+Inspect, proof and edit fonts with 74 tools in 14 categories in FontLab 9.
 Browse [the menu](menu.toml) for a one-sentence description of each tool.
 [Find a former script](src_docs/md/moved.md) by name to see its tool, tab and button.
 
-These tools require a matching App build. The [lookup table](src_docs/md/moved.md) describes the actions available in App `03cce5e`.
+These tools require a matching App build. The [lookup table](src_docs/md/moved.md) describes the actions available in App `46c71bf`.
 
 | Menu | Tools |
 | --- | --- |
 | Anchors | Anchor Studio, Anchor Transfer, Mark Attachment |
+| Cleanup | Start From Scratch |
 | Components | Component Studio, Component Audit |
+| Contours | Derived Glyphs |
 | Features | Feature Authoring |
 | Guides | Guide Studio |
 | Kerning | Kerning Studio |
 | Masters | Background Tools, Interpolation Doctor, Layer Manager |
 | Metrics | Advance Widths, Spacing Studio, Vertical Metrics |
-| Names | Character Consistency |
+| Names | Character Consistency, Glyph Labels |
 | Proof | Highest & Lowest Glyphs, Proof Studio |
 | Reports | Font Audit, Font Revision Comparison, Geometry Audit |
 
@@ -128,7 +130,7 @@ intended operation; new ports still need actual Undo/Redo and save/reopen proof.
 
 ## Files and modules
 
-The Duplicate Anchor Rings script moved to fontlab-python-plugmix (reporter `duplicate_anchors`).
+Open **Anchors > Anchor Studio > Overlays > Open live rings** for Duplicate Anchor Rings. The separate Plugmix reporter is `duplicate_anchors`.
 
 | Path                                       | Purpose                                                                             |
 | ------------------------------------------ | ----------------------------------------------------------------------------------- |

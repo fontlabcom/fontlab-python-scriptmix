@@ -28,4 +28,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `d7942e045c32b822db7604a40ed9c8038141cb6c24a402e2c927aae6def4b0ef`
 
-This source is not committed at `0eb48efba029`; no immutable link is offered.
+[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Features/Feature%20Authoring.py)

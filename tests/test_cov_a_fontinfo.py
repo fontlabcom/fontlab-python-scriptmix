@@ -692,7 +692,7 @@ def test_metrics_dialog_when_opened_then_one_row_per_master_and_apply_disabled(h
     ], (
         "metrics dialog when opened then one row per master and apply disabled: unexpected result"
     )
-    assert [dialog.grid.view.item(i, 0).text() for i in range(2)] == ["Bold", "Regular"]
+    assert [dialog.grid.view.item(i, 0).text() for i in range(2)] == ["Regular", "Bold"]
     assert dialog.grid.selected() == [], (
         "Before selection the diagram defaults to the first master"
     )

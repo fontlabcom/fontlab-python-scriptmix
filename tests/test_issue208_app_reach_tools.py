@@ -15,11 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # script -> (App module path under fly.ap, entry point it must call)
 SHOW_TOOLS = {
-    "Scripts/Components/Component Graph.py": ("components.graph.model", "show"),
+    "Scripts/Components/Component Audit.py": ("studios.component_audit", "show"),
+    "Scripts/Anchors/Anchor Studio.py": ("studios.anchor_studio", "show"),
     "Scripts/Metrics/Sidebearing Offset Preview.py": ("studios.spacing_studio", "show"),
 }
-RINGS = ROOT / "Scripts/Anchors/Duplicate Anchor Rings.py"
-ALL_TOOLS = [*SHOW_TOOLS, str(RINGS.relative_to(ROOT))]
 
 
 def active_path(script: str) -> Path:
@@ -59,30 +58,7 @@ def test_script_when_run_as_main_then_opens_once(monkeypatch, script):
     assert calls == [()]
 
 
-def stub_rings(monkeypatch) -> tuple[list, type]:
-    calls, panel = [], type("RingsPanel", (), {})
-    fake = ModuleType("fly.ap.core.scripting")
-    fake.canvas_anchor_rings_dialog_type = lambda: panel
-    fake.show_script_dialog = lambda kind, key: calls.append((kind, key)) or "shown"
-    monkeypatch.setitem(sys.modules, "fly.ap.core.scripting", fake)
-    return calls, panel
-
-
-def test_rings_main_when_called_then_shows_the_panel_under_its_key(monkeypatch):
-    calls, panel = stub_rings(monkeypatch)
-    namespace = runpy.run_path(str(RINGS), run_name="inspection")
-    assert calls == [], "importing the script must not open a panel"
-    assert namespace["main"]() == "shown"
-    assert calls == [(panel, "canvas_duplicate_anchor_rings")]
-
-
-def test_rings_script_when_run_as_main_then_shows_once(monkeypatch):
-    calls, panel = stub_rings(monkeypatch)
-    runpy.run_path(str(RINGS), run_name="__main__")
-    assert calls == [(panel, "canvas_duplicate_anchor_rings")]
-
-
-@pytest.mark.parametrize("script", ALL_TOOLS)
+@pytest.mark.parametrize("script", SHOW_TOOLS)
 def test_module_level_when_parsed_then_imports_only_the_standard_library(script):
     tree = ast.parse(active_path(script).read_text(), feature_version=(3, 11))
     for node in tree.body:
@@ -111,7 +87,7 @@ def top_level_names(path: Path) -> set[str]:
     return names
 
 
-@pytest.mark.parametrize("script", ALL_TOOLS)
+@pytest.mark.parametrize("script", SHOW_TOOLS)
 def test_entry_points_when_app_scanned_then_every_name_the_tool_calls_is_defined(
     script,
 ):

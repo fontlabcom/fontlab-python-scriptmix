@@ -29,4 +29,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `538dbd020b6766c25ae8b2b21ae4636f72071696c724e1921b5dc33cfb623d86`
 
-This source is not committed at `0eb48efba029`; no immutable link is offered.
+[Python source at `25c95eadea8e`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/25c95eadea8ef63dfb89028087e6098acd900736/Scripts/Metrics/Vertical%20Metrics.py)

@@ -3,13 +3,10 @@
 
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize("family", range(4))
@@ -18,16 +15,17 @@ def test_family_when_saved_then_fresh_process_restores_owned_ini(tmp_path, famil
     pytest.importorskip(binding + ".QtCore")
     path = tmp_path / "figures.ini"
     program = """
-import importlib,json,runpy,sys
+import importlib,json,sys,types
 C=importlib.import_module(sys.argv[1]+'.QtCore')
-menu=runpy.run_path(sys.argv[2])
-settings=C.QSettings(sys.argv[3],C.QSettings.IniFormat)
-if len(sys.argv)>4:
-    assert menu['load_family'](settings)==0
+sys.modules['PythonQt']=types.SimpleNamespace(QtCore=C,QtGui=importlib.import_module(sys.argv[1]+'.QtGui'))
+from fontlabapp.studios.derived_glyphs.default_figures import load_family, save_family
+settings=C.QSettings(sys.argv[2],C.QSettings.IniFormat)
+if len(sys.argv)>3:
+    assert load_family(settings)==0
     settings.setValue('unrelated','keep')
-    menu['save_family'](settings,int(sys.argv[4]))
+    save_family(settings,int(sys.argv[3]))
 else:
-    print(json.dumps({'family':menu['load_family'](settings),'unrelated':settings.value('unrelated'),'keys':sorted(settings.allKeys()),'fallbacks':settings.fallbacksEnabled()}))
+    print(json.dumps({'family':load_family(settings),'unrelated':settings.value('unrelated'),'keys':sorted(settings.allKeys()),'fallbacks':settings.fallbacksEnabled()}))
 """
     command = [
         sys.executable,
@@ -35,7 +33,6 @@ else:
         "-c",
         program,
         binding,
-        str(ROOT / "Scripts/Components/Set Default Figures.py"),
         str(path),
     ]
     subprocess.run(

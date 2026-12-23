@@ -1537,6 +1537,8 @@ SOFTWARE.
 Consolidated Scriptmix reports
 ==============================
 
+- Duplicate Anchor Rings in Anchor Studio and Component Graph in Component
+  Audit are original Apache-2.0 workflows using the shared App panels.
 - Master Structure Audit in Interpolation Doctor combines Fernando Díaz &
   Reset Type Studio’s Master Node Compatibility Report (Apache-2.0, 2025)
   and Simon Cozens’ Why You Not Compatible (MIT).

@@ -1,6 +1,6 @@
 # this_file: tests/test_issue122_S8.py
 # SPDX-License-Identifier: Apache-2.0
-"""Copy Outline To Mask and the App Layer Manager and Spacing Studio actions.
+"""Background Tools, Layer Manager and Spacing Studio actions.
 
 The fakes replace FontLab layers, shapes, the `fontlab` module and Qt widgets.
 The real App modules (`history`, `masters`, `metrics_panel`, `edit_guards`)
@@ -9,7 +9,6 @@ planning numbers, the refusal paths, the clone repair and the Undo shape (one
 notified list, no auto layer). They do not prove native FontLab behaviour.
 """
 
-import ast
 import dataclasses
 import importlib.util
 import itertools
@@ -24,7 +23,6 @@ from _embedded_masks import embed
 from conftest import app_names_used, app_namespace, check_real_app_names
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = {"Copy Outline To Mask": "Masters"}
 LAYERS = {
     "Copy Layer Between Masters": "copy_masters",
     "Restore Backup Layer": "_restore",
@@ -39,18 +37,16 @@ IDS = itertools.count(1000)
 SELECTED = 0x0020
 
 
-def path_of(title: str) -> Path:
-    return ROOT / "Scripts" / SCRIPTS[title] / f"{title}.py"
-
-
 def load(title: str) -> ModuleType:
     """Use the App tab implementation for each consolidated script."""
+    if title == "Copy Outline To Mask":
+        return importlib.import_module("fontlabapp.masters.background.outline")
     if title in LAYERS:
         return importlib.import_module(
             "fontlabapp.studios.layer_manager." + LAYERS[title]
         )
     spec = importlib.util.spec_from_file_location(
-        "s8_" + title.replace(" ", "_"), path_of(title)
+        "s8_" + title.replace(" ", "_"), ROOT / "Scripts/Masters" / f"{title}.py"
     )
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
@@ -61,6 +57,12 @@ def load(title: str) -> ModuleType:
         sys.dont_write_bytecode = previous
         sys.modules.pop(spec.name, None)
     return module
+
+
+def clone_shape(module: ModuleType, source: Any) -> Any:
+    if module.__name__.endswith(".background.outline"):
+        return next(module._copies(NS(layer=NS(shapes=[source]))))
+    return module.clone_shape(source)
 
 
 # ---------------------------------------------------------------- Qt fakes
@@ -439,6 +441,7 @@ class Shape:
         self.id = next(IDS)
         self.isComponent = component is not None
         self.shapeData = NS(
+            id=next(IDS),
             note=note,
             name=name,
             componentGlyph=component or "",
@@ -579,6 +582,9 @@ class Glyph:
         self.active = self.layers[0] if self.layers else None
         self._stamp: Any = None
         self.remove_fails = False
+
+    def currentHistoryState(self) -> int:
+        return 0
 
     @property
     def lastModified(self) -> Any:
@@ -812,91 +818,21 @@ def contours_of(layer: Layer) -> int:
 
 
 # ---------------------------------------------------------------- generic checks
-@pytest.mark.parametrize("title", list(SCRIPTS))
-def test_script_when_parsed_then_py311_typed_headed_and_documented(title: str) -> None:
-    text = path_of(title).read_text()
-    tree = ast.parse(text, feature_version=(3, 11))
-    folder = SCRIPTS[title]
-    assert text.startswith(
-        f"# this_file: Scripts/{folder}/{title}.py\n# SPDX-License-Identifier: Apache-2.0\n"
-    ), "header"
-    doc = ast.get_docstring(tree) or ""
-    for part in (
-        "What it does",
-        "How it works",
-        "Why this design",
-        "How to use",
-        "Benefit",
-        "Credit",
-    ):
-        assert part in doc, f"{title}: docstring lacks {part!r}"
-    assert "the author's own FontLab sample, Apache-2.0" in doc, title
-    for word in ("issue 122", "D22", "S8", "reviewed App", "fragment"):
-        assert word not in text, f"{title}: internal wording {word!r}"
-    for node in ast.walk(tree):
-        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-            assert node.returns is not None, f"{title}.{node.name}: return type"
-            for arg in node.args.args + node.args.kwonlyargs:
-                assert arg.arg in {"self", "cls"} or arg.annotation is not None, (
-                    f"{title}.{node.name}.{arg.arg}"
-                )
-
-
-@pytest.mark.parametrize("title", list(SCRIPTS))
-def test_script_when_imported_then_no_fly_at_module_level(
-    title: str,
-) -> None:
-    tree = ast.parse(path_of(title).read_text())
-    top = [n for n in tree.body if isinstance(n, ast.Import | ast.ImportFrom)]
-    flies = [
-        n for n in top
-        if (isinstance(n, ast.ImportFrom) and (n.module or "").startswith("fly"))
-        or (isinstance(n, ast.Import) and any(a.name.startswith("fly") for a in n.names))
-    ]  # fmt: skip
-    assert not flies, f"{title}: fly import must stay inside functions"
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom) and node.module == "fly.ap":
-            raise AssertionError(f"{title}: use 'import fly.ap.<module> as <module>'")
-
-
-@pytest.mark.parametrize("title", list(SCRIPTS))
-def test_panel_attributes_when_assigned_then_never_shadow_native_members(
-    title: str,
-) -> None:
-    tree = ast.parse(path_of(title).read_text())
-    assigned = {
-        n.attr for n in ast.walk(tree)
-        if isinstance(n, ast.Attribute) and isinstance(n.ctx, ast.Store)
-        and isinstance(n.value, ast.Name) and n.value.id == "self"
-    }  # fmt: skip
-    methods = {
-        f.name for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and "Panel" in c.name
-        for f in getattr(c, "body", []) if isinstance(f, ast.FunctionDef)
-    }  # fmt: skip
-    assert not (assigned | methods) & NATIVE_MEMBERS, (
-        assigned | methods
-    ) & NATIVE_MEMBERS
-
-
 def test_scripts_when_checked_then_real_app_names_exist() -> None:
     used = app_names_used(
         [
-            path_of("Copy Outline To Mask"),
+            ROOT / "Scripts/Masters/Background Tools.py",
             ROOT / "Scripts/Masters/Layer Manager.py",
             ROOT / "Scripts/Metrics/Spacing Studio.py",
         ]
     )
-    assert (
-        "fly.ap.core.history.glyphs" in used
-        and {"commit", "scan_auto_facts", "refusal"}
-        <= used["fly.ap.core.history.glyphs"]
-    )
+    assert "show" in used["fly.ap.studios.background_tools"]
     assert "show" in used["fly.ap.studios.layer_manager"]
     assert "show" in used["fly.ap.studios.spacing_studio"]
     check_real_app_names(used)
 
 
-@pytest.mark.parametrize("title", [*SCRIPTS, *LAYERS])
+@pytest.mark.parametrize("title", ["Copy Outline To Mask", *LAYERS])
 def test_import_when_loaded_then_nothing_opens_and_no_write(
     world: World, title: str
 ) -> None:
@@ -932,7 +868,7 @@ def test_clone_shape_when_cloned_then_note_name_node_state_restored_selection_cl
         note="keep",
         name="bowl",
     )
-    new = module.clone_shape(old)
+    new = clone_shape(module, old)
     assert (new.shapeData.note, new.shapeData.name) == ("keep", "bowl")
     nodes = new.contours[0].nodes()
     assert [n.name for n in nodes] == ["a", "", "", "d"]
@@ -953,7 +889,7 @@ def test_clone_shape_when_fontlab_drops_a_contour_then_runtime_error(
     old = Shape([square(0, 0, 10, 10), square(20, 0, 30, 10)])
     old.drop_contour = True
     with pytest.raises(RuntimeError, match="contour count"):
-        module.clone_shape(old)
+        clone_shape(module, old)
 
 
 # ---------------------------------------------------------------- Copy Outline To Mask
@@ -985,9 +921,7 @@ def mask_font(world: World) -> Package:
 def test_mask_survey_when_replace_then_counts_and_notes_exact(world: World) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
-    rows = module.survey(
-        package, ["a", "b", "c"], ["Light", "Bold"], True, world.facts()
-    )
+    rows = module.plan(package, ["a", "b", "c"], True, True)
     table = [
         (r.glyph.name, r.master, r.outline, r.mask_now, r.mask_after, r.note)
         for r in rows
@@ -995,17 +929,17 @@ def test_mask_survey_when_replace_then_counts_and_notes_exact(world: World) -> N
     assert table == [
         ("a", "Light", 2, 1, 2, ""),
         ("a", "Bold", 1, 0, 1, ""),
-        ("b", "Light", 0, 0, 0, "no outline (skipped)"),
-        ("b", "Bold", 0, 0, 0, "no outline (skipped)"),
-        ("c", "Light", 0, 0, 0, "has auto layers (skipped)"),
-        ("c", "Bold", 0, 0, 0, "auto layer (skipped)"),
+        ("b", "Light", 0, 0, 0, "no outline"),
+        ("b", "Bold", 0, 0, 0, "no outline"),
+        ("c", "Light", 0, 0, 0, "has auto layers"),
+        ("c", "Bold", 0, 0, 0, "automatic layer"),
     ]
 
 
 def test_mask_survey_when_add_then_after_adds_existing(world: World) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
-    rows = module.survey(package, ["a"], ["Light"], False, world.facts())
+    rows = module.plan(package, ["a"], False, False)
     assert (rows[0].outline, rows[0].mask_now, rows[0].mask_after) == (2, 1, 3)
 
 
@@ -1023,17 +957,16 @@ def test_mask_survey_when_mask_holds_component_then_counted_and_shown(
         },
     )
     world.use([g], ("Light",))
-    row = module.survey(world.package, ["g"], ["Light"], True, world.facts())[0]
+    row = module.plan(world.package, ["g"], False, True)[0]
     assert (row.mask_now, row.mask_components, row.mask_after) == (1, 1, 1)
-    panel = module.panel_type()(None)
-    assert panel.table.texts(0) == ["g · Light", "1", "1 + 1 component", "1"]
+    assert copy_panel(world).text == "g (Light) — 1 outline contour, background 1 + 1 component → 1"
 
 
 def test_mask_survey_when_separate_mask_locked_then_skips(world: World) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
     package.findName("a").layer("mask.Light").isLocked = True
-    (row,) = module.survey(package, ["a"], ["Light"], True, world.facts())
+    (row,) = module.plan(package, ["a"], False, True)
     assert "locked" in row.note
 
 
@@ -1043,10 +976,9 @@ def test_mask_survey_when_shared_with_locked_layer_then_skips(world: World) -> N
     glyph = package.findName("a")
     glyph.layer("Bold").isLocked = True
     glyph.layer("Bold").getMaskLayer = lambda create: glyph.layer("mask.Light")
-    facts = world.facts()
-    (row,) = module.survey(package, ["a"], ["Light"], True, facts)
+    (row,) = module.plan(package, ["a"], False, True)
     assert "shares its background with locked layer Bold" in row.note
-    assert module.copy_to_masks([row], True, facts)["layers"] == 0
+    assert module.apply(package, ["a"], False, True, [row])["layers"] == 0
     assert not world.history
 
 
@@ -1054,9 +986,9 @@ def test_mask_survey_when_locked_or_missing_then_note(world: World) -> None:
     module = load("Copy Outline To Mask")
     d = Glyph("d", {"Light": {"shapes": [Shape([square(0, 0, 9, 9)])], "locked": True}})
     package = world.use([d])
-    rows = module.survey(package, ["d", "zz"], ["Light", "Bold"], True, world.facts())
+    rows = module.plan(package, ["d", "zz"], True, True)
     assert [(r.glyph.name, r.master, r.note) for r in rows] == [
-        ("d", "Light", "locked layer (skipped)"),
+        ("d", "Light", "locked"),
         ("d", "Bold", "no layer in this master"),
     ]
 
@@ -1066,9 +998,8 @@ def test_copy_to_masks_when_applied_then_one_step_masks_created_and_read_back(
 ) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
-    facts = world.facts()
-    rows = module.survey(package, ["a", "b"], ["Light", "Bold"], True, facts)
-    result = module.copy_to_masks(rows, True, facts)
+    rows = module.plan(package, ["a", "b"], True, True)
+    result = module.apply(package, ["a", "b"], True, True, rows)
     a = package.findName("a")
     assert result == {
         "pending_note": "",
@@ -1110,9 +1041,8 @@ def test_copy_to_masks_when_replace_removes_mask_component_then_retained_first_a
     a = package.findName("a")
     accent = Shape(component="acute")
     a.layer("mask.Light").shapes.append(accent)
-    facts = world.facts()
-    rows = module.survey(package, ["a"], ["Light"], True, facts)
-    result = module.copy_to_masks(rows, True, facts)
+    rows = module.plan(package, ["a"], False, True)
+    result = module.apply(package, ["a"], False, True, rows)
     assert result["mismatches"] == [] and a.layer("mask.Light").shapes[-1] is not accent
     assert notified_names(world) == [
         ["shape:acute", "data:acute", "builder:acute", "mask.Light", "a"]
@@ -1136,20 +1066,19 @@ def test_copy_to_masks_when_mask_component_survives_then_mismatch(world: World) 
     mask = package.findName("a").layer("mask.Light")
     mask.shapes.append(Shape(component="acute"))
     mask.keep_components = True
-    facts = world.facts()
-    rows = module.survey(package, ["a"], ["Light"], True, facts)
-    result = module.copy_to_masks(rows, True, facts)
+    rows = module.plan(package, ["a"], False, True)
+    result = module.apply(package, ["a"], False, True, rows)
     assert result["mismatches"] == [
-        "a · Light: mask still has 1 component(s), planned 0"
+        "a (Light): background still has old shapes",
+        "a (Light): background has 1 components, planned 0"
     ]
 
 
 def test_copy_to_masks_when_add_mode_then_existing_mask_kept(world: World) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
-    facts = world.facts()
-    rows = module.survey(package, ["a"], ["Light"], False, facts)
-    result = module.copy_to_masks(rows, False, facts)
+    rows = module.plan(package, ["a"], False, False)
+    result = module.apply(package, ["a"], False, False, rows)
     assert result["contours"] == 2 and result["created"] == 0
     assert contours_of(package.findName("a").layer("mask.Light")) == 3
     assert ("edit", ("removeShape", "mask.Light")) not in LOG
@@ -1158,9 +1087,8 @@ def test_copy_to_masks_when_add_mode_then_existing_mask_kept(world: World) -> No
 def test_copy_to_masks_when_nothing_to_do_then_no_history(world: World) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
-    facts = world.facts()
-    rows = module.survey(package, ["b"], ["Light"], True, facts)
-    assert module.copy_to_masks(rows, True, facts)["layers"] == 0
+    rows = module.plan(package, ["b"], False, True)
+    assert module.apply(package, ["b"], False, True, rows)["layers"] == 0
     assert world.notifications() == [] and LOG == []
 
 
@@ -1169,18 +1097,16 @@ def test_copy_to_masks_when_pending_updates_then_writes_and_keeps_queue(
 ) -> None:
     module = load("Copy Outline To Mask")
     package = mask_font(world)
-    facts = world.facts()
-    module.survey(package, ["a"], ["Light"], True, facts)
     world.updates = [1]
     world.selection = ["a"]
-    panel = module.panel_type()(None)
-    panel.apply_button.press()
-    result = panel.last_result
+    panel = copy_panel(world)
+    result = module.apply(package, *panel.plan)
     assert world.updates == [1] and world.notifications()
     assert result["pending_updates"] == (1,)
-    assert (
-        "8537" in result["pending_note"] and result["pending_note"] in panel.status.text
-    )
+    assert "modification dates of 1 other glyph" in result["pending_note"]
+    panel.preview()
+    panel.apply()
+    assert result["pending_note"] in panel.text
 
 
 def test_copy_to_masks_when_mask_update_fails_then_partial_write_error_after_notify(
@@ -1189,10 +1115,9 @@ def test_copy_to_masks_when_mask_update_fails_then_partial_write_error_after_not
     module = load("Copy Outline To Mask")
     package = mask_font(world)
     package.findName("a").layer("mask.Light").update_ok = False
-    facts = world.facts()
-    rows = module.survey(package, ["a"], ["Light"], True, facts)
+    rows = module.plan(package, ["a"], False, True)
     with pytest.raises(RuntimeError, match="Edit > Undo"):
-        module.copy_to_masks(rows, True, facts)
+        module.apply(package, ["a"], False, True, rows)
     assert len(world.notifications()) == 1
 
 
@@ -1202,44 +1127,58 @@ def test_copy_to_masks_when_fontlab_keeps_old_mask_then_mismatch_reported(
     module = load("Copy Outline To Mask")
     package = mask_font(world)
     package.findName("a").layer("mask.Light").stubborn = True
-    facts = world.facts()
-    rows = module.survey(package, ["a"], ["Light"], True, facts)
-    result = module.copy_to_masks(rows, True, facts)
-    assert result["mismatches"] == ["a · Light: mask has 0 contours, planned 2"]
+    rows = module.plan(package, ["a"], False, True)
+    result = module.apply(package, ["a"], False, True, rows)
+    assert result["mismatches"] == ["a (Light): background has 0 contours, planned 2"]
+
+
+def copy_panel(world: World) -> Any:
+    """Run the real tab actions with plain controls in place of Qt widgets."""
+    from fontlabapp.fontui.background_tools import Copy
+
+    panel = Copy.__new__(Copy)
+    panel.shell = world.tool.shell
+    panel.output = NS(
+        setPlainText=lambda text: setattr(panel, "text", text),
+        clear=lambda: setattr(panel, "text", ""),
+    )
+    panel.scope = NS(currentIndex=0)
+    panel.mode = NS(currentIndex=0)
+    panel.plan = None
+    panel.preview()
+    return panel
 
 
 def test_mask_panel_when_opened_then_preview_and_copy_runs_once(world: World) -> None:
-    module = load("Copy Outline To Mask")
     mask_font(world)
-    panel = module.panel_type()(None)
-    assert panel.table.all_texts() == [
-        ["a · Light", "2", "1", "2"],
-        ["b · Light", "no outline (skipped)"],
-        ["c · Light", "has auto layers (skipped)"],
+    panel = copy_panel(world)
+    assert panel.text.splitlines() == [
+        "a (Light) — 2 outline contours, background 1 → 2",
+        "b (Light) — no outline",
+        "c (Light) — has auto layers",
     ], "current master only"
-    panel.scope.pick(1)
-    assert panel.table.texts(1) == ["a · Bold", "1", "0", "1"]
-    assert panel.apply_button.isEnabled()
-    panel.apply_button.press()
-    assert panel.status.text.startswith("Copied 3 contours into 2 masks of 1 glyph")
+    panel.scope.currentIndex = 1
+    panel.preview()
+    assert panel.text.splitlines()[1] == "a (Bold) — 1 outline contour, background 0 → 1"
+    assert panel.plan is not None
+    panel.apply()
+    assert panel.text.startswith("Copied 3 contours to 2 backgrounds in 1 glyph")
     assert len(world.notifications()) == 1
 
 
 def test_mask_panel_when_no_font_then_message_and_disabled(world: World) -> None:
-    module = load("Copy Outline To Mask")
-    panel = module.panel_type()(None)
-    assert "Open a font" in panel.subtitle.text and not panel.apply_button.isEnabled()
-    panel.close_button.press()
-    assert world.closed == ["masters_copy_to_mask"]
+    panel = copy_panel(world)
+    assert "Open a font" in panel.shell.status.text and panel.plan is None
+    panel.apply()
+    assert world.notifications() == []
 
 
 def test_mask_panel_when_font_switched_then_apply_refused(world: World) -> None:
-    module = load("Copy Outline To Mask")
     mask_font(world)
-    panel = module.panel_type()(None)
+    panel = copy_panel(world)
     world.package.id = 99
-    panel.apply_button.press()
-    assert "font changed" in panel.status.text.lower() + panel.subtitle.text.lower()
+    panel.apply()
+    assert "font changed" in panel.shell.status.text.lower()
     assert world.notifications() == []
 
 
@@ -2265,20 +2204,7 @@ def test_empty_tab_when_pending_updates_then_writes_and_keeps_queue(
     assert world.updates == [3] and LOG
     output = panel.status.text
     assert world.commit.pending_updates == (3,)
-    assert (
-        "queued updates" in output
-        and "8537" in output
-        and "modification dates" in output
-    )
-
-
-# ---------------------------------------------------------------- main entries
-@pytest.mark.parametrize("title", list(SCRIPTS))
-def test_main_when_called_then_panel_shown_under_key(world: World, title: str) -> None:
-    module = load(title)
-    world.use([Glyph("x", {"Light": {}, "Bold": {}})])
-    module.main()
-    assert world.shown and world.shown[0][0] == module.KEY
+    assert "modification dates of 1 other glyph" in output
 
 
 def test_copy_checked_subset_when_selected_then_one_transaction(world: World) -> None:
@@ -2308,9 +2234,8 @@ def test_copy_checked_subset_when_selected_then_one_transaction(world: World) ->
 
 
 def test_backup_panel_when_opened_then_scope_suffix_inventory_and_refused_rows(
-    world: World, monkeypatch: Any
+    world: World,
 ) -> None:
-    monkeypatch.setitem(SCRIPTS, "Duplicate Current Layer", "Masters")
     module = load("Duplicate Current Layer")
     glyph = Glyph("a", {"Light": {}, "Bold": {}, "Light old": {}})
     refused = Glyph("b", {"Light": {"auto": True}, "Bold": {}})
@@ -2403,7 +2328,7 @@ def test_shape_copy_when_contour_named_then_shared_repair_keeps_it(
     module = load(title)
     source = Shape([square(0, 0, 100, 100)], note="shape-note", name="shape-name")
     source.contours[0].name = "named-contour"
-    copy = module.clone_shape(source)
+    copy = clone_shape(module, source)
     assert copy.contours[0].name == "named-contour", (
         "Keep contour names in detached copies"
     )
@@ -2423,13 +2348,12 @@ def test_copy_to_masks_registers_owners_before_embedded_writes(
     owners = [g.active for g in glyphs]
     views = [embed(g, g.active, []) for g in glyphs]
     owners[5].update_ok = not fail
-    facts = world.facts()
-    rows = module.survey(package, world.selection, ["Light"], True, facts)
+    rows = module.plan(package, world.selection, False, True)
     if fail:
-        with pytest.raises(RuntimeError, match="could not update.*g5.*Edit > Undo"):
-            module.copy_to_masks(rows, True, facts)
+        with pytest.raises(RuntimeError, match="Could not update.*g5.*Edit > Undo"):
+            module.apply(package, world.selection, False, True, rows)
     else:
-        result = module.copy_to_masks(rows, True, facts)
+        result = module.apply(package, world.selection, False, True, rows)
         assert result["created"] == 10 and not result["mismatches"]
     ((_, objects),) = world.notifications()
     assert [id(o) for o in objects] == [id(o) for o in owners + glyphs]

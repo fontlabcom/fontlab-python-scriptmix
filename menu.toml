@@ -1,46 +1,34 @@
 # this_file: menu.toml
 
 [[tool]]
-path = "Anchors/Add Anchors From File.py"
-title = "Add Anchors From File"
-summary = "Import named anchor coordinates from a UTF-8 CSV file."
-opens = ""
-covers = []
-
-[[tool]]
 path = "Anchors/Anchor Studio.py"
 title = "Anchor Studio"
 summary = "Place, align and rename anchors or find duplicates across masters."
 opens = "fly.ap.studios.anchor_studio"
-covers = []
+covers = [
+    "Anchors/Center Horizontally.py",
+    "Anchors/Delete By Name.py",
+    "Anchors/Duplicate Anchor Rings.py",
+    "Anchors/Duplicates Finder.py",
+    "Anchors/Optical Center.py",
+    "Anchors/Place From Bounds.py",
+    "Anchors/Remove Extraneous Mark Anchors.py",
+    "Anchors/Round To Grid.py",
+    "Anchors/Snap To Metrics.py",
+]
 
 [[tool]]
 path = "Anchors/Anchor Transfer.py"
 title = "Anchor Transfer"
 summary = "Copy anchors between glyphs, masters or fonts, or import positions from CSV."
 opens = "fly.ap.studios.anchor_transfer"
-covers = []
-
-[[tool]]
-path = "Anchors/Auto Cursive Attachment Add Anchors.py"
-title = "Auto Cursive Attachment Add Anchors"
-summary = "Fit missing entry and exit anchors to a saved cursive sample."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Auto Cursive Attachment Get Sample.py"
-title = "Auto Cursive Attachment Get Sample"
-summary = "Save a reusable cursive attachment sample from the current FontLab layer."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Center Horizontally.py"
-title = "Center Horizontally"
-summary = "Put named anchors on the horizontal centre of the advance or of the ink box."
-opens = ""
-covers = []
+covers = [
+    "Anchors/Add Anchors From File.py",
+    "Anchors/Copy Anchors Between Fonts.py",
+    "Anchors/Copy Myanmar Anchors.py",
+    "Anchors/Derive Anchors From Components.py",
+    "Anchors/Mirror Across Masters.py",
+]
 
 [[tool]]
 path = "Anchors/Cloud View.py"
@@ -50,55 +38,10 @@ opens = ""
 covers = []
 
 [[tool]]
-path = "Anchors/Copy Anchors Between Fonts.py"
-title = "Copy Anchors Between Fonts"
-summary = "Copy anchors between fonts and choose how to handle matching names."
-opens = "fly.ap.anchors.crossfont.model"
-flm = false
-covers = []
-
-[[tool]]
 path = "Anchors/Copy Anchors From Glyph.py"
 title = "Copy Anchors From Glyph"
 summary = "Copy a source glyph's anchors to selected glyphs, master by master."
 opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Anchors/Copy Myanmar Anchors.py"
-title = "Copy Myanmar Anchors"
-summary = "Copy Myanmar bowl anchors by Unicode value across named masters."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Delete By Name.py"
-title = "Delete By Name"
-summary = "Delete anchors by name from the selected glyphs."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Derive Anchors From Components.py"
-title = "Derive Anchors From Components"
-summary = "Recover missing base anchors from positioned mark components."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Duplicate Anchor Rings.py"
-title = "Duplicate Anchor Rings"
-summary = "Draw a ring in the Glyph window around anchors that sit on top of each other."
-opens = "fly.ap.core.scripting"
-flm = false
-covers = []
-
-[[tool]]
-path = "Anchors/Duplicates Finder.py"
-title = "Duplicates Finder"
-summary = "Find and remove duplicate anchors across the whole font or opening selection."
-opens = "fly.ap.anchors.duplicates.model"
 flm = false
 covers = []
 
@@ -114,71 +57,17 @@ path = "Anchors/Mark Attachment.py"
 title = "Mark Attachment"
 summary = "Check mark placement, align components by anchor or add cursive entry and exit anchors."
 opens = "fly.ap.studios.mark_attachment"
-covers = []
-
-[[tool]]
-path = "Anchors/Mirror Across Masters.py"
-title = "Mirror Across Masters"
-summary = "Copy the anchors of one master into the other masters of the same glyphs."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Optical Center.py"
-title = "Optical Center"
-summary = "Estimate the optical centre of selected layers and align their top anchors."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Place From Bounds.py"
-title = "Place From Bounds"
-summary = "Add or move top and bottom anchors from the outline bounds."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Remove Extraneous Mark Anchors.py"
-title = "Remove Extraneous Mark Anchors"
-summary = "Remove opposite-side anchors from selected marks on all masters."
-opens = ""
-covers = []
+covers = [
+    "Anchors/Auto Cursive Attachment Add Anchors.py",
+    "Anchors/Auto Cursive Attachment Get Sample.py",
+    "Components/Align By Anchor.py",
+]
 
 [[tool]]
 path = "Anchors/Rename Bulk.py"
 title = "Rename Bulk"
 summary = "Find and replace anchor names across glyphs and masters."
 opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Round To Grid.py"
-title = "Round To Grid"
-summary = "Round anchor positions to a grid step."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Anchors/Snap To Metrics.py"
-title = "Snap To Metrics"
-summary = "Move named anchors vertically onto a font metric, plus an offset."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Cleanup/Clear All Layer Backgrounds.py"
-title = "Clear All Layer Backgrounds"
-summary = "Inspect every glyph and clear backgrounds from all foreground layers."
-opens = "fly.ap.masters.background.clear.model"
-flm = false
-covers = []
-
-[[tool]]
-path = "Cleanup/Clear Master Backgrounds.py"
-title = "Clear Master Backgrounds"
-summary = "Inspect every glyph and clear backgrounds from master layers only."
-opens = "fly.ap.masters.background.clear.model"
-flm = false
 covers = []
 
 [[tool]]
@@ -195,14 +84,10 @@ title = "Start From Scratch"
 summary = "Clear selected glyph data or reset widths without deleting the glyphs."
 opens = ""
 flm = false
-covers = []
-
-[[tool]]
-path = "Components/Align By Anchor.py"
-title = "Align By Anchor"
-summary = "Align mark components on their base component by anchors."
-opens = ""
-covers = []
+covers = [
+    "Cleanup/Clear All Layer Backgrounds.py",
+    "Cleanup/Clear Master Backgrounds.py",
+]
 
 [[tool]]
 path = "Components/Build From Recipes.py"
@@ -216,22 +101,23 @@ path = "Components/Component Audit.py"
 title = "Component Audit"
 summary = "Find missing bases and nested components, and see which glyphs use a component."
 opens = "fly.ap.studios.component_audit"
-covers = []
-
-[[tool]]
-path = "Components/Component Graph.py"
-title = "Component Graph"
-summary = "Draw which glyphs use which other glyphs as components, as a movable graph."
-opens = "fly.ap.components.graph.model"
-flm = false
-covers = []
+covers = [
+    "Components/Component Graph.py",
+    "Components/Missing Bases.py",
+    "Components/Report.py",  # Components Report
+    "Components/Where Used.py",
+    "Proof/Bracket Layers and Components.py",
+    "Reports/Bracket Layers and Components.py",
+]
 
 [[tool]]
 path = "Components/Component Studio.py"
 title = "Component Studio"
 summary = "Build composites, replace bases and adjust or decompose components."
 opens = "fly.ap.studios.component_studio"
-covers = []
+covers = [
+    "Components/Dump Component Recipes.py",
+]
 
 [[tool]]
 path = "Components/Copy Offsets Between Masters.py"
@@ -263,29 +149,6 @@ opens = ""
 covers = []
 
 [[tool]]
-path = "Components/Dump Component Recipes.py"
-title = "Dump Component Recipes"
-summary = "Show component recipes for the selected glyphs in their original component order."
-opens = "fly.ap.core.scripting"
-flm = false
-covers = []
-
-[[tool]]
-path = "Components/Make Lower Unicase.py"
-title = "Make Lower Unicase"
-summary = "Make uppercase cells show lowercase components on every master."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Components/Missing Bases.py"
-title = "Missing Bases"
-summary = "Find components that point to glyphs which do not exist, or to a base glyph without that master."
-opens = ""
-covers = []
-
-[[tool]]
 path = "Components/Nested Finder.py"
 title = "Nested Finder"
 summary = "Find nested components and unnest them by one level."
@@ -300,13 +163,6 @@ opens = ""
 covers = []
 
 [[tool]]
-path = "Components/Report.py"
-title = "Report"
-summary = "List base and mark names, offsets and automatic layer settings for every composite layer."
-opens = ""
-covers = []
-
-[[tool]]
 path = "Components/Set Component Locations.py"
 title = "Set Component Locations"
 summary = "Set or reset component source locations across selected glyphs and masters."
@@ -314,24 +170,9 @@ opens = ""
 covers = []
 
 [[tool]]
-path = "Components/Set Default Figures.py"
-title = "Set Default Figures"
-summary = "Choose which set of figures to use as components in the default digit glyphs."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Components/Unlock Lock.py"
 title = "Unlock Lock"
 summary = "Inspect, lock or unlock components in the selected glyphs."
-opens = ""
-covers = []
-
-[[tool]]
-path = "Components/Where Used.py"
-title = "Where Used"
-summary = "Find every glyph that uses a given glyph as a component, on any master."
 opens = ""
 covers = []
 
@@ -377,6 +218,8 @@ title = "Derived Glyphs"
 summary = "Build small caps, tabular figures and other variants from existing glyphs."
 opens = "fly.ap.studios.derived_glyphs.outline"
 covers = [
+    "Components/Make Lower Unicase.py",
+    "Components/Set Default Figures.py",
     "Contours/Outline Effect.py",
     "Contours/Placeholder Glyphs.py",
     "Contours/Shadow Copy.py",
@@ -512,22 +355,6 @@ covers = [
 ]
 
 [[tool]]
-path = "Guides/Clear Glyph Guides.py"
-title = "Clear Glyph Guides"
-summary = "Remove matching glyph guides while preserving hints and retained guides."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Guides/Copy Guides Between Masters.py"
-title = "Copy Guides Between Masters"
-summary = "Merge or replace glyph guides on explicitly selected target masters."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Guides/Font Guides Panel.py"
 title = "Font Guides Panel"
 summary = "List font-guide names and add named horizontal or vertical glyph guides."
@@ -544,33 +371,22 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Guides/Guide List Editor.py"
-title = "Guide List Editor"
-summary = "Edit glyph-guide coordinates, angles and names of the first selected glyph."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Guides/Guide Studio.py"
 title = "Guide Studio"
 summary = "Copy glyph guides between masters, edit them, create grids or clear matching guides."
 opens = "fly.ap.studios.guide_studio"
-covers = []
+covers = [
+    "Guides/Clear Glyph Guides.py",
+    "Guides/Copy Guides Between Masters.py",
+    "Guides/Guide List Editor.py",
+    "Guides/Perpendicular Guides.py",
+]
 
 [[tool]]
 path = "Guides/Metric Reference Lines.py"
 title = "Metric Reference Lines"
 summary = "Add named glyph guides at the selected metric levels of each master."
 opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Guides/Perpendicular Guides.py"
-title = "Perpendicular Guides"
-summary = "Add a perpendicular guide through selected nodes and centre guides on components."
-opens = "fly.ap.guides.perpendicular.model"
 flm = false
 covers = []
 
@@ -632,15 +448,10 @@ path = "Masters/Background Tools.py"
 title = "Background Tools"
 summary = "Copy outlines or selected contours to backgrounds, then scale or shift them."
 opens = "fly.ap.studios.background_tools"
-covers = []
-
-[[tool]]
-path = "Masters/Copy Outline To Mask.py"
-title = "Copy Outline To Mask"
-summary = "Copy the outline of each selected glyph into the mask of its master layer."
-opens = ""
-flm = false
-covers = []
+covers = [
+    "Masters/Copy Outline To Mask.py",
+    "Masters/Selection To All Backgrounds.py",
+]
 
 [[tool]]
 path = "Masters/Display Next Layer.py"
@@ -719,25 +530,9 @@ flm = false
 covers = []
 
 [[tool]]
-path = "Masters/Select Different Colour.py"
-title = "Select Different Colour"
-summary = "Add to the Font window selection all glyphs of a different mark colour."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
 path = "Masters/Selection Layer Navigator.py"
 title = "Selection Layer Navigator"
 summary = "Step through layers by name or along a design axis for the selected glyphs."
-opens = ""
-flm = false
-covers = []
-
-[[tool]]
-path = "Masters/Selection To All Backgrounds.py"
-title = "Selection To All Backgrounds"
-summary = "Copy the selected contours into the background of every glyph."
 opens = ""
 flm = false
 covers = []
@@ -856,6 +651,7 @@ title = "Glyph Labels"
 summary = "Edit glyph notes and tags, assign mark colours and select glyphs by mark."
 opens = "fly.ap.studios.glyph_labels.app"
 covers = [
+    "Masters/Select Different Colour.py",
     "Names/Batch Glyph Notes.py",
     "Names/Glyph Notes.py",
     "Names/Glyph Tags.py",
@@ -863,14 +659,6 @@ covers = [
     "Names/Select Different Mark Colours.py",
     "Names/Select by Mark.py",
 ]
-
-[[tool]]
-path = "Proof/Bracket Layers and Components.py"
-title = "Bracket Layers and Components"
-summary = "Open a proof of glyphs with bracket layers and the glyphs that use them as components, even indirectly."
-opens = "fly.ap.masters.layers.brackets.model"
-flm = false
-covers = []
 
 [[tool]]
 path = "Proof/Glyph Grid.py"
@@ -929,14 +717,6 @@ path = "Proof/Show All Layers.py"
 title = "Show All Layers"
 summary = "Open all foreground layers of the selected glyphs in a new proof tab."
 opens = "fly.ap.masters.layers.show_all.model"
-flm = false
-covers = []
-
-[[tool]]
-path = "Reports/Bracket Layers and Components.py"
-title = "Bracket Layers and Components"
-summary = "List glyphs with bracket layers and all glyphs that use them as components, even indirectly."
-opens = "fly.ap.masters.layers.brackets.model"
 flm = false
 covers = []
 

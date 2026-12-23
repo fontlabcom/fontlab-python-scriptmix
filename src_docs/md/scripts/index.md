@@ -4,58 +4,32 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Anchors
 
-- [Add Anchors From File](anchors/add-anchors-from-file.md)
 - [Anchor Studio](anchors/anchor-studio.md)
 - [Anchor Transfer](anchors/anchor-transfer.md)
-- [Auto Cursive Attachment Add Anchors](anchors/auto-cursive-attachment-add-anchors.md)
-- [Auto Cursive Attachment Get Sample](anchors/auto-cursive-attachment-get-sample.md)
-- [Center Horizontally](anchors/center-horizontally.md)
 - [Cloud View](anchors/cloud-view.md)
-- [Copy Anchors Between Fonts](anchors/copy-anchors-between-fonts.md)
 - [Copy Anchors From Glyph](anchors/copy-anchors-from-glyph.md)
-- [Copy Myanmar Anchors](anchors/copy-myanmar-anchors.md)
-- [Delete By Name](anchors/delete-by-name.md)
-- [Derive Anchors From Components](anchors/derive-anchors-from-components.md)
-- [Duplicate Anchor Rings](anchors/duplicate-anchor-rings.md)
-- [Duplicates Finder](anchors/duplicates-finder.md)
 - [Mark Attachment Preview](anchors/mark-attachment-preview.md)
 - [Mark Attachment](anchors/mark-attachment.md)
-- [Mirror Across Masters](anchors/mirror-across-masters.md)
-- [Optical Center](anchors/optical-center.md)
-- [Place From Bounds](anchors/place-from-bounds.md)
-- [Remove Extraneous Mark Anchors](anchors/remove-extraneous-mark-anchors.md)
 - [Rename Bulk](anchors/rename-bulk.md)
-- [Round To Grid](anchors/round-to-grid.md)
-- [Snap To Metrics](anchors/snap-to-metrics.md)
 
 ## Cleanup
 
-- [Clear All Layer Backgrounds](cleanup/clear-all-layer-backgrounds.md)
-- [Clear Master Backgrounds](cleanup/clear-master-backgrounds.md)
 - [Delete Stickers](cleanup/delete-stickers.md)
 - [Start From Scratch](cleanup/start-from-scratch.md)
 
 ## Components
 
-- [Align By Anchor](components/align-by-anchor.md)
 - [Build From Recipes](components/build-from-recipes.md)
 - [Component Audit](components/component-audit.md)
-- [Component Graph](components/component-graph.md)
 - [Component Studio](components/component-studio.md)
 - [Copy Offsets Between Masters](components/copy-offsets-between-masters.md)
 - [Decompose Named Components](components/decompose-named-components.md)
 - [Decompose Serif Components](components/decompose-serif-components.md)
 - [Decompose](components/decompose.md)
-- [Dump Component Recipes](components/dump-component-recipes.md)
-- [Make Lower Unicase](components/make-lower-unicase.md)
-- [Missing Bases](components/missing-bases.md)
 - [Nested Finder](components/nested-finder.md)
 - [Replace Reference](components/replace-reference.md)
-- [Report](components/report.md)
 - [Set Component Locations](components/set-component-locations.md)
-- [Set Default Figures](components/set-default-figures.md)
 - [Unlock Lock](components/unlock-lock.md)
-- [Where Used](components/where-used.md)
 
 ## Contours
 
@@ -82,14 +56,10 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Guides
 
-- [Clear Glyph Guides](guides/clear-glyph-guides.md)
-- [Copy Guides Between Masters](guides/copy-guides-between-masters.md)
 - [Font Guides Panel](guides/font-guides-panel.md)
 - [Grid Generator](guides/grid-generator.md)
-- [Guide List Editor](guides/guide-list-editor.md)
 - [Guide Studio](guides/guide-studio.md)
 - [Metric Reference Lines](guides/metric-reference-lines.md)
-- [Perpendicular Guides](guides/perpendicular-guides.md)
 - [Suggest Zones From Overshoots](guides/suggest-zones-from-overshoots.md)
 
 ## Kerning
@@ -101,7 +71,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 ## Masters
 
 - [Background Tools](masters/background-tools.md)
-- [Copy Outline To Mask](masters/copy-outline-to-mask.md)
 - [Display Next Layer](masters/display-next-layer.md)
 - [Display Previous Layer](masters/display-previous-layer.md)
 - [Duplicate Current Layer](masters/duplicate-current-layer.md)
@@ -110,9 +79,7 @@ Choose a category, then a script. Each page retains its usage and exact source i
 - [Layer Manager](masters/layer-manager.md)
 - [Master Twins](masters/master-twins.md)
 - [Reorder Shapes](masters/reorder-shapes.md)
-- [Select Different Colour](masters/select-different-colour.md)
 - [Selection Layer Navigator](masters/selection-layer-navigator.md)
-- [Selection To All Backgrounds](masters/selection-to-all-backgrounds.md)
 - [Set Intermediate Layer](masters/set-intermediate-layer.md)
 - [Show All Layers](masters/show-all-layers.md)
 - [Transform Background](masters/transform-background.md)
@@ -132,7 +99,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Proof
 
-- [Bracket Layers and Components](proof/bracket-layers-and-components.md)
 - [Glyph Grid](proof/glyph-grid.md)
 - [Highest & Lowest Glyphs](proof/highest-lowest-glyphs.md)
 - [Proof Studio](proof/proof-studio.md)
@@ -140,7 +106,6 @@ Choose a category, then a script. Each page retains its usage and exact source i
 
 ## Reports
 
-- [Bracket Layers and Components](reports/bracket-layers-and-components.md)
 - [Empty Glyphs](reports/empty-glyphs.md)
 - [Font Audit](reports/font-audit.md)
 - [Font Revision Comparison](reports/font-revision-comparison.md)

@@ -908,7 +908,7 @@ def test_refusals_write_nothing(world: Any, title: str, fault: str) -> None:
         assert world.history() and tuple(world.pending) == before
         assert (
             panel.last_result["pending_updates"] == before
-            and "8537" in panel.status.text
+            and "modification dates of 1 other glyph" in panel.status.text
             and panel.last_result["pending_note"] in panel.status.text
         )
         return

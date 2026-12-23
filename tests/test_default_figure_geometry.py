@@ -1,57 +1,37 @@
 # this_file: tests/test_default_figure_geometry.py
-"""Geometry persistence must never prevent owned panel cleanup."""
+"""Only the studio shell owns geometry. The figures tab leaves legacy settings alone."""
 
-# Imported pytest fixtures are also named test parameters.
 # ruff: noqa: F811
 import pytest
-import test_issue122_G2 as g2
-from test_issue122_G2 import components, components_world  # noqa: F401
 from _figure_settings_support import Settings
+from test_issue122_G2 import components, components_world, derived, studio_host  # noqa: F401
 
 
-@pytest.fixture
-def geometry(monkeypatch):
-    def restore(panel, value):
-        if value != b"owned":
-            return False
-        panel.restored = value
-        return True
-
-    monkeypatch.setattr(g2.Dialog, "restoreGeometry", restore, raising=False)
-    monkeypatch.setattr(g2.Dialog, "saveGeometry", lambda self: b"owned", raising=False)
-
-
-def test_geometry_when_reopened_then_owned_values_restore(components, geometry):
-    tool = g2.load(g2.PATHS[3])
-    store = Settings({"optionFigures": 3, "geometry": b"owned", "unrelated": "keep"})
-    panel = tool["panel_type"](store)()
-    assert panel.restored == b"owned"
-    assert panel.figure_family.currentIndex == 3
-    assert not store.writes
-    panel.close()
-    assert store.data == {"optionFigures": 3, "geometry": b"owned", "unrelated": "keep"}
-    assert panel._completion_lifetime.closed
-    assert not panel._connections and panel.deleted
+@pytest.mark.parametrize("legacy", [b"owned", b"invalid"])
+def test_tab_when_reopened_then_family_restores_without_touching_geometry(
+    components, derived, legacy
+):
+    original = {"optionFigures": 3, "geometry": legacy, "unrelated": "keep"}
+    store = Settings(original.copy())
+    for _ in range(2):
+        panel = derived(settings=store)
+        assert panel.figure_family.currentIndex() == 3
+        assert not panel.replace_contours.isChecked()
+        panel.tool.shell.close()
+        assert panel.grid.closed and not panel.tool.shell.connections
+    assert not store.writes and store.data == original
     assert not components.notifications()
-
-
-def test_geometry_when_invalid_then_diagnosed_panel_still_closes(components, geometry):
-    tool = g2.load(g2.PATHS[3])
-    panel = tool["panel_type"](Settings({"geometry": b"invalid"}))()
-    assert "geometry" in panel.status.text.lower()
-    panel.close()
-    assert panel.deleted and not panel._connections
 
 
 @pytest.mark.parametrize(
     "stage", ["saveGeometry", "readonly", "setValue", "sync", "status"]
 )
-def test_geometry_when_save_fails_then_cleanup_still_runs(
-    components, geometry, monkeypatch, stage
+def test_tab_when_settings_fail_then_shell_still_closes(
+    components, derived, monkeypatch, stage
 ):
-    tool = g2.load(g2.PATHS[3])
     store = Settings()
-    panel = tool["panel_type"](store)()
+    panel = derived(settings=store)
+    shell = panel.tool.shell
 
     def fail(*args):
         raise RuntimeError("geometry unavailable")
@@ -61,9 +41,9 @@ def test_geometry_when_save_fails_then_cleanup_still_runs(
     elif stage == "status":
         store.error = 1
     else:
-        monkeypatch.setattr(panel if stage == "saveGeometry" else store, stage, fail)
-    panel.close()
-    assert panel.slot_error
-    assert panel.deleted and not panel._connections
-    assert panel._completion_lifetime.closed
-    assert not components.notifications()
+        monkeypatch.setattr(
+            shell.widget if stage == "saveGeometry" else store, stage, fail
+        )
+    shell.close()
+    assert shell.closed and panel.grid.closed and not shell.connections
+    assert not store.writes and not components.notifications()

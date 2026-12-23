@@ -12,7 +12,8 @@ names, create a grid or remove guides by direction and name.
 How: Copy can scale the horizontal positions and angles to suit each
 master’s advance width. Add keeps existing guides. Replace removes
 guides missing from the source. Edit lists the first selected glyph’s
-guides. Create can also draw perpendiculars from selected nodes.
+guides. Create can also draw perpendiculars from selected nodes and
+centre guides through selected components.
 Use: To carry stem guides from Light to Bold, select the glyphs in
 the Font window. In Copy, choose Light as the source, tick Bold and
 untick the other masters. Check the preview and click Copy guides.
@@ -25,6 +26,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `e2dd4efe82fd51e241d0436f7cf2f222ec476c98ac2350e03dffbe4f04abeda5`
+SHA256: `00966cf074dfab9fab1265ddf18627c8164ec038429ac5aa6af42a3d2e8b6a5c`
 
-[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Guides/Guide%20Studio.py)
+This source is not committed at `25c95eadea8e`; no immutable link is offered.

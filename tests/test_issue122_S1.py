@@ -1478,7 +1478,7 @@ def test_apply_when_native_updates_pending_then_writes_and_discloses(world):
     assert world.history and world.updates == [17]
     assert world.commit_result.pending_updates == (17,)
     assert (
-        "8537" in panel.tool.status
+        "modification dates of 1 other glyph" in panel.tool.status
         and world.commit_result.pending_note in panel.tool.status
     )
 

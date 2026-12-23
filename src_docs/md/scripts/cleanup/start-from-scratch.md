@@ -13,6 +13,9 @@ non-master layers, or clear metric expressions and set widths to 600 units.
 How: Choose glyphs, masters and layers. Tick only what you want to clear.
 Marks affect whole glyphs. Kerning classes change in every master.
 Use: Press Preview, check the counts, then confirm what to clear.
+For a table of whole backgrounds, choose Whole font and All masters,
+tick only Backgrounds and choose Master layers or All foreground layers.
+The latter includes unassociated layers. Preview lists protected skips.
 Edit > Undo reverses this cleanup in one step. Setup: App>=1.2.44 via Fly.
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
@@ -25,6 +28,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `488b96a18efb33dfcef967bbd832fd276355c8fef4bfb1d423a9c43838008717`
+SHA256: `f634500cbf22bc21c8995cb98b5bfd967863b616af345b0b5271fdc24709efa4`
 
-[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Cleanup/Start%20From%20Scratch.py)
+This source is not committed at `25c95eadea8e`; no immutable link is offered.

@@ -2,6 +2,158 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T14rm2 — 2026-12-23
+
+Reviewed Scriptmix `25c95eadea8ef63dfb89028087e6098acd900736` against App
+`46c71bfbaf694837dfd7569575e6bb5d7dbf462e`, HEAD at the start of the round.
+Used the T15 map from `bb6b8e8` and checked the current labels at the pin.
+The broadcast tab is now **Selection to all glyphs**.
+
+Of the 43 T16-a rows, 27 REMOVE and two KEEP entries moved, 13 REMOVE
+entries stayed, and Delete Stickers stayed as requested by the TSV.
+Six of the eight additional T15 commands moved. The [A–Z table](src_docs/md/moved.md)
+now contains 102 old names including both Bracket Layers and Components routes.
+All 35 newly removed paths lead to one of ten existing launchers in
+`Scripts/`. All earlier `covers` mappings remain intact.
+
+| Category | Before | After |
+| --- | ---: | ---: |
+| Anchors | 23 | 7 |
+| Cleanup | 4 | 2 |
+| Components | 19 | 11 |
+| Contours | 10 | 10 |
+| Features | 2 | 2 |
+| Font Info | 2 | 2 |
+| Guides | 9 | 5 |
+| Kerning | 3 | 3 |
+| Masters | 17 | 14 |
+| Metrics | 3 | 3 |
+| Names | 3 | 3 |
+| Proof | 5 | 4 |
+| Reports | 8 | 7 |
+| Utilities | 1 | 1 |
+| **Total** | **109** | **74** |
+
+### KEEP decisions
+
+| Standalone command | Reason to retain it |
+| --- | --- |
+| Anchors → Cloud View | Changing from top to bottom left the old top drawing visible in Anchor Studio. The drawing guard accepted the old coordinates. |
+| Anchors → Mark Attachment Preview | The studio lacked a pre-paint check. The preview still used width 500 after the source changed to 501. |
+| Anchors → Copy Anchors From Glyph | When the source width changed from 500 to 700, Anchor Transfer refused the write but left Copy enabled, two stale rows and the old completion list. The original clears them. |
+| Anchors → Rename Bulk | The original waits 250 ms after typing before a whole-font scan and names blocked automatic dependencies in preview. The studio rescanned 5,003 layers on each keystroke and omitted the blocked-base warning in preview. |
+| Components → Build From Recipes, Copy Offsets Between Masters, Decompose, Decompose Named Components, Decompose Serif Components, Replace Reference, Set Component Locations, Unlock Lock | Component Studio refuses more than 500 preview rows. The old writers can process the full batch. A single glyph with 501 components decomposed in one history notification. The studio refused it, and selecting fewer glyphs was impossible. |
+| Components → Nested Finder | Component Audit's Unnest action has the same 500-row limit. |
+| Cleanup → Delete Stickers | Preserving the per-layer preview, masks, unassociated layers, protected skips and actual removal counts requires a separate scan and writer beyond the small checklist change. |
+| Guides → Grid Generator | Guide Studio lists coordinates but lacks the live grid over the outline and ascender/descender frame. |
+| Masters → Transform Background | With a rounded 0.25-unit shift the studio claimed one change even though the three x coordinates stayed at 0, 100 and 50. The original counts persisted changes after notification. |
+
+### Background cleanup
+
+Start From Scratch now uses the App background table and one shared
+`Backend.apply` for **Whole font → All masters → Backgrounds only**. Master
+layers and All foreground layers replace Clear Master Backgrounds and
+Clear All Layer Backgrounds. Other selections still use the existing combined
+cleanup. The change adds 79 lines and removes 16. The confirmation defaults
+to No. Changing scope or source during confirmation produced zero history
+operations in independent checks. Each successful scope produced one final
+notification containing the foreground layer and glyph on App's font double.
+
+### Tests and credits
+
+Removed four launcher-only files, `test_anchor_duplicates_menu.py`,
+`test_background_clear_menu.py`, `test_component_recipe_menu.py` and
+`test_perpendicular_guides.py`. Removed import, dispatch and old-menu presence
+checks from mixed suites where the standalone window no longer exists.
+Kept the original Copy Anchors From Glyph and Rename Bulk regression checks.
+The following App test names refer to the pinned source.
+
+- S5, G11 and `test_cov_a_writers` exercise the anchor studios, actual
+  planners, file handling, stale sources, pending dates and single batches.
+  Cross-font and reach-tool checks retain attribution and surviving launches.
+  App counterparts include `test_studio_anchor_studio.py` tests
+  `test_align_tab_when_each_tool_applied_then_labelled_steps`,
+  `test_cleanup_tab_opens_complete_duplicate_finder_and_keeps_mark_cleanup`
+  and `test_overlays_tab_when_shown_then_reads_only`.
+  `test_studio_anchor_transfer.py` covers
+  `test_fonts_when_options_changed_then_passed_unchanged`,
+  `test_mirror_when_only_missing_or_no_targets_or_one_master_then_original_rules`
+  and `test_apply_when_opening_font_or_master_changed_then_refused`.
+  `test_studio_mark_attachment.py` has
+  `test_cursive_when_get_sample_then_new_file_only_output_and_no_history`
+  and `test_align_when_applied_all_masters_then_one_labelled_step_and_offsets`.
+- `test_components`, S4, G1, G2, the default-figure and bracket suites now
+  check Component Audit, Mark Attachment, Glyph Labels and Derived Glyphs.
+  Preserved CSV, grouped selection, refusal, family settings, legacy geometry
+  keys and Close checks. Added the 501-component case to S4. App has
+  `test_studio_component_audit.py` tests
+  `test_graph_when_opened_then_shared_panel_without_history`,
+  `test_brackets_when_opened_then_original_report_text_and_refresh` and
+  `test_brackets_open_proof_when_displayed_context_changed_then_refused`,
+  `test_studio_component_studio.py::test_dump_when_pressed_then_read_only_recipes_and_summary`,
+  `test_wp07_labels_browser_routes.py::test_different_colours_preview_apply_and_stale_refusals`
+  and `test_studio_derived_glyphs.py::test_unicase_when_declined_or_changed_then_no_write`.
+- `test_guide_rewrite` checks the real Copy, Edit and Clear tabs. See
+  `test_guide_studio.py::test_perpendicular_selected_nodes_and_component`.
+  G1 and S8 check the selection and copy tabs, stale plans, mask ownership,
+  partial writes and notifications. App has
+  `test_background_outline.py::test_copy_when_masks_exist_then_replace_or_append_without_touching_body`
+  and `test_background_broadcast.py::test_whole_contours_replace_backgrounds_in_current_master_in_one_step`.
+  G2 checks both checklist scopes, cancellation, a confirmation race and
+  a single writer call. All 15 pinned `test_background_clear_native.py`
+  tests passed offline, including `test_success_removes_entire_original_object_only_and_one_final_batch`.
+- Adjusted fixture signals and maximum length for Spacing Studio, activated
+  the lazy Unreferenced tab, passed the Calculate deadline and checked
+  Regular then Bold in font order. The queued-update checks now assert
+  the user-facing date warning and affected count in place of the issue number.
+
+Checked the 35 removed headers and descriptions against NOTICE. Preserved
+Simon Cozens (MIT), Fernando Díaz and Reset Type Studio, Pedro Arilla,
+Georg Seifert, Rainer Erich Scheichelbauer and the FontLab sample credits
+(Apache-2.0), plus Vassil Kateliev's upstream MPL-2.0 attribution and the
+independent implementation note. Added explicit Apache-2.0 entries for
+Duplicate Anchor Rings and Component Graph. Both NOTICE downloads match
+the repository bytes. Frozen provenance and full licence texts are unchanged.
+
+### Verification
+
+- Four-part Python 3.11 run against the pinned App source in the existing
+  runtime environment passed 4,308 tests (724 + 2,555 + 733 + 296).
+  Three optional original-source audits and one inapplicable Spacing Preview
+  selection check skipped. Coverage including branches reached 93% for
+  Start From Scratch and 100% for each of the four other changed scripts.
+- `python menu_layout.py` and `sh src_docs/build.sh` passed. The strict
+  build produced 74 matching Markdown and HTML source hashes, no pages
+  for the 35 retired entries and all 102 lookup routes in alphabetical order.
+  All 43 pipeline and 18 legacy docs tests passed. Ruff 0.17.5 found
+  existing issues in changed files. Comparing diagnostics with the starting
+  commit found no increases per file, rule and message.
+- The checkout blocked `.git/index.lock`. Used `git rm` with a temporary
+  index and left the checkout index unchanged. No commits, tags, pushes,
+  installation, FontLab session or publication. Native Undo/Redo, reopened
+  fonts and installed menu behaviour remain unverified.
+
+### Type designer's menu review
+
+Reviewed all 74 remaining entries. These are recommendations only. No
+standalone demo or purely trivial command stood out.
+
+| Overlap | Recommendation |
+| --- | --- |
+| Masters and Proof → Show All Layers | Highest priority. Keep one Proof command with a single strip or a row per glyph. Preserve repeated occurrences, active Glyph-window slots, Font-window selection and exact layer names. |
+| Display Next Layer and Display Previous Layer vs Selection Layer Navigator | Keep both keyboard shortcuts. The navigator should offer the same independent per-slot cycling before replacing them. |
+| Font Guides Panel and Metric Reference Lines vs Guide Studio | Add named single guides and per-master metric presets to Create. Preserve the font-guide name list and offsets. Keep Grid Generator until the overlay is available. |
+| Outline Compatibility and Interpolation Preview vs Interpolation Doctor | Consolidate after preserving the numbered order view, sortable node counts and stale blend checks. |
+| Duplicate Current Layer, Master Twins, Set Intermediate Layer and Use Layer As Master vs Layer Manager | Preserve displayed non-master copies, fast control changes and per-slot mask and duplicate choices before merging. |
+| Empty Glyphs, Label Statistics and Unicode Coverage vs Font Audit | Consolidate once a failed redraw reliably clears partial results. |
+| Suggest Zones From Overshoots vs Vertical Metrics | Merge when a failed refresh after a successful write reports both outcomes. |
+| Delete Stickers, the retained anchor and component commands, Grid Generator and Transform Background | Fold into their respective checklist or studios after the specific gaps above close. |
+
+Glyph Grid compares outlines at a common scale. Live Glyph Info follows
+edits. Highest & Lowest Glyphs opens exact extreme layers. Keep these
+distinct from static tables. Magic Remover's cross-master safety also
+justifies its standalone command.
+
 ## Issue 280 T14b — 2026-12-23
 
 Reviewed the scripts at `0eb48efb` and their destination code at App

@@ -12,7 +12,9 @@ rename a set of anchors or remove extras from marks. Use Overlays
 to see where the same anchor falls on a group of different glyphs.
 How: Place uses the bounds of each outline. Align can centre anchors
 or snap them to font metrics. Optical alignment uses the preview
-master only. Clean-up checks every master, so review the whole list.
+master only. Align can also round coordinates to a grid. Rename & delete
+can remove anchors by name. Clean-up opens the duplicate finder across
+masters. In Overlays, open live rings to mark coincident anchors as you draw.
 Use: Select glyphs, choose a master and pick the task you need.
 For example, compare the top anchors on your lowercase letters
 before centring the ones that sit too far to one side. Preview the
@@ -25,6 +27,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `7bd4ee87237a4fafaa2d774ba9013ce4bd881d7c7fccd75462f29f8a007351ff`
+SHA256: `a7b54602e20d891ce21c4544818b8c740d8cd9e0948ada6dbef53047ec66acce`
 
-[Python source at `0eb48efba029`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/0eb48efba029e3e296de8757ef9b9c50e577a738/Scripts/Anchors/Anchor%20Studio.py)
+This source is not committed at `25c95eadea8e`; no immutable link is offered.

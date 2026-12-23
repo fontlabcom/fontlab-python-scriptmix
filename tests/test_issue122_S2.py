@@ -1126,7 +1126,7 @@ def test_apply_when_native_updates_pending_then_writes_and_discloses(world, name
     result = world.commit_result
     assert (
         result.pending_updates == (17,)
-        and "8537" in shell.status.text
+        and "modification dates of 1 other glyph" in shell.status.text
         and result.pending_note in shell.status.text
     )
 

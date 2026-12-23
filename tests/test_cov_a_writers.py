@@ -15,6 +15,7 @@ from typing import Any
 import pytest
 from _cov_a_support import ROOT, Host, host as host_fixture  # noqa: F401
 from _message_box_support import message_box_type
+from _wp03_studio_support import studio_host  # noqa: F401
 
 
 class PanelBase:
@@ -753,12 +754,14 @@ def test_layer_script_when_run_as_script_then_main_executes(host, capsys):
 
 # ---- Auto Cursive Attachment Get Sample --------------------------------------------
 
-SAMPLE_PATH = "Anchors/Auto Cursive Attachment Get Sample.py"
 SQUARE = [(0, 0), (100, 0), (100, 100), (0, 100), (0, 0)]
 
 
-def sample_tool(host: Host) -> Any:
-    return host.load(SAMPLE_PATH)
+@pytest.fixture
+def sample_tool(studio_host):  # noqa: F811
+    from fontlabapp.studios.mark_attachment import cursive
+
+    return cursive
 
 
 def point(x: float, y: float) -> NS:
@@ -798,8 +801,8 @@ def closed_shape(
     )
 
 
-def test_outline_rings_when_polygon_not_closed_then_first_point_repeated(host):
-    tool = sample_tool(host)
+def test_outline_rings_when_polygon_not_closed_then_first_point_repeated(sample_tool):
+    tool = sample_tool
     rings = tool.outline_rings(NS(shapes=[closed_shape(SQUARE[:4])]))
     assert rings == [
         [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0), (0.0, 0.0)]
@@ -808,8 +811,10 @@ def test_outline_rings_when_polygon_not_closed_then_first_point_repeated(host):
     )
 
 
-def test_outline_rings_when_already_closed_then_unchanged_and_tiny_rings_dropped(host):
-    tool = sample_tool(host)
+def test_outline_rings_when_already_closed_then_unchanged_and_tiny_rings_dropped(
+    sample_tool,
+):
+    tool = sample_tool
     rings = tool.outline_rings(NS(shapes=[closed_shape(SQUARE, [(0, 0), (1, 1)])]))
     assert rings == [[(float(x), float(y)) for x, y in SQUARE]], (
         "A two-point ring is not an outline"
@@ -824,22 +829,22 @@ def test_outline_rings_when_already_closed_then_unchanged_and_tiny_rings_dropped
         dict(open_empty=False),
     ],
 )
-def test_outline_rings_when_unsupported_shape_then_refused(host, shape):
-    tool = sample_tool(host)
+def test_outline_rings_when_unsupported_shape_then_refused(sample_tool, shape):
+    tool = sample_tool
     with pytest.raises(ValueError, match="closed, decomposed outlines"):
         tool.outline_rings(NS(shapes=[closed_shape(SQUARE, **shape)]))
 
 
-def test_outline_rings_when_non_finite_or_empty_then_refused(host):
-    tool = sample_tool(host)
+def test_outline_rings_when_non_finite_or_empty_then_refused(sample_tool):
+    tool = sample_tool
     with pytest.raises(ValueError, match="must be finite"):
         tool.outline_rings(NS(shapes=[closed_shape([(0, 0), (math.inf, 0), (5, 5)])]))
     with pytest.raises(ValueError, match="No closed outline"):
         tool.outline_rings(NS(shapes=[]))
 
 
-def test_vertical_spans_when_square_then_single_span_between_edges(host):
-    tool = sample_tool(host)
+def test_vertical_spans_when_square_then_single_span_between_edges(sample_tool):
+    tool = sample_tool
     spans = tool.vertical_spans([[(float(x), float(y)) for x, y in SQUARE]], 50.0)
     assert spans == [(0.0, 100.0, 0.0, 0.0)], (
         "vertical spans when square then single span between edges: expected spans == [(0.0, 100.0, 0.0, 0.0)]"
@@ -849,8 +854,8 @@ def test_vertical_spans_when_square_then_single_span_between_edges(host):
     ), "Outside the ink"
 
 
-def test_vertical_spans_when_hole_then_two_spans_around_counter(host):
-    tool = sample_tool(host)
+def test_vertical_spans_when_hole_then_two_spans_around_counter(sample_tool):
+    tool = sample_tool
     outer = [(0.0, 0.0), (100.0, 0.0), (100.0, 100.0), (0.0, 100.0), (0.0, 0.0)]
     hole = [(30.0, 30.0), (30.0, 70.0), (70.0, 70.0), (70.0, 30.0), (30.0, 30.0)]
     spans = tool.vertical_spans([outer, hole], 50.0)
@@ -859,8 +864,8 @@ def test_vertical_spans_when_hole_then_two_spans_around_counter(host):
     )
 
 
-def test_measure_sample_when_points_inside_then_mean_thickness_fractions(host):
-    tool = sample_tool(host)
+def test_measure_sample_when_points_inside_then_mean_thickness_fractions(sample_tool):
+    tool = sample_tool
     rings = [[(float(x), float(y)) for x, y in SQUARE]]
     sample = tool.measure_sample(rings, [(50.0, 20.0), (50.0, 60.0)])
     assert sample["below"] == pytest.approx(40.0) and sample["above"] == pytest.approx(
@@ -875,8 +880,8 @@ def test_measure_sample_when_points_inside_then_mean_thickness_fractions(host):
     )
 
 
-def test_measure_sample_when_no_points_or_point_in_counter_then_refused(host):
-    tool = sample_tool(host)
+def test_measure_sample_when_no_points_or_point_in_counter_then_refused(sample_tool):
+    tool = sample_tool
     rings = [[(float(x), float(y)) for x, y in SQUARE]]
     with pytest.raises(ValueError, match="Create an entry or exit anchor"):
         tool.measure_sample(rings, [])
@@ -884,8 +889,8 @@ def test_measure_sample_when_no_points_or_point_in_counter_then_refused(host):
         tool.measure_sample(rings, [(500.0, 20.0)])
 
 
-def test_validate_profile_when_valid_then_floats_returned(host):
-    tool = sample_tool(host)
+def test_validate_profile_when_valid_then_floats_returned(sample_tool):
+    tool = sample_tool
     profile = tool.validate_profile(
         {"below": 1, "above": "2", "lower_angle": 0, "upper_angle": 0.5}
     )
@@ -920,14 +925,14 @@ def test_validate_profile_when_valid_then_floats_returned(host):
         ),
     ],
 )
-def test_validate_profile_when_invalid_then_refused(host, data, message):
-    tool = sample_tool(host)
+def test_validate_profile_when_invalid_then_refused(sample_tool, data, message):
+    tool = sample_tool
     with pytest.raises(ValueError, match=message):
         tool.validate_profile(data)
 
 
 def pin(name: str, x: float, y: float) -> NS:
-    return NS(name=name, x=x, y=y)
+    return NS(name=name, point=point(x, y))
 
 
 def sample_layer(*pins: NS) -> NS:
@@ -940,9 +945,9 @@ def sample_layer(*pins: NS) -> NS:
     )
 
 
-def test_sample_document_when_entry_and_exit_then_portable_profile(host):
-    tool = sample_tool(host)
-    host.fake_ap("anchor_writer", raw_point=lambda p: (p.x, p.y))
+def test_sample_document_when_entry_and_exit_then_portable_profile(sample_tool):
+    tool = sample_tool
+
     document = tool.sample_document(
         sample_layer(pin("entry", 50, 25), pin("exit", 50, 75), pin("other", 1, 1)),
         "Regular",
@@ -954,9 +959,9 @@ def test_sample_document_when_entry_and_exit_then_portable_profile(host):
     assert document["profile"]["below"] == pytest.approx(50.0), "Mean of 25 and 75"
 
 
-def test_sample_document_when_duplicate_names_then_refused(host):
-    tool = sample_tool(host)
-    host.fake_ap("anchor_writer", raw_point=lambda p: (p.x, p.y))
+def test_sample_document_when_duplicate_names_then_refused(sample_tool):
+    tool = sample_tool
+
     with pytest.raises(ValueError, match="names must be unique"):
         tool.sample_document(
             sample_layer(pin("entry", 50, 25), pin("entry", 50, 75)), "Regular"
@@ -964,9 +969,9 @@ def test_sample_document_when_duplicate_names_then_refused(host):
 
 
 def test_save_document_when_new_path_then_utf8_json_written_and_existing_refused(
-    host, tmp_path
+    sample_tool, tmp_path
 ):
-    tool = sample_tool(host)
+    tool = sample_tool
     target = tmp_path / "sample.json"
     tool.save_document(str(target), {"master": "Řegular"})
     assert json.loads(target.read_text(encoding="utf-8")) == {"master": "Řegular"}, (
@@ -982,240 +987,118 @@ def test_save_document_when_new_path_then_utf8_json_written_and_existing_refused
     )
 
 
-class Dialogs:
-    """qt_dialogs double: runs the script's chooser configuration and records message boxes."""
-
-    def __init__(self, paths: list[str]) -> None:
-        self.paths = paths
-        self.configured: list[tuple] = []
-        self.messages: list[tuple] = []
-        self.parents: list[tuple] = []
-        self.flags: list[int] = []
-
-    def run_file_dialog(
-        self,
-        qt_gui: Any,
-        configure: Any,
-        title: str,
-        start: str,
-        parent_args: tuple = (),
-    ) -> list[str]:
-        self.parents.append(parent_args)
-        calls: list[tuple] = []
-        recorder = NS(
-            **{
-                n: (lambda *a, n=n: calls.append((n, *a)))
-                for n in (
-                    "setAcceptMode",
-                    "setOption",
-                    "setFileMode",
-                    "setNameFilter",
-                    "setDefaultSuffix",
-                )
-            }
-        )
-        recorder.windowFlags = lambda: 0x1000
-        recorder.setWindowFlags = self.flags.append
-        kind = NS(AcceptSave=1, DontConfirmOverwrite=2, AnyFile=3)
-        configure(kind, recorder)
-        self.configured.append((title, start, calls))
-        return self.paths
-
-    def create_message_box(
-        self, qt_gui: Any, title: str, text: str, icon: str, parent_args: tuple = ()
-    ) -> NS:
-        self.parents.append(parent_args)
-        box = NS(
-            title=title,
-            text=text,
-            icon=icon,
-            windowFlags=lambda: 0x1000,
-            setWindowFlags=self.flags.append,
-            setStandardButtons=lambda buttons: None,
-        )
-        self.messages.append((title, text, icon))
-        return box
-
-    def run_owned_dialog(self, box: Any, configure: Any, read_result: Any) -> Any:
-        configure(box)
-        self.messages.append(("ran", box.text))
-        return read_result(box, 1)
-
-
-def sample_main(
-    host: Host,
-    paths: list[str],
-    occurrences: list | None = None,
-    layer: NS | None = None,
-    package: Any = "ok",
-) -> tuple[Any, Dialogs]:
-    tool = host.load(SAMPLE_PATH, modules=("masters",))
-    layer = layer or sample_layer(pin("entry", 50, 25))
-    occ = [NS(layer=layer)] if occurrences is None else occurrences
-    host.fake_ap("layer_selection", capture=lambda deadline: NS(occurrences=occ))
-    host.fake_ap("anchor_writer", raw_point=lambda p: (p.x, p.y))
-    dialogs = Dialogs(paths)
-    host.fake_ap(
-        "qt_dialogs",
-        run_file_dialog=dialogs.run_file_dialog,
-        create_message_box=dialogs.create_message_box,
-        run_owned_dialog=dialogs.run_owned_dialog,
+@pytest.fixture
+def sampler(sample_tool, monkeypatch):
+    layer = sample_layer(pin("entry", 50, 25))
+    sample = NS(
+        occurrences=[NS(layer=layer)],
+        layer=layer,
+        package=NS(id=1, masters=["Regular", "Bold"]),
+        target="",
+        messages=[],
     )
-    host.qt.QtGui.QMessageBox = NS(Ok=1)
-    host.package = NS(id=1, masters=["Regular", "Bold"]) if package == "ok" else package
-    return tool, dialogs
+    monkeypatch.setattr(sample_tool, "current_package", lambda: sample.package)
+    monkeypatch.setattr(
+        sample_tool._shared.backends().selection, "capture", lambda deadline: sample
+    )
+    panel = NS(
+        save_path=lambda: sample.target,
+        sample_path=NS(setText=sample.messages.append),
+        tool=NS(say=sample.messages.append),
+    )
+    sample.save = lambda: sample_tool.CursivePanel.get_sample(panel)
+    return sample
 
 
-def test_main_when_layer_sampled_then_document_saved_and_returned(
-    host, tmp_path, capsys
+def test_sample_when_layer_sampled_then_document_saved_and_returned(
+    sampler, tmp_path, capsys
 ):
     target = tmp_path / "out.json"
-    tool, dialogs = sample_main(host, [str(target)])
-    document = tool.main()
+    assert sampler.save() is None and not sampler.messages
+    sampler.target = str(target)
+    document = sampler.save()
     assert (
         document["master"] == "Regular"
         and json.loads(target.read_text())["format"] == "fontlab-cursive-sample-1"
-    ), "main when layer sampled then document saved and returned: unexpected result"
-    assert f"Saved cursive sample: {target}" in capsys.readouterr().out, (
-        "main when layer sampled then document saved and returned: expected f'Saved cursive sample: {target}' in capsys.readouterr().out"
     )
-    title, start, calls = dialogs.configured[0]
-    assert title == "Auto Cursive Attachment Get Sample" and start == str(
-        Path.home()
-    ), "main when layer sampled then document saved and returned: unexpected result"
-    assert ("setNameFilter", "Cursive sample (*.json)") in calls and (
-        "setDefaultSuffix",
-        "json",
-    ) in calls, (
-        "main when layer sampled then document saved and returned: unexpected result"
-    )
-    assert (
-        ("setAcceptMode", 1) in calls
-        and ("setOption", 2, True) in calls
-        and ("setFileMode", 3) in calls
-    ), "main when layer sampled then document saved and returned: unexpected result"
-
-
-def test_main_when_chooser_cancelled_then_nothing_saved(host, tmp_path):
-    tool, dialogs = sample_main(host, [])
-    assert tool.main() is None and dialogs.messages == [], "Cancel is silent"
+    assert f"Saved cursive sample: {target}" in capsys.readouterr().out
+    assert sampler.messages == [str(target), f"Saved cursive sample: {target}"]
+    target.write_text("keep")
+    with pytest.raises(ValueError, match="Choose a new file name"):
+        sampler.save()
+    assert target.read_text() == "keep"
+    sampler.target = str(tmp_path / "no" / "such" / "dir.json")
+    with pytest.raises(FileNotFoundError):
+        sampler.save()
 
 
 @pytest.mark.parametrize(
-    ("kwargs", "message"),
-    [
-        (dict(occurrences=[]), "Select exactly one glyph layer in an open font."),
-        (
-            dict(occurrences=[NS(layer=None), NS(layer=None)]),
-            "Select exactly one glyph layer in an open font.",
-        ),
-        (dict(package=None), "Select exactly one glyph layer in an open font."),
-    ],
+    "reason", ["missing", "multiple", "no font", "mask", "service", "unknown master"]
 )
-def test_main_when_selection_unusable_then_warning_box(host, kwargs, message):
-    tool, dialogs = sample_main(host, ["unused"], **kwargs)
-    if kwargs.get("package", "ok") is None:
-        host.package = None
-    assert tool.main() is None, (
-        "main when selection unusable then warning box: expected tool.main() is None"
-    )
-    assert dialogs.messages[0] == (
-        "Auto Cursive Attachment Get Sample",
-        message,
-        "Warning",
-    ), "main when selection unusable then warning box: unexpected result"
+def test_sample_when_selection_unusable_then_refusal(sampler, reason):
+    message = "Select exactly one glyph layer"
+    if reason == "missing":
+        sampler.occurrences.clear()
+    elif reason == "multiple":
+        sampler.occurrences *= 2
+    elif reason == "no font":
+        sampler.package = None
+    elif reason == "unknown master":
+        sampler.layer.name = "Mystery"
+        message = "The layer has no associated font master"
+    else:
+        sampler.layer.isMaskLayer = reason == "mask"
+        sampler.layer.isService = reason == "service"
+        message = "Choose a body layer"
+    with pytest.raises(ValueError, match=message):
+        sampler.save()
+    assert not sampler.messages
 
 
-def test_main_when_mask_or_service_layer_then_body_layer_requested(host):
-    layer = sample_layer(pin("entry", 50, 25))
-    layer.isMaskLayer = True
-    tool, dialogs = sample_main(host, ["unused"], layer=layer)
-    assert (
-        tool.main() is None
-        and dialogs.messages[0][1] == "Choose a body layer for the sample."
-    ), "main when mask or service layer then body layer requested: unexpected result"
-    layer.isMaskLayer, layer.isService = False, True
-    tool.main()
-    assert dialogs.messages[-2][1] == "Choose a body layer for the sample.", (
-        "main when mask or service layer then body layer requested: expected dialogs.messages[-2][1] == 'Choose a body layer for the sample.'"
-    )
+def test_sample_dialog_when_cancelled_then_new_json_file_settings_and_parent(
+    sample_tool, monkeypatch
+):
+    from PySide6.QtWidgets import QWidget
+
+    owner = QWidget()
+    dialog = None
+    panel = sample_tool.CursivePanel
+
+    def create(title, folder):
+        nonlocal dialog
+        assert folder == str(Path.home())
+        dialog = panel.dialog(NS(widget=owner), title, folder)
+        monkeypatch.setattr(dialog, "exec_", lambda: False)
+        return dialog
+
+    try:
+        assert panel.save_path(NS(dialog=create)) == ""
+        assert dialog.parent() == owner
+        assert dialog.windowFlags() & sample_tool.QtCore.Qt.WindowStaysOnTopHint
+        assert (
+            dialog.defaultSuffix() == "json"
+            and "Cursive sample (*.json)" in dialog.nameFilters()
+        )
+        assert dialog.testOption(type(dialog).DontConfirmOverwrite)
+        assert (
+            dialog.acceptMode() == type(dialog).AcceptSave
+            and dialog.fileMode() == type(dialog).AnyFile
+        )
+    finally:
+        owner.deleteLater()
 
 
-def test_main_when_layer_has_no_master_then_warning_box(host):
-    layer = sample_layer(pin("entry", 50, 25))
-    layer.name = "Mystery"
-    tool, dialogs = sample_main(host, ["unused"], layer=layer)
-    assert (
-        tool.main() is None
-        and dialogs.messages[0][1] == "The layer has no associated font master."
-    ), "main when layer has no master then warning box: unexpected result"
-
-
-def test_main_when_target_exists_then_warning_box_and_file_untouched(host, tmp_path):
-    target = tmp_path / "exists.json"
-    target.write_text("keep")
-    tool, dialogs = sample_main(host, [str(target)])
-    assert tool.main() is None, (
-        "main when target exists then warning box and file untouched: expected tool.main() is None"
-    )
-    assert (
-        dialogs.messages[0][1].startswith("Choose a new file name")
-        and target.read_text() == "keep"
-    ), "main when target exists then warning box and file untouched: unexpected result"
-
-
-def test_main_when_folder_missing_then_os_error_shown(host, tmp_path):
-    tool, dialogs = sample_main(host, [str(tmp_path / "no" / "such" / "dir.json")])
-    assert tool.main() is None and dialogs.messages[0][2] == "Warning", (
-        "main when folder missing then os error shown: expected tool.main() is None and dialogs.messages[0][2] == 'Warning'"
-    )
-    assert "No such file" in dialogs.messages[0][1], (
-        "main when folder missing then os error shown: expected 'No such file' in dialogs.messages[0][1]"
-    )
-
-
-def test_main_when_run_as_script_then_sampler_executes(host, tmp_path):
-    target = tmp_path / "script.json"
-    sample_main(host, [str(target)])
-    runpy.run_path(str(ROOT / "Scripts" / SAMPLE_PATH), run_name="__main__")
-    assert target.is_file(), "The main guard runs the whole flow"
-
-
-@pytest.mark.parametrize("refused", [False, True])
-def test_sample_dialogs_when_shown_then_keep_flags_and_fontlab_parent(host, refused):
-    tool, dialogs = sample_main(host, [], occurrences=[] if refused else None)
-    assert tool.main() is None, (
-        "Cancel or invalid selection must leave the font untouched"
-    )
-    assert dialogs.parents == [(host.main_window,)], (
-        "Both chooser and warning must belong to FontLab"
-    )
-    assert dialogs.flags == [0x1000 | host.qt.QtCore.Qt.WindowStaysOnTopHint], (
-        "Priority must preserve existing window flags before execution"
-    )
-
-
-def test_sample_warning_when_priority_fails_then_owned_dialog_is_deleted(host):
+def test_warning_when_priority_fails_then_owned_dialog_is_deleted(host):
     from fontlabapp.qt.dialogs import run_owned_dialog
 
-    tool, dialogs = sample_main(host, [], occurrences=[])
     failure = RuntimeError("priority failed")
     deleted = []
 
-    def fail(flags):
+    def fail(_):
         raise failure
 
-    box = NS(
-        windowFlags=lambda: 0x1000,
-        setWindowFlags=fail,
-        deleteLater=lambda: deleted.append(True),
-    )
-    host.fake_ap(
-        "qt_dialogs",
-        create_message_box=lambda *args: box,
-        run_owned_dialog=run_owned_dialog,
-    )
+    box = NS(deleteLater=lambda: deleted.append(True))
     with pytest.raises(RuntimeError) as raised:
-        tool.main()
-    assert raised.value is failure, "Keep the original priority failure"
-    assert deleted == [True], "Owned warning must be deleted when configuration fails"
+        run_owned_dialog(box, fail, lambda *_: None)
+    assert raised.value is failure
+    assert deleted == [True]

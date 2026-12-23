@@ -89,6 +89,10 @@ def spacing_panel(world, name, glyphs, selection=None):
             super().__init__("")
             self.placeholder = ""
             self.textChanged = Signal()
+            self.textEdited = Signal()
+
+        def setMaxLength(self, maximum):
+            self.maxLength = maximum
 
         def setText(self, text):
             super().setText(text)

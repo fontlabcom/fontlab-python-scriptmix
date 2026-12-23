@@ -15,6 +15,11 @@ The TMetrics window in **Metrics > Spacing Studio > Strings** requires a FontLab
 and App's `fontport` extra. Its numeric release floor remains unverified.
 The documentation build uses a separate Python environment.
 
+The [merged tools](moved.md) were checked against App source `46c71bf`.
+When upgrading, move your old Scriptmix files out of the Scripts folder
+before copying the new ones. Keep any personal scripts and local edits.
+Copying over the old files leaves retired commands in the menu.
+
 1. Open FontLab's Scripts folder.
 1. Copy the contents of this repository's `Scripts` folder into that folder.
 1. Keep the category folders. FontLab supports one folder level in the Scripts menu.

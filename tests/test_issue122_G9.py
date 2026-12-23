@@ -1233,7 +1233,7 @@ def test_style_write_refuses_stale_switched_and_pending(world: Any) -> None:
     tool.apply_links(
         package.id, tool.instance_state(package.instances), plan, report=report
     )
-    assert world.updates == [1] and world.history and "8537" in report[0]
+    assert world.updates == [1] and world.history and "modification dates of 1 other glyph" in report[0]
 
 
 def target_font(world: Any) -> Any:

@@ -1,7 +1,6 @@
 # Masters
 
 - [Background Tools](background-tools.md)
-- [Copy Outline To Mask](copy-outline-to-mask.md)
 - [Display Next Layer](display-next-layer.md)
 - [Display Previous Layer](display-previous-layer.md)
 - [Duplicate Current Layer](duplicate-current-layer.md)
@@ -10,9 +9,7 @@
 - [Layer Manager](layer-manager.md)
 - [Master Twins](master-twins.md)
 - [Reorder Shapes](reorder-shapes.md)
-- [Select Different Colour](select-different-colour.md)
 - [Selection Layer Navigator](selection-layer-navigator.md)
-- [Selection To All Backgrounds](selection-to-all-backgrounds.md)
 - [Set Intermediate Layer](set-intermediate-layer.md)
 - [Show All Layers](show-all-layers.md)
 - [Transform Background](transform-background.md)

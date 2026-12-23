@@ -1410,7 +1410,7 @@ def test_placeholder_create_when_pending_updates_then_writes_and_keeps_queue(
     assert world.updates == [3] and world.fontpr
     assert result["pending_updates"] == (3,)
     assert (
-        "8537" in result["pending_note"] and result["pending_note"] in panel.status.text
+        "modification dates of 1 other glyph" in result["pending_note"] and result["pending_note"] in panel.status.text
     )
 
 
@@ -1786,7 +1786,7 @@ def test_generator_create_when_pending_updates_then_writes_and_keeps_queue(
     assert world.updates == [1] and world.fontpr
     assert result["pending_updates"] == (1,)
     assert (
-        "8537" in result["pending_note"] and result["pending_note"] in panel.status.text
+        "modification dates of 1 other glyph" in result["pending_note"] and result["pending_note"] in panel.status.text
     )
 
 

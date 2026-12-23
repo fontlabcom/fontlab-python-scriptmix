@@ -1462,7 +1462,7 @@ def test_apply_when_updates_queued_then_writes_and_discloses(
     assert world.history() and world.pending == [42]
     assert (
         panel.last_result["pending_updates"] == (42,)
-        and "8537" in panel.status.text
+        and "modification dates of 1 other glyph" in panel.status.text
         and panel.last_result["pending_note"] in panel.status.text
     )
 

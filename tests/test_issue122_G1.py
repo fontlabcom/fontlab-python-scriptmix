@@ -1,6 +1,6 @@
 # this_file: tests/test_issue122_G1.py
 # SPDX-License-Identifier: Apache-2.0
-"""Seven Masters scripts, host-free with owned fakes.
+"""Masters tools, host-free with owned fakes.
 
 The tests load each script from disk and check exact names, matrices and
 notification shapes. Font, selection and Qt access are small fakes; the shared
@@ -31,8 +31,6 @@ SCRIPTS = [
     "Duplicate Current Layer",
     "Use Layer As Master",
     "Transform Background",
-    "Selection To All Backgrounds",
-    "Select Different Colour",
 ]
 STAMP = "14:05:09, 21/10/26"
 
@@ -145,6 +143,9 @@ class Glyph:
         self.history: list[int] = []
         self.bound = 0
 
+    def currentHistoryState(self) -> int:
+        return len(self.history)
+
     def layer(self, name: str) -> Layer:
         return next(x for x in self.layers if x.name == name)
 
@@ -247,6 +248,7 @@ class World:
                 ]
             ),
         )
+        self.package.fgPackage = self
         scripting = ModuleType("fly.ap.core.scripting")
         scripting.current_package = lambda *a: self.package
         scripting.names_font_window_selection = lambda: list(self.font_selection)
@@ -322,6 +324,8 @@ class World:
         monkeypatch.setattr(
             self.app["guides"], "dependency_values", lambda package: tuple(self.records)
         )
+        self.broadcast = importlib.import_module("fontlabapp.masters.background.broadcast")
+        monkeypatch.setattr(self.broadcast.selection, "capture", capture)
         app_namespace(ap, scripting=self.app["scripting"])
 
     def occupy(
@@ -333,6 +337,7 @@ class World:
     ) -> Any:
         layer = glyph.layer(layer_name) if layer_name else glyph.layers[0]
         item = NS(
+            package=self.package,
             glyph=glyph,
             layer=layer,
             glyph_id=glyph.id,
@@ -413,9 +418,7 @@ def test_script_when_parsed_then_py311_typed_headed_and_lazy(title: str) -> None
 
 
 def test_select_different_colour_when_credited_then_names_mekkablue() -> None:
-    doc = ast.get_docstring(
-        ast.parse((FOLDER / "Select Different Colour.py").read_text())
-    )
+    doc = (ROOT / "NOTICE").read_text().split("Masters/Select Different Colour:", 1)[1][:200]
     assert "Scheichelbauer" in doc and "mekkablue" in doc
 
 
@@ -678,8 +681,7 @@ def test_run_when_pending_updates_or_no_selection_then_value_error(
     assert (
         "(3,)" in output
         and "Queued glyph ids:" in output
-        and "8537" in output
-        and "modification dates" in output
+        and "modification dates of 1 other glyph" in output
     )
 
 
@@ -1162,10 +1164,31 @@ def test_main_when_called_then_registry_gets_panel_class(world: World) -> None:
 
 
 # ---------------------------------------------------------------- selection to all backgrounds
-def test_selected_indexes_when_flags_then_only_fully_selected_nonempty() -> None:
-    module = load("Selection To All Backgrounds")
-    assert module.selected_indexes([(True, True), (True, False), (), (True,)]) == [0, 3]
-    assert module.selected_indexes([]) == []
+def test_selected_indexes_when_flags_then_only_fully_selected_nonempty(world: World) -> None:
+    layer = Layer("Regular")
+    layer.shapes = [Shape([Contour(flags) for flags in [(True, True), (True, False), (), (True,)]])]
+    pieces, _ = world.broadcast._selected(layer, None)
+    assert pieces == ((layer.shapes[0], (0, 3)),)
+    layer.shapes = []
+    with pytest.raises(ValueError, match="fully selected"):
+        world.broadcast._selected(layer, None)
+
+
+def selection_panel(world: World) -> Any:
+    """Preview and apply through the App tab with owned controls."""
+    from fontlabapp.fontui.background_tools import Selection
+
+    panel = Selection.__new__(Selection)
+    status = FakeWidget()
+    panel.shell = NS(package=lambda: world.package, status=status, set_status=status.setText)
+    panel.output = NS(
+        setPlainText=lambda text: setattr(panel, "text", text),
+        clear=lambda: setattr(panel, "text", ""),
+    )
+    panel.scope = NS(currentIndex=0)
+    panel.plan = None
+    panel.preview()
+    return panel
 
 
 SELECTED_BIT = 0x0020
@@ -1177,6 +1200,7 @@ class Contour:
     def __init__(
         self, flags: tuple[bool, ...], states: Any = None, names: Any = None
     ) -> None:
+        self.closed = True
         self.name = "contour-name"
         self.flags = flags
         self.states = tuple(
@@ -1217,7 +1241,9 @@ class Shape:
                 for j in (1, 2, 3)
             }
         )
-        self.shapeData = NS(note="", name="")
+        self.transform.dx = self.transform.m31
+        self.transform.dy = self.transform.m32
+        self.shapeData = NS(id=self.id + 10000, note="", name="")
         self.active = self.selected = False
 
     def clone(self) -> "Shape":
@@ -1249,6 +1275,7 @@ def font_world(world: World) -> dict[str, Glyph]:
     nomaster = Glyph("f", ["Bold"], gid=16)  # skipped
     glyphs = {g.name: g for g in (source, other, withmask, auto, locked, nomaster)}
     world.glyphs = list(glyphs.values())
+    world.records = (("d", True, ()),)
     world.package.findName = lambda name: glyphs.get(name)
     world.window_calls, world.glyph_window_active = [], False
 
@@ -1275,24 +1302,24 @@ def in_font_window(world: World, glyphs: dict[str, Glyph]) -> None:
 def test_make_plan_when_separate_background_locked_then_skips(world: World) -> None:
     glyphs = font_world(world)
     glyphs["c"].layer("mask.Regular").isLocked = True
-    plan = load("Selection To All Backgrounds").make_plan()
+    plan = world.broadcast.preview()
     assert "c (Regular) — locked" in plan.skipped and all(
-        g.name != "c" for g, _ in plan.targets
+        row.glyph.name != "c" for row in plan.rows
     )
 
 
 def test_make_plan_when_selection_then_counts_and_skips_exact(world: World) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    plan = module.make_plan()
-    assert (plan.glyph, plan.master, plan.contours) == ("s", "Regular", 2)
-    assert (plan.replaced, plan.created, len(plan.skipped)) == (2, 1, 3)
-    assert [g.name for g, _ in plan.targets] == ["s", "b", "c"]
+    plan = module.preview()
+    assert (plan.glyph, plan.rows[0].master, plan.contours) == ("s", "Regular", 2)
+    assert (plan.replaced, len(plan.rows) - plan.replaced, len(plan.skipped)) == (2, 1, 3)
+    assert [row.glyph.name for row in plan.rows] == ["s", "b", "c"]
     assert (
-        "2 selected contour(s) of 's'" in plan.summary()
+        "2 selected contours of 's'" in plan.summary()
         and "Skipped 3:" in plan.summary()
     )
-    assert module.make_plan() == plan  # equality ignores native handles
+    assert module.preview() == plan  # equality ignores native handles
     assert glyphs["s"].history == []  # planning writes nothing
 
 
@@ -1308,35 +1335,35 @@ def test_make_plan_when_no_editor_or_selection_then_value_error(
 ) -> None:
     world.context = context
     with pytest.raises(ValueError, match=message):
-        load("Selection To All Backgrounds").make_plan()
+        world.broadcast.preview()
 
 
 def test_make_plan_when_no_full_contour_or_mask_layer_selected_then_value_error(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyph = Glyph("s", ["Regular", "mask.Regular"])
     glyph.layer("Regular").shapes = [Shape([Contour((True, False))])]
     world.occupy(glyph, "Regular")
-    with pytest.raises(ValueError, match="No fully selected contour"):
-        module.make_plan()
+    with pytest.raises(ValueError, match="fully selected"):
+        module.preview()
     world.occurrences.clear()
     world.occupy(glyph, "mask.Regular")
-    with pytest.raises(ValueError, match="not on a background"):
-        module.make_plan()
+    with pytest.raises(ValueError, match="foreground layer"):
+        module.preview()
 
 
 def test_replace_backgrounds_when_confirmed_then_all_targets_replaced_in_one_step(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    shown = module.make_plan()
+    shown = module.preview()
     in_font_window(
         world, glyphs
     )  # the user switches to the Font window; selection is not read again
     message = module.replace_backgrounds(shown)
-    assert message.startswith("Background set in 3 glyph(s).")
+    assert message.startswith("Updated 3 backgrounds.")
     assert "Skipped 3:" in message and "e (Regular) — locked" in message
     assert world.window_calls == [
         1
@@ -1369,9 +1396,9 @@ def test_replace_backgrounds_when_confirmed_then_all_targets_replaced_in_one_ste
 def test_replace_backgrounds_when_glyph_window_active_then_wrong_window_and_nothing_read_or_written(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    shown = module.make_plan()
+    shown = module.preview()
     world.glyph_window_active = True
     with pytest.raises(module.WrongWindow, match="Switch to the Font window"):
         module.replace_backgrounds(shown)
@@ -1383,9 +1410,9 @@ def test_replace_backgrounds_when_glyph_window_active_then_wrong_window_and_noth
 def test_replace_backgrounds_when_planned_contour_edited_then_nothing_written(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    shown = module.make_plan()
+    shown = module.preview()
     in_font_window(world, glyphs)
     glyphs["s"].layer("Regular").shapes[2].contours[0].nodes()[0].x = 999.0
     with pytest.raises(ValueError, match="changed"):
@@ -1394,23 +1421,24 @@ def test_replace_backgrounds_when_planned_contour_edited_then_nothing_written(
 
 
 def test_replan_when_source_glyph_or_layer_gone_then_value_error(world: World) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    shown = module.make_plan()
+    shown = module.preview()
+    in_font_window(world, glyphs)
     glyphs["s"].layer("Regular")._name = "Renamed"
     with pytest.raises(ValueError, match="changed"):
-        module.replan(shown)
+        module.preview(shown)
     world.package.findName = lambda name: None
     with pytest.raises(ValueError, match="changed"):
-        module.replan(shown)
+        module.preview(shown)
 
 
 def test_replace_backgrounds_when_font_changed_since_preview_then_nothing_written(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    shown = module.make_plan()
+    shown = module.preview()
     glyphs["b"].layers.append(Layer("x", glyphs["b"]))
     glyphs["c"].layer("Regular").isLocked = True
     with pytest.raises(ValueError, match="changed"):
@@ -1421,12 +1449,12 @@ def test_replace_backgrounds_when_font_changed_since_preview_then_nothing_writte
 def test_replace_backgrounds_when_mask_update_fails_then_error_and_history_closed(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     glyphs["c"].layer("mask.Regular").update_result = False
-    shown = module.make_plan()
+    shown = module.preview()
     with pytest.raises(
-        RuntimeError, match="could not update the background of 'c'.*Edit > Undo"
+        RuntimeError, match="Could not update the background of 'c'.*Edit > Undo"
     ):
         module.replace_backgrounds(shown)
     assert len(world.notifier.calls) == 1
@@ -1435,51 +1463,46 @@ def test_replace_backgrounds_when_mask_update_fails_then_error_and_history_close
 def test_replace_backgrounds_when_time_limit_hit_then_runtime_error(
     world: World, monkeypatch: Any
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     font_world(world)
-    shown = module.make_plan()
+    shown = module.preview()
     monkeypatch.setattr(module, "WRITE_SECONDS", -1.0)
     with pytest.raises(RuntimeError, match="time limit"):
         module.replace_backgrounds(shown)
 
 
 def test_selection_panel_when_opened_then_preview_and_single_replace(
-    world: World, monkeypatch: Any
+    world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
     glyphs = font_world(world)
-    panel = make_panel(module)
-    assert panel.plan is not None and "2 selected contour(s)" in panel.preview.texts[-1]
-    assert "Switch to the Font window" in panel.preview.texts[-1]
+    panel = selection_panel(world)
+    assert panel.plan is not None and "2 selected contours" in panel.text
+    assert "Switch to the Font window" in panel.help_text
     world.glyph_window_active = True
-    panel.replace()  # refused in the Glyph window: preview and button stay
+    panel.apply()  # refused in the Glyph window: preview and button stay
     assert (
-        "Switch to the Font window" in panel.status.texts[-1] and panel.plan is not None
+        "Switch to the Font window" in panel.shell.status.texts[-1] and panel.plan is not None
     )
     assert world.notifier.calls == []
     in_font_window(world, glyphs)
-    panel.refresh()  # no editor any more: the planned contours are read again
-    assert panel.plan is not None and "2 selected contour(s)" in panel.preview.texts[-1]
-    panel.replace()
-    assert (
-        panel.status.texts[-1].startswith("Background set in 3 glyph(s).")
-        and panel.plan is None
-    )
-    panel.replace()  # second click does nothing
+    panel.preview()  # no editor any more: the planned contours are read again
+    assert panel.plan is not None and "2 selected contours" in panel.text
+    panel.apply()
+    assert panel.text.startswith("Updated 3 backgrounds.") and panel.plan is None
+    panel.apply()  # second click does nothing
     assert len(world.notifier.calls) == 1
     world.occurrences.clear()
-    panel.refresh()
-    assert panel.plan is None and "Glyph window" in panel.status.texts[-1]
+    panel.preview()
+    assert panel.plan is None and "Glyph window" in panel.shell.status.texts[-1]
 
 
 def test_selection_panel_when_glyph_window_selection_cleared_then_refresh_clears_plan(
     world: World,
 ) -> None:
     """Refresh in a Glyph window reads the selection again; it never falls back to the old plan."""
-    module = load("Selection To All Backgrounds")
     glyphs = font_world(world)
-    panel = make_panel(module)
-    assert panel.plan is not None and panel.go.enabled is True
+    panel = selection_panel(world)
+    assert panel.plan is not None
     for shape in (
         glyphs["s"].layer("Regular").shapes
     ):  # the user deselects in the Glyph window
@@ -1487,101 +1510,72 @@ def test_selection_panel_when_glyph_window_selection_cleared_then_refresh_clears
             for node in contour.nodes():
                 node.selected = False
     assert world.context[2] == "editor"
-    panel.refresh()
-    assert panel.plan is None and panel.go.enabled is False
-    assert (
-        "No fully selected contour" in panel.status.texts[-1]
-        and panel.preview.texts[-1] == ""
-    )
-    panel.replace()  # nothing to write
+    panel.preview()
+    assert panel.plan is None
+    assert "fully selected" in panel.shell.status.texts[-1] and panel.text == ""
+    panel.apply()  # nothing to write
     assert world.notifier.calls == []
 
 
 def test_selection_panel_when_font_window_then_refresh_rereads_planned_contours(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    panel = make_panel(module)
+    panel = selection_panel(world)
     shown = panel.plan
     in_font_window(world, glyphs)
-    with pytest.raises(module.NotInGlyphWindow):
-        module.make_plan()
-    panel.refresh()
+    with pytest.raises(ValueError, match="Glyph window"):
+        module.preview()
+    panel.preview()
     assert (
         panel.plan == shown
-        and panel.go.enabled is True
-        and panel.status.texts[-1] == ""
+        and panel.plan is not None
+        and panel.shell.status.texts[-1] == "3 layers will change."
     )
 
 
 def test_replace_backgrounds_when_font_closed_then_font_gone_not_wrong_window(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
-    panel = make_panel(module)
+    panel = selection_panel(world)
     in_font_window(world, glyphs)
     world.app["scripting"].current_package = lambda *a: None  # font closed
-    with pytest.raises(ValueError, match="closed or another font") as raised:
+    with pytest.raises(ValueError, match="font changed") as raised:
         module.replace_backgrounds(panel.plan)
     assert not isinstance(raised.value, module.WrongWindow) and world.window_calls == []
-    panel.replace()
-    assert "closed or another font" in panel.status.texts[-1]
-    assert (
-        panel.plan is None and panel.go.enabled is False and world.notifier.calls == []
-    )
+    panel.apply()
+    assert "font changed" in panel.shell.status.texts[-1]
+    assert panel.plan is None and world.notifier.calls == []
 
 
 # ---------------------------------------------------------------- select different colour
 MARKS = [("a", 0), ("b", 45), ("c", 45), ("d", 200), ("e", 0)]
 
 
-def test_different_colour_when_selection_then_other_marks_in_font_order() -> None:
-    module = load("Select Different Colour")
-    assert module.different_colour(MARKS, ["b"]) == ["a", "d", "e"]
-    assert module.different_colour(MARKS, ["a", "d"]) == ["b", "c"]
-    assert module.different_colour(MARKS, ["b", "c", "a", "d", "e"]) == []
-    assert module.different_colour(MARKS, ["zzz", "e"]) == ["b", "c", "d"]
-
-
-@pytest.mark.parametrize("selected", [[], ["unknown"]])
-def test_different_colour_when_no_listed_glyph_selected_then_noop(
-    selected: list[str],
+@pytest.mark.parametrize(
+    "selected,expected",
+    [
+        (["b"], ["a", "d", "e"]),
+        (["a", "d"], ["b", "c"]),
+        (["b", "c", "a", "d", "e"], []),
+        (["zzz", "e"], ["b", "c", "d"]),
+        ([], []),
+        (["unknown"], []),
+    ],
+)
+def test_different_colour_when_selection_then_other_marks_in_font_order(
+    selected: list[str], expected: list[str]
 ) -> None:
-    assert load("Select Different Colour").different_colour(MARKS, selected) == [], (
-        "No selected colour means no additions"
+    from fontlabapp.glyphs.selection.mark_colors import GlyphMark, plan
+
+    rows = tuple(
+        GlyphMark(i, name, mark, name in selected)
+        for i, (name, mark) in enumerate(MARKS)
     )
-
-
-def test_run_when_selection_then_select_glyphs_adds_with_package_id(
-    world: World,
-) -> None:
-    module = load("Select Different Colour")
-    world.marks, world.font_selection = list(MARKS), ["b"]
-    assert module.run() == "Added 3 glyph(s) of a different colour."
-    assert world.selected_calls == [(["a", "d", "e"], {"package_id": 1, "add": True})]
-
-
-def test_run_when_all_share_colour_then_nothing_added_and_main_prints(
-    world: World, capsys: Any
-) -> None:
-    module = load("Select Different Colour")
-    world.marks, world.font_selection = [("a", 3), ("b", 3)], ["a"]
-    assert "nothing to add" in module.run()
-    assert world.selected_calls == []
-    world.font_selection = []
-    module.main()
-    assert (
-        "Select Different Colour: No glyphs selected; nothing to add."
-        in capsys.readouterr().out
-    )
-
-
-def test_run_when_no_package_then_value_error(world: World) -> None:
-    world.package = None
-    with pytest.raises(ValueError, match="Open a font"):
-        load("Select Different Colour").run()
+    assert [rows[i].name for i in plan(rows)] == expected
 
 
 # ================================================================ clone repair, errors
@@ -1661,7 +1655,7 @@ BACKGROUND_FIELDS = [
 def test_replace_backgrounds_when_cloning_then_clone_loss_is_repaired(
     world: World, field: str, read: Any, expected: Any
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     shape = glyphs["s"].layer("Regular").shapes[0]
     shape.contours[0] = Contour(
@@ -1669,7 +1663,7 @@ def test_replace_backgrounds_when_cloning_then_clone_loss_is_repaired(
     )
     shape.shapeData.note, shape.shapeData.name = "keep me", "body"
     shape.active = shape.selected = True
-    module.replace_backgrounds(module.make_plan())
+    module.replace_backgrounds(module.preview())
     mask = glyphs["b"].layer("Regular").masks[True]
     assert read(mask.shapes[0]) == expected, f"background copy: {field}"
 
@@ -1692,29 +1686,27 @@ def test_transform_panel_when_runtime_error_then_status_shows_message(
 def test_selection_panel_when_runtime_error_then_status_plan_cleared_and_button_disabled(
     world: World, monkeypatch: Any
 ) -> None:
-    module = load("Selection To All Backgrounds")
     font_world(world)
-    panel = make_panel(module)
+    panel = selection_panel(world)
 
     def boom(plan: Any, **kwargs: Any) -> str:
         raise RuntimeError("boom: Edit > Undo")
 
-    monkeypatch.setattr(module, "replace_backgrounds", boom)
-    panel.replace()
-    assert panel.status.texts[-1] == "boom: Edit > Undo"
-    assert panel.plan is None and panel.go.enabled is False
+    monkeypatch.setattr(world.broadcast, "replace_backgrounds", boom)
+    panel.apply()
+    assert panel.shell.status.texts[-1] == "boom: Edit > Undo"
+    assert panel.plan is None
 
 
 def test_selection_panel_when_stale_preview_then_also_cleared(world: World) -> None:
-    module = load("Selection To All Backgrounds")
     glyphs = font_world(world)
-    panel = make_panel(module)
+    panel = selection_panel(world)
     glyphs["c"].layer("Regular").isLocked = True
-    panel.replace()
+    panel.apply()
     assert (
-        "changed" in panel.status.texts[-1]
+        "changed" in panel.shell.status.texts[-1]
         and panel.plan is None
-        and panel.go.enabled is False
+        and panel.text == ""
     )
 
 
@@ -1724,7 +1716,6 @@ def test_selection_panel_when_stale_preview_then_also_cleared(world: World) -> N
         "Display Next Layer",
         "Display Previous Layer",
         "Use Layer As Master",
-        "Select Different Colour",
     ],
 )
 def test_main_when_runtime_error_then_printed_not_raised(
@@ -1823,22 +1814,21 @@ def test_transform_backgrounds_when_pending_updates_then_writes_and_keeps_queue(
     assert (
         "(9,)" in output
         and "Queued glyph ids:" in output
-        and "8537" in output
-        and "modification dates" in output
+        and "modification dates of 1 other glyph" in output
     )
 
 
 def test_selection_to_all_backgrounds_when_glyph_is_base_of_auto_layer_then_skipped(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     world.records = (
         ("d", True, ("b",)),
         ("b", False, ()),
     )  # b is a base of automatic d
-    plan = module.make_plan()
-    assert [g.name for g, _ in plan.targets] == ["s", "c"] and len(plan.skipped) == 4
+    plan = module.preview()
+    assert [row.glyph.name for row in plan.rows] == ["s", "c"] and len(plan.skipped) == 4
     module.replace_backgrounds(plan)
     assert glyphs["b"].history == [] and glyphs["b"].lastModified is None
     objects = world.notifier.calls[0][1]
@@ -1848,13 +1838,13 @@ def test_selection_to_all_backgrounds_when_glyph_is_base_of_auto_layer_then_skip
 def test_selection_to_all_backgrounds_when_base_through_manual_composite_then_skipped(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     font_world(world)
     # automatic "y" uses manual "x", which uses "c"
     world.records = (("x", False, ("c",)), ("y", True, ("x",)), ("c", False, ()))
-    plan = module.make_plan()
+    plan = module.preview()
     assert "c (Regular) — base of auto y" in plan.skipped and "c" not in [
-        g.name for g, _ in plan.targets
+        row.glyph.name for row in plan.rows
     ]
 
 
@@ -1871,7 +1861,6 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
         "fly.ap.core.history.glyphs",
         "fly.ap.masters.inspect.model",
         "fly.ap.masters.background.mask",
-        "fly.ap.masters.background.model",
         "fly.ap.masters.background.records",
         "fly.ap.masters.background.selection",
         "fly.ap.masters.layers.selection",
@@ -1938,13 +1927,12 @@ def test_transform_panel_when_capture_times_out_then_status_shows_message(
 def test_selection_panel_when_capture_times_out_in_init_then_status_shows_message(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
     world.capture_error = TimeoutError("capture expired")
-    panel = make_panel(module)
+    panel = selection_panel(world)
     assert (
         panel.plan is None
-        and panel.status.texts[-1] == "capture expired"
-        and panel.go.enabled is False
+        and panel.shell.status.texts[-1] == "capture expired"
+        and panel.text == ""
     )
 
 
@@ -1952,21 +1940,24 @@ def test_selection_panel_when_capture_times_out_in_init_then_status_shows_messag
 def test_make_plan_when_glyphs_skipped_then_names_listed_in_preview(
     world: World,
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     font_world(world)
-    plan = module.make_plan()
+    plan = module.preview()
     assert plan.skipped == (
-        "d (Regular) — automatic layer in glyph",
+        "d (Regular) — has auto layers",
         "e (Regular) — locked",
-        "f (Regular) — missing master layer",
+        "f (Regular) — no layer in this master",
     )
     assert "Skipped 3: " + ", ".join(plan.skipped) in plan.summary()
 
 
 def test_summary_when_many_skipped_then_first_three_and_count(world: World) -> None:
-    module = load("Selection To All Backgrounds")
+    from dataclasses import replace
+
+    module = world.broadcast
     names = tuple(f"g{i}" for i in range(13))
-    plan = module.Plan("s", "Regular", 1, (), 0, 0, names)
+    font_world(world)
+    plan = replace(module.preview(), skipped=names)
     assert "Skipped 13: g0, g1, g2 …" in plan.summary()
 
 
@@ -2067,7 +2058,7 @@ def test_duplicate_main_when_panel_startup_fails_then_printed_not_raised(
 def test_background_component_when_replaced_then_history_is_retained(
     world: World, monkeypatch: Any
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     mask = glyphs["c"].layer("mask.Regular")
     component = Shape([], component=True)
@@ -2093,7 +2084,7 @@ def test_background_component_when_replaced_then_history_is_retained(
         return real_commit(*args, **kwargs)
 
     monkeypatch.setattr(history, "commit", commit)
-    module.replace_backgrounds(module.make_plan())
+    module.replace_backgrounds(module.preview())
     assert reads == [component] and seen["retain"] == retained
     assert world.notifier.deep, "Retained components require deep native history"
     assert world.notifier.calls[0][1][:3] == retained
@@ -2124,7 +2115,7 @@ def test_backup_when_clone_drops_view_and_contour_names_then_shared_repair_keeps
 def test_background_write_when_native_silently_loses_plan_then_reports_read_back(
     world: World, failure: str
 ) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     layer = glyphs["c"].layer("Regular")
     mask = glyphs["c"].layer("mask.Regular")
@@ -2150,38 +2141,13 @@ def test_background_write_when_native_silently_loses_plan_then_reports_read_back
         "component": "component",
         "outline": "contours",
         "add": "contours",
-        "missing": "missing background",
+        "missing": "background has 0 contours",
     }[failure]
     with pytest.raises(RuntimeError, match=rf"did not store.*c.*{reason}.*Edit > Undo"):
-        module.replace_backgrounds(module.make_plan())
+        module.replace_backgrounds(module.preview())
     assert len(world.notifier.calls) == 1, (
         "Close history before reporting a silent native mismatch"
     )
-
-
-def test_different_colour_when_empty_selection_then_skips_font_getter_and_writes(
-    world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    module = load("Select Different Colour")
-    world.font_selection = []
-
-    def forbidden():
-        raise AssertionError("Empty selection must not read CurrentFont or glyph marks")
-
-    monkeypatch.setattr(sys.modules["fly"].ap.fontlab, "CurrentFont", forbidden)
-    assert module.run() == "No glyphs selected; nothing to add."
-    assert world.selected_calls == [], "No-op must not change selection"
-    assert world.notifier.calls == [], "No-op must not create history"
-
-
-def test_different_colour_when_selected_but_font_missing_then_refuses(
-    world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    world.font_selection = ["a"]
-    monkeypatch.setattr(sys.modules["fly"].ap.fontlab, "CurrentFont", lambda: None)
-    with pytest.raises(ValueError, match="Open a font"):
-        load("Select Different Colour").run()
-    assert world.selected_calls == [], "Missing font must not change selection"
 
 
 @pytest.mark.parametrize("timeout", [True, False])
@@ -2190,7 +2156,7 @@ def test_replace_backgrounds_partial_write_notifies_embedded_owners(
 ) -> None:
     from _embedded_masks import embed
 
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     batch = [Glyph(f"g{i}", ["Regular"], gid=100 + i) for i in range(10)]
     glyphs.update({g.name: g for g in batch})
@@ -2198,12 +2164,12 @@ def test_replace_backgrounds_partial_write_notifies_embedded_owners(
     owners = [g.active for g in batch]
     views = [embed(g, g.active, []) for g in batch]
     if timeout:
-        monkeypatch.setattr(module, "monotonic", lambda: 200 if views[4].shapes else 0)
+        monkeypatch.setattr(module.outline, "monotonic", lambda: float("inf") if views[4].shapes else 0)
     else:
         owners[5].update_result = False
-    shown = module.make_plan()
+    shown = module.preview()
     in_font_window(world, glyphs)
-    message = "g5.*time limit" if timeout else "could not update.*g5"
+    message = "g5.*time limit" if timeout else "Could not update.*g5"
     with pytest.raises(RuntimeError, match=message + ".*Edit > Undo"):
         module.replace_backgrounds(shown)
     ((_, objects),) = world.notifier.calls
@@ -2214,15 +2180,15 @@ def test_replace_backgrounds_partial_write_notifies_embedded_owners(
 
 
 def test_replace_all_protected_names_layers_and_reasons(world: World) -> None:
-    module = load("Selection To All Backgrounds")
+    module = world.broadcast
     glyphs = font_world(world)
     world.glyphs = [glyphs["b"], glyphs["e"]]
     glyphs["b"].active.autoLayer = True
     with pytest.raises(
         ValueError,
-        match=r"Skipped 2: b \(Regular\) — automatic, e \(Regular\) — locked",
+        match=r"Skipped 2: b \(Regular\) — automatic layer, e \(Regular\) — locked",
     ):
-        module.make_plan()
+        module.preview()
     assert not world.notifier.calls
 
 
@@ -2232,9 +2198,9 @@ def test_shared_mask_with_unselected_bold_is_skipped(world: World, flag: str, re
     bold = glyph.layer("Bold")
     bold.masks[True] = glyph.layer("mask.Regular")
     setattr(bold, flag, True)
-    plan = load("Selection To All Backgrounds").make_plan()
+    plan = world.broadcast.preview()
     assert f"s (Regular) — shares its background with {reason} layer Bold" in plan.skipped
-    assert [g.name for g, _ in plan.targets] == ["b", "c"]
+    assert [row.glyph.name for row in plan.rows] == ["b", "c"]
     transform = load("Transform Background")
     with pytest.raises(ValueError, match=f"shares its background with {reason} layer Bold"):
         transform.transform_backgrounds("Shift", transform.shift_matrix(5))
