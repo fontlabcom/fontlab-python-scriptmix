@@ -1,40 +1,13 @@
 # this_file: Scripts/Masters/Selection Layer Navigator.py
 # SPDX-License-Identifier: Apache-2.0
 # ruff: noqa: PLR0402 -- Fly submodules require explicit import aliases.
-"""Compare selected glyph slots by layer name or by one design axis.
-
-What: A non-modal navigator with Previous and Next. Layer order uses the first
-usable selected slot to choose one name for all selected slots, across masters
-and auxiliary layers. Skip locked layers in this mode. An unusable reference
-gets a named kept row; the next usable slot supplies the reference instead.
-Axis mode moves each slot to its next coordinate while keeping
-all other axis coordinates fixed. Wrap at either end. Italic / Slant selects
-the first axis tagged ital or slnt. All font axes are available.
-
-How: Read the live selection on each click through App. Explicit text-block
-layer names stay explicit, so repeated glyphs can show different layers. Slots
-without an explicit layer name continue to follow the glyph's active layer.
-Changing that active layer also affects other following slots of that glyph.
-Read native master positions for intermediate layers; keep layers without
-complete coordinates.
-In a Font window, axis mode changes the current font master. Layer order needs
-a Glyph window. Missing or ambiguous targets produce named kept rows. No
-outlines, metrics, preferences or font history are written.
-
-Why: Native Layer > Next (Alt+.) and Layer > Previous (Alt+,) navigate the
-active glyph only and skip locked layers.
-This panel adds selection-only synchronization, axis filtering, reverse travel
-and per-slot results. Master Switcher chooses a named master; this tool finds
-the next related coordinate instead. Display Next Layer and Display Previous
-Layer cycle each glyph's backups separately within one master.
-
-Usage: Open a font. Run the tool, select glyph slots in a Glyph window, choose
-Layer order or an axis, then click Previous or Next. Each click reads the live
-selection. After changing fonts, click Use Current Font. The result area lists
-every changed or kept slot. Close releases the panel's signal connections.
-
-Benefit: Compare matching drawings while keeping explicit unselected slots fixed.
-
+"""Selection Layer Navigator: compare layers across selected glyphs.
+What: Show matching layers by name or step along one design axis.
+Layer > Next (Alt+.) and Previous (Alt+,) move the active glyph only.
+How: Layer order skips locked layers. An axis keeps other coordinates fixed.
+Only the view changes. There is no Undo step.
+Use: Select glyphs in a Glyph window, choose a mode and click Next or Previous.
+In a Font window, choose an axis to switch masters.
 Credit: Alex Slobzheninov, https://github.com/slobzheninov/Glyphs-Scripts,
 Apache-2.0, copyright 2020 Alex Slobzheninov. Independent behaviour rewrite of
 App/Next Layer in Selection.py, Previous Layer in Selection.py, Toggle Axis
@@ -49,6 +22,8 @@ from typing import Any
 TITLE = "Selection Layer Navigator"
 KEY = "masters_selection_layer_navigator"
 SECONDS = 2.0
+OPEN_FONT = "Open a font, then click Use current font."
+SELECT_GLYPHS = "Select glyphs in a Glyph window, then click Previous or Next."
 
 
 def ordered_target(names: list[str], current: str, step: int) -> str:
@@ -157,15 +132,15 @@ def display_slot(selection: Any, occurrence: Any, target: str, deadline: float) 
 
 def navigate(mode: str | None, step: int, expected_id: int | None) -> list[str]:
     """Plan from current data; keep individual refusals and continue the selection."""
+    import fly.ap.core.scripting as scripting
     import fly.ap.masters.layers.selection as layer_selection
     import fly.ap.masters.switcher.model as master_switcher
-    import fly.ap.core.scripting as scripting
 
     package = scripting.current_package()
     if package is None:
-        raise ValueError("Open a font first.")
+        raise ValueError(OPEN_FONT)
     if int(package.id) != expected_id:
-        raise ValueError("The current font changed. Click Use Current Font.")
+        raise ValueError("The current font changed. Click Use current font.")
     deadline = monotonic() + SECONDS
     selection = layer_selection.capture(deadline)
     index = axis_index(package, mode) if mode is not None else None
@@ -197,7 +172,7 @@ def navigate(mode: str | None, step: int, expected_id: int | None) -> list[str]:
             raise RuntimeError(f"{error} Current master may have changed.") from error
         return [f"Current master: {target}"]
     if not selection.occurrences:
-        raise ValueError("Select a glyph in a Glyph window first.")
+        raise ValueError(SELECT_GLYPHS)
     if layer_selection.document_context(deadline) != selection.context:
         raise ValueError("Document changed; select the glyphs again.")
     shared = None
@@ -250,7 +225,10 @@ def navigate(mode: str | None, step: int, expected_id: int | None) -> list[str]:
 def panel_type() -> type:
     """Build a small modeless panel with native colours and owned signals."""
     import fly.ap.core.scripting as scripting
+    import fly.ap.masters.layers.selection as layer_selection
     from fly import qt
+    from fly.ap.qt.properties import value
+    from fly.ap.ui import compact_layout, polish, set_help
 
     class Navigator(qt.QtGui.QDialog):
         """Read fresh selection per click; bind the font only on explicit request."""
@@ -263,45 +241,105 @@ def panel_type() -> type:
             self.setWindowTitle(TITLE)
             self.setModal(False)
             self.resize(430, 260)
-            root = qt.QtGui.QVBoxLayout(self)
+            root = compact_layout(qt.QtGui.QVBoxLayout(self))
             self.mode_box = qt.QtGui.QComboBox()
             root.addWidget(self.mode_box)
+            set_help(
+                self.mode_box,
+                "Layer order or axis",
+                "Layer order uses one unlocked layer name for the selection. "
+                "Choose an axis to move each glyph along it, or to switch masters "
+                "in a Font window.",
+            )
             self.results = qt.QtGui.QPlainTextEdit()
             self.results.setReadOnly(True)
             root.addWidget(self.results)
-            self.status = qt.QtGui.QLabel("Each click reads the live selection.")
+            set_help(
+                self.results,
+                "Layers",
+                "See the layers shown for your selection. After each move, "
+                "check which glyphs changed layers and why others stayed put.",
+            )
+            self.status = qt.QtGui.QLabel("Each click uses the current selection.")
             root.addWidget(self.status)
-            buttons = qt.QtGui.QHBoxLayout()
-            for title, callback in (
-                ("Use Current Font", lambda *a: self.bind_font()),
-                ("Previous", lambda *a: self.travel(-1)),
-                ("Next", lambda *a: self.travel(1)),
-                ("Close", lambda *a: self.close()),
+            set_help(
+                self.status,
+                "Selection",
+                "Select other glyphs without closing this window. Repeated glyphs "
+                "that follow the active layer change together.",
+            )
+            buttons = compact_layout(qt.QtGui.QHBoxLayout(), margin=0)
+            for title, hint, callback in (
+                (
+                    "Use current font",
+                    "Load this font’s axes and selection. Start in layer order.",
+                    lambda *a: self.bind_font(),
+                ),
+                (
+                    "Previous",
+                    "Step back one layer or axis position. The first wraps to the last.",
+                    lambda *a: self.travel(-1),
+                ),
+                (
+                    "Next",
+                    "Advance one layer or axis position. The last wraps to the first.",
+                    lambda *a: self.travel(1),
+                ),
+                (
+                    "Close",
+                    "Keep the layers in view and close this window.",
+                    lambda *a: self.close(),
+                ),
             ):
                 button = qt.QtGui.QPushButton(title)
+                set_help(button, title, hint)
+                if title == "Previous":
+                    buttons.addStretch()
+                if title == "Next":
+                    button.setDefault(True)
                 buttons.addWidget(button)
                 scripting.connect_guarded(self, button.clicked, callback)
             root.addLayout(buttons)
             self.bind_font()
+            polish(self)
+            self.mode_box.setFocus()
 
         def bind_font(self) -> None:
             """Populate the current font's axes after explicit user intent."""
             package = scripting.current_package()
             self.mode_box.clear()
             self.options = [None]
-            self.mode_box.addItem("Layer order — same name in selection")
+            self.mode_box.addItem("Layer order — same name")
             self.bound_id = None if package is None else int(package.id)
-            if package is not None:
-                for axis in package.axes:
-                    self.options.append(str(axis.shortName))
-                    self.mode_box.addItem(f"Axis {axis.tag} ({axis.shortName})")
+            if package is None:
+                self.results.setPlainText(OPEN_FONT)
+                return
+            for axis in package.axes:
+                self.options.append(str(axis.shortName))
+                self.mode_box.addItem(f"Axis {axis.tag} ({axis.shortName})")
+            if any(str(axis.tag) in ("ital", "slnt") for axis in package.axes):
                 self.options.append("italic")
-                self.mode_box.addItem("Italic / Slant axis")
-            self.results.setPlainText(
-                "Open a font first."
-                if package is None
-                else "Select glyph slots, choose a mode, then Previous or Next."
-            )
+                self.mode_box.addItem("Italic or slant axis")
+            try:
+                selection = layer_selection.capture(monotonic() + SECONDS)
+            except (ValueError, RuntimeError, TimeoutError) as error:
+                self.results.setPlainText(str(error))
+                return
+            if selection.context[2] == "font":
+                hint = (
+                    "Choose an axis to switch masters."
+                    if package.axes
+                    else SELECT_GLYPHS
+                )
+                self.results.setPlainText(f"Current master: {package.master}\n{hint}")
+            else:
+                self.results.setPlainText(
+                    "\n".join(
+                        f"{row.glyph_name}: {row.layer_name}"
+                        for row in selection.occurrences
+                    )
+                    or SELECT_GLYPHS
+                )
 
         def travel(self, step: int) -> None:
             """Report every slot, including refusals, without closing the panel."""
@@ -309,7 +347,7 @@ def panel_type() -> type:
                 self.results.setPlainText(
                     "\n".join(
                         navigate(
-                            self.options[int(self.mode_box.currentIndex)],
+                            self.options[int(value(self.mode_box, "currentIndex"))],
                             step,
                             self.bound_id,
                         )

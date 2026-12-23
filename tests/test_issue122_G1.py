@@ -65,6 +65,7 @@ class Layer:
         self.fail_name: str | None = None
         self.ignore_rename = False
         self.shapes: list[Any] = []
+        self.anchors: list[Any] = []
         self.calls: list[Any] = []
         self.history: list[int] = []
         self.clones = 0
@@ -111,6 +112,11 @@ class Layer:
 
     def applyTransform(self, *args: Any) -> None:
         self.calls.append(("applyTransform", args))
+        xx, _, _, yy, dx, dy = args[0][1]
+        for shape in self.shapes:
+            for contour in shape.contours:
+                for node in contour.nodes():
+                    node.x, node.y = node.x * xx + dx, node.y * yy + dy
 
     def removeAllShapes(self) -> None:
         self.calls.append("removeAllShapes")
@@ -272,7 +278,18 @@ class World:
                 carriers=self.carriers,
             )
 
+        def capture_with_resolver(deadline: float, resolve: Callable) -> Any:
+            result = capture(deadline)
+            for row in result.occurrences:
+                info = NS(
+                    activeLayer=row.layer,
+                    isEditable=not getattr(row, "read_only", False),
+                )
+                assert resolve(info) is row.layer
+            return result
+
         selection.capture = capture
+        selection._capture = capture_with_resolver
         qtsafe = ModuleType("fly.ap.qt.safe")
         qtsafe.qt_list = lambda call, *a: list(call(*a))
         self.records: tuple = ()  # (glyph name, is auto layer, base names)
@@ -345,6 +362,8 @@ APP_MODULES = (
     "contour_copy",
     "masters.background.mask",
     "masters.background.model",
+    "masters.background.records",
+    "masters.background.selection",
 )
 
 
@@ -913,6 +932,7 @@ def with_backgrounds(
         )
         if name in names:
             glyph.layer("Regular").masks[True] = glyph.layer("mask.Regular")
+            glyph.layer("mask.Regular").shapes = [Shape([Contour((False, False))])]
         world.occupy(glyph, "Regular")
         glyphs.append(glyph)
     return glyphs
@@ -944,7 +964,7 @@ def test_transform_embedded_mask_edits_view_and_notifies_owner(world: World) -> 
     module = load("Transform Background")
     (glyph,) = with_backgrounds(world, (), ("a",))
     layer = glyph.layer("Regular")
-    view = embed(glyph, layer)
+    view = embed(glyph, layer, [Shape([Contour((False, False))])])
     view.applyTransform = Mock()
     module.transform_backgrounds("Shift", module.shift_matrix(5))
     view.applyTransform.assert_called_once()
@@ -959,6 +979,99 @@ def test_transform_when_separate_mask_locked_then_refuses(world: World) -> None:
     with pytest.raises(ValueError, match="locked"):
         module.transform_backgrounds("Shift", module.shift_matrix(5))
     assert not world.notifier.calls
+
+
+def test_transform_when_mixed_then_names_protected_and_edits_only_free(
+    world: World,
+) -> None:
+    module = load("Transform Background")
+    locked, auto, free = with_backgrounds(world, ("a", "b", "c"))
+    locked.layer("Regular").isLocked = True
+    auto.layer("Regular").autoLayer = True
+    for row in world.occurrences[:2]:
+        row.read_only = True
+    message = module.transform_backgrounds("Shift", module.shift_matrix(5))
+    assert "a (Regular) — locked" in message and "b (Regular) — automatic" in message
+    assert "1 background(s) in 1 glyph(s)" in message
+    assert world.notifier.calls == [
+        ("Shift background", [free.layer("mask.Regular"), free])
+    ]
+    assert not any(g.layer("mask.Regular").calls for g in (locked, auto))
+
+
+def test_transform_when_all_protected_then_names_each_before_history(
+    world: World,
+) -> None:
+    module = load("Transform Background")
+    a, b = with_backgrounds(world, ("a", "b"))
+    a.layer("mask.Regular").isLocked = True
+    b.layer("Regular").autoLayer = True
+    with pytest.raises(
+        ValueError, match=r"a \(Regular\) — locked.*b \(Regular\) — automatic"
+    ):
+        module.transform_backgrounds("Shift", module.shift_matrix(5))
+    assert not world.notifier.calls
+
+
+def test_transform_when_write_ignored_then_reports_nothing_changed(
+    world: World,
+) -> None:
+    module = load("Transform Background")
+    (glyph,) = with_backgrounds(world, ("a",))
+    mask = glyph.layer("mask.Regular")
+    mask.applyTransform = lambda *args: None
+    message = module.transform_backgrounds("Shift", module.shift_matrix(5))
+    assert "nothing changed" in message.lower() and "1 background" not in message
+    assert mask.calls == ["changed", "update"]
+
+
+@pytest.mark.parametrize("action", ["shift", "scale"])
+def test_transform_panel_when_identity_then_reports_nothing_changed(
+    world: World, action: str
+) -> None:
+    with_backgrounds(world, ("a",))
+    panel = make_panel(load("Transform Background"))
+    panel.apply(action)
+    assert "nothing changed" in panel.status.texts[-1].lower()
+    assert not world.notifier.calls
+
+
+def test_transform_counts_only_changes_persisting_after_notification(
+    world: World,
+) -> None:
+    module = load("Transform Background")
+    a, b, c = with_backgrounds(world, ("a", "b", "c"))
+    component = Shape([], component=True)
+    a.layer("mask.Regular").shapes = [component]
+    b.layer("mask.Regular").shapes = []
+    point = NS(x=lambda: 0, y=lambda: 20)
+    b.layer("mask.Regular").anchors = [NS(point=point)]
+    notify = world.notifier.notifyChangesApplied
+
+    def finish(title: str, objects: list[Any]) -> None:
+        notify(title, objects)
+        component.transform.m31 = lambda: 5
+        point.x = lambda: 5
+        c.layer("mask.Regular").shapes = [Shape([Contour((False, False))])]
+
+    world.notifier.notifyChangesApplied = finish
+    message = module.transform_backgrounds("Shift", module.shift_matrix(5))
+    assert "2 background(s) in 2 glyph(s)" in message
+    assert "Unchanged: c (Regular)" in message
+    assert "nothing changed" not in message.lower()
+
+
+def test_transform_panel_when_second_update_fails_then_reports_partial_write(
+    world: World,
+) -> None:
+    a, b = with_backgrounds(world, ("a", "b"))
+    b.layer("mask.Regular").update_result = False
+    panel = make_panel(load("Transform Background"))
+    panel.shift_edit.value = "5"
+    panel.apply("shift")
+    assert a.layer("mask.Regular").shapes[0].contours[0].nodes()[0].x == 5
+    assert "Edit > Undo" in panel.status.texts[-1]
+    assert "nothing changed" not in panel.status.texts[-1].lower()
 
 
 def test_transform_backgrounds_when_selected_then_mask_transformed_and_one_step(
@@ -1097,6 +1210,13 @@ class Shape:
             list(contours),
         )
         self.clone_count = 0
+        self.transform = NS(
+            **{
+                f"m{i}{j}": lambda value=int(i == j): value
+                for i in (1, 2, 3)
+                for j in (1, 2, 3)
+            }
+        )
         self.shapeData = NS(note="", name="")
         self.active = self.selected = False
 
@@ -1752,6 +1872,8 @@ def test_used_app_names_when_parsed_then_cover_the_real_modules() -> None:
         "fly.ap.masters.inspect.model",
         "fly.ap.masters.background.mask",
         "fly.ap.masters.background.model",
+        "fly.ap.masters.background.records",
+        "fly.ap.masters.background.selection",
         "fly.ap.masters.layers.selection",
         "fly.ap.qt.safe",
         "fly.ap.core.scripting",

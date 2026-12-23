@@ -1776,6 +1776,62 @@ def test_reset_stickers_option_preserves_images_and_contours(components: Any) ->
     assert [shape.shapeType for shape in glyph.layers[0].shapes] == [1, 8]
 
 
+def test_reset_dialog_help_and_empty_selection(components: Any) -> None:
+    from PySide6 import QtCore, QtWidgets
+    from fly.ap.ui import missing_help
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    qt = sys.modules["PythonQt"]
+    qt.QtCore, qt.QtGui = QtCore, QtWidgets
+    w = components
+    add_glyph(w, "A")
+    add_glyph(w, "B")
+    ns = load(PATHS[0])
+    panel = ns["panel_type"]()()
+    try:
+        panel.show()
+        app.processEvents()
+        assert missing_help(panel) == []
+        assert all(label.statusTip() for label in panel.findChildren(QtWidgets.QLabel))
+        assert panel.focusWidget() is not None
+        assert "Select glyphs" in panel.status.text()
+        panel.switches["anchors"].click()
+        panel.inspect_scope()
+        assert not panel.clear_button.isEnabled()
+        w.selected = ["A"]
+        panel.inspect_scope()
+        assert panel.clear_button.isEnabled()
+        assert panel.clear_button.text() == "Clear anchors"
+        assert "anchors" in panel.clear_button.statusTip()
+        assert "1 glyph," in panel.status.text()
+        panel.layer_choice.setCurrentIndex(1)
+        assert not panel.clear_button.isEnabled()
+        for control in panel.switches.values():
+            control.setChecked(True)
+        panel.inspect_scope()
+        app.processEvents()
+        assert panel.clear_button.height() >= panel.clear_button.sizeHint().height()
+        assert missing_help(panel) == []
+        for label in ns["OPTIONS"].values():
+            assert label.lower() in " ".join(panel.clear_button.text().split())
+            assert label.lower() in panel.clear_button.statusTip()
+        w.selected = []
+        panel.inspect_scope()
+        assert not panel.clear_button.isEnabled()
+        assert "Select glyphs" in panel.status.text()
+        assert not w.notifications()
+    finally:
+        panel.close()
+
+
+def test_reset_without_font_explains_how_to_start(components: Any) -> None:
+    components.no_font = True
+    panel = load(PATHS[0])["panel_type"]()()
+    assert "Open a font" in panel.status.text
+    assert not panel.clear_button.enabled
+    assert not components.questions and not components.notifications()
+
+
 @pytest.mark.parametrize("answer", [0, 16, -1])
 def test_reset_requires_preview_then_default_no_confirmation(
     components: Any, answer: int
@@ -1793,7 +1849,10 @@ def test_reset_requires_preview_then_default_no_confirmation(
     w.answers.append(answer)
     panel.execute()
     assert not w.notifications()
-    assert "owned font" in w.questions[-1][2] and "1 glyphs" in w.questions[-1][2]
+    assert (
+        "owned font" in w.questions[-1][2] and "1 glyph, 1 layer" in w.questions[-1][2]
+    )
+    assert "Clear colour marks" in w.questions[-1][2]
     assert w.questions[-1][-1] == 0
     assert_owned_message(sys.modules["PythonQt"].QtGui.QMessageBox)
     w.answers.append(1)

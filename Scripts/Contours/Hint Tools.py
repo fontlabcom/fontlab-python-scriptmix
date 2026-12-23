@@ -1,17 +1,17 @@
 # this_file: Scripts/Contours/Hint Tools.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Hint Tools
-"""Preview and apply PostScript hint changes to explicitly captured glyph layers.
-
-Choose Autohint or Remove PostScript hints. Refresh captures the Font window
-selection; Preview Changes shows glyph/master targets and hint counts. Apply
-rechecks that source before the existing single history transaction. The right
-canvas is read-only. Automatic and locked layers stay protected; composite-base
-editing requires explicit consent. Before/after counts and pending updates stay
-visible. Autohint also uses native package hint settings and node links.
-
-Requires FontLab App with Hint Tools and read-only TGlyph support, Fontport and
-FontLab Fly in FontLab 9 Python 3.11. Credits: FontLab sample authors and App
+"""Hint Tools: add or remove PostScript hints on selected glyphs.
+What: Autohint uses the font’s hint settings. Remove hints can clear
+horizontal hints, vertical hints or both. TrueType instructions stay.
+How: Preview lists current hint counts and skips locked and automatic
+layers. After applying, compare the New H and New V counts with H and V.
+Use: Set alignment zones and standard stems in Font Info first. Select
+glyphs in the Font window, open Hint Tools and choose All masters or
+keep the opening master. Click Preview, then Autohint or Remove hints.
+Undo reverses the hint edit in one step. If you edit composite bases,
+rebuilt composites can lose anchors or locks that Undo cannot recover.
+Credits: FontLab sample authors and App
 contributors, Apache-2.0. Source: https://github.com/fontlabcom/fontlab-python-scriptmix
 """
 

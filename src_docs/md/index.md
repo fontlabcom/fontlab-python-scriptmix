@@ -19,9 +19,18 @@ The [working with scripts](use.md) page explains font selection, previews and
 window cleanup. The [documentation guide](contribute.md) explains how to rebuild
 this site from the checked-out source.
 
+The following tools need a matching App build that includes these studios.
+
+| Menu | Tools |
+| --- | --- |
+| Anchors | Anchor Studio, Anchor Transfer, Mark Attachment |
+| Components | Component Studio, Component Audit |
+| Masters | Layer Manager, Interpolation Doctor |
+| Proof | Proof Studio |
+
 ## Catalogue and acceptance scope
 
-The catalogue lists 166 tools in 14 categories. The 31 demonstrations, including
+The catalogue lists 174 tools in 14 categories. The 31 demonstrations, including
 the entire Font UI Lab category, moved to [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts).
 Look up an old path in the `[[moved]]` entries of [menu.toml](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/main/menu.toml).
 Under **Tools** in Examples, look for **Find Font Source Files** and **Font Reference Image Viewer**.

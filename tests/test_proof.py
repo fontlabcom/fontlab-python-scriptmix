@@ -262,7 +262,10 @@ def load(monkeypatch, app_sources):
     )
     qt = NS(QtCore=core, QtGui=gui)
     natives = {"fontlab": native, "PythonQt": qt, "FL": NS(fl=fl)}
-    monkeypatch.setitem(sys.modules, "fontlabapp", NS(_native=natives.__getitem__))
+    monkeypatch.setattr("fontlabapp._native", natives.__getitem__)
+    monkeypatch.setitem(
+        sys.modules, "fly.ap.ui", importlib.import_module("fontlabapp.ui")
+    )
     modules = {}
     for name in [
         "scripting",
@@ -352,6 +355,27 @@ def test_actual_constructor_preserves_no_font_controls_owned_close_and_registry(
         if hasattr(dialog, name):
             assert getattr(dialog, name).on_error is None
             assert getattr(dialog, name).before_draw is None
+
+
+def test_grid_help_and_empty_state_without_a_font(offscreen_panel, monkeypatch):
+    from PySide6.QtWidgets import QLabel
+    from fly.ap.proof.inspect.views import Grid
+    from fly.ap.ui import missing_help
+
+    # PythonQt exposes the drawing widget's dimensions and palette as values.
+    for field in ("width", "height", "palette"):
+        monkeypatch.setattr(Grid, field, property(getattr(Grid, field)))
+    root = offscreen_panel("Proof/Glyph Grid.py")
+    assert missing_help(root) == []
+    assert all(label.statusTip() for label in root.findChildren(QLabel))
+    assert root.scroll_area.statusTip() and root.grid.statusTip()
+    assert (
+        root.reload_button.text() == "Reload selection"
+        and root.reload_button.isDefault()
+    )
+    root.reload_button.click()
+    assert "Open a font" in root.subtitle.text() and not root.grid.cells
+    assert not root.scroll_area.isVisible() and not root.zoom.isEnabled()
 
 
 def test_grid_selection_font_order_fallback_zoom_reload_and_common_frame(load):

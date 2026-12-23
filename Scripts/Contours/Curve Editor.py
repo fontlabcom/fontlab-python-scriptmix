@@ -1,23 +1,15 @@
 # this_file: Scripts/Contours/Curve Editor.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Curve Editor
-"""Inspect and apply outline changes through named task tabs and a live glyph view.
-
-Convert straights to cubics, straighten all or only short curves, retract
-handles, or simplify selected polygon nodes.
-Choose glyphs and master scope in the task tab. Preview Changes lists the exact
-planned edits without writing. Inspect the sortable, filterable result table
-and the captured glyph and layer in the read-only canvas. Apply Changes rechecks
-the accepted input and source state before the original guarded native writer.
-
-Staged previews stay in their tabs. Use Discard Preview before Refresh. Locked,
-shared and automatic targets retain their operation-specific refusals; changes
-to bases of automatic composites need explicit consent. Structural operations
-retain the original compatibility rules. Partial native failures remain visible
-and require checking the font and Undo. Save/reopen caveats for raw Smooth flags
-remain in the relevant operation's status advice.
-
-Requires FontLab App with the Curve Editor composition and fontlab-fly.
+"""Curve Editor: turn lines into curves or straighten curved segments.
+What: Convert whole contours, straighten short, flat curves, retract
+handles or simplify a selection of nodes along a polygon.
+How: Use To curves to add cubic handles and mark on-curve nodes smooth.
+Use To lines to remove handles and leave the endpoints in place.
+Select nodes to choose whole contours. Leave all nodes clear for all paths.
+Use: Choose glyphs and masters. Click Preview Changes and check the
+segment counts, especially at corners. Then click Apply Changes.
+One Undo reverses that edit across the affected glyphs and masters.
 Sources: FontLab App contributors, Apache-2.0; independent adaptations after
 Simon Cozens (MIT) and Pedro Arilla (Apache-2.0). See Scriptmix NOTICE and the
 preserved provenance manifests for the complete original source identities.

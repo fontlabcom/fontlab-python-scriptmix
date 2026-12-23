@@ -2,6 +2,113 @@
 this_file: WORK.md
 ---
 
+## Issue 280 T10 — 2026-12-23
+
+1. All eight new menu scripts import their studio through Fly only on
+   invocation. All eight App entry points accept `show()` without arguments.
+   Launcher tests check the call, result, error propagation and menu discovery.
+   The new `covers` lists are empty until the controller checks them live.
+2. The tables below give the menu summaries and link to the full descriptions.
+   All 39 descriptions fit 12 lines, all summaries fit 90 characters, and
+   the existing 700-character minimum still passes. Two provenance sentences
+   follow the credits as source comments to keep technical wording off the page.
+3. All six windows passed `missing_help` checks with offscreen Qt.
+   Start From Scratch names the selected data, defaults to No at confirmation
+   and rechecks the selection before deletion. Selection Layer Navigator
+   shows the current layers. Glyph Grid can reload the selection. Highest
+   & Lowest Glyphs explains how to open a result. Live Glyph Info avoids
+   the Unicode getter that can erase a note. Magic Remover explains what to
+   select. The shared polish helper logged a warning about an internal
+   PySide6 layout that had already been deleted. No clipping was visible in
+   the inspected light and dark samples.
+4. Five mask regressions failed before the fixes. Transform Background
+   skips protected layers by name, checks the geometry after notification
+   and reports unchanged results. Zero shift and 100% scale do not create
+   an Undo step. It uses App's internal selection function `_capture` with
+   the background resolver to keep protected layers available for reporting.
+   Layer Cleanup protects separate masks of locked foregrounds, including
+   after a preview. Copy Outline To Mask checks shared owners with
+   `write_refusal`.
+5. README and the authored site introduction list all eight tools. The menu
+   check found 174 tools in 14 categories. Generated pages were left alone.
+
+### Verification
+
+Focused runs passed 727 tests plus 55 mask and cleanup checks. One optional
+source audit was skipped. The 17 scripts with executable changes had 92–100%
+branch-inclusive coverage in a separate focused run. Changed-file Ruff
+0.14.10, the diff check and independent source review passed.
+
+The four-part gate used Python 3.11 and App `d99f29f` with
+`SETUPTOOLS_SCM_PRETEND_VERSION=1.2.44`. Temporary copies of Fly, Pens and
+Fontport kept package builds from writing to sibling checkouts. App changed
+during development, so the comparison uses the same App revision for both
+the original Scriptmix source at `904edba6` and this worktree.
+
+| Run | Passed | Failed | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| Original Scriptmix | 4,524 | 241 | 6 | 4 |
+| T10 part 0 | 699 | 80 | 0 | 0 |
+| T10 part 1 | 2,959 | 135 | 6 | 2 |
+| T10 part 2 | 580 | 18 | 0 | 2 |
+| T10 part 3 | 336 | 0 | 0 | 0 |
+| T10 total | 4,574 | 233 | 6 | 4 |
+
+Nine G7 failures cleared. The only new failure is the source hash check
+in `test_issue241_fontui_windows.py`. The checked-in Spacing Studio pages
+still describe the previous source. Rebuild and verify them in the docs
+round. The other 232 failures and six errors also occurred on the original
+source. No FontLab session, native Undo checks or installation took place.
+
+### Eight new launchers
+
+| Menu | Tool | Description |
+| --- | --- | --- |
+| Anchors | [Anchor Studio](<Scripts/Anchors/Anchor Studio.py>) | Place, align and rename anchors or find duplicates across masters. |
+| Anchors | [Anchor Transfer](<Scripts/Anchors/Anchor Transfer.py>) | Copy anchors between glyphs, masters or fonts, or import positions from CSV. |
+| Anchors | [Mark Attachment](<Scripts/Anchors/Mark Attachment.py>) | Check mark placement, align components by anchor or add cursive entry and exit anchors. |
+| Components | [Component Studio](<Scripts/Components/Component Studio.py>) | Build composites, replace bases and adjust or decompose components. |
+| Components | [Component Audit](<Scripts/Components/Component Audit.py>) | Find missing bases and nested components, and see which glyphs use a component. |
+| Masters | [Layer Manager](<Scripts/Masters/Layer Manager.py>) | Copy, back up, restore and clean up glyph layers or send them to another font. |
+| Masters | [Interpolation Doctor](<Scripts/Masters/Interpolation Doctor.py>) | Find incompatible masters, compare node counts and preview a blend before fixing layers. |
+| Proof | [Proof Studio](<Scripts/Proof/Proof Studio.py>) | Generate spacing strings, find words and compare proof text across masters. |
+
+### The 31 KEEP tools
+
+| Menu | Tool | Description |
+| --- | --- | --- |
+| Cleanup | [Start From Scratch](<Scripts/Cleanup/Start From Scratch.py>) | Clear selected glyph data or reset widths without deleting the glyphs. |
+| Contours | [Align and Nudge](<Scripts/Contours/Align and Nudge.py>) | Line up, distribute or move selected nodes by a set distance. |
+| Contours | [Contour Selection](<Scripts/Contours/Contour Selection.py>) | Select whole contours, parts of contours or small contours. |
+| Contours | [Curve Editor](<Scripts/Contours/Curve Editor.py>) | Turn lines into curves, straighten curves, retract handles or simplify outlines. |
+| Contours | [Derived Glyphs](<Scripts/Contours/Derived Glyphs.py>) | Build small caps, tabular figures and other variants from existing glyphs. |
+| Contours | [Hint Tools](<Scripts/Contours/Hint Tools.py>) | Add or remove PostScript hints on selected layers. |
+| Contours | [Outline Doctor](<Scripts/Contours/Outline Doctor.py>) | Add extremes, correct contour direction and remove overlaps. |
+| Contours | [Shape Generators](<Scripts/Contours/Shape Generators.py>) | Make ribbon shapes, perforated outlines and angular versions of glyphs. |
+| Contours | [Transform Studio](<Scripts/Contours/Transform Studio.py>) | Preview how glyphs look when you slant, rotate or flip them. |
+| Features | [Feature Authoring](<Scripts/Features/Feature Authoring.py>) | Build substitutions from suffixes, inspect classes and generate random alternates. |
+| Features | [Nastaliq Connections](<Scripts/Features/Nastaliq Connections.py>) | Adjust how pairs of Nastaliq glyphs join across masters. |
+| Font Info | [Encoding and Order](<Scripts/Font Info/Encoding and Order.py>) | Review glyph order and save it as text or an encoding file. |
+| Font Info | [Font Identity](<Scripts/Font Info/Font Identity.py>) | Review names and credits, change the font version or make a trial font. |
+| Kerning | [Kerning Batch](<Scripts/Kerning/Kerning Batch.py>) | Round, scale or limit kerning values, remove small pairs or copy kerning across masters. |
+| Kerning | [Kerning Browser](<Scripts/Kerning/Kerning Browser.py>) | Look up kerning pairs, compare masters and find exceptions or missing pairs. |
+| Kerning | [Kerning Studio](<Scripts/Kerning/Kerning Studio.py>) | Edit kerning pairs across masters and check the spacing in context. |
+| Masters | [Selection Layer Navigator](<Scripts/Masters/Selection Layer Navigator.py>) | Step through layers by name or along a design axis for the selected glyphs. |
+| Metrics | [Advance Widths](<Scripts/Metrics/Advance Widths.py>) | Compare widths, make figures tabular or set combining marks to zero width. |
+| Metrics | [Spacing Studio](<Scripts/Metrics/Spacing Studio.py>) | Adjust sidebearings, copy spacing from a reference glyph and check italic spacing. |
+| Metrics | [Vertical Metrics](<Scripts/Metrics/Vertical Metrics.py>) | Edit alignment zones and see how they relate to the vertical metrics of a master. |
+| Names | [Character Consistency](<Scripts/Names/Character Consistency.py>) | Check case pairs, character coverage and style links. |
+| Names | [Glyph Identity](<Scripts/Names/Glyph Identity.py>) | Rename glyphs, change suffixes and find duplicate Unicode values. |
+| Names | [Glyph Labels](<Scripts/Names/Glyph Labels.py>) | Edit glyph notes and tags, assign mark colours and select glyphs by mark. |
+| Proof | [Glyph Grid](<Scripts/Proof/Glyph Grid.py>) | Compare selected glyphs across masters in a grid. |
+| Proof | [Highest & Lowest Glyphs](<Scripts/Proof/Highest & Lowest Glyphs.py>) | Open the layers that reach highest and lowest in a new Glyph tab. |
+| Proof | [Show All Layers](<Scripts/Proof/Show All Layers.py>) | Open all foreground layers of the selected glyphs in a new proof tab. |
+| Reports | [Font Audit](<Scripts/Reports/Font Audit.py>) | Check glyph coverage, encoding, categories and case pairs. |
+| Reports | [Font Revision Comparison](<Scripts/Reports/Font Revision Comparison.py>) | Compare glyph sets and composites in open fonts. |
+| Reports | [Geometry Audit](<Scripts/Reports/Geometry Audit.py>) | Spot near misses and risky handles, count points and inspect SVG paths. |
+| Reports | [Live Glyph Info](<Scripts/Reports/Live Glyph Info.py>) | Watch widths, sidebearings and bounds across masters as you draw. |
+| Utilities | [Magic Remover](<Scripts/Utilities/Magic Remover.py>) | Remove matching nodes, contours or components from compatible layers. |
+
 ## Issue 280 T14b fix round 1 — 2026-12-23
 
 Both background writers register new embedded masks' owners before the

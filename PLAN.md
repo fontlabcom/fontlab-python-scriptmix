@@ -14,7 +14,7 @@ Prioritize practical menu tools. Keep user actions in Scriptmix, reusable helper
 
 ## Menu verification
 
-Check the installed menu against the 166 active scripts in 14 categories.
+Check the installed menu against the 174 active scripts in 14 categories.
 Verify the [move table](CHANGELOG.md) against the released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts)
 package. Track Font UI Lab’s remaining installation, lifecycle and native
 checks with its Examples launchers and App providers. The move gives no

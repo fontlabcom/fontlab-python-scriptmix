@@ -1,23 +1,18 @@
 # this_file: Scripts/Features/Nastaliq Connections.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Features · Nastaliq Connections
-"""Nastaliq Connections: Inspect pairs of joining glyphs and edit their connection choices using the retained connection editor. Choose source glyphs and inspect the preview before saving a connection. Existing source snapshots and exact glyph references remain part of the write checks; missing or stale targets require a fresh capture.
-
-Tabs: Nastaliq Connection Editor.
-
-How to use: Open the font and choose this tool from Features. Choose the
-named tab for the task, enter its inputs and inspect its result before using
-an action. Refresh reads the tool's source context. Preview Changes prepares
-the selected task for review; Apply Changes is available for supported edits.
-Read-only tasks keep their inspection, copy or export actions separate from
-font changes. A refusal explains which input or context must be corrected.
-
-The window groups the original task controls with a shared preview and resizeable
-layout. Switching fonts elsewhere is not a request to transfer an existing
-plan to that font. Recheck the selected glyphs, source, target and layer before
-applying work, and refresh when the source changes. Close ends the tool session;
-it does not save the borrowed font. Source credits and help appear in About.
-Requires FontLab 9 and matching Fly/App packages containing this studio.
+"""Nastaliq Connections: choose how pairs of Qalmi glyphs join.
+What: Compare numbered alternates where one letter joins the next.
+Check the join in each master before saving a rule for the whole font.
+How: The preview aligns the entry and exit anchors in the chosen master.
+Save connection writes a contextual substitution in the rlig feature.
+The rule applies to all masters. The outlines and anchors stay put.
+Use: Open a font with Qalmi names such as BEm1, BEi1 and BEf1.
+Choose a medial or final form on the left and a medial or initial
+family on the right. Step through its alternates and check the join.
+Click Preview to check the code, then Save connection. Compile and test
+rlig in the Features panel. Refresh can discard unsaved pair changes.
+One Undo reverses the last change to the saved connections in rlig.
 """
 
 

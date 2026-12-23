@@ -12,9 +12,10 @@ How it works:
     The background of a FontLab layer is its mask layer. The script finds it
     through App and skips layers without a background. The transform moves
     contours, components and any anchors belonging to a separate mask.
-    Foreground anchors, metrics and guides stay put. Locked and automatic
-    layers are refused. FontLab rounds the result as set in the preferences.
-    One Undo step covers all backgrounds changed by a click.
+    Foreground anchors, metrics and guides stay put. The panel names locked
+    and automatic layers it skips. It counts only backgrounds whose geometry
+    changed after FontLab rounded the result. One Undo step covers each edit.
+    A shift of zero or a scale of 100% leaves the font and Undo list alone.
 
 Why this design:
     - One panel replaces the two Glyphs scripts. It stays open, so you can
@@ -24,10 +25,9 @@ Why this design:
       reason in the status line.
     - The Glyphs scale script ignores components. This script moves them too.
     - A glyph that has an automatic layer, or is a base of one (also through
-      manual composites), is refused: FontLab cannot undo an edit that reaches
-      an automatic layer. So is a click while FontLab has pending glyph
-      updates. The shared module fly.ap.core.history.glyphs does these checks and the
-      one-step write.
+      manual composites), is skipped. FontLab cannot undo an edit that reaches
+      an automatic layer. The shared module fly.ap.core.history.glyphs checks
+      dependencies and reports pending glyph updates.
     - Zero, negative, empty and non-finite scale values are refused. A scale of
       0 would destroy the background; a negative scale would mirror it.
 
@@ -85,6 +85,24 @@ def shift_matrix(units: float) -> Matrix:
     return (1.0, 0.0, 0.0, 1.0, units, 0.0)
 
 
+def _geometry(mask: Any) -> tuple:
+    """Snapshot the moving parts without relying on cached bounding boxes."""
+    from fly.ap.masters.background.mask import own_anchors
+    from fly.ap.masters.background.records import matrix
+
+    return (
+        tuple(matrix(shape.transform, editable=False) for shape in mask.shapes),
+        tuple(
+            (node.x, node.y)
+            for shape in mask.shapes
+            if not shape.isComponent
+            for contour in shape.contours
+            for node in contour.nodes()
+        ),
+        tuple((a.point.x(), a.point.y()) for a in own_anchors(mask)),
+    )
+
+
 def transform_backgrounds(
     action: str, matrix: Matrix, *, disclosure: dict[str, Any] | None = None
 ) -> str:
@@ -95,15 +113,18 @@ def transform_backgrounds(
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
     from fly import qt
     from fly.ap.masters.background.mask import find, owner, write_refusal
-    from fly.ap.masters.layers.selection import capture
+    from fly.ap.masters.background.selection import background_layer
+    from fly.ap.masters.layers.selection import _capture
     from fly.ap.core.scripting import current_package
 
-    selection = capture(monotonic() + DEADLINE_SECONDS, editing=True)
+    selection = _capture(monotonic() + DEADLINE_SECONDS, background_layer)
     package = current_package()
     if package is None or not selection.occurrences:
         raise ValueError("Select a glyph first.")
-    masks: dict[int, Any] = {}
+    facts = history.scan_auto_facts(package)
+    targets: dict[int, tuple[Any, Any]] = {}
     owners: dict[int, Any] = {}
+    skipped: list[str] = []
     for item in selection.occurrences:
         layer = item.layer
         if layer.isMaskLayer or layer.isService:
@@ -112,37 +133,66 @@ def transform_backgrounds(
             )
         mask = find(layer)
         if reason := write_refusal(layer, mask):
-            raise ValueError(f"{item.glyph_name} ({item.layer_name}) — {reason}")
+            skipped.append(f"{item.glyph_name} ({item.layer_name}) — {reason}")
+            continue
+        if reason := history.refusal(facts, item.glyph_name, "geometry"):
+            skipped.append(f"{item.glyph_name}: {reason} ({item.layer_name})")
+            continue
         if mask is None:
             continue
-        masks.setdefault(int(mask.id), mask)
+        targets.setdefault(int(mask.id), (item, mask))
         owners.setdefault(item.glyph_id, item.glyph)
-    if not masks:
-        raise ValueError("None of the selected layers has a background.")
+    note = "Skipped " + ", ".join(dict.fromkeys(skipped)) if skipped else ""
+    if not targets:
+        raise ValueError(note or "None of the selected layers has a background.")
+    message = f"{action}: nothing changed."
+    if matrix == shift_matrix(0):
+        return f"{message} {note}".rstrip()
     transform = qt.QtGui.QTransform(*matrix)
+    before = {key: _geometry(mask) for key, (_, mask) in targets.items()}
+    changed: list[int] = []
 
     def mutate() -> Sequence[Any]:
-        for mask in masks.values():
+        for _, mask in targets.values():
             mask.applyTransform(transform, True, False, False, True)
             mask.changed()
             if mask.update() is False:
                 raise RuntimeError("FontLab could not update a background.")
         return ()
 
+    def read_back() -> list[str]:
+        unchanged = []
+        for key, (item, _) in targets.items():
+            mask = find(item.layer)
+            if mask is None or int(mask.id) != key:
+                raise RuntimeError(
+                    f"The background of '{item.glyph_name}' disappeared."
+                )
+            if _geometry(mask) == before[key]:
+                unchanged.append(f"{item.glyph_name} ({item.layer_name})")
+            else:
+                changed.append(item.glyph_id)
+        return unchanged
+
     _done = history.commit(
         f"{action} background",
-        [owner(mask) for mask in masks.values()],
+        [owner(mask) for _, mask in targets.values()],
         list(owners.values()),
         mutate,
         operation="geometry",
-        facts=history.scan_auto_facts(package),
+        facts=facts,
+        read_back=read_back,
     )
     import fly.ap.core.edit_guards as _guards
 
     _guards.disclose(_done, disclosure)
-    return _guards.append_note(
-        f"{action}: {len(masks)} background(s) in {len(owners)} glyph(s).", _done
-    )
+    if changed:
+        message = (
+            f"{action}: {len(changed)} background(s) in {len(set(changed))} glyph(s)."
+        )
+        if _done.mismatches:
+            message += " Unchanged: " + ", ".join(_done.mismatches)
+    return _guards.append_note(f"{message} {note}".rstrip(), _done)
 
 
 def muted(widget: Any, QtGui: Any) -> str:
@@ -205,6 +255,7 @@ def panel_type(QtGui: Any) -> Any:
             root.addLayout(grid)
             footer = QtGui.QHBoxLayout()
             self.status = QtGui.QLabel("")
+            self.status.setWordWrap(True)
             self.status.setStyleSheet(f"color: {muted(self, QtGui)};")
             self.close_button = QtGui.QPushButton("Close")
             footer.addWidget(self.status, 1)

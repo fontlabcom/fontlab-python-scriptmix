@@ -321,7 +321,7 @@ def real_app(monkeypatch):
         if completion is not None:
             helper.install = completion
         loaded = {"scripting": shared, "script_completion": helper}
-        for name in modules:
+        for name in ("ui", *modules):
             loaded[name] = importlib.import_module(app_module_name(name))
         for name, module in loaded.items():
             monkeypatch.setitem(
@@ -349,6 +349,76 @@ def real_app(monkeypatch):
         delattr(package, key)
     for key, value in attributes.items():
         setattr(package, key, value)
+
+
+@pytest.fixture
+def offscreen_panel(monkeypatch):
+    """Open a menu with real Fly, App and Qt widgets and no font open."""
+    import importlib.util
+    import sys
+
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from PySide6 import QtCore, QtGui, QtWidgets
+    from shiboken6 import isValid
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    gui = SimpleNamespace()
+    for source in (QtCore, QtGui, QtWidgets):
+        vars(gui).update(
+            {k: getattr(source, k) for k in dir(source) if k.startswith("Q")}
+        )
+
+    class Dialog(QtWidgets.QDialog):
+        palette = property(QtWidgets.QDialog.palette)
+
+    class Slider(QtWidgets.QSlider):
+        value = property(QtWidgets.QSlider.value)
+
+    gui.QDialog, gui.QSlider = Dialog, Slider
+    native = SimpleNamespace(
+        MainWindow=lambda: None,
+        CurrentFont=lambda: None,
+        CurrentGlyph=lambda: None,
+        flWorkspace=SimpleNamespace(
+            instance=lambda: SimpleNamespace(currentPackage=None)
+        ),
+    )
+    monkeypatch.setattr(sys, "_fontlab_samples", {}, raising=False)
+    monkeypatch.setitem(
+        sys.modules, "PythonQt", SimpleNamespace(QtCore=QtCore, QtGui=gui)
+    )
+    monkeypatch.setitem(sys.modules, "fontlab", native)
+    windows = []
+
+    def open_panel(relative_path: str, class_name: str | None = None):
+        path = Path(__file__).parents[1] / "Scripts" / relative_path
+        spec = importlib.util.spec_from_file_location("_panel_under_test", path)
+        module = importlib.util.module_from_spec(spec)
+        monkeypatch.setitem(sys.modules, spec.name, module)
+        spec.loader.exec_module(module)
+        window = getattr(module, class_name)() if class_name else module.main()
+        windows.append(window)
+        return window
+
+    # Fly aliases and App panel bases can still point at an earlier test's Qt.
+    def aliases():
+        return [k for k in sys.modules if k.split(".")[0] in {"fly", "fontlabapp"}]
+
+    saved = {k: sys.modules.pop(k) for k in aliases()}
+    try:
+        import fly
+
+        fly.fl = native
+        sys.modules["fly.fl"] = native
+        yield open_panel
+    finally:
+        for window in windows:
+            if isValid(window):
+                window.close()
+        app.sendPostedEvents(None, QtCore.QEvent.DeferredDelete)
+        for key in aliases():
+            del sys.modules[key]
+        sys.modules.update(saved)
 
 
 @pytest.fixture(autouse=True)

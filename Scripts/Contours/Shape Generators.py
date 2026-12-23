@@ -1,19 +1,15 @@
 # this_file: Scripts/Contours/Shape Generators.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Shape Generators
-"""Build specialized outlines with the original algorithms in five task tabs.
-
-Angularizzle keeps opening source paths for repeated Process and explicit
-Restore, retaining its processed colour mark. Comb makes compatible ribbon
-strips. Sandblast places bounded, seeded holes within filled outlines.
-Sansomatic builds only supported empty capital layers. Myanmar Medial Ra fits
-width groups on every master and retains complete-target refusal behavior.
-Choose Preview Changes before Apply, inspect the target/master rows and the
-read-only glyph canvas, and use Discard staged plan before refreshing a draft.
-Creation and editing keep their original history scopes and automatic-layer
-safety checks; newly generated glyphs have separate Add Glyph history steps.
-
-Requires FontLab 9 PythonQt, matching FontLab App, Fontport and FontLab Fly.
+"""Shape Generators: cut ribbons into strips or punch holes in outlines.
+What: Comb needs ribbons with straight ends. Sandblast cuts holes.
+Angularizzle replaces curves with straight segments and marks the layers.
+How: Sansomatic draws geometric capitals in supported empty layers and
+sets their widths. Medial ra builds Myanmar variants in every master.
+Use: For Comb, set the strip count and fill percentage. Click
+Preview Changes and check each glyph and master before applying.
+One Undo reverses the last Comb pass. For Medial ra, undo the outlines
+first, then use Undo once for each new glyph you want to remove.
 Credits: NaN Angularizzle and independent rewrites after Simon Cozens, MIT;
 App integration Apache-2.0. Full notices and sources:
 https://github.com/fontlabcom/fontlab-python-scriptmix

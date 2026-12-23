@@ -24,7 +24,7 @@ How it works:
 
 Why this design:
     - Nothing is ticked at the start. A delete is explicit.
-    - The shown (active) layer of a glyph and locked layers are listed but
+    - The shown layer, locked layers and their masks are listed but
       cannot be ticked: FontLab would have to pick another shown layer, and
       a lock is a deliberate "keep".
     - Glyphs with automatic layers and bases of automatic composites (also
@@ -131,10 +131,17 @@ def survey(
         reason = history.refusal(facts, str(glyph.name), "geometry")
         active = glyph.updateActiveLayer(False)
         shown = int(active.id) if active is not None and not active.isNull else None
+        locked_owners = {
+            int(mask.id): str(layer.name)
+            for layer in glyph.layers
+            if layer.isLocked and (mask := masks.separate(layer)) is not None
+        }
         for layer in glyph.layers:
             note = ""
             if reason:
                 note = f"{reason} (kept)"
+            elif layer.isMaskLayer and int(layer.id) in locked_owners:
+                note = f"locked foreground {locked_owners[int(layer.id)]} (kept)"
             elif layer.isLocked:
                 note = "locked layer (kept)"
             view = masks.embedded(layer)

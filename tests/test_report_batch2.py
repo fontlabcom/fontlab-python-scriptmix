@@ -195,6 +195,7 @@ def test_refresh_when_missing_font_or_failure_then_invalidates_all_data(
             masters=["Regular"],
             master="Regular",
             info=NS(familyName="Sans", styleName="Regular"),
+            fgPackage={"A": NS(unicodes=[65])},
             findName=lambda name: NS(
                 fgGlyph=NS(unicodes=[65]), activeLayer=NS(name="Regular")
             ),

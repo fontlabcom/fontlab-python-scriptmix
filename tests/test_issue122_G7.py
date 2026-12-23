@@ -217,6 +217,7 @@ class QtWidget(PanelBase):
             "setFont",
             "setWordWrap",
             "setHorizontalSpacing",
+            "setVerticalSpacing",
             "setHorizontalHeaderLabels",
             "setVisible",
             "setEditTriggers",
@@ -306,7 +307,7 @@ def world(monkeypatch: Any, real_app: Any) -> Any:
         QPushButton=QtWidget,
         QDoubleSpinBox=QtWidget,
         QAbstractItemView=NS(NoEditTriggers=0),
-        QHeaderView=NS(Stretch=1),
+        QHeaderView=NS(Stretch=1, ResizeToContents=2),
     )
     fly, ap = ModuleType("fly"), ModuleType("fly.ap")
     fly.__path__, ap.__path__ = [], []
@@ -355,6 +356,7 @@ def world(monkeypatch: Any, real_app: Any) -> Any:
             "anchor_writer",
             "selection_panel",
             "layer_selection",
+            "masters.layers.writer",
         ),
     )
 
@@ -760,6 +762,22 @@ def test_intermediate_when_second_add_raises_then_partial_layer_is_in_final_noti
     assert a.findLayer(":wt=500") in world.calls[0][1]
 
 
+def test_magic_when_no_font_then_remove_disabled_and_help_complete(offscreen_panel):
+    from fly.ap.ui import missing_help
+
+    panel = offscreen_panel("Utilities/Magic Remover.py")
+    assert missing_help(panel) == []
+    assert panel.table.horizontalHeaderItem(1).toolTip() == "Action"
+    assert panel.apply_button.isDefault()
+    assert not panel.apply_button.isEnabled()
+    assert not panel.selection_button.isEnabled()
+    assert "Open a font" in panel.subtitle.text()
+    assert "Glyph window" in panel.selection_button.statusTip()
+    assert "Undo" in panel.apply_button.statusTip()
+    for label in (panel.subtitle, panel.status):
+        assert label.statusTip() and label.toolTip()
+
+
 def test_magic_panel_when_captured_editor_selection_then_plans_and_keeps_carrier(
     world: Any,
 ) -> None:
@@ -777,6 +795,22 @@ def test_magic_panel_when_captured_editor_selection_then_plans_and_keeps_carrier
     assert "remove" in panel.cells(rows[0])[1]
     assert panel.write(world.package, rows)["layers"] == 1
     assert "Removed" in panel.result_text({"edits": 1, "layers": 1})
+
+
+def test_magic_when_selection_cleared_then_prompt_replaces_preview(world: Any) -> None:
+    panel = world.load(0).MagicPanel()
+    assert "Glyph window" in panel.subtitle.text and not panel.apply_button.enabled
+    layer = Layer("Light", [polygon()])
+    glyph = Glyph("a", [layer])
+    node = layer.shapes[0].contours[0]._nodes[1]
+    world.occurrences = [NS(package=world.package, glyph=glyph, layer=layer)]
+    node.selected = True
+    panel.selection_button.clicked.emit()
+    assert panel.apply_button.enabled and panel.status.text == "1 row ready"
+    node.selected = False
+    panel.selection_button.clicked.emit()
+    assert not panel.apply_button.enabled and not panel.status.text
+    assert "Select nodes or components" in panel.subtitle.text and not world.calls
 
 
 @pytest.mark.parametrize("context, count", [("font", 1), ("editor", 0), ("editor", 2)])

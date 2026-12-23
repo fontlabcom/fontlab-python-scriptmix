@@ -966,7 +966,12 @@ class Env:
             sys.modules,
             "fly",
             NS(
-                ap=app_namespace(fontlab=fontlab, scripting=self.scripting, FL=self.FL),
+                ap=app_namespace(
+                    fontlab=fontlab,
+                    scripting=self.scripting,
+                    FL=self.FL,
+                    ui=loaded["ui"],
+                ),
                 qt=self.qt,
             ),
         )
@@ -1108,6 +1113,7 @@ class ReportPackage:
         self.upm = 1000.0
         self.info = NS(familyName="Sample Sans", styleName="Regular")
         self.glyphs = {g.name: g for g in glyphs}
+        self.fgPackage = {g.name: NS(unicodes=g.unicodes) for g in glyphs}
         self._kern = {
             m: Kerning({("A", "V"): -50} if m == "Bold" else {}, {}) for m in masters
         }

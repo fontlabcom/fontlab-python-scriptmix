@@ -1,19 +1,15 @@
 # this_file: Scripts/Proof/Highest & Lowest Glyphs.py
 # SPDX-License-Identifier: Apache-2.0
-"""Open the exact highest and lowest foreground layers in a fresh FontLab tab.
+"""Highest & Lowest Glyphs: see which layers reach furthest above and below.
 
-Run this Proof command with a font open. Scan all foreground masters and ordinary auxiliary layers; omit masks/service caches.
-Keep font glyph order and the first layer on equal coordinates. Empty bounds
-participate, and the same winner appears twice when it is both extrema. Preserve
-unencoded glyph names and exact layer names rather than substituting Unicode or
-slash text. Missing/ambiguous layers and stale/slow reads fail before a proof.
-A modeless coordinate panel preserves the source messages without changing Output. Run Again repeats the complete scan and new-tab action.
-
-Fly loads shared App capture, extrema selection and native named-layer tabs.
-No missing layer is created; no master/selection/font/history/Output writer or
-application-wide event loop is used. A native tab failure can leave a new tab;
-no atomic UI rollback is claimed.
-Requires App>=1.2.0 and Fly in FontLab9/Python3.11.
+What: A new Glyph tab shows the two layers side by side. The report lists
+their glyph and layer names and the top and bottom positions in font units.
+How: The tool checks all masters and auxiliary layers, including empty
+layers, and skips backgrounds. The first match in font order wins a tie.
+If one layer reaches both extremes, it appears twice in the tab.
+Use: Open a font and choose Proof > Highest & Lowest Glyphs. No selection
+is needed. Double-click a row to open its layer. Click Run again after
+editing to compare the results in another tab. The font stays unchanged.
 Modified from slobzheninov--Glyphs-Scripts/Testing/Highest & Lowest Glyphs.py; see NOTICE/additional-tools.json.
 The port fixes zero being mistaken for an unset extrema value.
 """
@@ -22,10 +18,45 @@ from typing import Any
 
 
 def main() -> Any:
-    """Run the complete source scope through the shared App/Fly workflow."""
+    """Open the two layers and show their coordinates."""
     from fly.ap.proof.extrema.model import show_all
+    from fly.ap.ui import frameless, polish, set_help
 
-    return show_all()
+    window = show_all()
+    window.resize(540, 184)
+    frameless(window.output)
+    window.subtitle.setText(
+        "Compare all masters and auxiliary layers. Double-click a row to open its layer."
+    )
+    window.output.setPlaceholderText("Open a font with glyphs, then click Run again.")
+    window.refresh_button.setText("Run again")
+    window.refresh_button.setDefault(True)
+    window.refresh_button.setFocus()
+    set_help(
+        window.subtitle,
+        "Layers",
+        "Checks every glyph, including empty layers. Backgrounds are skipped.",
+    )
+    set_help(
+        window.output,
+        "Coordinates",
+        "Shows the highest and lowest positions in font units. Double-click a row to open its layer. The first match wins a tie.",
+    )
+    set_help(
+        window.status, "Glyph tab", "Tells you whether both layers opened in a new tab."
+    )
+    set_help(
+        window.refresh_button,
+        "Run again",
+        "Checks the current font again and opens both layers in a new Glyph tab.",
+    )
+    set_help(
+        window.close_button,
+        "Close",
+        "Closes the report and leaves the Glyph tabs open.",
+    )
+    polish(window)
+    return window
 
 
 if __name__ == "__main__":

@@ -1000,6 +1000,19 @@ def test_mask_survey_when_separate_mask_locked_then_skips(world: World) -> None:
     assert "locked" in row.note
 
 
+def test_mask_survey_when_shared_with_locked_layer_then_skips(world: World) -> None:
+    module = load("Copy Outline To Mask")
+    package = mask_font(world)
+    glyph = package.findName("a")
+    glyph.layer("Bold").isLocked = True
+    glyph.layer("Bold").getMaskLayer = lambda create: glyph.layer("mask.Light")
+    facts = world.facts()
+    (row,) = module.survey(package, ["a"], ["Light"], True, facts)
+    assert "shares its background with locked layer Bold" in row.note
+    assert module.copy_to_masks([row], True, facts)["layers"] == 0
+    assert not world.history
+
+
 def test_mask_survey_when_locked_or_missing_then_note(world: World) -> None:
     module = load("Copy Outline To Mask")
     d = Glyph("d", {"Light": {"shapes": [Shape([square(0, 0, 9, 9)])], "locked": True}})
@@ -1741,6 +1754,20 @@ def test_cleanup_when_masks_ticked_then_only_views_clear(world: World) -> None:
         x is y
         for x, y in zip(world.history[0][1], [*glyph.layers[:2], glyph], strict=True)
     )
+
+
+def test_cleanup_when_foreground_locked_after_tick_then_keeps_and_names_mask(
+    world: World,
+) -> None:
+    glyph = Glyph("a", {"Light": {}, "mask.Light": {}})
+    world.use([glyph])
+    panel = load("Layer Cleanup").panel_type()()
+    panel.kind_buttons["mask"].press()
+    glyph.layer("Light").isLocked = True
+    panel.apply_button.press()
+    assert "a/mask.Light" in panel.status.text and "locked" in panel.status.text
+    assert "Light" in panel.entries[0].note and not panel.ticked()
+    assert glyph.layer("mask.Light") is not None and not world.history
 
 
 def test_cleanup_when_masks_coexist_then_distinct_rows_and_one_carrier(

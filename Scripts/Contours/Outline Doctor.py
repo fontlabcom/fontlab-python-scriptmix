@@ -1,24 +1,15 @@
 # this_file: Scripts/Contours/Outline Doctor.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Outline Doctor
-"""Inspect and apply outline changes through named task tabs and a live glyph view.
-
-Add extremes, correct contour direction, delete close points or duplicate and
-small contours, repair zero handles, optimise starts, remove overlaps and round
-coordinates.
-Choose glyphs and master scope in the task tab. Preview Changes lists the exact
-planned edits without writing. Inspect the sortable, filterable result table
-and the captured glyph and layer in the read-only canvas. Apply Changes rechecks
-the accepted input and source state before the original guarded native writer.
-
-Staged previews stay in their tabs. Use Discard Preview before Refresh. Locked,
-shared and automatic targets retain their operation-specific refusals; changes
-to bases of automatic composites need explicit consent. Structural operations
-retain the original compatibility rules. Partial native failures remain visible
-and require checking the font and Undo. Save/reopen caveats for raw Smooth flags
-remain in the relevant operation's status advice.
-
-Requires FontLab App with the Outline Doctor composition and fontlab-fly.
+"""Outline Doctor: clean up outlines across glyphs and masters.
+What: Add extremes, remove close points, round coordinates and repair
+zero-length handles. Check contour direction and starting points.
+How: Choose one fix at a time. Clean up can remove overlaps, duplicate
+contours or shapes below an area limit. Small dots may be intentional.
+Use: Choose the glyphs and masters. Unlock their layers and elements.
+For small contours, set the area limit. Click Preview Changes.
+Check the results in each master before Apply Changes. Preview again after
+changing a setting. One Undo reverses the last batch of outline edits.
 Sources: FontLab App contributors, Apache-2.0; independent adaptations after
 Simon Cozens (MIT) and Pedro Arilla (Apache-2.0). See Scriptmix NOTICE and the
 preserved provenance manifests for the complete original source identities.

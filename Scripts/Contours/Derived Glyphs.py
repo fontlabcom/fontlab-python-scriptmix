@@ -1,19 +1,17 @@
 # this_file: Scripts/Contours/Derived Glyphs.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Derived Glyphs
-"""Create related glyphs and outline effects in one captured-font workspace.
-
-Use the Placeholders, Tabular figures, Sups & subs, Small caps, Shadow Copy or
-Outline Effect tab. Inspect the sortable plan and the read-only glyph preview,
-then choose Preview Changes and Apply. Changing controls or source geometry
-requires a fresh preview; switching tabs retains the staged settings. Refresh
-refuses to discard a staged plan; Discard staged plan explicitly clears it.
-New glyphs use separate Add Glyph steps and one further outline step. Shadow
-and outline effects edit existing layers through the original guarded writers.
-Automatic dependencies and unsupported source layers retain their refusals.
-
-Requires FontLab 9 PythonQt, matching FontLab App with read-only TGlyph support,
-Fontport and FontLab Fly. Credits: the author's FontLab samples, Apache-2.0.
+"""Derived Glyphs: make small caps, figures and variants across masters.
+What: Create copies or empty placeholders, set the default figures,
+replace capitals with lowercase components or add outline effects.
+How: In Copies, make small caps, tabular figures, superscripts or subscripts.
+In Effects, add a shadow or replace drawings with hollow outlines.
+Unicase removes anchors from the capitals it replaces in every master.
+Use: For small caps, select capitals and choose Copies.
+Pick Small caps, set the scale and click Preview Changes. Check names
+such as h.sc for H before making copies. Undo once for the outlines,
+then once per glyph to remove the empty glyphs.
+Credits: the author's FontLab samples, Apache-2.0.
 Source and full notices: https://github.com/fontlabcom/fontlab-python-scriptmix
 """
 

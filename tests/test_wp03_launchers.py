@@ -1,5 +1,5 @@
 # this_file: tests/test_wp03_launchers.py
-"""The eight WP03 menus dispatch lazily to their distinct shared App studios."""
+"""Studio menus dispatch lazily to their distinct shared App studios."""
 
 import builtins
 import runpy
@@ -11,6 +11,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUTES = {
+    "Anchors/Anchor Studio": ("anchor_studio", "show", {}),
+    "Anchors/Anchor Transfer": ("anchor_transfer", "show", {}),
+    "Anchors/Mark Attachment": ("mark_attachment", "show", {}),
+    "Components/Component Studio": ("component_studio", "show", {}),
+    "Components/Component Audit": ("component_audit", "show", {}),
+    "Masters/Layer Manager": ("layer_manager", "show", {}),
+    "Masters/Interpolation Doctor": ("interpolation_doctor", "show", {}),
+    "Proof/Proof Studio": ("proof_studio", "show", {}),
     "Font Info/Font Metrics": ("vertical_metrics.app", "show_font_metrics", {}),
     "Metrics/Spacing Studio": ("spacing_studio", "show", {}),
     "Metrics/Advance Widths": ("advance_widths", "show", {}),

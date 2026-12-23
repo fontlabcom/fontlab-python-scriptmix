@@ -7,6 +7,7 @@ import runpy
 import sys
 from pathlib import Path
 from types import ModuleType
+from unittest.mock import MagicMock
 
 import pytest
 from conftest import resolve_app_sources
@@ -24,7 +25,13 @@ def test_each_menu_uses_its_complete_shared_scope_without_eager_host_access(
         ModuleType(name) for name in ("fly", "fly.ap", "fly.ap.proof.extrema.model")
     )
     helper.run = lambda mode: calls.append(mode)
-    helper.show_all = lambda: calls.append("all")
+
+    def show_all():
+        calls.append("all")
+        return MagicMock()
+
+    helper.show_all = show_all
+    monkeypatch.setitem(sys.modules, "fly.ap.ui", MagicMock())
     for module in (fly, ap, helper):
         monkeypatch.setitem(sys.modules, module.__name__, module)
     path = ROOT / "Scripts/Proof" / MENUS[mode]
@@ -34,6 +41,20 @@ def test_each_menu_uses_its_complete_shared_scope_without_eager_host_access(
     runpy.run_path(str(path), run_name="__main__")
     assert calls == [mode, mode]
     assert len(ast.parse(path.read_text()).body) < 6
+
+
+def test_highest_lowest_help_and_empty_state_without_a_font(offscreen_panel):
+    from PySide6.QtWidgets import QLabel
+    from fly.ap.ui import missing_help
+
+    root = offscreen_panel("Proof/" + MENUS["all"])
+    assert missing_help(root) == []
+    assert all(label.statusTip() for label in root.findChildren(QLabel))
+    assert root.refresh_button.text() == "Run again" and root.refresh_button.isDefault()
+    root.refresh_button.click()
+    assert "Open a font" in root.status.text()
+    assert "Run again" in root.output.placeholderText()
+    assert root.output.isReadOnly() and not root.output.toPlainText()
 
 
 def test_both_actual_helper_winners_keep_first_zero_and_nonmaster_layer(monkeypatch):

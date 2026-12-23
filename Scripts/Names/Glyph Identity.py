@@ -1,23 +1,18 @@
 # this_file: Scripts/Names/Glyph Identity.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Names · Glyph Identity
-"""Glyph Identity: Find and replace glyph names, add or remove suffixes, derive Unicode values from names and inspect duplicate Unicode assignments. Rename and encoding are separate operations. Duplicate groups retain individual glyph/codepoint choices, so inspect the proposed keeper and checked assignments before removing codes.
-
-Tabs: Batch Rename; Duplicate Unicodes; Suffix Tool; Unicode From Names.
-
-How to use: Open the font and choose this tool from Names. Choose the
-named tab for the task, enter its inputs and inspect its result before using
-an action. Refresh reads the tool's source context. Preview Changes prepares
-the selected task for review; Apply Changes is available for supported edits.
-Read-only tasks keep their inspection, copy or export actions separate from
-font changes. A refusal explains which input or context must be corrected.
-
-The window groups the original task controls with a shared preview and resizeable
-layout. Switching fonts elsewhere is not a request to transfer an existing
-plan to that font. Recheck the selected glyphs, source, target and layer before
-applying work, and refresh when the source changes. Close ends the tool session;
-it does not save the borrowed font. Source credits and help appear in About.
-Requires FontLab 9 and matching Fly/App packages containing this studio.
+"""Glyph Identity: rename glyphs and resolve duplicate Unicode values.
+What: Replace text in glyph names, change suffixes or assign Unicode
+values from names. In Duplicates, check the whole font for shared codes.
+How: Adding .alt can also clear a glyph’s Unicode value. Check the
+preview for lost codes. Renaming leaves old names in feature code and
+kerning. Check those references and components after a rename.
+Use: Select glyphs in the Font window. Click Preview to check the names
+before clicking Rename. For Unicode edits, close all Glyph windows and
+activate the Font window. Unicode can assign U+0041 to uni0041 if no
+other glyph uses it. In Duplicates, leave the glyph you want to keep
+unticked. Click Preview, then Remove ticked to clear the other codes.
+One Undo reverses the names and code points changed in the last batch.
 """
 
 

@@ -1,31 +1,14 @@
 # this_file: Scripts/Utilities/Magic Remover.py
 # SPDX-License-Identifier: Apache-2.0
-"""Remove corresponding selected items from compatible glyph layers.
-
-What: Preview selected polygon nodes, whole contours and components on every
-compatible foreground master or intermediate layer of one glyph. If any
-compatible master must keep an item, every master keeps that item.
-How: Match stored shape, contour and node indices and component bases.
-Use the shared outline writer. Components retain their
-original history objects. The change is recorded as one Undo step.
-Why: FontLab Delete with Preferences > Variations > Synchronize "Remove node"
-and matching edits removes corresponding nodes, including curve nodes, on the
-other masters. This panel adds a per-layer preview and explicit kept reasons.
-Use: Select items in one Glyph window slot. Run the tool, inspect the rows,
-then press Remove. Use selection refreshes the current editor selection.
-Benefit: Remove the same detail over compatible masters without repeated edits.
-
-Partial curve-node selections are kept: use FontLab's Delete as described above.
-The public contour API does not expose curve-preserving node deletion.
-Whole curved contours can be removed, along with any outline shape left empty.
-Anchors are not part of selection removal: the public pin binding exposes no
-selection member. Existing anchors stay unchanged.
-Polygon endpoints and the minimum of three closed or two open nodes are kept.
-Masks, service, locked, shared and transformed outlines are kept. Automatic
-glyphs and their bases are kept. Glyphs corner-component hints have no FontLab
-counterpart. For a separate outline backup, use Masters > Copy Outline To Mask
-before removal; this tool never overwrites a mask on a modifier-key press.
-
+"""Magic Remover: remove matching details across compatible masters.
+What: Preview selected polygon nodes, whole contours and components
+in the masters and intermediate layers of one glyph. Anchors stay put.
+How: If one compatible layer must keep an item, all keep it. The list
+explains why. To remove part of a curve, use FontLab’s Delete instead.
+Use: Select items in one glyph in the Glyph window. Run Magic Remover.
+After a new selection, click Use selection to check the list again.
+Click Remove to edit the current selection. Use Edit > Undo to undo
+the removals on all affected layers together.
 Independent behaviour rewrite after Reza Bohloul, RezaBohloul,
 Edit/Magic Remover.py; no licence declared.
 Repository: https://github.com/RezaBohloul/RezaBohloul . No source code copied.
@@ -40,6 +23,7 @@ import fly.ap.masters.layers.selection as selection
 import fly.ap.contours.writer as outlines
 import fly.ap.core.scripting as scripting  # noqa: PLR0402 - Fly resolves App modules lazily
 import fly.ap.contours.selection.panel.model as panels
+from fly.ap.masters.layers.writer import plural
 
 TITLE = "Magic Remover"
 KEY = "utilities_magic_remover"
@@ -135,7 +119,9 @@ def survey(glyph: Any, source: Any, facts: history.AutoFacts) -> list[RemovalRow
         raise ValueError("Select items on a foreground master or intermediate layer.")
     keys = selection_keys(source)
     if not any(keys):
-        raise ValueError("Select nodes or components in one Glyph window slot.")
+        raise ValueError(
+            "Select nodes or components in one glyph, then click Use selection."
+        )
     signature = structure(source)
     refused = history.refusal(facts, glyph.name, "geometry")
     if refused:
@@ -275,17 +261,65 @@ def write_rows(rows: list[RemovalRow], facts: history.AutoFacts) -> dict[str, in
 
 
 class MagicPanel(panels.panel_type()):
-    """A modeless preview bound to the current font and one selected editor slot."""
+    """Preview removal across compatible layers of one glyph."""
 
     TITLE, KEY, ACTION = TITLE, KEY, "Remove"
     HEADERS = ("Glyph · layer", "Action")
     SCOPE, CONSENT, ALIGN = False, "", False
 
+    def __init__(self, parent: Any = None) -> None:
+        """Explain how to preview a selection and read skipped layers."""
+        from fly import qt
+        from fly.ap.ui import set_help
+
+        super().__init__(parent)
+        self.table.verticalHeader().setSectionResizeMode(
+            qt.QtGui.QHeaderView.ResizeToContents
+        )
+        set_help(
+            self.subtitle, "Glyph", "Shows the glyph to check or how to select one."
+        )
+        set_help(
+            self.table,
+            "Removal preview",
+            "Check each master and intermediate layer. "
+            "If one compatible layer must keep an item, all keep it. "
+            "Select a whole curved contour to remove it.",
+        )
+        set_help(
+            self.status,
+            "Result",
+            "Shows how many layers are ready or what changed after removal.",
+        )
+        set_help(
+            self.selection_button,
+            "Use selection",
+            "Updates the preview from the nodes, contours and components selected in one glyph in the Glyph window.",
+        )
+        set_help(
+            self.apply_button,
+            "Remove",
+            "Checks the current selection again and removes matching items across compatible layers. "
+            "Use Edit > Undo to undo all these removals together.",
+        )
+        set_help(
+            self.close_button,
+            "Close",
+            "Closes the preview without removing anything else.",
+        )
+        if self.package_id is None:
+            self.selection_button.setEnabled(False)
+            self.subtitle.setText(
+                "Open a font, select nodes or components in the Glyph window, then reopen Magic Remover."
+            )
+
     def plan(self) -> list[RemovalRow]:
         package = self.font_package()
         captured = selection.capture(monotonic() + CAPTURE_SECONDS)
         if captured.context[2] != "editor" or len(captured.occurrences) != 1:
-            raise ValueError("Select exactly one glyph slot in the Glyph window.")
+            raise ValueError(
+                "Select exactly one glyph in the Glyph window, then click Use selection."
+            )
         self.editor_carrier = captured
         item = captured.occurrences[0]
         if int(item.package.id) != int(package.id):
@@ -294,19 +328,20 @@ class MagicPanel(panels.panel_type()):
         return survey(item.glyph, item.layer, history.scan_auto_facts(package))
 
     def reselect(self) -> None:
+        self.status.setText("")
         self.refresh()
 
     def cells(self, row: RemovalRow) -> list[str]:
         return [
             f"{row.glyph.name} · {row.layer.name}",
-            row.note or f"remove {len(row.steps)} item(s)",
+            row.note or f"Will remove {plural(len(row.steps), 'item')}",
         ]
 
     def write(self, package: Any, rows: list[RemovalRow]) -> dict[str, int]:
         return write_rows(rows, history.scan_auto_facts(package))
 
     def result_text(self, result: dict[str, int]) -> str:
-        return f"Removed {result['edits']} item(s) on {result['layers']} layer(s)"
+        return f"Removed {plural(result['edits'], 'item')} on {plural(result['layers'], 'layer')}."
 
 
 def main() -> Any:

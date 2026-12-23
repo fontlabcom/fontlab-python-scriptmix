@@ -2,7 +2,8 @@
 this_file: TODO.md
 ---
 
-- [ ] Compare the installed menu with the 166 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
+- [ ] T10 controller checks. Verify the eight studio launches and six windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Fill `covers` only after live checks. Regenerate the catalogue and site in the docs round and recheck the Spacing Studio source hash.
+- [ ] Compare the installed menu with the 174 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
 - [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
 - [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
 - [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the replacement action and record its coverage before retiring the old menu.

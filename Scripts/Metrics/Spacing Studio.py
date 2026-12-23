@@ -1,29 +1,18 @@
 # this_file: Scripts/Metrics/Spacing Studio.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Metrics · Spacing Studio
-"""Open Spacing Studio with a live preview and named tools.
-
-What it does:
-    Use Sidebearings, Reference and Italic to prepare spacing edits. Strings provides an unkerned text preview, the raw spacing inspector, selected-layer offsets and an editable TMetrics child. The child also requires fontlabapp.fontui.tmetrics.
-
-How it works:
-    The menu opens the shared App studio through Fly. Importing the menu for
-    discovery does not open a window or read a font. The studio owns its controls,
-    preview and callbacks; its About tab records the underlying tools and credits.
-    Requires fontlabapp.studios.spacing_studio, matching Fly and Fontport, and FontLab 9.
-
-How to use:
-    Open a font, run this menu and choose a tab. Use Refresh to read the current
-    data. For editing tools, review the selected glyphs, masters and proposed rows
-    with Preview Changes, then use the named apply action to accept that plan.
-    Read-only views display results without changing font data. After changing a
-    source font or closing it, reopen the studio before preparing another edit.
-
-Benefit:
-    Related actions share one window and a generous preview. Resize the window
-    and table columns to inspect longer names and values. Close releases the
-    studio's owned callbacks and child previews; keep any reported cleanup error
-    visible and retry Close before opening another instance.
+"""Spacing Studio: sidebearings you can judge in unkerned text.
+What: Balance the space on either side of a glyph, copy spacing from
+a reference glyph or adjust the spacing of an italic. Use Strings to
+check the rhythm of a line without kerning getting in the way.
+How: Work on one master or all masters. When you move a base glyph,
+a composite that uses the moving base is left alone so the drawing
+does not receive the same adjustment twice.
+Use: Select related letters and compare them between straight and
+round neighbours. Choose a reference or set the sidebearings, then
+review the proposed changes before applying them. Check the string
+again. Edit > Undo reverses the spacing changes from that batch.
+The Strings window needs fontlabapp.fontui.tmetrics.
 """
 
 INSTALL_HINT = (

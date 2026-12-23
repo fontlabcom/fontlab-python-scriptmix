@@ -150,7 +150,7 @@ def survey(
     geometry policy refuses, locked layer, no outline.
     """
     import fly.ap.core.history.glyphs as history  # noqa: PLR0402 - fontlabapp.__getattr__ is native
-    from fly.ap.masters.background.mask import find
+    from fly.ap.masters.background.mask import find, write_refusal
 
     rows: list[Row] = []
     for name in names:
@@ -170,8 +170,12 @@ def survey(
                 note = "auto layer (skipped)"
             elif reason:
                 note = f"{reason} (skipped)"
-            elif layer.isLocked or getattr(find(layer), "isLocked", False):
-                note = "locked layer (skipped)"
+            elif refusal := write_refusal(layer, find(layer)):
+                note = (
+                    "locked layer (skipped)"
+                    if refusal == "locked"
+                    else f"{refusal} (skipped)"
+                )
             outline = contours_in(outline_shapes(layer)) if not note else 0
             if not note and not outline:
                 note = "no outline (skipped)"

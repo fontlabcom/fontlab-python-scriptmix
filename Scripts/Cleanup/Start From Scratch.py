@@ -1,29 +1,20 @@
 # this_file: Scripts/Cleanup/Start From Scratch.py
 # SPDX-License-Identifier: Apache-2.0
-"""Clear chosen glyph data to prepare a fresh design.
-
-What: Remove chosen anchors, layer guides, backgrounds, images, colour marks,
-kerning class memberships, auxiliary layers, stickers, or paths and components.
-Reset
-layer metric expressions and advances to 600 when requested. All options start
-off. Choose selected or all glyphs, current or all masters, masters or all
-foreground layers. Glyph marks and kerning membership use the glyph scope.
-How: Preview the exact scope, then confirm the font and counts before Clear.
-A changed scope needs a new Preview. Image and sticker shapes stay unless
-chosen.
-Why: Explicit switches prevent accidental deletion of unrelated design data.
-Use: Select glyphs, choose the scope and data, Preview, then Clear chosen data.
-Benefit: Several cleanup operations are recorded as one Undo step. Automatic
-layers and their bases are refused. Shared background mappings also refuse.
-Font-level guides stay; the guide option clears only guides on scoped layers.
-Setup: App>=1.2.44 via Fly.
-
+"""Start From Scratch: clear parts of a glyph without deleting the glyph.
+What: Clear outlines, backgrounds, images, stickers, anchors or layer guides.
+You can also remove colour marks, kerning class memberships or entire
+non-master layers, or clear metric expressions and set widths to 600 units.
+How: Choose glyphs, masters and layers. Tick only what you want to clear.
+Marks affect whole glyphs. Kerning classes change in every master.
+Use: Press Preview, check the counts, then confirm what to clear.
+Edit > Undo reverses this cleanup in one step. Setup: App>=1.2.44 via Fly.
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
 Repository: https://github.com/pedroarilla/glyphs-scripts . No source code
 copied.
 """
 
+from textwrap import fill
 from typing import Any
 
 import fly.ap.glyphs.catalog.model as catalog
@@ -41,10 +32,23 @@ OPTIONS = {
     "backgrounds": "Backgrounds",
     "images": "Images",
     "marks": "Colour marks",
-    "groups": "Kerning class memberships",
-    "metrics": "Metric expressions and advances (600)",
-    "auxiliary": "Non-master layers",
+    "groups": "Kerning class memberships in all masters",
+    "metrics": "Metric expressions (set widths to 600)",
+    "auxiliary": "Non-master layers and their contents",
     "shapes": "Paths and components",
+}
+OPTION_HELP = {
+    "stickers": "Remove text stickers, arrows and symbols from the chosen layers.",
+    "anchors": "Remove all anchors from the chosen layers, including mark anchors.",
+    "guides": "Remove guides on the chosen layers. Font guides stay in place.",
+    "backgrounds": "Remove both embedded and separate backgrounds of the chosen layers.",
+    "images": "Delete the image layers linked to the chosen foreground layers.",
+    "marks": "Remove the colour mark from each chosen glyph, across all masters.",
+    "groups": "Remove glyphs from every master's kerning classes. Feature classes stay.",
+    "metrics": "Clear sidebearing and width expressions. Set widths to 600 font units.",
+    "auxiliary": "Delete non-master layers, including backups and embedded backgrounds. "
+    "Choose All foreground layers first.",
+    "shapes": "Remove contours and components from the chosen foreground layers.",
 }
 Job = tuple[Any, Any]
 
@@ -326,9 +330,23 @@ def clean(
     return len(jobs)
 
 
+def summary(jobs: list[Job], options: set[str]) -> tuple[str, str]:
+    """Use the same action and counts in Preview and confirmation."""
+    from fly.ap.masters.layers.writer import plural
+
+    glyphs = len({str(glyph.name) for glyph, _ in jobs})
+    counts = f"{plural(glyphs, 'glyph')}, {plural(len(jobs), 'layer')}"
+    labels = ", ".join(
+        label.lower() for key, label in OPTIONS.items() if key in options
+    )
+    return labels, counts
+
+
 def panel_type() -> type:
     """Small non-modal checklist with explicit scope and a counted preview."""
     from fly import qt
+    from fly.ap.qt.properties import value
+    from fly.ap.ui import polish, set_help
 
     gui = qt.QtGui
 
@@ -342,59 +360,104 @@ def panel_type() -> type:
             self.package_id = int(package.id) if package is not None else None
             self.preview_key: tuple | None = None
             self.setWindowTitle(TITLE)
-            self.setMinimumWidth(440)
             box = gui.QVBoxLayout(self)
-            box.setContentsMargins(20, 18, 20, 16)
-            box.setSpacing(10)
+            box.setContentsMargins(6, 6, 6, 6)
+            box.setSpacing(4)
+            choices = gui.QHBoxLayout()
             self.glyph_choice = gui.QComboBox()
             self.glyph_choice.addItems(["Selected glyphs", "Whole font"])
+            set_help(
+                self.glyph_choice,
+                "Glyphs",
+                "Use the Font window selection or the current glyph. Whole font includes every glyph.",
+            )
             self.master_choice = gui.QComboBox()
             self.master_choice.addItems(["Current master", "All masters"])
+            set_help(
+                self.master_choice,
+                "Masters",
+                "Choose which masters to edit. Colour marks and kerning class changes always affect all masters.",
+            )
             self.layer_choice = gui.QComboBox()
             self.layer_choice.addItems(["Master layers", "All foreground layers"])
+            set_help(
+                self.layer_choice,
+                "Layers",
+                "Use just master layers or include other foreground layers, such as backups, for the chosen masters.",
+            )
             for widget in (self.glyph_choice, self.master_choice, self.layer_choice):
-                box.addWidget(widget)
+                choices.addWidget(widget)
+                scripting.connect_guarded(
+                    self, widget.currentIndexChanged, lambda *a: self.invalidate()
+                )
+            box.addLayout(choices)
             self.switches = {}
-            for key, label in OPTIONS.items():
+            grid = gui.QGridLayout()
+            for index, (key, label) in enumerate(OPTIONS.items()):
                 widget = gui.QCheckBox(label)
                 widget.setChecked(False)
+                set_help(widget, label, OPTION_HELP[key])
                 self.switches[key] = widget
-                box.addWidget(widget)
-            hint = gui.QLabel(
-                "Font-level guides stay. Stickers include text, arrows and symbols."
+                grid.addWidget(widget, index % 5, index // 5)
+                scripting.connect_guarded(
+                    self, widget.toggled, lambda *a: self.invalidate()
+                )
+            box.addLayout(grid)
+            self.status = gui.QLabel()
+            set_help(
+                self.status,
+                "Preview and results",
+                "Check how many glyphs and layers are in the preview. After cleanup this shows what changed.",
             )
-            hint.setWordWrap(True)
-            box.addWidget(hint)
-            self.status = gui.QLabel("Choose scope and data, then Preview.")
             self.status.setWordWrap(True)
             box.addWidget(self.status)
             buttons = gui.QHBoxLayout()
-            for text, slot in (
-                ("Preview", self.inspect_scope),
-                ("Clear chosen data", self.execute),
-                ("Close", self.close),
+            preview = gui.QPushButton("Preview")
+            set_help(
+                preview,
+                "Preview",
+                "Count the glyphs and layers and list what will go. Nothing changes until you confirm.",
+            )
+            buttons.addWidget(preview)
+            buttons.addStretch(1)
+            self.clear_button = gui.QPushButton()
+            buttons.addWidget(self.clear_button)
+            close = gui.QPushButton("Close")
+            set_help(
+                close,
+                "Close",
+                "Dismiss this window without applying any unconfirmed changes.",
+            )
+            buttons.addWidget(close)
+            box.addLayout(buttons)
+            for button, slot in (
+                (preview, self.inspect_scope),
+                (self.clear_button, self.execute),
+                (close, self.close),
             ):
-                button = gui.QPushButton(text)
-                if text == "Clear chosen data":
-                    self.clear_button = button
-                    button.setEnabled(False)
-                buttons.addWidget(button)
                 scripting.connect_guarded(
                     self, button.clicked, lambda *a, action=slot: action()
                 )
-            box.addLayout(buttons)
-            for control in (self.glyph_choice, self.master_choice, self.layer_choice):
-                scripting.connect_guarded(
-                    self, control.currentIndexChanged, lambda *a: self.invalidate()
-                )
-            for control in self.switches.values():
-                scripting.connect_guarded(
-                    self, control.toggled, lambda *a: self.invalidate()
-                )
+            self.invalidate()
+            if package is None:
+                self.status.setText("Open a font, then run Start From Scratch again.")
+                preview.setEnabled(False)
+            elif not scripting.names_selected_names():
+                self.status.setText("Select glyphs or choose Whole font.")
+            self.glyph_choice.setFocus()
+            polish(self)
 
         def invalidate(self) -> None:
             self.preview_key = None
             self.clear_button.setEnabled(False)
+            self.clear_button.setText("Clear ticked items")
+            set_help(
+                self.clear_button,
+                "Clear ticked items",
+                "Press Preview to see exactly what will go. You can still cancel at confirmation.",
+            )
+            if self.package_id is not None:
+                self.status.setText("Tick what to clear, then press Preview.")
 
         def plan(self) -> tuple[Any, list[Job], set[str]]:
             package = scripting.current_package(self.package_id)
@@ -402,21 +465,21 @@ def panel_type() -> type:
                 raise ValueError("Open the original font and run this tool again.")
             names = (
                 [str(row[0]) for row in catalog.capture().rows]
-                if self.glyph_choice.currentIndex
+                if value(self.glyph_choice, "currentIndex")
                 else scripting.names_selected_names()
             )
             jobs = scope(
                 package,
                 names,
-                bool(self.master_choice.currentIndex),
-                bool(self.layer_choice.currentIndex),
+                bool(value(self.master_choice, "currentIndex")),
+                bool(value(self.layer_choice, "currentIndex")),
             )
             options = {
                 key for key, widget in self.switches.items() if widget.isChecked()
             }
             if not options:
                 raise ValueError("Choose at least one cleanup option.")
-            if "auxiliary" in options and not self.layer_choice.currentIndex:
+            if "auxiliary" in options and not value(self.layer_choice, "currentIndex"):
                 raise ValueError(
                     "To delete non-master layers, choose All foreground layers."
                 )
@@ -426,13 +489,20 @@ def panel_type() -> type:
             try:
                 package, jobs, options = self.plan()
                 self.preview_key = fingerprint(package, jobs, options)
-                self.clear_button.setEnabled(True)
-                count = len({str(glyph.name) for glyph, _ in jobs})
-                labels = ", ".join(OPTIONS[key] for key in OPTIONS if key in options)
-                self.status.setText(
-                    f"{count} glyphs, {len(jobs)} layers. Clear: {labels}."
+                labels, counts = summary(jobs, options)
+                action = f"Clear {labels}"
+                self.clear_button.setText(
+                    fill(action, width=38, break_on_hyphens=False)
                 )
+                set_help(
+                    self.clear_button,
+                    action,
+                    f"Ask before clearing these items for {counts}. Undo the cleanup with Edit > Undo.",
+                )
+                self.clear_button.setEnabled(True)
+                self.status.setText(f"{counts}.")
             except (ValueError, RuntimeError, TimeoutError) as error:
+                self.invalidate()
                 self.status.setText(str(error))
 
         def execute(self) -> None:
@@ -445,11 +515,11 @@ def panel_type() -> type:
                     self.preview_key is None
                     or fingerprint(package, jobs, options) != self.preview_key
                 ):
-                    self.invalidate()
-                    raise ValueError("The plan changed. Press Preview before Clear.")
-                glyph_count = len({str(glyph.name) for glyph, _ in jobs})
-                labels = ", ".join(OPTIONS[key] for key in OPTIONS if key in options)
-                message = f'Clear {labels} in "{package.name}"?\n{glyph_count} glyphs, {len(jobs)} layers.'
+                    raise ValueError(
+                        "The selection or data changed. Press Preview again."
+                    )
+                labels, counts = summary(jobs, options)
+                message = f'Clear {labels} in "{package.name}"?\n{counts}.'
                 from fly.ap.qt.dialogs import run_standard_message_box
 
                 answer = run_standard_message_box(
@@ -467,18 +537,18 @@ def panel_type() -> type:
                     return
                 package, jobs, options = self.plan()
                 if fingerprint(package, jobs, options) != self.preview_key:
-                    self.invalidate()
                     raise ValueError(
-                        "The plan changed during confirmation. Press Preview again."
+                        "The selection or data changed during confirmation. Press Preview again."
                     )
-                count = clean(package, jobs, options, disclosure=disclosure)
+                clean(package, jobs, options, disclosure=disclosure)
                 self.invalidate()
                 self.status.setText(
                     result_guards.append_note(
-                        f"Cleared chosen data on {count} layers.", disclosure
+                        f"Cleared {labels} for {counts}.", disclosure
                     )
                 )
             except (ValueError, RuntimeError, TimeoutError) as error:
+                self.invalidate()
                 self.status.setText(result_guards.append_note(str(error), disclosure))
 
         def closeEvent(self, event: Any) -> None:

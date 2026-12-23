@@ -555,8 +555,23 @@ def test_labels_core_when_swatch_drawn_then_painter_is_always_released(env):
 
 
 # ---------------------------------------------------------------- Live Glyph Info
+def test_live_when_no_font_then_help_covers_the_report(offscreen_panel):
+    from fly.ap.ui import missing_help
+
+    dialog = offscreen_panel("Reports/Live Glyph Info.py")
+    assert missing_help(dialog) == []
+    assert dialog.subtitle.text() == "Open a font and select a glyph."
+    assert dialog.table.horizontalHeaderItem(0).toolTip() == "Master"
+    assert (
+        dialog.close_button.isDefault() and dialog.focusWidget() == dialog.close_button
+    )
+    for label in (dialog.subtitle, dialog.glyph_label, dialog.context, dialog.status):
+        assert label.statusTip() and label.toolTip()
+
+
 def test_live_when_glyph_selected_then_every_master_row_is_shown(env):
     env.select("A")
+    del env.package.glyphs["A"].fgGlyph  # Reading flGlyph.fgGlyph can erase the note.
     dialog = env.open("Reports", "Live Glyph Info", "GlyphInfoLive")
     check_clean(dialog)
     assert dialog.glyph_label.text == "A  U+0041", (
@@ -597,6 +612,10 @@ def test_live_when_timer_ticks_then_selection_change_is_followed(env):
     assert not dialog.timer.active, "Pause stops polling"
     dialog.pause.setChecked(False)
     assert dialog.timer.active, "unchecking Pause resumes polling"
+    env.package = None
+    dialog.timer.timeout.emit()
+    assert dialog.status.text == "" and dialog.table.rowCount == 0
+    assert dialog.subtitle.text == "Open a font and select a glyph."
 
 
 def test_live_when_nothing_selected_then_current_glyph_or_prompt_is_used(env):

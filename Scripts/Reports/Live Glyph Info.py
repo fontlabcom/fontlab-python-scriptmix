@@ -1,30 +1,16 @@
 # this_file: Scripts/Reports/Live Glyph Info.py
 # SPDX-License-Identifier: Apache-2.0
-"""A live panel for the glyph you are working on: widths, side-bearings, bounds and counts per master.
-
-What it does:
-    It follows the first glyph selected in the Font window (or the glyph being
-    edited) and re-reads it twice a second, so edits show up as you make them.
-    A line under the glyph name shows the active font, glyph and layer.
-    Values that differ between masters stand out. Nothing in the font changes.
-
-How it works:
-    Poll the focused glyph and read width, sidebearings, bounds and object
-    counts for its master layers. Highlight columns whose displayed values
-    differ.
-
-Why this design:
-    Live values remove the need to reopen a static report after each drawing
-    or spacing edit.
-
-How to use:
-    Run Reports > Live Glyph Info with a font open. Select a glyph in the Font
-    window or edit a glyph and inspect the updated master rows. Close the
-    panel when finished.
-
-Benefit:
-    Monitor the reported metrics and counts while leaving the font data
-    unchanged.
+"""Live Glyph Info: compare a glyph across masters as you draw.
+What: See the width, left and right sidebearings and bounds in font units.
+Each row also lists the component names and counts the contours, nodes
+and anchors in one master. A dash replaces a missing sidebearing.
+How: The panel follows the first glyph selected in the Font window.
+With no selection it follows the glyph you are editing. It checks twice
+a second and highlights differences in contour and node counts and in
+component lists. The glyph name appears beside its Unicode values.
+Use: Run Reports > Live Glyph Info. Select a glyph and compare the rows.
+Tick Pause to keep the figures on screen while you try a different shape
+or spacing. Clear Pause to see the new values. The report makes no edits.
 """
 
 from typing import Any
@@ -34,7 +20,7 @@ from fly.ap.core.scripting import current_package
 
 fontlab = ap.fontlab
 (QtCore, QtGui) = (qt.QtCore, qt.QtGui)
-TITLE = "Glyph Info Live"
+TITLE = "Live Glyph Info"
 KEY = "report_glyph_info_live"
 POLL_MS = 500
 COLUMNS = [
@@ -123,40 +109,46 @@ def muted(widget: Any) -> Any:
 
 class GlyphInfoLive(QtGui.QDialog):
     def __init__(self, parent: Any = None) -> None:
-        """Build the original modeless report controls and connect owned signals."""
+        """Show the current glyph and start following the selection."""
+        from fly.ap.ui import set_help
+
         QtGui.QDialog.__init__(self, parent)
         self.setWindowTitle(TITLE)
-        palette = self.palette
-        palette.setColor(QtGui.QPalette.Text, palette.color(QtGui.QPalette.WindowText))
-        self.setPalette(palette)
-        self.setMinimumWidth(680)
-        self.resize(760, 300)
+        self.resize(660, 240)
         self._connections = []
         (self.shown_name, self.rows) = (None, [])
         root = QtGui.QVBoxLayout(self)
-        root.setContentsMargins(20, 18, 20, 16)
-        root.setSpacing(12)
-        heading = QtGui.QLabel(TITLE)
-        font = heading.font
-        font.setPointSizeF(font.pointSizeF() * 1.35)
-        font.setBold(True)
-        heading.setFont(font)
-        root.addWidget(heading)
+        root.setContentsMargins(6, 6, 6, 6)
+        root.setSpacing(4)
         self.subtitle = QtGui.QLabel()
         self.subtitle.setWordWrap(True)
         self.subtitle.setStyleSheet(f"color: {muted(self)};")
+        set_help(
+            self.subtitle,
+            "Live comparison",
+            "Follows the first glyph selected in the Font window, or the glyph you are editing if none is selected.",
+        )
         root.addWidget(self.subtitle)
         self.glyph_label = QtGui.QLabel()
-        big = self.glyph_label.font
-        big.setPointSizeF(big.pointSizeF() * 1.6)
-        big.setBold(True)
-        self.glyph_label.setFont(big)
+        self.glyph_label.setTextFormat(QtCore.Qt.PlainText)
         self.glyph_label.setStyleSheet(
             f"color: {self.palette.color(QtGui.QPalette.Link).name()};"
         )
+        set_help(
+            self.glyph_label,
+            "Glyph",
+            "Shows the glyph name and any Unicode values assigned to it.",
+        )
         root.addWidget(self.glyph_label)
         self.context = QtGui.QLabel()
+        self.context.setTextFormat(QtCore.Qt.PlainText)
+        self.context.setWordWrap(True)
         self.context.setStyleSheet(f"color: {muted(self)};")
+        set_help(
+            self.context,
+            "Current layer",
+            "Check which font, glyph and layer you are editing.",
+        )
         root.addWidget(self.context)
         self.table = QtGui.QTableWidget(0, len(COLUMNS))
         self.table.setHorizontalHeaderLabels(COLUMNS)
@@ -167,19 +159,36 @@ class GlyphInfoLive(QtGui.QDialog):
         self.table.setShowGrid(False)
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QtGui.QHeaderView.ResizeToContents)
-        header.setSectionResizeMode(4, QtGui.QHeaderView.Stretch)
-        header.setSectionResizeMode(7, QtGui.QHeaderView.Stretch)
-        self.table.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+        set_help(
+            self.table,
+            "Master comparison",
+            "Compare width, left and right sidebearings and bounds in font units. "
+            "Bounds give the left edge, bottom edge, width and height. "
+            "Colour marks differences in contour counts, node counts and component lists.",
+        )
         root.addWidget(self.table, 1)
         footer = QtGui.QHBoxLayout()
         self.status = QtGui.QLabel()
         self.status.setStyleSheet(f"color: {muted(self)};")
+        set_help(
+            self.status, "Last update", "Shows when the panel last read the glyph."
+        )
         footer.addWidget(self.status, 1)
         self.pause = QtGui.QCheckBox("Pause")
+        set_help(
+            self.pause,
+            "Pause",
+            "Keeps these values on screen while you edit. Clear the tick to follow the current glyph again.",
+        )
         self.close_button = QtGui.QPushButton("Close")
+        self.close_button.setDefault(True)
+        set_help(
+            self.close_button, "Close", "Stops live updates and closes the report."
+        )
         footer.addWidget(self.pause)
         footer.addWidget(self.close_button)
         root.addLayout(footer)
+        self.close_button.setFocus()
         self.timer = QtCore.QTimer(self)
         self.timer.setInterval(POLL_MS)
         self._connect(self.timer.timeout, lambda *a: self.poll())
@@ -211,25 +220,25 @@ class GlyphInfoLive(QtGui.QDialog):
             package = current_package()
             name = name or (focused_name() if package else None)
             rows = glyph_info(package, name) if package and name else []
+            self.glyph_label.setVisible(bool(rows))
+            self.context.setVisible(bool(rows))
             (result_shown_name, result_rows) = (name, rows)
             if package is None or not rows:
-                self.glyph_label.setText("–")
+                self.status.setText("")
                 self.subtitle.setText(
                     "Open a font and select a glyph."
                     if package is None
                     else "Select a glyph in the Font window."
                 )
-                self.table.setRowCount(0)
                 return
-            codes = " ".join(
-                f"U+{c:04X}" for c in package.findName(name).fgGlyph.unicodes
-            )
+            # Reading flGlyph.fgGlyph can erase the glyph note (fl#8525).
+            codes = " ".join(f"U+{c:04X}" for c in package.fgPackage[name].unicodes)
             self.glyph_label.setText(f"{name}  {codes}")
             font = f"{package.info.familyName} {package.info.styleName}".strip()
             layer = package.findName(name).activeLayer.name
             self.context.setText(f"Font: {font} · Glyph: {name} · Layer: {layer}")
             self.subtitle.setText(
-                f"Follows the Font window selection · refreshes every {POLL_MS} ms · values that differ between masters are highlighted."
+                "Updates twice a second. Colour marks differences in contours, nodes and components."
             )
             accent = QtGui.QColor(self.palette.color(QtGui.QPalette.Link))
             self.table.setRowCount(len(rows))

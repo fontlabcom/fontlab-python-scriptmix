@@ -2,6 +2,19 @@
 this_file: CHANGELOG.md
 ---
 
+## 2026-12-23 — Issue 280 T10 — Studio menus and script windows
+
+- Added eight studio launchers across Anchors, Components, Masters and Proof.
+  The menu now has 174 tools. Existing commands remain available.
+- Rewrote 39 descriptions and menu summaries. Added F1 help and empty
+  states to six windows. Start From Scratch names the selected data on
+  its button and asks before clearing it. Live Glyph Info reads Unicode
+  values without calling the glyph getter that can clear a note.
+- Transform Background names skipped layers, counts changes after reading
+  back the result and leaves Undo alone at 100% scale or zero shift.
+  Layer Cleanup keeps separate masks of locked foregrounds, and Copy
+  Outline To Mask checks shared backgrounds through App.
+
 ## 2026-12-23 — Background history and deletion previews
 
 - Selection To All Backgrounds and Copy Outline To Mask include embedded

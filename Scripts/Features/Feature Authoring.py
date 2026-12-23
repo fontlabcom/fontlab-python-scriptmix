@@ -1,23 +1,18 @@
 # this_file: Scripts/Features/Feature Authoring.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Features · Feature Authoring
-"""Feature Authoring: Build suffix substitutions, browse classes, inspect feature code and generate random alternates. The original generators retain their exact naming and replacement checks. Feature source is stored text: this tool does not claim to compile it or apply OpenType shaping to the proof.
-
-Tabs: Build Suffix Substitution; Classes Browser; Feature Code Viewer; Generate Random Alternates Feature.
-
-How to use: Open the font and choose this tool from Features. Choose the
-named tab for the task, enter its inputs and inspect its result before using
-an action. Refresh reads the tool's source context. Preview Changes prepares
-the selected task for review; Apply Changes is available for supported edits.
-Read-only tasks keep their inspection, copy or export actions separate from
-font changes. A refusal explains which input or context must be corrected.
-
-The window groups the original task controls with a shared preview and resizeable
-layout. Switching fonts elsewhere is not a request to transfer an existing
-plan to that font. Recheck the selected glyphs, source, target and layer before
-applying work, and refresh when the source changes. Close ends the tool session;
-it does not save the borrowed font. Source credits and help appear in About.
-Requires FontLab 9 and matching Fly/App packages containing this studio.
+"""Feature Authoring: write OpenType rules for alternate glyphs.
+What: Pair glyphs by suffix or generate contextual substitutions.
+Browse the font’s classes and read the code for an existing feature.
+How: A suffix such as .ss01 pairs a with a.ss01 if both glyphs exist.
+In Random alternates, the seed controls how the rules are generated.
+The rules give the same result each time you type the same text.
+Use: In Substitutions, enter the suffix and tag. Click Preview, check
+the pairs and click Append to feature. For Random alternates, enter
+one base and its alternates per line. Preview both versions of the code.
+Write feature can replace the existing rules for the chosen tag.
+Undo once to reverse the last change to the font’s feature code.
+Compile the code and test your alternates in the Features panel.
 """
 
 

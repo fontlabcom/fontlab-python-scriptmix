@@ -1,31 +1,19 @@
 # this_file: Scripts/Contours/Align and Nudge.py
 # SPDX-License-Identifier: Apache-2.0
 # FLM: Contours · Align and Nudge
-"""Align and Nudge: review outline edits in one modeless window.
-
-What: Open named task tabs for Align And Distribute, Superaligner, Interpolated Nudge and Overlap Nodes. Keep the original operation's
-numerical rules, selection policy and guarded native writer. The generous glyph
-preview shows the captured font and explicit layer; it cannot edit by dragging.
-
-How: Choose a task and its controls, then Preview Changes. Inspect the result
-rows, including skipped glyphs and refusals, before Apply Changes. Changing the
-font, selected target, controls or geometry invalidates the accepted preview.
-Discard preview before Refresh. Table columns can be resized and rows resorted;
-activating a row retains its captured glyph and layer.
-
-Why: Related outline operations belong together without losing their different
-master, auxiliary-layer, component and history scopes. A refused or partial
-write remains visible; use the operation's Undo guidance before continuing.
-
-Use: Open a font, select the intended glyphs or editor layers, run this menu,
-and choose the named task. Read each task's scope before applying. Close retires
-owned callbacks; a failed Close keeps its owner available for another attempt.
-
+"""Align and Nudge: space nodes evenly or move them with their handles.
+What: Align nodes, whole contours or components in the Glyph window.
+Superaligner matches contour starts and directions to the first master.
+Use Overlap nodes to move a corner onto a tip without joining paths.
+How: Distribution keeps the two outer nodes fixed along the chosen axis.
+Nudge scales nearby handles as you move on-curve nodes. Check smooth joins.
+Use: Select on-curve nodes, choose Nudge and set the X and Y distances.
+Click Preview Changes. Check each layer before you click Apply Changes.
+One Undo reverses the nudge across the layers you changed.
 Credits: FontLab App and Scriptmix contributors, Apache-2.0; independent
-adaptations after Simon Cozens' GlyphsScripts, MIT. Original attribution and
-immutable source identities remain in Scriptmix NOTICE and provenance records.
-Setup: Requires the matching FontLab App outline-studio composition through Fly.
+adaptations after Simon Cozens' GlyphsScripts, MIT.
 """
+# Original attribution and immutable source identities remain in Scriptmix NOTICE and provenance records.
 
 
 def main() -> object:

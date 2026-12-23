@@ -410,6 +410,15 @@ class Widget:
     def addLayout(self, widget: Any) -> None:
         self.children.append(widget)
 
+    def addStretch(self) -> None:
+        self.children.append(None)
+
+    def setDefault(self, value: bool) -> None:
+        self.default = value
+
+    def setFocus(self) -> None:
+        self.focused = True
+
     def clear(self) -> None:
         self.items.clear()
         self.currentIndex = 0
@@ -424,6 +433,8 @@ class Widget:
 
 @pytest.fixture
 def ui(host: Any) -> Any:
+    from fontlabapp.qt.properties import value
+
     def connect(dialog: Any, signal: Any, callback: Any) -> None:
         signal.connect(callback)
         dialog._connections.append((signal, callback))
@@ -438,6 +449,14 @@ def ui(host: Any) -> Any:
     module.connect_guarded = connect
     module.close_script_dialog = close
     module.show_script_dialog = lambda cls, key: cls()
+    stub(host.patch, "fly.ap.qt.properties", value=value)
+    stub(
+        host.patch,
+        "fly.ap.ui",
+        compact_layout=lambda layout, margin=6: layout,
+        polish=lambda root: root,
+        set_help=lambda w, t, s: w,
+    )
     stub(
         host.patch,
         "fly.qt",
@@ -484,7 +503,7 @@ def test_panel_retains_current_font_binding_and_rebinds_explicitly(ui: Any) -> N
     panel = ui.module.main()
     ui.host.package.id = 99
     panel.travel(1)
-    assert "Use Current Font" in panel.results.text_value
+    assert "Click Use current font." in panel.results.text_value
     panel.bind_font()
     assert panel.bound_id == 99
 
@@ -493,8 +512,58 @@ def test_panel_no_font_and_axis_refusal_show_actionable_text(ui: Any) -> None:
     sys.modules["fly.ap.core.scripting"].current_package = lambda: None
     panel = ui.module.main()
     assert "Open a font" in panel.results.text_value
+    assert "Use current font" in panel.results.text_value
     panel.travel(1)
     assert "Open a font" in panel.results.text_value
+
+
+def test_panel_without_glyph_explains_both_windows(ui: Any) -> None:
+    ui.host.selection.occurrences = ()
+    panel = ui.module.main()
+    assert (
+        "Select" in panel.results.text_value
+        and "Glyph window" in panel.results.text_value
+    )
+    ui.host.selection.context = (7, "Light", "font")
+    panel.bind_font()
+    assert "Light" in panel.results.text_value and "axis" in panel.results.text_value
+    ui.host.package.axes = []
+    panel.bind_font()
+    assert panel.options == [None] and "Glyph window" in panel.results.text_value
+    assert not ui.host.calls
+
+
+def test_panel_help_selection_and_default_action(ui: Any) -> None:
+    from fontlabapp.ui import compact_layout, missing_help, polish, set_help
+    from PySide6 import QtCore, QtWidgets
+
+    app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+    stub(ui.host.patch, "PythonQt", QtCore=QtCore, QtGui=QtWidgets)
+    stub(ui.host.patch, "fly.qt", QtGui=QtWidgets)
+    stub(
+        ui.host.patch,
+        "fly.ap.ui",
+        compact_layout=compact_layout,
+        polish=polish,
+        set_help=set_help,
+    )
+    panel = ui.module.main()
+    try:
+        panel.show()
+        app.processEvents()
+        assert missing_help(panel) == []
+        assert panel.status.statusTip() and panel.status.toolTip()
+        assert panel.focusWidget() == panel.mode_box
+        assert panel.layout().spacing() == 4
+        assert panel.layout().contentsMargins().left() == 6
+        assert panel.results.toPlainText().splitlines() == ["A: Light", "A: Bold"]
+        assert not ui.host.calls
+        buttons = panel.findChildren(QtWidgets.QPushButton)
+        assert [b.text() for b in buttons if b.isDefault()] == ["Next"]
+        buttons[2].click()
+        assert "Light -> Middle" in panel.results.toPlainText()
+    finally:
+        panel.close()
 
 
 def test_main_reports_lifecycle_runtime_error(ui: Any, capsys: Any) -> None:
