@@ -496,6 +496,17 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
+  <a href="#fontlab-app-1245" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FontLab App 1.2.45
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-tools-need" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3527,6 +3538,17 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
+  <a href="#fontlab-app-1245" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        FontLab App 1.2.45
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-the-tools-need" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3618,14 +3640,21 @@ files, open <code>install.vfpy</code> again. Until then, new scripts are missing
 menu and removed ones leave broken links. On Windows the installer copies the
 files, so open <code>install.vfpy</code> again after every update.</p>
 <p>See <a href="moved.html">Where did my script go?</a> for the new locations of merged tools.</p>
+<h2 id="fontlab-app-1245">FontLab App 1.2.45</h2>
+<p>The installer takes FontLab App from PyPI. On 24 December 2026 PyPI had App
+1.2.44, which is too old for these scripts. If PyPI still has no version 1.2.45
+or later, use the App repository instead:</p>
+<ol>
+<li>Clone <a href="https://github.com/fontlabcom/fontlab-fontlabapp">fontlab-fontlabapp</a> with Git into the folder that also holds Scriptmix. Keep the Git data: the installer reads the version from the tags.</li>
+<li>Open <code>install.vfpy</code> of Scriptmix. It finds the App folder beside it and installs App from there.</li>
+</ol>
 <h2 id="what-the-tools-need">What the tools need</h2>
 <p>The scripts use FontLab's own Python 3.11. The installer declares FontLab
 App 1.2.45 or later, Fly 1.2.0 or later, <code>fontTools</code> for trial copies and
 <code>glyphsLib</code> for Font Audit. Font Audit also uses Glyport. Feature editors
-need App's <code>fontedit</code> extra and FontLab's <code>fontpr</code> module. <strong>Metrics &gt; Spacing
-Studio &gt; Strings</strong> needs an App version with <code>fontlabapp.fontui.tmetrics</code> and
-App's <code>fontport</code> extra. Start From Scratch needs a newer App build with the
-sticker tools to preview and clear stickers.</p>
+need App's <code>fontedit</code> extra and FontLab's <code>fontpr</code> module. The TMetrics window
+of <strong>Metrics &gt; Spacing Studio &gt; Strings</strong> (<code>fontlabapp.fontui.tmetrics</code>) needs
+App's <code>fontport</code> extra.</p>
 <h2 id="copy-the-scripts-by-hand">Copy the scripts by hand</h2>
 <p>Use this only if you cannot run the installer. You must then install the
 packages above yourself.</p>
