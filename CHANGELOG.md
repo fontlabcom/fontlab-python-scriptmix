@@ -2,9 +2,21 @@
 this_file: CHANGELOG.md
 ---
 
-## Unreleased
+## 1.2.20 — 2026-12-24
 
-- All tools open in the new window of FontLab App: preview on top, controls below, all buttons in one bar, the main button in blue. This needs the App release of the same day.
+- Documentation only. The [lookup page](src_docs/md/moved.md) uses the tab and
+  button names of the current windows. The pages say how to get FontLab App
+  1.2.45 while PyPI has an older version. The [guide for open fonts](src_docs/md/use.md)
+  describes the tool window.
+- Shorter README, TODO, PLAN and AGENTS. Changelog entries stand under the
+  release that shipped them.
+- Checked 1.2.18: the GitHub release exists and the Documentation run of
+  commit `5cccdd04` passed.
+
+## 1.2.19 — 2026-12-23
+
+- Requires FontLab App 1.2.45 or later.
+- All tools open in the new window of FontLab App: preview on top, controls below, all buttons in one bar, the main button in blue.
 - Glyph Grid shows one line per glyph across the masters, with a table of widths. Zoom with + and - or the mouse wheel; the slider is gone.
 - Escape closes the script windows. Return reads the selection again in Glyph Grid, goes to the next layer in Selection Layer Navigator and closes Live Glyph Info.
 - Start From Scratch names what it will clear on its button, and asks before it clears.
@@ -246,41 +258,30 @@ conflict preflight support, selects compatible local wheels and reports complete
 work before an installation failure. Exact reviewed-template byte parity and import-sentinel/wheel-order smoke checks pass. No repository-specific installer test was selected.
 Consumer integration, released archives and native execution remain separate checks.
 
-## Unreleased
+## 1.2.17 — 2026-12-14
 
 - Documentation now uses fly-january 0.4.0 or later (remote theme assets).
-
 - Documentation builds require fly-january 0.3.0 or later. The hash lock selects 0.3.0.
-
 - Verified immutable catalogue links and rendered SHA-256 values for all 197 current menu scripts, including all 18 Font UI Lab launchers. The catalogue rejects mismatched source bytes (`0bfbb668`, regression `d72bfbaa`).
-
 - Confirmed the WP03 source consolidation of 38 of 39 legacy launchers (`1e620fbd`) and the WP05 consolidation of 49 launchers into ten tools (`cb3a9505`).
-
 - Confirmed the WP08 S59–S66 menu sources and catalogue entries at `c4b0bfb4` (43 site tests). Candidate adoption and legacy menu retirement remain open.
-
 - Verified the Issue 234 three-module source cohort with 4,637 passing tests, two skips and all three module coverage gates. Installed and native workflow checks remain open.
-
 - Verified the Batch Operations P2 source on main at `98def0d5` and the filename template in locally rendered HTML at `8e06999e`. Public-page verification remains open.
-
 - Confirmed changed-master kerning numeric validation (`399d45a2`), Round Advances step 1 (four regression tests, `66a2fdad`) and composite base-advance handling (`16dbc12e`).
-
 - Confirmed the revised-source hash validator at `9f8d4edd` (five menu-layout tests). The owner decision on revising frozen sources remains open.
-
 - Site now uses the fly-january 0.2.1 theme (chrome: fontlab).
+
+## 1.2.13 — 2026-11-17
 
 - `install.vfpy` is now the stub from fontlab-python-instamix 1.0.15. It replaces an
   installed instamix older than 1.0.13 and puts the old copy back if the upgrade
   fails; linked checkouts and local builds are kept. A download that fails for
   lack of root certificates (FontLab 9 for macOS) is retried with the system curl.
-
 - Task-list cleanup (Issue 258). Closed in TODO: the shared-installer rows (`install.vfpy` is the fontlab-instamix stub, entry below; Issue 255 Fly migration shipped in v1.2.9 at `2a122b22`, latest tag v1.2.12), duplicate wrapper-run rows, the sandbox/x86_64 and staging notes, the not-for-delivery stack `0828f74` row and generic review/integration/provenance boilerplate. The "link a required fix PR" row now says issues only (fl#NNNN). Test-infrastructure rows moved to the end of TODO.md.
-
 - Carried the owner's uncommitted 2026-11-14 "Functional work order" additions (PLAN, TODO next step, WORK note, this entry) from the owner checkout; AGENTS.md already had the owner-priority section on origin. Guidance only; no runtime or native result.
-
 - `install.vfpy` is now the short fontlab-instamix stub. It installs
   fontlab-instamix from PyPI when it is missing, then installs this checkout from
   its `[tool.fontlab-install]` table. The large legacy installer is gone.
-
 - README describes the stub install.
 
 ## 2026-11-15 — Kerning Studio retained-draft consumer checks
@@ -2405,18 +2406,15 @@ App v0.2.5 wheel; original-source auditing is explicit and fails closed.
 This release is a verified migration milestone. The remaining archive migration,
 additional tools/reporters and workspace-wide cleanup are still in progress.
 
-## Unreleased
+## 1.0.0 — 2026-10-17
 
 - Five more complete Reports tools pass original native scenarios on9784:
   Live Glyph Info, Glyph Table CSV, Label Statistics, Nodes Near Zones and
   Unicode Coverage.42independent checks, screenshots and cleanup pass; full
   Python3.11 test suite47passes. Source provenance remains recorded.
-
 - Migrate Empty Glyphs, Open Contours and Font Overview with original tables,
   filters, multi-master calculations and persistent modeless lifecycle.
-
 - Clear stale display data on no-font refresh and bind selection to scanned id.
-
 - Record source hashes/license and add host-free behavior tests.
 
 ## Issue 111 review round 1

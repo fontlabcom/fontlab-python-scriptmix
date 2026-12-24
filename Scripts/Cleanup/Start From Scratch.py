@@ -10,7 +10,7 @@ Stickers. Choose All layers including backgrounds to include unassociated layers
 Clear stickers removes them from the selection. Whole font asks first.
 For a background table, choose Whole font, All masters and Backgrounds only.
 Edit > Undo reverses the cleanup in one step.
-Setup: App>=1.2.45 for masks. Sticker previews need the newer sticker tools.
+Setup: App>=1.2.45 for masks.
 
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.

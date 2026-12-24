@@ -2,79 +2,46 @@
 this_file: TODO.md
 ---
 
-- [ ] Verify immediate Proof > Show All Layers rows, active and repeated slots and F1 balloons in the installed menu.
-- [ ] Verify the eight T10 studio launches, Guide Studio, Background Tools and the six T10 windows in FontLab, including the cleanup confirmation and Undo, mask read-back and locked layers. Check the consolidated workflows against the [menu lookup](src_docs/md/moved.md).
-- [ ] Check the installed studio controls, previews and F1 help in FontLab's light theme. Repeat visual checks on the final release.
-- [ ] Compare the installed menu with the 47 tools in 14 categories and verify the [31 moved launchers](CHANGELOG.md) in released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts). Keep the outstanding Font UI Lab artifact, history, rendering and lifecycle checks with Examples and App.
-- [ ] Issue 271: independently review and integrate the generated installer through repository gates, verify exact-SHA CI/archives, and qualify macOS/Windows native execution after serialized admission.
-- [ ] Verify CI for the exact 1.2.18 release commit and check the GitHub release and its downloadable archives.
-- [ ] Independently review and integrate the Kerning Studio consumer contract updates with matching App, then qualify complete controller gates, artifacts/installations and native draft preservation, Preview recovery, refused Apply, Revert and close/reopen.
-- [ ] Re-review the Zero-Width Marks proposal against D36-1 (revised SHA-256 prefix 91427e4c). Verify the installed Advance Widths → Marks action, placement, Undo and saved reopen.
-- [ ] WP03 native: qualify the consolidated spacing, kerning and metrics launchers in installed FontLab (complete font and history preservation, Undo/Redo, saved/reopened).
-- [ ] Verify the upstream revisions for the two mekkablue workflows identified in NOTICE against the original source archive.
-- [ ] Repeat the F41-1 live smoke with the matching App and current launchers: Vertical Metrics → Diagram (Nodes Near Zones), Geometry Audit → Open Contours and Font Audit. Check that results appear only in the table.
-- [ ] WP05 native: qualify the ten consolidated outline tools with installed FontLab PythonQt, complete font/history preservation, actual controls, Undo/Redo and saved reopen.
-- [ ] WP05/WP11: provision the external menu archive and audit hash-verified historical recovery in a Git-less distribution before old-menu removal. Use Git for full inventory certification.
-- [ ] WP08C/WP11/WP12: verify ordinary artifacts and native FontLab behavior before acceptance or old-menu removal.
-- [ ] WP08: provision matching dependencies and run canonical matched-cohort gates.
-- [ ] WP08: verify original Context Proof and Font Audit callable-route parity with the current Proof Studio and Font Audit, and migrate any remaining original assertions.
-- [ ] WP08: finish S28–S36 and S56–S57. Review the indexed S60–S64 launchers against their original contracts before retirement.
-- [ ] WP08: verify original parity and native behaviour for both Component Audit → Brackets actions, including report refresh/copy and the proof's captured context.
-- [ ] WP08 native: qualify actual PythonQt launchers/tabs, rendering, captured context, sort/resize/close, whole-font preservation and applicable Undo/Redo/save-reopen.
-- [ ] Implement and review later Scriptmix consolidation destinations/tabs before changing proposed acceptance or removing any old launcher; preserve existing compatibility obligations.
-- [ ] Native: qualify later consolidated tools in real FontLab PythonQt, including full-font/history/Undo/Redo/save-reopen and installed origins; WP01 host tests do not close these checks.
-- [ ] Issue 255: After explicit D43 recovery and admission, qualify released source-installed menus and original native/history/save-reopen workflows. Adapt the legacy HT Letterspacer smoke, which closes fonts, to an admitted safe runner before executing it.
-- [ ] Retain current Issue 208/M12 user tools and frozen provenance while reconciling Issue 207 cleanup and current App APIs.
-- [ ] Qualify the complete original tool denominator and owned native/history/lifetime checks; distinguish the 350-script classified offline smoke from actual native acceptance.
-- [ ] Native-qualify all three distinct original Node Duplicator actions with all four fonts, complete preservation/history/Undo/Redo/reopen and actual TypeRig-priority/lifetime behavior after D30safety restoration.
-- [ ] Resolve the Reset original-workflow gaps recorded in PORTING-BACKLOG.md, including full Reset Transform. Preserve D31 reserved scripts. Dated static findings and candidate links do not establish equivalent or native-complete ports.
-- [ ] Finish Set Default Figures automatic alignment, native window persistence, prototype-domain and native/history preservation. Source-default contour preservation is repaired and verified separately (figures-default-20261101 evidence); do not treat that bounded fix as complete port acceptance.
-- [ ] Resolve and qualify priority through the macOS sheet transition for Glyph Table CSV, Glyph Order Preview and Export, and Pair List Browser; preserve open() asynchronous window modality and owned cleanup.
-- [ ] Verify the eleven warning and three confirmation routes with the matching installed App/Scriptmix artifacts and native FontLab priority/lifetime protocol.
-- [ ] Complete and qualify Common Glyphs original all-font charcoal action after FontLab issue 8564 supplies a supported glyph-only mark/history path; preserve raw layer inheritance and full auto/locked/unencoded/nonexport scope. Qualify installed report rendering, literal Copy Characters/Copy Original Report callbacks/OS handoff, whole-font/context preservation and bounded lifecycle separately; current source stage is partial.
-- [ ] Qualify installed Master Text Comparison: FontLab #8576 exact active-model binding, all-slot master/layer and trailing delimiter rendering, complete font/cache/history preservation, NUL/UTF16/IME domain, owned settings/geometry, cleanup recovery and real Close.
-- [ ] Qualify installed Case Coverage controls/persistence, complete font/history preservation, exact model binding, current/all-font proofs, inactive-view chooser, repeated glyph/layer content, no-op refusal, bounded cleanup/failure fence and owned report lifetime.
-- [ ] Qualify installed Smallcap Consistency: export-policy/case disclosures, complete modern and legacy findings, both kerning-group sides, deadline/stale refusal, repeat refresh and destruction, complete-font preservation.
-- [ ] Qualify Italic Angle from the final installed files and independently downloaded release before increasing historical sample acceptance beyond 68 of 130.
-- [ ] Qualify Metrics writers on owned fonts: proven so far, capHeight master write through `vertical_metrics.table.write_changes` with one row, Undo x2/Redo x2 and save/reopen (A2 report 14 section 4); selected bases plus composites are proven live for Centre In Advance only (A2 reports 34-36); the other eight Metrics planners are not yet measured with composites; still open: current/all masters beyond capHeight, automatic dependants, successive edits, full-font Undo/Redo and save/reopen.
-- [ ] Qualify Names editors, including Duplicate Unicodes, with Font-window guards, Unicode order, notes, marks, tags, stale previews and complete saved history. Check original constructors, defaults and lifecycle.
-- [ ] Qualify Anchors writers, duplicate removal and two-font copying: exact collision rules, raw survivor state, origin refusals, dependencies and both fonts' history/reopen.
-- [ ] Qualify Components writers and glyph builders: retained removed objects, lock fields, decomposition, reference placement, per-layer builder history and full saved state.
-- [ ] Qualify Background Tools → Selection to all glyphs and Layer Manager → Backups → Back up natively; both need a Glyph-window selection (owner-run). Copy Layer Between Masters, Restore Backup Layer and Layer Cleanup passed live (CHANGELOG 2026-11-11, A2 report 17).
-- [ ] Qualify Contours editors and generators: per-shape direction, open/reversed duplicates, partial selection, analytic area, hints, node flags, one outline history step and separate glyph-creation steps.
-- [ ] Qualify the remaining feature writes and typed Kerning editors (Copy Kerning Between Masters passed live, A2 report 17): sequential group aliases, explicit zero, master filters, replace confirmation and full-font history/reopen. Kerning Cutoff and Symmetry passed live (A2 report 18 W3), as did Build Suffix Substitution (report 19); feature Undo had one unreproduced no-op on a single font session (F19-1, App TODO).
-- [ ] Qualify context, random, extrema, bracket, group and kerning-text proofs: exact named symbols, current master, empty/repeated input, ordered new tabs and complete preservation.
-- [ ] Qualify reports and canvas reporters: actual source getters, compatibility/count findings, exact layers, literal output, painting, timer/signal teardown and Close.
-- [ ] Qualify Text Filter: settings, Unicode selection/replacement, input methods, literal NUL refusal, persistence, window geometry and complete terminal lifecycle.
-- [ ] Qualify Raise Ascender and Perpendicular Guides: complete original controls, node/component scopes, native Undo/Redo, saved state and failure cleanup.
-- [ ] Resolve active/locked background removal domains and prove whole-mask metadata, automatic dependencies, full-font history and save/reopen.
-- [ ] Regress earlier accepted workflows on the final matching installed App/Fly/Fontport combination; preserve original controls and acceptance scope.
-- [ ] Move the four contour-selection NodeEditor/selected_contours/chosen_masters scaffolds and three SelectionEditor/selection_changes planners into App; retain script-specific transforms and controls.
-- [ ] Consolidate the five contour spans helpers (Make Compatible, Comb, Straighten All Curves, Superaligner, Curve All Straights) in App.
-- [ ] Replace glyph_records in Unicode Ranges and Codepages and Glyph Order Preview and Export with a metadata-safe shared App catalogue read. Verify glyph notes before and after opening Vertical Metrics, including read-only reports.
-- [ ] Qualify final App backup naming and restore helpers in the five layer tools plus both outline-copy tools: custom suffixes, legacy and overlapping names, active selection, contour names, notes, flags, complete Undo/Redo and saved/reopened fonts.
-- [ ] Qualify Use Layer As Master with legacy names, a locked layer that would collide with a new backup after `@` truncation, embedded and separate masks, and a swap failure after the preliminary rename. Check refusal, status, Undo/Redo and saved reopen.
-- [ ] Qualify Background Tools → Selection to all glyphs on masks with components: retained shape/data/builder ownership, contour/component read-back diagnostics, complete-font history and save/reopen.
-- [ ] Qualify the seven fact-reusing panels in FontLab: control changes, reselect/Refresh, stale-font refusal, fresh Apply facts, painting and Close.
-- [ ] Complete native milestone cases: rounding preference read-back; glyph-to-layer mark propagation; retained component history; in-place versus repaired-clone transforms; base-of-auto metadata state; \_\_smart_selected persistence.
-- [ ] Resolve retained baseline provenance gate and qualify Cursive Sample parent/priority in the final native tuple.
-- [ ] Qualify both Start From Scratch background scopes in FontLab, including the preview table, confirmation, complete-font preservation, one Undo/Redo and reopen. Earlier standalone integration on App .158 does not qualify this checklist.
-- [ ] Qualify the isolated pair of read-only tools with full consumers, artifact audits, native matrix/prior68, review, release and independent downloaded-tag R053.
-- [ ] Complete Select Different Colour displayed-cell scope with a verified package-qualified chart snapshot, mark mapping and full native preservation; empty-selection and additive source repairs alone do not qualify the original.
-- [ ] Migrate and verify the remaining practical reports and tools from issue 111.
-- [ ] Reconcile the full archive cleanup, additional scripts/reporters and docs.
-- [ ] Qualify Metrics > Vertical Metrics (Zones, Merge overshoots and Metrics table) on owned fonts: one Undo step per Apply, Undo/Redo, refusals in a Glyph window, row refusals, tags/lock of replaced zones, save/reopen; fl#8574 guide display after Undo.
-- [ ] Font Info ttfautohint writer: live check (2026-11-10) found the claim stands; `Info` has no ttfautohint attributes and the options are global export options (`fgOpt_TTFAutohint`), so a per-font writer is impossible without a native per-font route. Ask Fontlab/fl for one, then restore the stem tool.
-- [ ] Anchor rounding: live on Lato A, all masters, native anchors round to integers on every `applyTransform` (+0.4 and +0.2 steps swallowed, y +0.6 rounds up). A +0.6/-0.6 round trip does not drift (A2 report 16). `READ_BACK_TOLERANCE` is 0.5 and the Metrics panel passes only integer dx. Remaining: add a test pinning that fractional dx is never passed to `shift_and_set`.
-- [ ] Consolidate selected-editor-layer capture, font validation, scope mapping, selected-contour checks and coordinate/transform planning in App.
-- [ ] Consolidate repeated component-construction logic in App without loading sibling scripts.
-- [ ] Review deferred App lifecycle details: overlay detach after timer-stop errors, owned-menu lookup, menu failure while inside a slot, duplicated master/history traversal, warning output and notice wording.
-- [ ] Audit older public source comments and notices for stale status or unmeasured Undo claims; retain source identity and licence bytes.
-- [ ] Keep Examples destination hashes current after Scriptmix changes; repeat the cross-repository pin check at final delivery.
-- [ ] Review App/Examples parity for the six retired Kerning scripts using the original-route tests.
-- [ ] Reconcile the fly-january 0.4.0 or later (remote theme assets) requirement with the two committed CSS hashes and inventories, then run the hash-locked Python 3.13 strict build and verify the generated site. Audit transitive browser assets, full primary-source notices and source availability for the current fly-january payload. Independently review the changes and verify main CI, generated output, Pages settings and the [published site](https://code.fontlab.com/fontlab-python-scriptmix/).
-- [ ] Qualify TMetrics Window with installed App, the `fontport` extra and matching Fly/Fontport. Verify lifetime, history, save/reopen and exact-source publication.
-- [ ] Verify Issue 241 live round trips for outlines, advance/sidebearings, kerning and accessible Glyph-window text in both directions, including master/layer switching, Undo/Redo, saved reopen and timer/signal cleanup under native PythonQt.
-- [ ] Repoint the sentences that say native receipts are "recorded in WORK.md" (`src_docs/md/assets/NOTICE` lines 98, 113, 126, 138, 150 and `src_docs/md/guides/pre-integration.md` lines 45, 171) to the archived WORK content (SHA-256 prefix 184a1969) or to CHANGELOG/evidence, then rebuild the generated docs.
-- [ ] WP05: run canonical App/Scriptmix wrappers with authorized evidence directories and resolved dependencies; the reviewed 49-to-ten migration, full prepared suites and per-module coverage pass.
-- [ ] Run canonical G-Examples/G-Scriptmix wrappers in an authorized environment before controller integration; WP01 independent review and the full prepared Scriptmix suite passed, but wrapper writes remain outside this lane. Preserve all 371 sources and frozen manifests.
+Checks in FontLab use FontLab 9.2 and the released packages, unless an item says otherwise. "Full check" means: previews and refusals, one Undo step as described, Undo and Redo, and the saved and reopened font.
+
+- [ ] After App 1.2.45 or later is on PyPI, install Scriptmix in a clean FontLab on macOS and Windows. Compare the menu with the 47 tools in 14 categories and check that your own files stay.
+- [ ] Open the tools that the live run of 24 December 2026 did not reach: Show All Layers, Font Audit, Geometry Audit, Font Revision Comparison, Live Glyph Info and Magic Remover.
+- [ ] Check all windows, previews and F1 help in the light theme and with FontLab for Windows.
+- [ ] Correct the script descriptions that name old controls (Component Studio "Position", Start From Scratch "newer sticker tools"), then rebuild the catalogue.
+- [ ] Full check of the metrics tools: Spacing Studio, Advance Widths and Vertical Metrics, with all masters, composites, automatic dependants and successive edits. Checked live so far: cap height of one master, and Centre In Advance with composites.
+- [ ] Vertical Metrics: full check of Zones, Merge overshoots and the Metrics table, with tags and locks of replaced zones, refusals in a Glyph window, and the guide display after Undo (fontlab/fl#8574).
+- [ ] Vertical Metrics → Diagram, Geometry Audit → Open Contours and Font Audit: check that results appear only in the table.
+- [ ] Advance Widths → Marks: check the action, the outline placement, Undo and the reopened font with real combining marks. Compare the behaviour with decision D36-1.
+- [ ] Spacing Studio → Strings and the TMetrics window: check text, outlines, sidebearings and kerning in both directions with the Glyph window, master and layer changes, Undo and Redo, and Close.
+- [ ] Full check of Kerning Studio, Kerning Browser and Kerning Batch: drafts, Preview after an error, refused Apply, Revert, group aliases, explicit zero, master filters, and close and reopen. Copy masters, cutoff and symmetry passed live before the new windows.
+- [ ] Full check of the outline tools: Outline Doctor, Outline Compatibility, Align and Nudge, Curve Editor, Transform Studio, Node Editor, Derived Glyphs, Hint Tools and Shape Generators, with partial selections, open and reversed contours, hints and node flags.
+- [ ] Node Editor: compare the three original Node Duplicator actions on four fonts.
+- [ ] Transform Studio → Ascenders and Guide Studio → Perpendicular guides: compare all options with the original scripts, then full check.
+- [ ] Full check of Anchor Studio, Anchor Transfer and Mark Attachment: name collisions, duplicates, copies between two fonts and the history of both fonts.
+- [ ] Anchor offsets: add a test that a fractional horizontal shift never reaches `shift_and_set`. FontLab rounds anchors to integers.
+- [ ] Full check of Component Studio, Component Audit → Nested and Derived Glyphs → Default figures: removed components, locks, decomposition, placement, automatic alignment and new glyphs.
+- [ ] Component Audit → Brackets: check Refresh, the copied report and the proof against the original scripts.
+- [ ] Full check of Layer Manager: suffixes, overlapping names, notes, flags, Deliver, and Backups → Back up from a Glyph window. Copy, Restore and Clean-up passed live before the new windows.
+- [ ] Use Layer As Master: full check with old `@` names, a locked layer that would collide, embedded and separate masks, and a failure after the first rename.
+- [ ] Background Tools: full check, with components in masks, locked and active backgrounds, and Selection to all glyphs from a Glyph window.
+- [ ] Start From Scratch: check both background scopes, the sticker scopes, the confirmation, one Undo and Redo, and the reopened font.
+- [ ] Full check of Glyph Identity, Glyph Labels, Character Consistency and Font Identity: Font window guards, Unicode order, stale previews, notes, tags and marks.
+- [ ] Feature Authoring and Nastaliq Connections: full check. One feature Undo without effect was seen once and not reproduced.
+- [ ] Proof Studio: check every proof type, empty and repeated input, tab order, the text filter with input methods, and the by-master text (fontlab/fl#8576).
+- [ ] Reports: check exact layers, copied text, timers, painting, Close, and the sheets of CSV and order export above other windows.
+- [ ] Character Consistency → Common Glyphs: finish the colour mark action when FontLab has a way to mark only a glyph with Undo (fontlab/fl#8564). Check Copy Characters and Copy Original Report.
+- [ ] Glyph Labels → Select → Other colours: finish the scope of the displayed cells and the mapping of mark colours.
+- [ ] Check that glyph notes stay the same after opening Vertical Metrics and the read-only reports.
+- [ ] Check open details in FontLab: rounding preference, marks on glyphs and layers, `__smart_selected` after save, and transforms of repaired clones.
+- [ ] Compare the merged tools with the functions of the original scripts: Proof Studio with Context Proof, Font Audit with its former reports, and the six retired kerning scripts with FontLab Python Examples.
+- [ ] Resolve the Reset gaps in [PORTING-BACKLOG.md](PORTING-BACKLOG.md), including the full Reset Transform. The scripts reserved by decision D31 stay reserved.
+- [ ] Port and check the remaining practical reports, reporters and tools of issue 111. Reconcile the script archive.
+- [ ] Qualify all 130 original workflows. 68 passed in the past; Italic Angle and the later pair of read-only tools need a check from the released files.
+- [ ] HT Letterspacer: adapt its old smoke test, which closes fonts, before anybody runs it.
+- [ ] Ask FontLab for ttfautohint options per font; then restore the stem tool. They are global export options now.
+- [ ] Move the layer selection and component code that the larger scripts still hold into App.
+- [ ] Overlays and menus in App: review detach after a timer error, menu errors inside a slot, and repeated master and history scans.
+- [ ] Verify the source revisions of the two mekkablue workflows in NOTICE against the original archive.
+- [ ] Provide the archive of the old menus for installations without Git history.
+- [ ] Replace the references to WORK.md in `src_docs/md/assets/NOTICE` and `src_docs/md/guides/pre-integration.md` with references that readers can open. Check old comments and notices for claims about Undo that nobody measured.
+- [ ] Documentation site: compare the recorded style sheet hashes and inventories with fly-january 0.4.0, and finish the licence review of the browser files.

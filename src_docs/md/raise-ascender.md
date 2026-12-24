@@ -6,7 +6,7 @@ this_file: src_docs/md/raise-ascender.md
 
 Choose **Contours → Transform Studio → Ascenders**. Enter the distance in
 **Raise by** (default `10`) and choose **Layers**. **Selected layers** processes
-the selection in order, including repeats. **First glyph, all foreground layers**
+the selection in order, including repeats. **All layers of first glyph**
 includes auxiliary layers but excludes backgrounds and `#instance`.
 Click **Preview Changes**, check the skipped layers, then click **Raise Ascenders**.
 The button stays disabled without a current preview containing changes.

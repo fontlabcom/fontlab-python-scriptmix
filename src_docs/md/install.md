@@ -34,15 +34,23 @@ files, so open `install.vfpy` again after every update.
 
 See [Where did my script go?](moved.md) for the new locations of merged tools.
 
+## FontLab App 1.2.45
+
+The installer takes FontLab App from PyPI. On 24 December 2026 PyPI had App
+1.2.44, which is too old for these scripts. If PyPI still has no version 1.2.45
+or later, use the App repository instead:
+
+1. Clone [fontlab-fontlabapp](https://github.com/fontlabcom/fontlab-fontlabapp) with Git into the folder that also holds Scriptmix. Keep the Git data: the installer reads the version from the tags.
+1. Open `install.vfpy` of Scriptmix. It finds the App folder beside it and installs App from there.
+
 ## What the tools need
 
 The scripts use FontLab's own Python 3.11. The installer declares FontLab
 App 1.2.45 or later, Fly 1.2.0 or later, `fontTools` for trial copies and
 `glyphsLib` for Font Audit. Font Audit also uses Glyport. Feature editors
-need App's `fontedit` extra and FontLab's `fontpr` module. **Metrics > Spacing
-Studio > Strings** needs an App version with `fontlabapp.fontui.tmetrics` and
-App's `fontport` extra. Start From Scratch needs a newer App build with the
-sticker tools to preview and clear stickers.
+need App's `fontedit` extra and FontLab's `fontpr` module. The TMetrics window
+of **Metrics > Spacing Studio > Strings** (`fontlabapp.fontui.tmetrics`) needs
+App's `fontport` extra.
 
 ## Copy the scripts by hand
 

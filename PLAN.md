@@ -2,38 +2,26 @@
 this_file: PLAN.md
 ---
 
-## Practical tools and consolidation
+Scriptmix is the menu of practical tools. Shared code belongs in App, demonstrations in FontLab Python Examples and plugins in Plugmix. Single checks are in [TODO.md](TODO.md).
 
-Prioritize practical menu tools. Keep user actions in Scriptmix, reusable helpers in App, demonstrations in Examples, and concrete plugins in Plugmix. Reconcile App, Fontport, Pens and Fly consumers together. Use focused regressions during implementation and retain the full gates for delivery. Issue 123 remains paused. Preserve Issue 208/M12 tools and frozen provenance while reconciling the isolated Issue 207 candidate. Issue 210 describes the future plugin architecture and Issue 211 tracks follow-up checks.
+## 1. Release and clean installation
 
-- Review Kerning Studio against matching App artifacts. Exercise captured targets and master columns, pending drafts, Preview recovery, refused Apply, Revert and close/reopen.
-- Qualify the WP03 spacing, kerning and metrics tools and ten WP05 outline tools in installed FontLab. Repeat F41-1 in Vertical Metrics → Diagram, Geometry Audit → Open Contours and Font Audit. Check the Marks tab of Advance Widths with real combining marks and confirm placement and Undo.
-- Advance remaining WP08 destinations S28–S36, S56–S57 and S60–S64. Verify original callable contracts in the replacement Proof Studio and Font Audit routes, and both Component Audit Brackets actions. Run the matched-cohort, installed and native checks.
-- Review later destinations and tabs before removing old menus. WP11 needs a hash-verified recoverable archive for Git-less installs. Keep the frozen mappings, licences and original behavioural tests. Preserve immutable source links and resolve Font Audit's exact mekkablue source and attribution.
-- Consolidate repeated selected-layer capture, scope, contour/coordinate/transform planning and component construction in App. Cover the four NodeEditor and three SelectionEditor scaffolds, five contour-span helpers and three glyph catalogues. Keep each tool's controls and transforms. Qualify backup and restore, component masks, seven fact-reusing panels and outstanding App lifecycle failures.
+Publish App first, then Scriptmix, then Examples. Install the released packages in a clean FontLab 9.2 on macOS and Windows. Until then the new windows are checked only from source, on macOS, in the dark theme.
 
-## Menu verification
+## 2. Tools that write
 
-Check the installed menu against the 47 active scripts in 14 categories.
-Verify installed controls, previews and F1 help in FontLab's light theme.
-Verify the [move table](CHANGELOG.md) against the released [FontLab Python Examples](https://github.com/fontlabcom/fontlab-python-examples/tree/main/Scripts)
-package. Track Font UI Lab’s remaining installation, lifecycle and native
-checks with its Examples launchers and App providers. The move gives no
-new native acceptance. Qualify TMetrics here with matching Fly, App and
-Fontport, including text sync, kerning, master changes, history and teardown.
+Go through the tools by area: metrics, kerning, outlines, anchors, components, layers and backgrounds, names, features. For each writer compare the whole font before and after, then Undo, Redo, save and reopen. For each report check that the font, the selection and the history stay the same. Work on a small font and restart FontLab when its memory grows, because FontLab 9.2 does not free the strings and objects it returns to Python (fontlab/fl#8772). Loops over a whole font read through FontGate for this reason. Exception: FontGate cuts the location off a layer name (`Brace:wt=400` becomes `Brace`), so never use its layer names to find such layers: read those names from `flGlyph.layers`.
 
-## Original workflows and native acceptance
+Report FontLab defects as issues with a small example. Waiting for FontLab: glyph-only marks (fontlab/fl#8564), text model of proofs (fontlab/fl#8576), guide display after Undo (fontlab/fl#8574) and ttfautohint options per font.
 
-Retain the 130 original sample workflows, other source collections and the 350 classified scripts. The historical native boundary is 68 of 130. Regress the accepted workflows against the final installed cohort, preserving original controls, source/destination hashes and licences. For the isolated pair of read-only tools preserve the prior 68, D12/D17 and independent downloaded-tag R053 checks. Keep D31 reserved scripts and recovery material.
+## 3. Original workflows
 
-- After explicit D43 recovery and admission, qualify the Issue 255 installed menus and original workflows. Adapt the legacy HT Letterspacer smoke before running it. Qualify all three original Node Duplicator actions on four fonts with actual TypeRig priority and lifetime. Complete Reset, Set Default Figures, Issue 111 tools, reporter/archive reconciliation and retained provenance checks.
-- Follow the per-tool checks in TODO and PORTING-BACKLOG. For Metrics, qualify remaining masters/fields, composite selections beyond Centre In Advance, automatic dependants and successive writes. For Names, cover all seven editors' controls/defaults/KEY, constructors, whole-batch preflight, automatic-layer refusals, stale/no-op/partial failures, recovery and Close. Qualify Anchors, Components, Masters/backgrounds, Contours, feature and typed Kerning writers against original state, dependency, ownership and history requirements.
-- Qualify Common Glyphs' charcoal action when fontlab/fl#8564 supplies glyph-only mark/history support, including both literal clipboard routes. Verify Master Text Comparison model binding (fontlab/fl#8576), all-slot output, NUL/UTF16/IME and saved geometry. Qualify Case Coverage chooser/lifetime, Smallcap Consistency's modern and legacy findings, Select Different Colour's chart mapping and Cursive Sample priority. Exercise sheets, eleven warnings and three confirmations, other proof/report/text panels, canvas painting, guides and both background panels against their original controls.
-- Qualify Vertical Metrics (Zones, Merge overshoots and Metrics table) for one-step writes, refusals, tags/locks and saved reopen, including fontlab/fl#8574. The ttfautohint writer needs a supported per-font route before restoring the stem tool. Pin integer-only Metrics shifts against measured native anchor rounding. Verify remaining mark propagation, component ownership, clone transforms, automatic-base metadata and smart selection persistence.
-- For read-only actions compare font, selection, cache and history before and after. For writers check whole-font Apply, Undo/Redo and saved/reopened state. Verify stale refusals, lifecycle failures and actual Close with released, matching providers. File evidence-backed upstream FontLab issues with privacy-safe reproducers.
+Keep the list of 130 original workflows (68 passed in the past), the 350 classified scripts, the source hashes and the licences. Compare the merged tools with the functions of the original scripts, then close the Reset gaps and the remaining tools of issue 111. Issue 123 stays paused. The scripts reserved by decision D31 stay reserved.
 
-## Documentation and delivery
+## 4. Less code in the menu
 
-- Reconcile the fly-january 0.4.0 or later (remote theme assets) requirement with the committed browser inventories and generated site. Run the Python 3.13 hash-locked pipeline and strict build. Check the shipped English assets, transitive licences, full notices and source availability. Repoint stale WORK receipt references, audit historical comments and keep authored guides outside generated docs. Independently review privacy, licensing and source claims. Verify exact-main CI, generated output lineage, Pages settings and the published routes.
-- Qualify Issue 271's merged installer through independent review, normal repository hooks, exact-SHA CI and release archives, then serialized macOS/Windows native checks. Keep the shared installer byte-identical. Historical release privacy checks cover the curated ZIP.
-- Run README's prepared arm64 Python 3.11 runtime checks, canonical matched-cohort wrappers and the separate Python 3.13 docs checks. Verify Examples destination pins, App/Examples parity for the retired Kerning scripts, complete changed-module coverage and current integration inputs. Review against current main. Verify CI, the 1.2.18 GitHub release and its downloadable archives against the exact release commit. Qualify ordinary installs and native history on the exact delivered bytes. Keep owner installation and archive deletion separate. Repositories with `.github/workflows/release.yml` use GitHub trusted publishing to PyPI. Verify the workflow run and PyPI artifacts for those releases.
+Most scripts only open an App tool. Ten still have code of their own for layer selection, components and history. Move what other tools can use into App. Keep the controls and results of each tool.
+
+## 5. Documentation and licences
+
+Finish the review of the browser files on the site and of the sources named in NOTICE. Replace references to records that readers cannot open.

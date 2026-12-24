@@ -3,7 +3,7 @@
 # FLM: Anchors · Anchor Studio
 """Place, align and rename anchors across masters.
 
-Compare letters in Overlays with Show cloud. Use Rename & delete to preview
+Compare letters in Overlays with Anchor cloud. Use Rename & delete to preview
 a rename or Clean-up to find duplicates. Check blocked glyphs before
 applying. Undo reverses the last batch of anchor edits.
 """

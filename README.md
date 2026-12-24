@@ -103,15 +103,24 @@ For a JSON checklist of contour problems, see FontLab Python Examples → Tools 
 
 ## Requirements and installation
 
-Open [install.vfpy](install.vfpy) in FontLab 9 and restart FontLab. The installer requires [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.21 or later and registers `com.fontlab.python-scriptmix`. If you also use FontLab Python Examples, update Scriptmix first and Examples second. See [installation](src_docs/md/install.md) for updates and manual copying.
+You need FontLab 9 with its own Python 3.11, FontLab App 1.2.45 or later and Fly 1.2.0 or later.
 
-The installer declares App 1.2.45 or later, Fly 1.2.0 or later, `fontTools` for trial copies and `glyphsLib` for Font Audit. Use FontLab's embedded Python 3.11. For manual setup, Font Audit also needs Glyport. Feature editors need App's `fontedit` extra and FontLab's `fontpr` module. Editable installation into FontLab is owner-managed.
+1. Clone or download this repository and open [install.vfpy](install.vfpy) in FontLab 9.
+1. Restart FontLab.
 
-**Metrics > Spacing Studio > Strings** needs `fontlabapp.fontui.tmetrics` and App’s Fontport extra. Kerning requires the current master. Press Return to send literal text to a matching Glyph window. Named-glyph slash text stays local. Native two-way updates still need verification.
+The installer uses [Instamix](https://github.com/fontlabcom/fontlab-python-instamix) 1.0.21 or later. It gets App, Fly, `fontTools` (for trial copies) and `glyphsLib` (for Font Audit). If you also use FontLab Python Examples, update Scriptmix first and Examples second.
 
-Start From Scratch needs a newer App build with the sticker tools to preview and clear stickers.
+**App 1.2.45 was not on PyPI on 24 December 2026** (PyPI had 1.2.44). While that is so, clone [fontlab-fontlabapp](https://github.com/fontlabcom/fontlab-fontlabapp) into the folder that also holds Scriptmix. The installer then installs App from that folder. See [installation](src_docs/md/install.md) for this step, updates and manual copying.
 
-Work on a copy first. Check the preview for skipped layers and the reason if Apply is disabled. Transform Studio’s angle buttons rotate immediately. See [editing and Undo](src_docs/md/use.md). Writers can report queued updates and possible date changes (FontLab issue 8537). Offline checks do not establish native Undo, save/reopen or window lifetime. The historical 350-script offline classification and 68 of 130 native checks are separate from this menu. See [porting history](PORTING-BACKLOG.md) and [provenance](provenance/).
+Font Audit also needs Glyport. Feature editors need App's `fontedit` extra and FontLab's `fontpr` module. The TMetrics window (`fontlabapp.fontui.tmetrics`) of **Metrics > Spacing Studio > Strings** needs App's Fontport extra.
+
+## Work with the tools
+
+Since 1.2.19 the tools share one window: the preview at the top, tabs and controls below it, and one bar with all buttons. The blue button does the main action. Refresh reads the font again. Escape closes the window unless you have edits that are not applied. See [editing and Undo](src_docs/md/use.md).
+
+Work on a copy first. Check the preview for skipped layers, and read the reason if Apply is disabled. The angle buttons of Transform Studio rotate immediately. Tools that write can report queued updates and possible date changes (FontLab issue 8537).
+
+Not tested yet: the light theme, FontLab for Windows, the released packages in a clean FontLab, and Undo, Redo and reopening for most writing tools. See [TODO](TODO.md). Of the 130 original workflows, 68 passed a check in FontLab in the past; an offline classification covers 350 scripts. See [porting history](PORTING-BACKLOG.md) and [provenance](provenance/).
 
 ## Change the menu
 
@@ -123,17 +132,11 @@ Use `[[moved]]` for moves to Examples and `[[removed]]` for retirements. Keep `p
 
 ## Runtime tests
 
-On macOS, use a prepared Python 3.11 arm64 test `.venv` with pytest and the
-matching App and Fontport packages installed, plus App test dependencies.
-Use the sibling Fly checkout on PYTHONPATH. Set
-`SCRIPTMIX_TEST_VENV` to that prepared environment's absolute path. It must be
-separate from the documentation `.docs-venv`, which uses Python 3.13.
-The full source suite also reads matching App test fixtures and sibling source
-paths. Install that reviewed App source as editable in the test environment and
-make the same source available at `../fontlab-fontlabapp`; its distribution
-locator and imported module paths must agree. A wheel alone lacks these paired
-fixtures. Check ordinary wheel imports separately from this source-cohort gate.
-Run from this repository root:
+The tests need macOS on Apple silicon, Python 3.11 (arm64) and the App, Fly and
+Fontport checkouts beside this one. Prepare a virtual environment with pytest,
+App and Fontport from those checkouts (App as an editable install) and the test
+dependencies of App. Set `SCRIPTMIX_TEST_VENV` to its absolute path. Do not use
+the documentation environment `.docs-venv`, which has Python 3.13.
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1
@@ -189,7 +192,7 @@ PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 .docs-venv/bin/python -m unittest discover -s tests_docs -p 'test_pipeline_*.py' -v
 ```
 
-Legacy pytest documentation checks also require pytest in a separate test environment. The older root `uv.lock` is retained for historical tooling. Every push to `main` builds the site and verifies generated output, source identity, parentage and source epoch. The workflow requests a Pages build when generated output changes or from a manual run. Check the Pages settings and verify the [published Scriptmix site](https://code.fontlab.com/fontlab-python-scriptmix/) after the build.
+The other tests in `tests_docs` also need pytest. Every push to `main` builds the site and verifies generated output, source identity, parentage and source epoch. The workflow requests a Pages build when generated output changes or from a manual run. Check the Pages settings and verify the [published Scriptmix site](https://code.fontlab.com/fontlab-python-scriptmix/) after the build.
 
 `./build.sh`, `./build.sh --offline` and `./build.sh --serve` use the same lock. The build regenerates the catalogue under `src_docs/md/scripts/` and writes the static site to `docs/`. Historical guides remain byte-exact under `source_guides/`.
 

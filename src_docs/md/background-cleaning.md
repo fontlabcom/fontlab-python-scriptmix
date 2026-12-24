@@ -5,7 +5,7 @@ this_file: src_docs/md/background-cleaning.md
 # Clear Backgrounds Across a Font
 
 Open **Cleanup > Start From Scratch**. Choose **Whole font** and **All masters**,
-then tick **Backgrounds** alone. Choose the scope before pressing **Preview**.
+then tick **Backgrounds** alone. Choose the layers before you press **Preview**.
 
 - **All foreground layers** replaces Clear All Layer Backgrounds. It includes
   layers without a master association.

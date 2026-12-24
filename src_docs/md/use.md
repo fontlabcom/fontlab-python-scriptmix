@@ -12,6 +12,20 @@ Keep the font that supplied a preview open until you apply the change.
 Editors refuse an Apply operation if that font or its relevant source values
 have changed. Refresh the preview after editing the font.
 
+## The tool window
+
+Most tools open in the same kind of window.
+
+- The preview is at the top, if the tool has one. The tabs and controls are below it.
+- All buttons are in one bar at the bottom. The blue button does the main action of the tab.
+- **Refresh** reads the font and the selection again. **Preview Changes** shows what an edit will do.
+- **Options** shows or hides the settings at the right. They apply also while they are hidden.
+- **i** shows the sources, authors and licence of the tool. Hold F1 over a control for its help.
+- Escape closes the window. If you have edits that are not applied, the window stays open and tells you.
+
+Press Return in **Glyph Grid** to read the selection again, in **Selection Layer
+Navigator** to go to the next layer, and in **Live Glyph Info** to close the window.
+
 ## Reports and selection
 
 Reports inspect font data. Some reports can select the glyphs in their results.

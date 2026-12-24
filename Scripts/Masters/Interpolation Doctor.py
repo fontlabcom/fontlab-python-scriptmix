@@ -3,9 +3,9 @@
 # FLM: Masters · Interpolation Doctor
 """Find incompatible masters and preview the blend before making repairs.
 
-Select glyphs and run Check. Compare Node counts and try Show blend in
+Select glyphs and run Check. Compare Node counts and try Show Blend in
 Preview. In Fix, review which outlines will change and whether to remove
-hints before choosing Make compatible. Undo reverses the last repair.
+hints before choosing Make Compatible. Undo reverses the last repair.
 """
 
 
