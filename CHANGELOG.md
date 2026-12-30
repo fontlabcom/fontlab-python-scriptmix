@@ -2,6 +2,10 @@
 this_file: CHANGELOG.md
 ---
 
+## 1.2.22 — 2026-12-30
+
+- `publish.py` waits for a documentation run that GitHub lists after the release run, and says so when it found none. Before, it could report success while that run failed.
+
 ## 1.2.21 — 2026-12-30
 
 - Every pushed `vX.Y.Z` tag now makes the GitHub release.
