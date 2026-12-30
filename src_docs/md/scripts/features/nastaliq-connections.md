@@ -20,4 +20,4 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 SHA256: `f1ad7cffc43b25d9d731cc7c0ead2528a3f38d608329badf6f4f7c655e6573b8`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Features/Nastaliq%20Connections.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Features/Nastaliq%20Connections.py)

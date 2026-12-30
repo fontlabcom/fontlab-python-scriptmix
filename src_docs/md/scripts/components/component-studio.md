@@ -8,7 +8,7 @@ categories: ["Components"]
 
 Build composites, replace bases and edit or decompose components.
 
-Check recipes in Build. Use Position for offsets and source locations, Locks
+Check recipes in Build. Use Offsets for positions, Locations for source locations, Locks
 for component locks, or Decompose to turn components into outlines. Check
 the full count before applying large batches. Undo reverses a replacement
 batch. Building missing layers can take additional Undo steps.
@@ -19,6 +19,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `95404606512be7357a7a4685c967f84229c96d7ed8203c52570b0f9892d0d4e7`
+SHA256: `c8a3a2b1e0a4dfa7c080fa10be5f98b2bf7744f699c912b1bb6c7e67e8495580`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Components/Component%20Studio.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Components/Component%20Studio.py)

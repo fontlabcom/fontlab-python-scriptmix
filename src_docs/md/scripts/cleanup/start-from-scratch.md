@@ -16,7 +16,7 @@ Stickers. Choose All layers including backgrounds to include unassociated layers
 Clear stickers removes them from the selection. Whole font asks first.
 For a background table, choose Whole font, All masters and Backgrounds only.
 Edit > Undo reverses the cleanup in one step.
-Setup: App>=1.2.45 for masks. Sticker previews need the newer sticker tools.
+Setup: App>=1.2.45 for masks.
 
 Independent behaviour rewrite after Pedro Arilla, glyphs-scripts,
 Cleaning/Start-from-scratch.py, Apache-2.0.
@@ -29,6 +29,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `6f90c228d3b926c29cdc2b5a0d2df6989ff5210372c365c91b41454183100629`
+SHA256: `c8acb79e6b8e10a390765e9c79ebe942f6418b5968b4fc96d95c511f35a38094`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Cleanup/Start%20From%20Scratch.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Cleanup/Start%20From%20Scratch.py)

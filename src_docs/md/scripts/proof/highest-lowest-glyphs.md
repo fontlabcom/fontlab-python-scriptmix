@@ -21,6 +21,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `832e4489c97c6a646aa729aad14182b77736184a88d3bebc76160241c9ea1e2e`
+SHA256: `677ce3ce1bb07031793100c42bbd5d05d6023c406d6a3bbdf455f2b08187e372`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Proof/Highest%20%26%20Lowest%20Glyphs.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Proof/Highest%20%26%20Lowest%20Glyphs.py)

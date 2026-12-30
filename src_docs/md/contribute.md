@@ -12,9 +12,9 @@ The source configuration is `src_docs/mkdocs.yml`. Authored pages are in
 `src_docs/md`. The build writes the static site to `docs`.
 
 ```sh
-./build.sh
-./build.sh --offline
-./build.sh --serve
+./build.py
+./build.py --offline
+./build.py --serve
 ```
 
 The first build needs network access to install the packages pinned in `src_docs/requirements.txt`.

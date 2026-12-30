@@ -3585,9 +3585,9 @@
 <h1 id="build-and-edit-the-documentation">Build and edit the documentation</h1>
 <p>The source configuration is <code>src_docs/mkdocs.yml</code>. Authored pages are in
 <code>src_docs/md</code>. The build writes the static site to <code>docs</code>.</p>
-<div class="highlight"><pre><span></span><code>./build.sh
-./build.sh<span class="w"> </span>--offline
-./build.sh<span class="w"> </span>--serve
+<div class="highlight"><pre><span></span><code>./build.py
+./build.py<span class="w"> </span>--offline
+./build.py<span class="w"> </span>--serve
 </code></pre></div>
 <p>The first build needs network access to install the packages pinned in <code>src_docs/requirements.txt</code>.
 Use <code>--offline</code> after those packages are cached. The build uses Python 3.13

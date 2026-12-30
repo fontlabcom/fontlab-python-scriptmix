@@ -25,6 +25,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `41836e6a36b686ab2a4093a97abf9e8c5b7c13d22f45f44cbbe37cd420a5f32a`
+SHA256: `d92c4a5f90edda5a55330829f6d1db22a812f50a1a1f720033d448d5fac8747d`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Masters/Selection%20Layer%20Navigator.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Masters/Selection%20Layer%20Navigator.py)

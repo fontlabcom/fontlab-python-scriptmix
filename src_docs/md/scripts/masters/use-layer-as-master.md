@@ -28,6 +28,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `89d317857c8190ccbbc913ba4cec7678a32db4d884f25b9e9d72ea8a0bb6f798`
+SHA256: `97d4ffdca9dc1ddd30e9db7b89ea7514e9d56db34f7e3bf91b3ac3646f86ece8`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Masters/Use%20Layer%20As%20Master.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Masters/Use%20Layer%20As%20Master.py)

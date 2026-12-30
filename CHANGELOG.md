@@ -2,6 +2,11 @@
 this_file: CHANGELOG.md
 ---
 
+## 1.2.21 — 2026-12-30
+
+- Every pushed `vX.Y.Z` tag now makes the GitHub release.
+- `build.py`, `release.py` and `publish.py` replace the shell scripts in the root folder. `publish.py` waits for the documentation build and the release.
+
 ## 1.2.20 — 2026-12-24
 
 - Documentation only. The [lookup page](src_docs/md/moved.md) uses the tab and

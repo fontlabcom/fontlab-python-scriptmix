@@ -22,6 +22,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `138f21d2ed44607edc940444a257aa839ed423234b19c69b64bc9e7278c1023e`
+SHA256: `d4e9fa9a16665c50a5fed43758bcf92a8f4a89587c45ae79c30df488851b5906`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Utilities/Magic%20Remover.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Utilities/Magic%20Remover.py)

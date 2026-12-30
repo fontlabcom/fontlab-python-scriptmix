@@ -18,6 +18,6 @@ Read [installation](../../install.md) and [working with scripts](../../use.md) b
 
 ## Source identity
 
-SHA256: `8ae8a5ffdf7d19eb9dc7a541857548a0a21a864570a50250106abf2d757e2dcb`
+SHA256: `9358bd9797f532c376d6907e4b015b5cae7ae6922be5e6d34365b7f561e49782`
 
-[Python source at `20847b55bbe5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/20847b55bbe5f7ae231cd0adbc22e8e30f94b17f/Scripts/Reports/Live%20Glyph%20Info.py)
+[Python source at `b827ee9be3e5`](https://github.com/fontlabcom/fontlab-python-scriptmix/blob/b827ee9be3e59a9f2f0cf6ff2c46f4d273ef6557/Scripts/Reports/Live%20Glyph%20Info.py)

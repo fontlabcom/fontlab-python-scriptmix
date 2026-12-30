@@ -194,7 +194,7 @@ PATH="$PWD/.docs-venv/bin:$PATH" sh src_docs/build.sh
 
 The other tests in `tests_docs` also need pytest. Every push to `main` builds the site and verifies generated output, source identity, parentage and source epoch. The workflow requests a Pages build when generated output changes or from a manual run. Check the Pages settings and verify the [published Scriptmix site](https://code.fontlab.com/fontlab-python-scriptmix/) after the build.
 
-`./build.sh`, `./build.sh --offline` and `./build.sh --serve` use the same lock. The build regenerates the catalogue under `src_docs/md/scripts/` and writes the static site to `docs/`. Historical guides remain byte-exact under `source_guides/`.
+`./build.py`, `./build.py --offline` and `./build.py --serve` use the same lock. The build regenerates the catalogue under `src_docs/md/scripts/` and writes the static site to `docs/`. Historical guides remain byte-exact under `source_guides/`.
 
 ## Licence
 

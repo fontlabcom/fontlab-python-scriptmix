@@ -97,7 +97,7 @@ Check the App and menu files that FontLab really loaded. Check the complete font
 - Before you commit: run the checks above, get an independent review, and run graph change analysis. Stage only the reviewed files. Keep 80 % coverage for each production module that you change. Never weaken a test, a skip or a coverage limit to get a pass.
 - Before you push: fetch and merge `origin/main`, keep the valid work of both sides, and run the checks again on the result. Never discard upstream commits, never force-push and never rewrite history.
 - Keep the installed pre-push hook active. Never use `--no-verify` or an API ref update to get around it. It needs a clean tree and does not run `tests_docs`. After the push verify the remote SHA and the CI runs of that commit.
-- Release with `./publish.sh`. It tags the next version and waits for the documentation build. The repository has no PyPI package. Release App first when Scriptmix needs a newer App.
+- Release with `./publish.py`. It tags the next version and waits for the documentation build. The repository has no PyPI package. Release App first when Scriptmix needs a newer App.
 - The published site is a separate check: Pages settings, routes, light theme and licences.
 - Install only released packages into the FontLab user folder, and record the installed version first so that it can be restored. The owner manages editable installs.
 - Remove a branch or file only after you prove that its work is in `main`, that it can be restored, and that no worktree uses it. Deleting an archive needs the owner's confirmation.
